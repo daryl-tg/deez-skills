@@ -138,7 +138,7 @@ state, commands, and observable proof.
 - [A quiet feed is told once, and a rule reads a feed](./feed-quiet-notices-and-rules.md): new 2026-11-20 (#2642), driven on main `2d01b6b5d4` in real time against a real relay: one `Quiet:` and one `Back:` notice per feed, `feeds.quiet_notices`, one listing per pass, `observed_cadence_s` and `late_s`, and the job recipes served in three places; the feed rule's recipe is in the timer entry and the `feed_check` door in the assistant bridge entry
 - [Site keys: a watch reads a site with your key](./site-keys.md): new 2026-11-20 (#2610), driven on main `2d01b6b5d4` on a keyless lane: `om setup key` at a hidden prompt, six ways of sending, the origin lock and redirects, a leak scan, the export, share, pack and MCP refusals, way changes and the paste guard; the Firecrawl half rests on a probe of the merged code
 - [Chart a number from an address you paste](./chart-number-from-address.md): new 2026-11-20 (#2637), driven on main `2d01b6b5d4` on a real model: the key ask, the reading with a stored key, the watch feed on a rig relay and the `FEED` record in a rig collab; a declined key replace is reported as a save in chat (defect), and no chart drew
-- [Watch lifecycle from the CLI](./watch-lifecycle-cli.md) — 2026-11-19 adds `om watch roster` (#2581); 2026-11-16 adds a real Indicator strategy package backtest and the CME `license_display_only` refusal; 2026-11-10 adds `watch amend`'s refusals and every-other-week timers over MCP
+- [Watch lifecycle from the CLI](./watch-lifecycle-cli.md) — 2026-11-29 adds the `wrun-7` strategy calls in a backtest (#2771): opt-in fields, a commented stop-limit entry, per-order fees, fills on close, and the tick-exit refusal; 2026-11-19 adds `om watch roster` (#2581); 2026-11-16 adds a real Indicator strategy package backtest and the CME `license_display_only` refusal; 2026-11-10 adds `watch amend`'s refusals and every-other-week timers over MCP
 - [Watch site pacing](./watch-site-pacing.md) — new 2026-11-18 (#2539, #2554): `om watch pacing`, the learned per-site rate, its store and restart, live on a loopback 429 stub
 - [A watch follows an X handle on the free mirror](./x-handle-watches.md) — new 2026-11-20 (#2607): an `x:@<handle>` source against a loopback mirror stub, one 404 held as `waiting` and never dead, the recovery; the hour that ends in dead is source only
 - [Watch archive and the auto-archive sweep](./watch-archive.md) — #2357, on main since `9bbf2de24`; re-proved on main 2026-11-06
@@ -200,7 +200,7 @@ state, commands, and observable proof.
 - [Registry welcome page and personalised search](./registry-welcome-and-search.md)
   — new on main 2026-10-26 (#1947): `om welcome`'s gates and `om search`'s
   health handshake, driven against a loopback fixture registry.
-- [Local reads and discovery](./local-reads-and-discovery.md) — 2026-11-22 adds scaffold 122's held derived ratio (#2653), scaffold 123's input `session` and its `wrun build` defect (#2655), and the signed-out `devices`, `access`, `channel` and `app-setup` reads; new 2026-10-23:
+- [Local reads and discovery](./local-reads-and-discovery.md) — 2026-11-29 adds scaffold 125 and `wrun-7` (#2768, #2771): log lines, `dte` and `moneyness` from a setting, the choice-index warning, the reserved profile import, drawing options and the `dividends` ticker; 2026-11-22 adds scaffold 122's held derived ratio (#2653), scaffold 123's input `session` and its `wrun build` defect (#2655), and the signed-out `devices`, `access`, `channel` and `app-setup` reads; new 2026-10-23:
   config and key claims, notification history, enums, schema intents, skills,
   indicator packages; 2026-11-16 adds scaffold 119's marks words and the `theme.UP_MARK`
   refusal (#2509); 2026-11-14 adds the sealed-secrets doors and the weekly-candles
@@ -245,6 +245,36 @@ the real publish and install paths of packages and the registry (the retired-kin
 
 
 ## Surface inventory
+
+Nightly maintenance, **2026-11-29**, against **origin/main `ad88a54715` (SDK 0.502.0, CLI v0.499.0 `+internal`; contracts 5.72.0)**, 3 commits past the 2026-11-28 nightly's `a5dfab1169` (an ancestor): #2768, #2771 and the SDK release #2772. The census, from the tree diff (296 files):
+
+- **Commands, flags, settings, actions:** unchanged. There is no diff under `packages/cli/src/{actions,cmd,mcp}` and `docs/TOOLS.md` is still 551. `wrun templates` is still 93.
+- **wrun authoring (all through `wrun create` and `wrun build`):**
+  - scaffold 125 with `src/gen/log.ts`, and the `wrun-7` ABI;
+  - `dte` and `moneyness` take `@<setting>`, with `WRUN_DECL_PARAM_REF_AMBIGUOUS`;
+  - the choice bare-index warning (`WRUN_DECL_CHOICE_NUMBER`);
+  - the reserved `wrun_profile_` import;
+  - drawing options (`show_last`, `join_gaps`, `displacement_bars`, `behind_candles`, `pointer_*`);
+  - `dividends` `ticker`, with earnings held back;
+  - the strategy's six opt-in fields, trade readers, stop-limit entries, partial closes, tick exits and `comment()`.
+- **Daemon:** `runner/wrun/runtime-worker.js` links `wrun-7` and a no-op `wrun_log`. The backtest plane fills the tick with 0 (`runner/wrun/data.ts:3427-3433`).
+- **No om surface:**
+  - the hosted head `hosted-domain-wrun22-v1` (nothing selects it yet);
+  - the alert door's `hostPicks` and `windowBars`;
+  - the kit's new classes and bar facts (author-side TS only).
+
+Where each change is proved:
+
+- **First live proofs:** scaffold 125, log lines and the 124 migration, the setting-bound knobs and their refusal, the choice warning, the profile import, three drawing words, the `dividends` ticker and the earnings refusal ([local-reads-and-discovery.md](local-reads-and-discovery.md)). The `wrun-7` strategy calls in a real backtest, `processOrdersOnClose` fills and the tick-exit refusal ([watch-lifecycle-cli.md](watch-lifecycle-cli.md) step 5).
+- **Found by driving:** the backtest costs disclosure leaves out `commissionPerOrder` and says "next open" under `processOrdersOnClose`. The tick-exit refusal's first repair cannot work on `om backtest run`. All three are under "Known product gaps".
+- **Re-driven older guides:**
+  - reads: `status`, `exchanges`, `coins`, `approvals list`, `calendar list`, `paper ls`, `computer status`, `watch list`, `wrun list`, `config get data.fallback`, `skill list`, `agent list`, `assistants` and `doctor`;
+  - the dashboard Overview and Strategies on a real bundle;
+  - the `session: "extended"` build defect, which still holds.
+- **Source only:** `behind_candles` and the `pointer_*` label styles; the run-time comment refusals; `openTrades`, `closeQty`, and `closePercent`'s effect; `bracketsOnEntryBar`, `allowEntryIn` and `maxDrawdownPercent` on fills; the bound-select default refusal, which TS source cannot reach.
+- **Readers:** one read-only reader covered #2768 and #2771 with a census. Its two open questions were settled live: `wrun create` writes `log.ts` at once, and the choice warning cites the `src/indicator.ts` line.
+- **Not re-driven:** every guide not named above, including the ingest-to-fire chain, the `om chat` TUI guides, roster and agent runs, the timer check, the HTTP research endpoint, and every guide that needs a relay, a registry, a rig, a compiled daemon, a model or an account.
+- **Lanes:** one guest lane on 18184 through `bootstrap.internal.ts` (PR #24's wrapper, still open), with no guest 429 and no fake model. It was restarted once to load the dashboard bundle. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261129/r1/`.
 
 Nightly maintenance, **2026-11-28**, against **origin/main `a5dfab1169` (v0.499.0, `+internal`; contracts 5.71.0)**, 17 commits past the 2026-11-27 nightly's `68d49523c` (an ancestor). The census, from the tree diff (542 files):
 
@@ -1454,10 +1484,29 @@ removed with source evidence.
 | A wrun input's `when` compares a setting (`!name`, `name=v`, `name!=v`, `name in a,b`); Net Flow's 0DTE and capped settings (#2757, #2767) | `packages/sdk/src/{wrun-metadata-schema-core,wrun-vocab}.ts`; `packages/contracts/src/wrun-hosted-support.ts`; `runner/wrun/authoring.ts:3622`; `packages/sdk/src/wrun-sdk-sources.ts:16382` | [local-reads-and-discovery.md](local-reads-and-discovery.md) (`wrun-input-when-forms`, `wrun-net-flow-template`) | 2026-11-28, main `a5dfab1169` (two forms built, two refusals, `source.option.when.form` named; net-flow scaffold and build) | A hosted package refused by the form's word, and a chart drawing it, were not driven. |
 | A home whose login key was revoked stops sending it to the relay and the registry (#2753) | `runner/auth/revoked-fact.ts:453-475`; `runner/stream/{topics-client,registry-client}.ts`; `runner/watch-engine/relay-fires.ts:265`; `runner/index.ts:3443` | unmapped | live verification pending (2026-11-28: source) | Needs a stored, revoked login key and a relay or registry stand-in. |
 | Hosted chart MCP limits count every key of one account together (#2752) | `hosted/auth.ts:76,457` | unmapped | live verification pending (2026-11-28: source) | Server-side; needs the hosted service with two keys on one account. |
+| An Indicator writes log lines (`log.info`, `log.warning`, `log.error`) and a build stamps the `wrun-7` ABI; scaffold 125 migrates an older workspace (#2771) | `packages/sdk/src/wrun-sdk-sources.ts:1427`; `runner/wrun/authoring.ts:848,1997,2407-2414`; `runner/wrun/runtime-worker.js:849-867` | [local-reads-and-discovery.md](local-reads-and-discovery.md) (`wrun-scaffold-125-log`) | 2026-11-29, main `ad88a54715` (scaffold 125, `wrun-7` stamp, the alert and local-lane refusals, 124 → 125 migration) | Only the chart editor's draft run shows the lines; om's runtime drops them. |
+| An `options_flow` input takes `dte` or `moneyness` from a setting; a setting named like a knob word is refused (#2768) | `packages/sdk/src/wrun-slots.ts:522`; `packages/sdk/src/wrun-host/option-cells.ts:2495`; `packages/sdk/src/wrun-metadata-schema-core.ts:2414` | [local-reads-and-discovery.md](local-reads-and-discovery.md) (`wrun-option-knob-setting`) | 2026-11-29, main `ad88a54715` (both knobs bound by name, `WRUN_DECL_PARAM_REF_AMBIGUOUS`) | The run-time word swap needs a chart; the bound-default refusal is unreachable from TS source. |
+| A build warns when code compares a choice setting by its bare index (#2771) | `packages/sdk/src/wrun-slots.ts:12225-12237` | [local-reads-and-discovery.md](local-reads-and-discovery.md) (`wrun-choice-number-warning`) | 2026-11-29, main `ad88a54715` (warning, then gone with `pc_smooth_sma`) | The out-of-range form is source only. |
+| A build refuses a reserved `wrun_profile_` import (#2771) | `packages/sdk/src/wrun-slots.ts:3771-3782` | [local-reads-and-discovery.md](local-reads-and-discovery.md) (`wrun-reserved-profile-import`) | 2026-11-29, main `ad88a54715` | The `--wasm` form is source only. |
+| Indicator drawing options: `show_last`, `join_gaps`, `displacement_bars`, `behind_candles`, `pointer_*` labels (#2771) | `packages/contracts/src/wrun-words.ts:2321-2334`; `runner/wrun/runtime-worker.js` | [local-reads-and-discovery.md](local-reads-and-discovery.md) (`wrun-drawing-options`) | 2026-11-29, main `ad88a54715` (three words in the sheet, two must-words refused by the local lane) | `behind_candles` and `pointer_*` are source only; drawing needs a chart. |
+| A `dividends` input names its company (`ticker`); earnings is held back (#2771) | `packages/sdk/src/wrun-metadata-schema-core.ts`; `packages/sdk/src/wrun-market-facts.ts:67` | [local-reads-and-discovery.md](local-reads-and-discovery.md) (`wrun-dividends-ticker`) | 2026-11-29, main `ad88a54715` (`KO` builds, `ko` refused, `earnings` unknown) | A dividend read needs a chart that serves `dividends`. |
+| A strategy's `wrun-7` calls and opt-in backtest settings run in `om backtest run` (#2771) | `packages/sdk/src/wrun-broker/*`; `runner/wrun/data.ts:3405-3440`; `runner/backtest/report.ts:1247-1266` | [watch-lifecycle-cli.md](watch-lifecycle-cli.md) (Backtest an Indicator strategy package, step 5) | 2026-11-29, main `ad88a54715` (`entryComment`, per-order fees, on-close fills, tick refusal) | `closePercent`, `closeQty` and `openTrades` effects, the comment refusals, `bracketsOnEntryBar`, `allowEntryIn` and `maxDrawdownPercent` are source only. |
+| No om surface: the hosted head `hosted-domain-wrun22-v1` (#2771); the alert door's `hostPicks` and `windowBars`; the kit's new classes and bar facts (author-side TS) | `packages/contracts/src/wrun-hosted-support.ts`; `packages/sdk/src/indicator-kit*` | none | no live surface | Nothing selects the wrun22 head until the hosted worker, the registry and Enterprise do. |
 | Internal only, no surface to drive: regenerated loaders (#2722), the pre-push release checks (#2726), the tracker doc (#2723); wrun authors only: the AI rules primer's index and yield pin line (#2688), a symbol default on any venue the data serves (#2711) | `packages/cli/src/mcp/action-loaders.generated.ts`; `scripts/`; `packages/sdk/src/indicator-kit.rules-primer.md` | none | no live surface | none |
 
 ### Known product gaps (reported, not map drift)
 
+- **New 2026-11-29 (`ad88a54715`), copy: the backtest costs disclosure leaves out `commissionPerOrder`.**
+  - A strategy declaring `commissionPerOrder: 1` is charged $1 an order: `fees` 7.007 = 0.05% per fill (5.007) + 2 orders.
+  - The `wrun_strategy_costs_in_sheet` warning still reads only `commission 0.05% per fill` (`runner/backtest/report.ts:1258-1261`).
+- **New 2026-11-29, copy: the same disclosure says orders settle "at the next open" under `processOrdersOnClose`.**
+  - With `processOrdersOnClose: true`, entries fill one bar earlier, on the signal bar's close (bars 95 and 124 against 96 and 125).
+  - The warning's text is fixed (`report.ts:1265`).
+- **New 2026-11-29, copy: the tick-exit refusal's first repair cannot work on `om backtest run`.**
+  - `wrun_strategy_tick_size_unknown` says `declare market.tick_size() so the chart's tick travels with the strategy`.
+  - The backtest plane fills that setting with 0 by design (`runner/wrun/data.ts:3427-3433`), so declaring it, or `--params market_tick_size=0.1`, gives the same refusal.
+  - Only the refusal's second repair, price points, works there.
+- **Re-observed 2026-11-29:** the `session: "extended"` build defect, below, still holds on `ad88a54715`. The guest lane's roster and library ERROR lines are still there.
 - **New 2026-11-28 (`a5dfab1169`), defect: `om watch publish --with-execute` with no `--ref` or `--group` crashes.** It throws `--with-execute rides --group or --ref (a composite publish) only` as an uncaught error: the terminal shows a Bun source excerpt of `cmd/publish.ts:178-183` and a stack, exit 1, even with `--format json`. The line predates this range, but since #2756 the same flag on `om watch share <watch>` ships one watch, so the refusal now also reads wrong. Evidence `cli/23-publish-we.txt` in `http://127.0.0.1:8098/verify-om-nightly-20261128/r1/`.
 - **New 2026-11-28, copy: a stream-shipped pack prints the money-terms row.** `om watch share --ref <watch> --name <n> --with-execute --dry-run` on an inbound watch with a book step reads `Installs as 1 watch …: 1 source, 0 steps in 0 chains` and still `Money steps ship with their terms, …`; the step ships only with `--ship <slug>=recipe`. Evidence `cli/22-share-ref-name.txt`.
 - **Re-observed 2026-11-28:** `om status` `Data feed:` still says `auto` is `v2 socket on a sign-in`; the lean stdio `find` still ranks `watch_list` fourth for `list my watches` and names no `watch_remove` for `delete a watch`; the guest lane's `[roster-watcher]`, `[roster-todo]` and `[library] … not reported yet: 404: no such device` ERROR lines.
