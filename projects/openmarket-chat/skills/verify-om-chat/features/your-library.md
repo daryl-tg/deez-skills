@@ -65,6 +65,15 @@ Archive renders `data-home-library-archive` (`LibraryView.tsx:8725`) with an
 `data-home-archived-doc={docId}` (`:8775`).
 - Import a folder into Your Library (`ImportFolderModal.tsx`; `homeImport=open`). The conversation To-dos panel is gone: `05df35a7` deleted `TodosPanel.tsx`, and a channel's right panel now offers only the Projects tickets panel ([projects.md](projects.md) / Channel panel).
 - **Canvas docs** (`CanvasPane.tsx`, passed as `renderCanvasBody` at `Shell.tsx:612`, `:668`, `:679`): a doc whose path ends in `.excalidraw` opens as an Excalidraw canvas in the doc pane instead of the Markdown editor (`lib/canvas-doc-kind.ts:68`).
+- **Drag a note into a folder** on the full page's tree (`onDragOver={onTreeDragOver}`, `LibraryView.tsx:3445`; the drop ends in `moveTreeItem`, `:2242-2265`, which calls `session.moveDoc`).
+- **Bulk move**: two or more selected notes raise a `toolbar` named **N notes selected** with **Move N notes to folder** (`LibraryView.tsx:3390-3409`), which opens `BulkDocMoveModal` (`Modals.tsx:233`, mounted at `LibraryView.tsx:4017-4025`). A note already in the target folder is left alone (`planTreeDocMoves`, `lib/doc-tree-selection.ts:93-112`).
+
+### In the doc pane and in chat
+
+- **Mirror conflict strip** (`MirrorConflictStrip.tsx:61`): when your on-disk copy of a library doc collided with a newer revision, the doc shows "On this computer: your on-disk copy diverges." with **Review and merge**, **✦ Propose merge**, **Use mine**, **Use theirs** and **Skip**. Mounted at `DocPane.tsx:1707` and `LibraryView.tsx:5589`.
+- **Local file ahead chip** (`MirrorAheadChip.tsx:53`, `[data-mirror-ahead-chip]`): "local file ahead · not synced" while your file holds edits the library has not synced (`:147-149`). A conflicted doc shows only the strip. Mounted at `DocPane.tsx:1716` and `LibraryView.tsx:5596`.
+- **Live-data block with no rows**: the card shows "No matching data right now." (`Markdown.tsx:4162`).
+- **Doc link hover peek**: hovering an `om://doc/…` pill in a message opens a card named **Preview of <doc title>** (`useDocPeek`, `DocPeek.tsx:253`; card at `:400-401`; wired in `MessageText.tsx:1752`). Escape or a scroll closes it (`DocPeek.tsx:220-231`).
 
 ## How to get to it (user POV)
 
@@ -72,6 +81,12 @@ Open a channel and the Library is the rail panel beside it — the notes for
 this channel, or for the whole server if you flip the scope. Type to narrow
 them. If you want the whole vault instead, expand it to a full page, where
 your to-dos, shared docs, agent notes and the archive each get a lens.
+
+On the full page, drag a note onto a folder to move it, or select several and
+press **Move** to file them together. When the copy in `~/OpenMarket` on your
+computer drifts from the shared doc, the doc tells you and offers to merge.
+Hover a doc link in chat to read its opening lines without leaving the
+conversation.
 
 ## Driving it with control-om-chat
 
@@ -272,6 +287,15 @@ block cap and the 60 s refresh were not driven. `/chat/` was not driven (the
 cloud fixture sets `libraryDaemon: null`,
 `apps/cloud/tools/visual/shell-fixture.tsx:2442`).
 
+**A ready answer with no rows (added 2026-11-29).** Same route and shim.
+Answer `{status:"ready",title:"Open tasks",asOf:<now>,columns:[{key:"t",label:"Task"}],rows:[]}`
+and rewrite the doc to one ` ```om ` block (`verb: tasks`), then bump
+`__om.version` and call `__om.closeConfirm()`. After about 1.5 s,
+`section.doc-live-card` is named "Open tasks, live data" and holds
+`.doc-live-empty` "No matching data right now." with no `.doc-live-table`
+(`Markdown.tsx:4162`). Driven 2026-11-29 at `49bc8c00` on `/rooms/` only, in
+the step runner's block `n1129-doc-live-empty`.
+
 ### Tasks and tables in the doc reader (added 2026-11-24)
 
 - **Ticks.** Since `b3544ca4` a task in a doc you can edit ticks in view mode
@@ -393,8 +417,147 @@ one row per property. On `shell-fixture.html?view=room&doc=server&docMode=edit&a
 with the people stub from [README.md](README.md), it lists `owner` **Platform**
 with its **Edit** control. Driven 2026-11-09 on both hosts; no write was submitted.
 
+### Mirror conflict strip (added 2026-11-29)
+
+Route on both hosts: `shell-fixture.html?view=room&doc=server&alerts=quiet`,
+with the session-capture shim (`vomc-tools/init/shim.js`, which exposes the
+session as `window.__om`). The fixtures spell `mirrorConflictFor` as
+`() => null` and leave the three mirror calls inert, so stub all four. The
+conflict must match the server doc: `spaceId "space-1"`, `docId
+"visual-server-doc"`, path `runbooks/incident-response.md`:
+
+```bash
+agent-browser eval '(()=>{const o=window.__om;window.__mr=[];const c={spaceId:"space-1",spaceLabel:"OpenMarket",docId:"visual-server-doc",path:"runbooks/incident-response.md",theirsRev:9,baseRev:7,identical:false,localExists:true};o.mirrorConflictFor=(s,p)=>s==="space-1"&&p===c.path?c:null;o.resolveMirrorConflict=async(x,choice)=>{window.__mr.push(choice);return choice==="mine"||choice==="merge"?{status:"applied",rev:10}:choice==="theirs"?{status:"taken-theirs",rev:9}:{status:"skipped"}};o.mediateMirrorConflict=async()=>({proposal:{merged:"# Incident response\n\nmerged",summaryMine:"Adds a rollback step",summaryTheirs:"Rewords first response",regionMerged:["merged region"]},headRev:9,orphan:false});o.diffMirrorConflict=async()=>({headRev:9,headAuthor:"ana",contents:{base:"# Incident response\n\nbase\n",mine:"# Incident response\n\nmine\n",theirs:"# Incident response\n\ntheirs\n"}});o.version=Number(o.version)+1;o.closeConfirm();return "seeded"})()'
+```
+
+Find the strip as the `div.mx-3` around the `<b>` that starts "On this
+computer". It reads "On this computer: your on-disk copy diverges. Your file
+in ~/OpenMarket carries edits that collided with r9 (both started from r7).
+The shared doc shown here is unaffected; only your local file is waiting."
+with the buttons **Review and merge**, **✦ Propose merge**, **Use mine**,
+**Use theirs** and **Skip**. Then, in one session:
+
+| Press | The strip adds |
+|---|---|
+| **✦ Propose merge** | "✦ yours: Adds a rollback step", "✦ theirs: Rewords first response", "proposed for 1: merged region"; the button becomes **✦ Apply proposed merge** |
+| **Use mine** | "landed as r10; your file and the doc now agree" (`resolveMirrorConflict` got `"mine"`) |
+| **Use theirs** | "took the server version (r9); your file was replaced" |
+| **Skip** | "left for later" |
+| **Review and merge** | a reconcile panel over the doc, "Your on-disk copy and the doc disagree", columns **mine (your file)** and **theirs (r9, ana)**, "passage 1 of 1", **Combine** and **Close**; no "could not read both versions" |
+
+Driven 2026-11-29 at `49bc8c00` on `/rooms/` and `/chat/`, identical on both.
+Every outcome is the stub's answer; no file on disk and no library write was
+touched.
+
+### Local file ahead chip (added 2026-11-29)
+
+Route on `/rooms/`: `shell-fixture.html?view=room&doc=server&alerts=quiet`,
+with the session-capture shim. The chip needs `session.docMirrorState` to be
+a function, `session.mode === "home"` and a daemon origin, which `/rooms/`
+satisfies by path. Stub `docMirrorState` and a switchable conflict:
+
+```bash
+agent-browser eval '(()=>{const o=window.__om;const c={spaceId:"space-1",spaceLabel:"OpenMarket",docId:"visual-server-doc",path:"runbooks/incident-response.md",theirsRev:9,baseRev:7,identical:false,localExists:true};window.__ahead={v:true};window.__conf={v:false};o.mirrorConflictFor=(s,p)=>window.__conf.v&&s==="space-1"&&p===c.path?c:null;o.docMirrorState=async()=>({tracked:true,localAhead:window.__ahead.v,rev:9});o.version=Number(o.version)+1;o.closeConfirm();return "seeded"})()'
+#   [data-mirror-ahead-chip] "local file ahead · not synced",
+#   title "Your file in ~/OpenMarket carries edits the library has not synced yet"
+# window.__conf.v=true, repaint: no chip, the strip shows ("your on-disk copy diverges")
+# conflict off, a new docMirrorState answering localAhead:false, repaint, wait 1.2 s: no chip
+```
+
+The gates are `MirrorAheadChip.tsx:85` (`mode === "home"`) and `:121`
+(`healthStore.daemonOrigin()`). Driven 2026-11-29 at `49bc8c00` on `/rooms/`
+only. `/chat/` was not driven: from source, its daemon origin probe reads
+`/healthz` from the dev server, so the chip would need a `/healthz` stub there.
+
+### Drag a note into a folder (added 2026-11-29)
+
+Route on both hosts: `shell-fixture.html?view=library&alerts=quiet`, with the
+session-capture shim. The tree rows are `[data-tree-key="doc:<id>"]` and
+`[data-tree-key="folder:<prefix>"]`; `runbook.md` (`doc:d2`) sits at the root
+and `plans/rotation.md` (`doc:d1`) in `plans`. `moveDoc` is not spelled out,
+so stub it to record. Expand `folder:plans` if its `aria-expanded` is
+`"false"`, then fire synthetic drag events with one shared `DataTransfer`,
+about 400 ms apart:
+
+```bash
+agent-browser eval '(()=>{const o=window.__om;window.__moves=[];o.moveDoc=async(doc,path)=>{window.__moves.push([doc.docId,path]);return true};return 1})()'
+agent-browser eval '(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const dt=new DataTransfer();const src=document.querySelector("[data-tree-key=\"doc:d2\"]");const dst=document.querySelector("[data-tree-key=\"folder:plans\"]");const fire=(el,type)=>el.dispatchEvent(new DragEvent(type,{bubbles:true,cancelable:true,dataTransfer:dt}));fire(src,"dragstart");await w(400);fire(dst,"dragover");await w(400);const over=dst.className;fire(dst,"drop");await w(600);fire(src,"dragend");return JSON.stringify({over,moves:window.__moves})})()'
+#   over contains is-tree-drop-target; moves [["d2","plans/runbook.md"]]
+```
+
+Driven 2026-11-29 at `49bc8c00` on `/rooms/` and `/chat/`, identical on both.
+The drag is synthetic and the move is the stub's; a real pointer drag, a
+folder drop and the docked panel's tree were not driven.
+
+### Bulk move of selected notes (added 2026-11-29)
+
+Same route, shim and `moveDoc` stub as the drag above, with `plans` expanded.
+The docked panel's server scope holds one doc, so use the full page:
+
+```bash
+agent-browser focus '[data-tree-key="doc:d2"]'
+agent-browser press Control+a
+#   [data-library-selection-bar] named "3 notes selected", button "Move 3 notes to folder"
+agent-browser click '[data-library-selection-bar] button[aria-label$="to folder"]'
+#   [data-bulk-doc-move-modal]: [data-folder-path] "", "Journal", "Journal/2026", "plans";
+#   [data-bulk-move-submit] "Move 3 notes"
+agent-browser click '[data-bulk-doc-move-modal] [data-folder-path="plans"] .folder-picker-row'
+agent-browser click '[data-bulk-move-submit]'
+#   window.__moves = [["visual-doc","plans/2026-08-07.md"],["d2","plans/runbook.md"]]
+```
+
+`plans/rotation.md` (`d1`) was selected but not moved: it is already in
+`plans`, and `planTreeDocMoves` drops a move that changes nothing
+(`lib/doc-tree-selection.ts:111`). Driven 2026-11-29 at `49bc8c00` on
+`/rooms/` and `/chat/`, identical on both. The moves are the stub's; a
+name clash in the target, a failed move's toast and the docked panel's bulk
+bar were not driven.
+
+### Doc link hover peek (added 2026-11-29)
+
+Route on `/rooms/`: `shell-fixture.html?view=room&alerts=quiet`, with the
+session-capture shim. No fixture row carries a doc pill, so append one by
+copying the seq 104 post. The pill needs a doc id of 8 to 64 characters
+followed by U+2063 (`MARKDOWN_DOC_REF_RE`, `MessageText.tsx:114`), so
+`visual-doc` works and `d1` does not. `fetchDocPreview` is not spelled out;
+stub it:
+
+```bash
+agent-browser eval '(()=>{const o=window.__om;o.fetchDocPreview=async()=>({doc:null,excerpt:"Keep the timeline readable while chat stays open."});const r=o.rooms.get("ops");const t=r.entries.find(e=>e.seq===104);r.entries=[...r.entries,{...t,seq:990,ts:Date.now(),clientMsgId:"c990",text:"see om://doc/visual-doc⁣ for the plan"}];o.version=Number(o.version)+1;o.closeConfirm();return 1})()'
+#   one .doc-pill, .doc-pill-label "Journal/2026/2026-08-07.md"
+agent-browser hover .doc-pill                              # wait 900 ms
+#   [data-peek-doc="visual-doc"] named "Preview of Journal/2026/2026-08-07.md", holding the excerpt
+agent-browser press Escape
+#   no [data-peek-doc]
+```
+
+Driven 2026-11-29 at `49bc8c00` on `/rooms/` only; `/chat/` was not driven.
+The excerpt is the stub's; the editor's wikilink peek (`LibraryDocPeek`,
+`DocPeek.tsx:479`) was not driven.
+
+### File this into the roster wiki (attempted 2026-11-29, not proved)
+
+An agent's reply that cites a doc can offer **File this** in its **More**
+menu, which opens a dialog to file the answer into the roster wiki
+(`RosterWikiFileDialog`, mounted at `MessageRow.tsx:3496`). It was attempted
+on `/rooms/` with `vomc-tools/init/roster-wiki.js`, which answers `/healthz`
+with roster capabilities including `vault.wiki.file` and
+`vault.wiki-writers`, and the vault `config` and `wiki-writers` reads, and
+records every path in `window.__wiki.calls`. A seeded agent post (`isAgent`,
+`handle "scribe"`, text citing `om://doc/visual-doc`, `roster` metadata) and
+the `/healthz` read both landed, but the row's **More** menu held none of
+**File this**, **Always do this** or **Why did it say that?**. Live
+verification pending. `/chat/` reads roster support remotely
+(`rosterReach "remote"`), so it was not tried there.
+
 ## Gotchas
 
+- **Keep backtick fences out of a step-runner `EVAL` line.** In the first
+  2026-11-29 run of the live-data empty block, the step line stopped at the
+  ` ```om ` fence (it ends `content="# Live\n\n`), so the eval failed with
+  "SyntaxError: Invalid or unexpected token". The re-run built the fence from
+  `String.fromCharCode(96).repeat(3)` and the newlines from
+  `String.fromCharCode(10)`, and passed.
 - **The Archive lens renders its chrome and never fills — and it does not
   error either.** `?view=library&lens=archive` lands correctly
   (`aria-current="page"`, `data-home-library-archive` present) and then shows
@@ -431,7 +594,9 @@ with its **Edit** control. Driven 2026-11-09 on both hosts; no write was submitt
 
 ### Verification record
 
-**Last verified:** 2026-11-28 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; 12 commits past `5acbd605`). **Scope:** the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, with the `notesForRoom` init script on every session. Every step was compared mechanically with the 2026-11-27 logs at `5acbd605`; apart from timing, dates and the blocks that crashed then on the `notesForRoom` fixture bug, every step gave the same result, so no regression came from the delta. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261128/r1/`.
+**Last verified:** 2026-11-29 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-28 pass). **Scope:** new tonight: the mirror conflict strip (both hosts) and the local-file-ahead chip (`/rooms/`), the live-data block's empty state, dragging a note into a folder and the bulk move (both hosts), and the doc-link hover peek (`/rooms/`); **File this** into the roster wiki was attempted and not offered. Then the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-28 logs at the same tree: apart from timing samples, date drift and last night's fixed steps, every step gave the same result. **Limitations:** the new sections rest on shim seeds and init-script stubs, never a store or daemon round trip; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261129/r1/`.
+
+**Previous record:** 2026-11-28 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; 12 commits past `5acbd605`). **Scope:** the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, with the `notesForRoom` init script on every session. Every step was compared mechanically with the 2026-11-27 logs at `5acbd605`; apart from timing, dates and the blocks that crashed then on the `notesForRoom` fixture bug, every step gave the same result, so no regression came from the delta. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261128/r1/`.
 
 **Previous record:** 2026-11-27 (nightly maintenance). **Product commit:** `5acbd605` (GitLab origin/main; rooms-client 0.125.0; 27 commits past `0f3fd22c`). **Scope:** the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, with a `notesForRoom` init script on every session (see alerts.md, Gotchas). Every block a judge flagged was re-run alone on this tree and on a baseline worktree at `0f3fd22c` (18189/18190); the results matched, so no regression came from the delta. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261127/r1/`.
 

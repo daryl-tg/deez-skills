@@ -39,12 +39,36 @@ says about them.
   verification pending**: `?card=1` is the human `ana`, and no shell fixture
   stubs `observeAgentStatus`. The gallery renders the card itself; see
   Driving it.
+- **Admin actions from the user menu** (`UserContextMenu.tsx`). A server
+  owner sees **Promote to Admin** (or **Demote to Member**, `:502`) and
+  **Kick from Server** (`:550`) on another member. A promote toasts "<name>
+  is now admin" (`:506`). A kick asks first: a dialog **Kick <name>**, "They
+  will be removed from every channel in this server. They can rejoin with a
+  new invite.", **Cancel** and **Kick** (`:554`); then it toasts "<name> was
+  kicked" (`:560`). Driven 2026-11-29 on both hosts.
+- **Report a person** (`openDmReportDialog`, `lib/session.ts:11444-11494`).
+  Doors: **Report user** in the profile drawer (`ProfilePanel.tsx:784-791`),
+  **Report** in the user menu (`UserContextMenu.tsx:370-374`), and **Report**
+  on a DM message-request banner (`ChatPane.tsx:5380-5385`). The drawer and
+  the menu need the DM conversation id; the banner needs the peer's user id.
+  The dialog is **Report @<handle>**, "Tell us what
+  happened.", radios **Harassment** (checked), **Spam or scam** and
+  **Other**, a "Details (optional)" box, the checkbox **Also block
+  @<handle>** (ticked), **Cancel** and **Report**. Submitting reports the
+  conversation, blocks the person when the box is ticked, and toasts "Report
+  submitted" (or "Report failed", "Report submitted; block failed"). Driven
+  2026-11-29 on `/rooms/` through the drawer and the request banner.
 
 ## How to get to it (user POV)
 
 In a DM, click the person's name at the top of the conversation. The profile
 slides in on the right. Switch between Info, Media and Links, then close it
 with the × button.
+
+On a member's name menu, a server owner can promote them to admin or kick
+them from the server; the kick asks first. From a person's profile, or the
+banner on a message request, **Report** asks what happened and offers to
+block them too.
 
 ## Driving it with control-om-chat
 
@@ -92,6 +116,83 @@ glyph). Read them with
 Driven 2026-11-02 on `/rooms/` (18137). Live presence transitions still need a
 relay.
 
+### Promote to Admin and Kick from Server (added 2026-11-29)
+
+Either host, with the session-capture shim. The fixtures leave the role
+reads to the inert stand-in, so the viewer is not an owner and the target
+reads as blocked. Seed them, then open the menu by assigning `userMenu`:
+
+```bash
+agent-browser open "$(control-om-chat url 'tools/visual/shell-fixture.html?view=room&alerts=quiet')"
+agent-browser eval '(()=>{const o=window.__om;window.__toasts=[];window.__calls=[];
+  const t0=o.toast;o.toast=(...a)=>{window.__toasts.push(a);return t0&&t0.apply(o,a)};
+  o.cachedSpaceRole=()=>"owner";o.spaceRoleOf=()=>"member";o.resolvedRoomRoleFor=()=>"member";
+  o.spaceActionAllowed=()=>true;o.isBlockedUser=()=>false;
+  o.changeMemberRole=async(...a)=>{window.__calls.push(["role",...a])};
+  o.removeMember=async(...a)=>{window.__calls.push(["kick",...a])};
+  o.userMenu={userId:"u-ana",username:"ana",x:420,y:300,isAgent:false,spaceId:"s1"};
+  o.version=Number(o.version)+1;o.closeConfirm();return 1})()'
+#   [role=menuitem]: Profile, Message, Mention, Change Server Username, Invite to server, Roles,
+#   Promote to Admin, Promote to Librarian, Mute in #ops, Channel Role, Kick from Channel,
+#   Ban from Channel, Kick from Server, Follow, Block, Copy username
+agent-browser find role menuitem click --name "Promote to Admin"
+#   toast ["ana is now admin","success"]; __calls [["role","s1","u-ana","admin"]]
+agent-browser find role menuitem click --name "Kick from Server"
+#   alertdialog "Kick ana They will be removed from every channel in this server. They can rejoin
+#   with a new invite."; buttons Cancel, Kick; no kick call yet
+agent-browser find role button click --name "Kick" --exact
+#   toast ["ana was kicked","success"]; __calls ends with ["kick","s1","u-ana"]; the dialog closes
+```
+
+The menu stays open behind the dialog: the fixtures leave `closeUserMenu`
+inert. The step block is `n1129-admin-role-kick` in
+`run-artifacts/vomc-tools/steps-n1129.txt`. Driven 2026-11-29 on `/rooms/`
+(18186) and `/chat/` (18187) with the same results, frames
+`03-kick-confirm-rooms.png` and `04-kick-confirm-chat.png`. The role change
+and the kick are the stubs above, not the store's.
+
+### Report a person (added 2026-11-29)
+
+`/rooms/` only. The fixtures leave `openDmReportDialog` to the inert
+stand-in, so a **Report** press builds no dialog. Point it at the product's
+own `ChatSession.prototype.openDmReportDialog`, called on a small context
+that routes its `confirmDialog` through the fixture's `openConfirm`, with the
+relay calls stubbed. Then give the drawer a DM conversation id:
+
+```bash
+agent-browser open "$(control-om-chat url 'tools/visual/shell-fixture.html?view=dm&dm=ana&profile=1&alerts=quiet')"
+agent-browser eval '(async()=>{const o=window.__om;
+  const {ChatSession}=await import("/rooms/packages/chat-ui/src/lib/session.ts");
+  window.__toasts=[];window.__reports=[];window.__blocks=[];
+  const ctx={confirmDialog:null,emit(){o.openConfirm(ctx.confirmDialog)},toast:(m,k)=>{window.__toasts.push([m,k])},
+    reportDmConversation:async(id,input,opts)=>{window.__reports.push({id,input,sub:!!(opts&&opts.submissionId)});return {ok:true,reportId:"r1"}},
+    blockUserById:async(u,n)=>{window.__blocks.push([u,n])},submitDmReport:ChatSession.prototype.submitDmReport};
+  o.openDmReportDialog=(t)=>ChatSession.prototype.openDmReportDialog.call(ctx,t);
+  o.profilePanel={userId:"u-ana",username:"ana",origin:"dm:ana",dmConversationId:"c1"};
+  o.version=Number(o.version)+1;o.closeConfirm();return "ready"})()'
+agent-browser find role button click --name "Report user"
+#   alertdialog: "Report @ana", "Tell us what happened.", radios Harassment (checked), Spam or scam, Other;
+#   "Details (optional)"; checkbox "Also block @ana" (checked); Cancel, Report
+agent-browser find role button click --name "Report" --exact
+#   __reports [{"id":"c1","input":{"reason":"harassment"},"sub":true}]; __blocks [["u-ana","ana"]];
+#   the last toast is "Report submitted"
+```
+
+The message-request door: on `?view=dm&dm=ana&alerts=quiet`, install the
+same context, then set `d=o.dmFor("ana")`, `d.request={requestedBy:"u-ana"}`,
+`d.peerUserId="u-ana"` and `o.dmRequestPendingForMe=()=>true`, and repaint.
+`[data-dm-request-banner]` shows **Accept**, **Ignore**, **Decline**,
+**Report** and **Block**. Its **Report** (`button.dm-request-act.danger`,
+the first of the two) opens the same **Report @ana** dialog.
+
+The step blocks are `n1129-report-person` and
+`n1129-report-message-request-door`. Driven 2026-11-29 on `/rooms/` (18186),
+frame `07-report-dialog-rooms.png`. This drives the real dialog definition
+and submit code; only the relay calls are stubs. Not proved: `/chat/`
+(`profile=1` is a `/rooms/` seed, and the module import path above is the
+root app's), the user-menu door, the Friends-pane door, a submit from the
+request banner, and the failure toasts.
+
 ## Gotchas
 
 - The sections have no `role="tabpanel"`. A query for the panel finds nothing,
@@ -121,7 +222,9 @@ relay.
 
 ### Verification record
 
-**Last verified:** 2026-11-28 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; 12 commits past `5acbd605`). **Scope:** the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, with the `notesForRoom` init script on every session. Every step was compared mechanically with the 2026-11-27 logs at `5acbd605`; apart from timing, dates and the blocks that crashed then on the `notesForRoom` fixture bug, every step gave the same result, so no regression came from the delta. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261128/r1/`.
+**Last verified:** 2026-11-29 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-28 pass). **Scope:** new tonight: **Promote to Admin** and the **Kick from Server** confirm from an owner's user menu (both hosts), and **Report @ana** from the profile and from a message request (`/rooms/`). Then the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-28 logs at the same tree: apart from timing samples, date drift and last night's fixed steps, every step gave the same result. **Limitations:** the new sections rest on shim seeds and init-script stubs, never a store or daemon round trip; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261129/r1/`.
+
+**Previous record:** 2026-11-28 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; 12 commits past `5acbd605`). **Scope:** the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, with the `notesForRoom` init script on every session. Every step was compared mechanically with the 2026-11-27 logs at `5acbd605`; apart from timing, dates and the blocks that crashed then on the `notesForRoom` fixture bug, every step gave the same result, so no regression came from the delta. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261128/r1/`.
 
 **Previous record:** 2026-11-27 (nightly maintenance). **Product commit:** `5acbd605` (GitLab origin/main; rooms-client 0.125.0; 27 commits past `0f3fd22c`). **Scope:** the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, with a `notesForRoom` init script on every session (see alerts.md, Gotchas). Every block a judge flagged was re-run alone on this tree and on a baseline worktree at `0f3fd22c` (18189/18190); the results matched, so no regression came from the delta. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261127/r1/`.
 

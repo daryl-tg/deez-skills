@@ -23,12 +23,20 @@ is `NewsStagedChip` in `NewsCard.tsx`.
 - The rail's **News** feature (`Shell.tsx:2536-2547`) and the `news` key
   binding (`:909`) exist only when `session.news.supported === true`, which
   needs a daemon news plane behind the origin.
+- **A stalled first read retries once.** `NewsStore.shellPainted()` runs the
+  first read after an idle moment. If it threw and news is still not
+  supported, one retry runs `NEWS_BOOT_RETRY_MS` (30 s) later
+  (`packages/chat-ui/src/lib/news.ts:232`, `:351-364`). Until then the rail
+  icon (`Shell.tsx:3025`, `:3177-3190`) and the Home **Today** module
+  (`NewsTodayModule`, `NewsHomePane.tsx:1044-1053`) stay hidden.
 
 ## How to get to it (user POV)
 
 Press **News** on the rail, or go to `#/news`. Read the wire, switch between
 list and cards, and press **File to a room** on a story. Then open a channel:
-the story waits in the composer and goes out under your next message.
+the story waits in the composer and goes out under your next message. If the
+daemon was busy when the app opened, news shows up on its own about 30 s
+later.
 
 ## Driving it with control-om-chat
 
@@ -77,6 +85,41 @@ agent-browser eval '(()=>{const o=window.__om;Object.defineProperty(o,"active",w
 `watches`, `sync` (a `Map`), `lastError`, `brief`, `unreadKeys()`,
 `markSeen()`, `markAllSeen()`, `stageStory()` and `clearStagedStory()`.
 
+### The stalled-first-read retry (added 2026-11-29)
+
+`/rooms/` only. This drives the real `NewsStore`, not a seeded object. Load
+`vomc-tools/init/people.js` and `vomc-tools/init/shim.js` (the step runner
+adds `init/alerts-notes.js`), open
+`shell-fixture.html?view=home&alerts=quiet`, and in one eval:
+
+- import `NewsStore` and `NEWS_BOOT_RETRY_MS` from
+  `/rooms/packages/chat-ui/src/lib/news.ts`;
+- build `new NewsStore({emit, fetchData, makeEventSource: () => null,
+  storage: {getItem: () => null, setItem() {}}})`, where `emit` repaints the
+  shim and `fetchData(verb)` logs the verb with its second and throws "stalled
+  past the deadline" while `window.__newsFail` is true, then answers two fires
+  for `fires` and `[]` for `watches` and `sync`;
+- set `__om.news = store`, then call `store.start()` and
+  `store.shellPainted()`.
+
+The block is `n1129-news-boot-retry` in
+`run-artifacts/vomc-tools/steps-n1129.txt`. Driven 2026-11-29:
+
+- `NEWS_BOOT_RETRY_MS` reads `30000`.
+- 9 s in: `supported` false, no `[data-testid=rail-news]`, no
+  `[data-news-today]`, and four reads (`fires`, `watches`, `brief`, `sync`),
+  each once.
+- Set `__newsFail = false` and wait 30 s: `supported` true, the Home Today
+  module renders, and the reads gain a second set of four at 30 s
+  (`fires@30s`, `watches@30s`, `brief@30s`, `sync@30s`). Frame
+  `25-news-retry-rooms.png`.
+
+Not proved: the rail **News** icon and its badge after the retry (see
+Gotchas); the daemon door's deadline that turns a stall into a throw, which
+needs a daemon-served rig. `/chat/` cannot show news at all: the hosted
+session answers every news read with `null`
+(`packages/chat-ui/src/lib/session.ts:4093-4100`).
+
 ## Gotchas
 
 - **The fixture `news` store crashes the pane if you only flip `active`.** It
@@ -94,10 +137,16 @@ agent-browser eval '(()=>{const o=window.__om;Object.defineProperty(o,"active",w
   rarity-weighted matching is covered by `test/ui/news-format.test.ts` only.
 - `lib/news.ts` holds a raw NUL byte, so plain `grep` reports no matches. Use
   `grep -a`.
+- **The rail icon did not appear after the retry.** `supported` turned true
+  and the Home Today module rendered, but `[data-testid=rail-news]` was still
+  absent and no badge was read. The cause was not traced. Do not count the
+  retry as proving the rail door.
 
 ### Verification record
 
-**Last verified:** 2026-11-28 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; 12 commits past `5acbd605`). **Scope:** the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, with the `notesForRoom` init script on every session. Every step was compared mechanically with the 2026-11-27 logs at `5acbd605`; apart from timing, dates and the blocks that crashed then on the `notesForRoom` fixture bug, every step gave the same result, so no regression came from the delta. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261128/r1/`.
+**Last verified:** 2026-11-29 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-28 pass). **Scope:** new tonight on `/rooms/`: a real `NewsStore` retrying a failed first read after 30 s (the rail icon was not seen). Then the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-28 logs at the same tree: apart from timing samples, date drift and last night's fixed steps, every step gave the same result. **Limitations:** the new sections rest on shim seeds and init-script stubs, never a store or daemon round trip; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261129/r1/`.
+
+**Previous record:** 2026-11-28 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; 12 commits past `5acbd605`). **Scope:** the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, with the `notesForRoom` init script on every session. Every step was compared mechanically with the 2026-11-27 logs at `5acbd605`; apart from timing, dates and the blocks that crashed then on the `notesForRoom` fixture bug, every step gave the same result, so no regression came from the delta. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261128/r1/`.
 
 **Previous record:** 2026-11-27 (nightly maintenance). **Product commit:** `5acbd605` (GitLab origin/main; rooms-client 0.125.0; 27 commits past `0f3fd22c`). **Scope:** the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, with a `notesForRoom` init script on every session (see alerts.md, Gotchas). Every block a judge flagged was re-run alone on this tree and on a baseline worktree at `0f3fd22c` (18189/18190); the results matched, so no regression came from the delta. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261127/r1/`.
 

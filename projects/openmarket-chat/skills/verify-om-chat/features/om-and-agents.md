@@ -379,6 +379,39 @@ card, **+ Wire an agent** and "server apps live in server settings →".
   **Expand tool activity** in `remote-home-fixture.html?state=live` to inspect
   the shared presentation (`tool-result-text.ts:4`, `remote-control.ts:1961,
   1914`). That seed does not provide a `personText` comparison.
+- **Agent access consent card** (`AgentConsentCard.tsx:613-860`, one per
+  pending request at `Shell.tsx:4370`). The shell polls the daemon's pending
+  asks (`useAgentGrants`, `Shell.tsx:1564`). The card reads "Agent asks for
+  access" when a post capability is asked, otherwise "Agent asks to read"
+  (`:627`). It shows the badge and session, the reason, one checkbox per
+  resource, the **Grant expiry** radiogroup (`:796`; 1 hour, 8 hours, 7 days,
+  Never), **Deny**, and **Approve**, or **Approve N of M** when a box is
+  unticked (`:843-853`). Resolving toasts "Agent access approved" or "Agent
+  access denied" (`Shell.tsx:4383-4385`). `/rooms/` only:
+  `apps/cloud/src/lib/om-daemon.ts:317-319` returns null for
+  `fetchPendingGrantRequests`.
+- **Agent auto-send toggle** (`AgentAutosendToggle.tsx:122-170`) in the head
+  of the agent draft dock (`Composer.tsx:5283`, `:5366`). A switch named
+  **Auto-send for <badge> in <room>**. Turning it on asks first ("Let <badge>
+  send here on its own?", **Allow auto-send**, **Cancel**), then adds a post
+  grant. Toasts: "Auto-send on: <badge> may post in <room> on its own",
+  "Auto-send off for <badge> in <room>", and, when the read grant is gone,
+  "<badge>'s access to <room> has expired; renew it in Agent Center first"
+  (`:74-83`). `/rooms/` only: the cloud grant calls are stubs
+  (`apps/cloud/src/lib/om-daemon.ts:353`, `:625`).
+- **Keep a channel or server out of Away coverage.** **More channel actions**
+  holds one Away entry (`ChannelHeaderMenus.tsx:382-393`): **Exclude from Away
+  coverage**, **Include in Away coverage** once excluded, or a disabled
+  **Excluded from Away by server** with "Include the server from Voice & away"
+  when the whole server is out. The **Where** directory of the Away panel has
+  **Exclude server** / **Include server** on each server group
+  (`AwayPanel.tsx:1520`); an excluded server's rooms are disabled with
+  "Excluded with this server; include the server to restore it." (`:1556`).
+- **"Away coverage ended" toast** (`Shell.tsx:1365`, `useAwayRecapNotice` at
+  `lib/away-store.ts:545`). When an active session ends on its own (no stop
+  from you), the next poll (every 5 s, `LIVE_POLL_MS`, `:18`) toasts "Away
+  coverage ended. Your Activity recap is ready." and the Away indicator
+  leaves.
 
 ## How to get to it (user POV)
 
@@ -386,6 +419,12 @@ Top of the rail there are two faces. **Your om** opens your own assistant —
 or tells you it is not running and how to start it. **Agents** opens a board of
 everything agentic around you: who is waiting on a decision, which agents you
 have wired, and what each is allowed to touch.
+
+When an agent asks for access, a card appears in the app: tick what to allow,
+pick how long, then Approve or Deny. In a channel with an agent draft, the
+**Auto-send** switch lets that agent post on its own. A channel's `…` menu
+keeps it out of Away coverage, and the Away panel's **Where** list does the
+same for a whole server. When Away runs out by itself, a toast says so.
 
 ## Driving it with control-om-chat
 
@@ -647,6 +686,130 @@ retry after 30 s (`lib/news.ts`, use `grep -a`), because the shell fixture's
 news store is inert; the import stepper's 20 s GET deadline; and a truly busy
 daemon, which needs the daemon-served rig.
 
+### The agent access consent card (added 2026-11-29)
+
+`/rooms/` only. The kept init script
+`run-artifacts/vomc-tools/init/agent-grants.js` answers
+`/rpc/v1/agent-grants/<verb>` (`requests`, `list`, `resolve`, `add`,
+`revoke-capability`) through a `window.fetch` getter and setter, records
+every call in `window.__agentGrants.calls`, and with `?grantAsk=1` seeds one
+pending ask, `req-1` from `cred-claude` (session `tag-a`): post on `#ops`,
+read on `#deploys`, reason "Reply to the deploy question". Below, `$T` is
+`run-artifacts/vomc-tools`, and `init/shim.js` is the session-capture shim.
+
+```bash
+agent-browser --init-script "$T/init/shim.js" --init-script "$T/init/agent-grants.js" open about:blank
+agent-browser open "$(control-om-chat url 'tools/visual/shell-fixture.html?view=room&alerts=quiet&grantAsk=1')"
+# wrap __om.toast to record, then read [data-testid=agent-consent-card]
+#   "Agent asks for access", "cred-claude · tag-a", "Reply to the deploy question";
+#   [data-testid=capability-chip] "post as itself", "read"; radios 1 hour, 8 hours, 7 days, Never (Never checked);
+#   buttons Manage or revoke grants in Front Desk, Deny, Approve
+# click the second input[type=checkbox] in the card -> the button reads "Approve 1 of 2"; click it again
+agent-browser find role radio click --name "7 days"
+agent-browser find role button click --name "Approve" --exact
+#   the card leaves; toast ["Agent access approved","success"];
+#   resolve body {"id":"req-1","approve":"all","ttlMs":604800000,"resolvedBy":"gui"}
+```
+
+For the deny path reload, then `find role button click --name "Deny" --exact`:
+the card leaves, the toast is `["Agent access denied","info"]`, and the
+resolve body is `{"id":"req-1","approve":[],"ttlMs":null,"resolvedBy":"gui"}`.
+The step blocks are `n1129-consent-card-approve` and
+`n1129-consent-card-deny` in `steps-n1129.txt`. Driven 2026-11-29 on
+`/rooms/` (18186). `/chat/` is not proved: its `fetchPendingGrantRequests`
+returns null (`apps/cloud/src/lib/om-daemon.ts:317-319`), so no card can
+appear there.
+
+### The agent auto-send toggle (added 2026-11-29)
+
+`/rooms/` only. Neither shell fixture has an agent lane, so give one through
+the session-capture shim, with `agent-grants.js` loaded (its `#ops` read
+grant for `cred-claude` is the live row the toggle needs):
+
+```bash
+agent-browser --init-script "$T/init/shim.js" --init-script "$T/init/agent-grants.js" open about:blank
+agent-browser open "$(control-om-chat url 'tools/visual/shell-fixture.html?view=room&alerts=quiet')"
+agent-browser eval '(()=>{const o=window.__om;o.agentDraftLoadedFor=()=>null;
+  o.agentLanesFor=()=>[{credentialId:"cred-claude",credentialName:"claude-code",room:"ops",versions:[{draftId:"d1",text:"Deploy is green; shipping now.",topicId:null,sessionTag:null,createdAt:Date.now(),ordinal:1}],dismissed:false,updatedTick:0,nextOrdinal:2}];
+  o.version=Number(o.version)+1;o.closeConfirm();return 1})()'
+#   [data-agent-autosend-switch]: aria-label "Auto-send for claude-code in #ops", aria-checked "false", text "Auto-send"
+agent-browser click '[data-agent-autosend-switch]'
+#   [data-agent-autosend-confirm]: "Let claude-code send here on its own?"; first line
+#   "Standing permission for this badge in #ops, until you turn it off."; Allow auto-send, Cancel
+agent-browser click '[data-agent-autosend-allow]'
+#   aria-checked "true"; toast ["Auto-send on: claude-code may post in #ops on its own","success"];
+#   one add call: credential cred-claude, kind room, resource ops, capability post, ttlMs null
+agent-browser click '[data-agent-autosend-switch]'
+#   aria-checked "false"; toast ["Auto-send off for claude-code in #ops","info"]; one revoke-capability call
+```
+
+Expired: empty `window.__agentGrants.grants`, wait about 2.4 s, dispatch a
+window `focus` event, then press the switch. No confirm opens, and the toast
+is `["claude-code's access to #ops has expired; renew it in Agent Center first","warn"]`.
+The step block is `n1129-autosend-toggle`. Driven 2026-11-29 on `/rooms/`
+(18186), frame `02-autosend-confirm-rooms.png`. `/chat/` is not proved: the
+cloud grant calls are stubs (`apps/cloud/src/lib/om-daemon.ts:353`, `:625`).
+
+### Keeping a channel or server out of Away coverage (added 2026-11-29)
+
+**The channel menu, `/rooms/` only.** The kept init script
+`run-artifacts/vomc-tools/init/away-policy.js` answers `/api/away` with an
+active session and a policy at version 7, records `/api/away/policy` posts in
+`window.__away.calls`, and with `?awayInherit=1` starts with server `s1`
+excluded.
+
+```bash
+agent-browser --init-script "$T/init/shim.js" --init-script "$T/init/away-policy.js" open about:blank
+agent-browser open "$(control-om-chat url 'tools/visual/shell-fixture.html?view=room&policy=off&alerts=quiet')"
+agent-browser eval '(()=>{document.querySelector("[aria-label=\"More channel actions\"]").click();return 1})()'
+#   one Away entry: "Exclude from Away coverage"; press it (eval click on the button.menu-item)
+#   window.__away.calls [{"expectedVersion":7,"excludedRoomIds":["ops"],"excludedSpaceIds":[],"includeDms":true}]; version 8
+# open the menu again: the entry reads "Include in Away coverage"
+```
+
+With `&awayInherit=1` the entry reads "Excluded from Away by server" with
+"Include the server from Voice & away", and it is disabled. The step blocks
+are `n1129-away-channel-menu` and `n1129-away-channel-menu-inherited`. Driven
+2026-11-29 on `/rooms/` (18186), frames `08-away-menu-exclude-rooms.png` and
+`09-away-menu-inherited-rooms.png`. `/chat/` is not proved: the cloud away
+client goes through `remoteOperation`, not `fetch`, and the cloud fixture has
+no away stub.
+
+**A whole server, `/rooms/` only, no init script.** Open
+`tools/visual/away-panel-fixture.html`, press the **Where** button (it reads
+"9088 covered · 671 excluded"), and the region **Where Away covers** lists
+the groups "Direct messages", "Server 01", "Server 02", "Server 03". Press
+**Exclude server** in the "Server 01" head and expand the group: the head
+reads **Include server**, and each room row's checkbox is disabled with
+"Excluded with this server; include the server to restore it." and the
+status "excluded". The step block is `n1129-away-where-exclude-server`.
+Driven 2026-11-29 on `/rooms/`, frame `10-away-where-server-rooms.png`.
+
+### "Away coverage ended" (added 2026-11-29)
+
+`/rooms/` only. The persona scene's away stub keeps the session active
+unless you stop it, and a stop routes to the recap with no toast. The kept
+init script `run-artifacts/vomc-tools/init/away-end.js` wraps `fetch` and,
+once `window.__awayEnd` is true, answers `GET /api/away` with the session
+`phase: "expired"`.
+
+```bash
+agent-browser --init-script "$T/init/shim.js" --init-script "$T/init/away-end.js" open about:blank
+agent-browser set viewport 1440 900
+agent-browser open "$(control-om-chat url 'tools/visual/shell-fixture.html?view=agent&panel=away&alerts=quiet')"
+#   .away-indicator data-away-phase "active", text "Research om Away coverage active · 78m remaining I'm back"
+agent-browser eval 'window.__awayEnd=true'
+# wait about 7 s (one 5 s poll)
+#   document.documentElement.dataset.fixtureRestoreToast "Away coverage ended. Your Activity recap is ready.";
+#   the toast text is on the page; .away-indicator is gone
+```
+
+The persona scene's toast writes `data-fixture-restore-toast`
+(`tools/visual/shell-fixture.tsx:4629`), so read it there. The step block is
+`n1129-away-ended-toast`. Driven 2026-11-29 on `/rooms/` (18186), frame
+`33-away-ended-rooms.png`. `/chat/` is not proved: it was not driven, and the
+cloud fixture has no away stub.
+
 ## Gotchas
 
 - **No query parameter bypasses the running-om gate; a route stub does.** `?view=agent` renders the empty
@@ -708,6 +871,15 @@ daemon, which needs the daemon-served rig.
 - On a phone both `agent` and `agents` classify to the single **om** root tab
   (see [mobile-shell-navigation.md](mobile-shell-navigation.md)); there is no
   sixth root and no takeover.
+- **`agent-grants.js` must be the real script.** With an empty file the
+  first 2026-11-29 run showed no consent card and no auto-send calls, and
+  every read of `window.__agentGrants` threw. Check the file before blaming
+  the product.
+- **The channel menu's Away entry needs `?policy=off` and an eval click.**
+  On `?view=room&alerts=quiet` without `policy=off` the menu listed no Away
+  entry (2026-11-29). With it, a pointer click on **More channel actions**
+  lands on the `.away-indicator`, which covers the button at its click point.
+  Call `.click()` on the button in an `eval` instead.
 
 ### Verification record
 
@@ -803,7 +975,9 @@ agent-browser open "$(control-om-chat url 'tools/visual/shell-fixture.html?view=
 # click the LAST .agent-mention[data-handle=debugger]: the card reads "debugger AGENT agent", no door
 ```
 
-**Last verified:** 2026-11-28 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; 12 commits past `5acbd605`). **Scope:** the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, with the `notesForRoom` init script on every session. Every step was compared mechanically with the 2026-11-27 logs at `5acbd605`; apart from timing, dates and the blocks that crashed then on the `notesForRoom` fixture bug, every step gave the same result, so no regression came from the delta. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261128/r1/`.
+**Last verified:** 2026-11-29 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-28 pass). **Scope:** new tonight on `/rooms/`: the agent access consent card (approve and deny), the auto-send switch (on, off, expired), the Away exclusion entry in the channel menu and in the **Where** directory, and the **Away coverage ended** toast. Then the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-28 logs at the same tree: apart from timing samples, date drift and last night's fixed steps, every step gave the same result. **Limitations:** the new sections rest on shim seeds and init-script stubs, never a store or daemon round trip; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261129/r1/`.
+
+**Previous record:** 2026-11-28 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; 12 commits past `5acbd605`). **Scope:** the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, with the `notesForRoom` init script on every session. Every step was compared mechanically with the 2026-11-27 logs at `5acbd605`; apart from timing, dates and the blocks that crashed then on the `notesForRoom` fixture bug, every step gave the same result, so no regression came from the delta. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261128/r1/`.
 
 **Previous record:** 2026-11-27 (nightly maintenance). **Product commit:** `5acbd605` (GitLab origin/main; rooms-client 0.125.0; 27 commits past `0f3fd22c`). **Scope:** the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, with a `notesForRoom` init script on every session (see alerts.md, Gotchas). Every block a judge flagged was re-run alone on this tree and on a baseline worktree at `0f3fd22c` (18189/18190); the results matched, so no regression came from the delta. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261127/r1/`.
 

@@ -30,6 +30,11 @@ Read the gotchas for where the line now falls.
   and — since `#796`/`#798` — a preview of a staged image or video before you
   send it, the image one portaled under `document.body` so composer overflow
   cannot clip it.
+- **A sealed send is refused while plaintext files are staged**
+  (`Composer.tsx:3953-3963`). With the sealed lock on and a staged file, a
+  doc import, a canvas chip or an unfinished upload, Enter toasts "Remove
+  plaintext attachments to send a sealed message" (warn), sends nothing and
+  keeps the draft. Driven 2026-11-29 on both hosts; see Driving it.
 - Sent video in the tape (`VideoAttachment.tsx`, reworked in `6c15b0fb`): a
   poster-mode tile (`data-video-mode="poster"`, button `Play <filename>`) that
   becomes the player (`data-video-mode="player"`, a `role=status`
@@ -1163,6 +1168,23 @@ world pane, which has no pill layer and never converts
 (`world/WorldChatPane.tsx:140-162`). The row wash, ping and OS notification
 for a link need a store.
 
+**The non-member gate on both hosts (re-driven 2026-11-29).** Use the setup
+above but leave out the `o.rosters.get("ops").members.push(NOVA)` line, so
+nova is on the server and not in `#ops`. Set the box to "ping @nova please",
+press Escape, then Enter:
+
+- `[data-mention-warn]` opens: the alertdialog title starts "Not in this
+  channel", the pill reads `@nova`, the buttons are **Back** and **Send
+  Anyway**, and nothing is on the wire.
+- **Back** closes it and keeps the draft "ping @nova please", still with
+  nothing on the wire.
+- Enter again, then **Send Anyway**: the wire reads
+  `ping om://user/6650a1b2c3d4e5f6a7b8c9d0 please`.
+
+The step block is `n1129-mention-warn` in
+`run-artifacts/vomc-tools/steps-n1129.txt`. The same results came back on
+`/rooms/` (18186) and `/chat/` (18187).
+
 ### Blocked and click-to-load inline images (added 2026-11-21)
 
 A Markdown image in a message never loads on its own unless its host is
@@ -1315,6 +1337,32 @@ unfurl, the click that raises the dialog (`MessageText.tsx:702`,
 `lib/dangerous-files.ts`) and a real download were not driven. The chip's
 **Dismiss** and its retirement by a pill click were not pressed.
 
+### Sealed send refused with plaintext files staged (added 2026-11-29)
+
+Either host, with the session-capture shim, on `?view=room&alerts=quiet`.
+Turn the lock on after load, then stage a file:
+
+```bash
+agent-browser open "$(control-om-chat url 'tools/visual/shell-fixture.html?view=room&alerts=quiet')"
+agent-browser eval '(()=>{const o=window.__om;window.__toasts=[];window.__wire=[];
+  const t0=o.toast;o.toast=(...a)=>{window.__toasts.push(a);return t0&&t0.apply(o,a)};
+  const f=o.sendToActiveDurably;o.sendToActiveDurably=function(...a){window.__wire.push(a[0]);return f.apply(this,a)};
+  o.setComposerSealed(true);
+  o.pendingAttachments.push({key:"fx-1",name:"quarterly.pdf",size:2048,mime:"application/pdf",spoiler:false});
+  o.version=Number(o.version)+1;o.closeConfirm();
+  return JSON.stringify({staged:o.pendingAttachments.length,sealed:o.composerSealed})})()'
+#   {"staged":1,"sealed":true}; the "Toggle sealed mode" button is present
+agent-browser fill textarea.composer-field "sealed hello"
+agent-browser press Enter
+#   __toasts [["Remove plaintext attachments to send a sealed message","warn"]]; __wire []; draft "sealed hello"
+```
+
+The step block is `n1129-sealed-plaintext-refused` in
+`run-artifacts/vomc-tools/steps-n1129.txt`. Driven 2026-11-29 on `/rooms/`
+(18186) and `/chat/` (18187) with the same results, frame
+`11-sealed-refused-rooms.png`. Not driven: the other staged kinds (doc
+imports, canvas chips, uploads in flight).
+
 ## Gotchas
 
 - **The connection strip waits out a grace delay.** `?connection=reconnecting`
@@ -1422,6 +1470,12 @@ unfurl, the click that raises the dialog (`MessageText.tsx:702`,
 - `?sealed=1` is a *different* lock (the agent-lane seal) from the draft lease.
   Do not use it expecting to clear the lease.
 
+- **`?sealed=1` does not survive the mount.** The composer's sealed-context
+  effect calls `session.setComposerSealed(false)` on mount
+  (`Composer.tsx:2252-2256`). With `?sealed=1` alone, `__om.composerSealed`
+  read `false` and Enter sent "sealed hello" as plaintext on both hosts
+  (2026-11-29). Call `__om.setComposerSealed(true)` after load instead.
+
 - `tools/daemon-pair.ts` refuses to run against a `dist/` built from another
   tree, and it is right to. When it exits with a digest mismatch, rebuild —
   do not set `OM_ROOMS_GUI_DIR` to get past it unless you are deliberately
@@ -1429,7 +1483,9 @@ unfurl, the click that raises the dialog (`MessageText.tsx:702`,
 
 ### Verification record
 
-**Last verified:** 2026-11-28 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; 12 commits past `5acbd605`). **Scope:** new tonight: the posted app command row as typed (`/rooms/` `?tape=apps`, `/chat/` with shim-appended rows), with chip font, row heights, the inline pill and the wrap. Then the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, with the `notesForRoom` init script on every session. Every step was compared mechanically with the 2026-11-27 logs at `5acbd605`; apart from timing, dates and the blocks that crashed then on the `notesForRoom` fixture bug, every step gave the same result, so no regression came from the delta. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261128/r1/`.
+**Last verified:** 2026-11-29 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-28 pass). **Scope:** new tonight: the sealed send refused while a plaintext file is staged, and the mention warning re-driven, both on both hosts. Then the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-28 logs at the same tree: apart from timing samples, date drift and last night's fixed steps, every step gave the same result. **Limitations:** the new sections rest on shim seeds and init-script stubs, never a store or daemon round trip; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261129/r1/`.
+
+**Previous record:** 2026-11-28 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; 12 commits past `5acbd605`). **Scope:** new tonight: the posted app command row as typed (`/rooms/` `?tape=apps`, `/chat/` with shim-appended rows), with chip font, row heights, the inline pill and the wrap. Then the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, with the `notesForRoom` init script on every session. Every step was compared mechanically with the 2026-11-27 logs at `5acbd605`; apart from timing, dates and the blocks that crashed then on the `notesForRoom` fixture bug, every step gave the same result, so no regression came from the delta. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261128/r1/`.
 
 **Previous record:** 2026-11-27 (nightly maintenance). **Product commit:** `5acbd605` (GitLab origin/main; rooms-client 0.125.0; 27 commits past `0f3fd22c`). **Scope:** new tonight on both hosts: an app command drawn in the input (`/page   member @`, the command and option chips, the gutter avatar, the header, **Close /page**, the blocked-send toast); a pasted role link and a stubbed user link landing as names; a seeded webhook embed with no `<pre>`. On `/rooms/` the app-command harness (the pick, the parked wire draft restored short). Then the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, with a `notesForRoom` init script on every session (see alerts.md, Gotchas). Every block a judge flagged was re-run alone on this tree and on a baseline worktree at `0f3fd22c` (18189/18190); the results matched, so no regression came from the delta. **Limitations:** the `+N more` Options list, the member pick, a real app send, the share-link paste on `/chat/` and the pill-label baseline were not driven. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261127/r1/`.
 

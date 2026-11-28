@@ -104,6 +104,10 @@ topics. The most-driven surface in the app and the cheapest one to prove.
 - Message deep links (`#/room/<name>/msg/<seq>`) jump to and flash the message; the **New topic** draft pane (`TopicDraftPane.tsx`, `panel=topic-draft`).
 - **Topic handoff banner** ("This conversation continues in …", **Dismiss** persisted) and the **Alt+Up / Alt+Down** channel chords.
 - **Add People to a private topic** (`TopicAddPeoplePopover.tsx`, mounted at `Shell.tsx:4623`): a popover named **Add people to <topic>** with a channel search and one **Add** row per channel member not already in the topic.
+- **Channel peek empty, unread and failed states** (`ChannelPeekPopover.tsx`): "No preview available." with an **Open # <channel>** door, "Nothing to preview here yet." with no door (`:161-171`), an unread door "4 unread · open # <channel>" (`:90-94`), and "Couldn't load this preview." with the door (`:134-140`).
+- **Focus is clear**: with Focus on and nothing needing you, the tree is replaced by "Focus is clear", "N channels, nothing needs you" and **Show all** (`Sidebar.tsx:1250-1264`), which turns Focus off (`:4694-4696`).
+- **A topic card's newest message from the topic list**: a topic whose rows the loaded window never held still previews its newest message and age from the list's `lastEntry` (`TopicListView.tsx:816-819`, `TopicActivityCard.tsx:116-117`).
+- **The OP chip** on the topic creator's own rows in the topic (`OpChip`, `MessageRow.tsx:601-611`), set only when the topic carries `createdByUserId` (`TopicListView.tsx:2453-2455`).
 
 ## How to get to it (user POV)
 
@@ -112,6 +116,11 @@ topics with unread badges. You click a topic — the pane switches to that
 topic's conversation, a breadcrumb appears at the top, and the message box now
 says it will post into the topic rather than the channel. You click **Back to
 #ops** and you are back where you started, composer included.
+
+Hovering a channel row previews it; a quiet channel says so, and a failed
+preview still offers **Open # <channel>**. With Focus on and nothing waiting,
+the sidebar says **Focus is clear** and offers **Show all**. In a topic, the
+person who started it wears a small **OP** chip on their messages.
 
 ## Driving it with control-om-chat
 
@@ -532,8 +541,9 @@ agent-browser reload
 
 With Focus on and nothing needing you, the tree is replaced by
 `[data-focus-empty]`: **Focus is clear**, "N channels, nothing needs you", and a
-**Show all** link (`Sidebar.tsx:1253-1262`). The fixture's seeded server always
-has something unread, so that state is `live verification pending`.
+**Show all** link (`Sidebar.tsx:1253-1262`). Under the default topics policy
+the fixture's unread topics keep the tree full; with `?policy=off` the state
+shows. See "Focus is clear" below.
 
 Since `235ed08e` every Focus row is a channel. Each topic that needs you sits
 under its channel and is no longer a FOR YOU row of its own
@@ -554,8 +564,8 @@ treeitems on `/rooms/`, counting **Open World**, and 15 on `/chat/`. Click a
 nested row's `.channel-row-identity`, not the row: the row's first button is
 **More options for …**. Clicking it opens **#signals/ETF flows, week of the
 28th** with the composer **Message ETF flows, week of the 28th …** (both hosts,
-2026-11-19). The mute hold and the empty Focus state are still `live
-verification pending`, because `roomAttentionFor` has no mute seed.
+2026-11-19). The mute hold is still `live verification pending`, because
+`roomAttentionFor` has no mute seed.
 
 Clicking **Focus: only what needs you** (`Sidebar.tsx:4302-4305`) or pressing
 ⌘⇧F changes nothing in either fixture. The chord is the `sidebar-focus` keymap
@@ -1109,8 +1119,97 @@ and the fixture's `topicName` is the inert stand-in, so this is
 unit-tested only (`packages/chat-ui/test/topic/title-fallbacks.test.ts`).
 Live verification pending.
 
+### Channel peek empty, unread and failed states (added 2026-11-29)
+
+Route on both hosts: `shell-fixture.html?view=room&policy=off&alerts=quiet`,
+with the session-capture shim (`vomc-tools/init/shim.js`, which exposes the
+session as `window.__om`; the runner adds `init/people.js` with it). Under the
+default topics policy the fixture's unread topic rows fill the peek, so these
+states need `?policy=off`. Stub `__om.peekChannel` with one function that
+answers from a mode flag, then hover each row:
+
+```bash
+agent-browser eval '(()=>{const o=window.__om;window.__peek={mode:"empty"};o.peekChannel=async(room)=>{const m=window.__peek.mode;if(m==="fail")throw new Error("peek failed");if(m==="unread")return {room,mode:"unread",newCount:4,messages:[],moreCount:0,hasMore:false};return {room,mode:"caught-up",newCount:0,messages:[],moreCount:0,hasMore:false,...(m==="nothing"?{emptyChannel:true}:{})}};return "stubbed"})()'
+agent-browser hover '[data-row-key="room:macro"]'          # wait 1.5 s
+#   .channel-peek aria-label "Preview of macro", .channel-peek-count "You're caught up",
+#   .channel-peek-empty "No preview available.", .channel-peek-more "Open # macro"
+agent-browser mouse move 900 700                           # wait 700 ms: no .channel-peek left
+# mode "nothing", hover room:signals
+#   "Nothing to preview here yet.", no .channel-peek-more
+# mode "unread", hover room:equities
+#   count "4 new since you last read", door "4 unread · open # equities"
+# mode "fail", hover room:desk-admin, wait 2.5 s
+#   "Couldn't load this preview.", door "Open # desk-admin"
+```
+
+The recipe moves the pointer off and waits between rows, and the popover is
+gone each time before the next hover. Driven 2026-11-29 at `49bc8c00` on `/rooms/`
+and `/chat/`, identical on both. Every answer is the stub's; the real
+`peekChannel` fetch and its retry were not driven.
+
+### Focus is clear (added 2026-11-29)
+
+Route on both hosts: `shell-fixture.html?view=room&alerts=quiet&policy=off`,
+with the session-capture shim. Neither fixture spells out `setSidebarFocus`,
+so stub it to write the pref, seed Focus on for `s1`, and repaint without a
+reload:
+
+```bash
+agent-browser eval '(()=>{const o=window.__om;o.setSidebarFocus=(id,on)=>{localStorage.setItem("om.chat.sidebarFocus",JSON.stringify(on?[id]:[]));o.version=Number(o.version)+1;o.closeConfirm()};localStorage.setItem("om.chat.sidebarFocus",JSON.stringify(["s1"]));o.version=Number(o.version)+1;o.closeConfirm();return "seeded"})()'
+#   [data-focus-empty]: .sidebar-focus-empty-t1 "Focus is clear",
+#   .sidebar-focus-empty-t2 "5 channels, nothing needs you", .sidebar-focus-empty-link "Show all"
+agent-browser click .sidebar-focus-empty-link
+#   no [data-focus-empty], 5 [data-row-key^="room:"] rows, [data-focus-toggle] aria-pressed "false"
+```
+
+Driven 2026-11-29 at `49bc8c00` on `/rooms/` and `/chat/`, identical on both.
+**Show all** calls `setSidebarFocus(spaceId, false)` (`Sidebar.tsx:4694-4696`);
+the write is the stub's. The same seed under the default topics policy did
+not show the empty state.
+
+### A topic card's newest message from the topic list (added 2026-11-29)
+
+Route on `/rooms/`: `shell-fixture.html?view=topics&alerts=quiet`, with the
+session-capture shim. The fixture topic `offscreen-history` ("Bridge
+incident, first pass") has no rows in the loaded window and no `lastEntry`.
+`topics.inboxFor("ops").topicFor(id)` returns the live topic object, so set
+`lastEntry` on it:
+
+```bash
+agent-browser eval '(()=>{const o=window.__om;const t=o.topics.inboxFor("ops").topicFor("offscreen-history");const base=o.rooms.get("ops").entries.find(e=>e.seq===104);t.lastEntry={...base,seq:9001,ts:Date.now()-120000,topicId:"offscreen-history",clientMsgId:"c9001",text:"Bridge incident first pass notes landed"};o.version=Number(o.version)+1;o.closeConfirm();return "seeded"})()'
+#   the "Bridge incident, first pass" card now reads "kyle Bridge incident first pass notes landed" and "2m ago"
+```
+
+Driven 2026-11-29 at `49bc8c00` on `/rooms/` only; `/chat/` was not driven.
+A newer loaded row winning over `lastEntry`, and a deleted `lastEntry` being
+skipped (`TopicListView.tsx:819`), were not driven.
+
+### The OP chip (added 2026-11-29)
+
+Route on both hosts:
+`shell-fixture.html?view=topic&topic=cpi-print-aug&alerts=quiet`, with the
+session-capture shim. Fixture topics carry no `createdByUserId`, so no row
+wears the chip until you seed it on the live topic object. Memoised rows do
+not repaint on a version bump, so remount the topic with `openRoom`:
+
+```bash
+agent-browser eval '(async()=>{const o=__om,t=o.topics.inboxFor("ops").topicFor("cpi-print-aug"),w=(ms)=>new Promise(r=>setTimeout(r,ms));t.createdByUserId="u1";await o.openRoom("ops");await w(500);await o.openRoom("ops","cpi-print-aug");await w(800);const c=document.querySelector(".op-chip");return JSON.stringify({text:c?.textContent,aria:c?.getAttribute("aria-label"),title:c?.getAttribute("title"),n:document.querySelectorAll(".op-chip").length})})()'
+#   {"text":"OP","aria":"original poster","title":"Original poster: started this topic","n":1}
+```
+
+Read `[data-message-row]` rows for `.op-chip`: before the seed neither topic
+row has it; with `u1` only kyle's row (seq 29) has it; with `u-om` only om's
+row (seq 30); after `delete t.createdByUserId` and a remount, none. Driven
+2026-11-29 at `49bc8c00` on `/rooms/` and `/chat/`, identical on both. The
+topic peek pane's chip (`TopicPeekPane.tsx:719-721`) was not driven.
+
 ## Gotchas
 
+- **Empty states need `?policy=off`.** Under the default topics policy every
+  room's inbox carries the fixture's unread topics, so the channel peek fills
+  with topic rows and Focus always has something to show. The peek's empty
+  states and **Focus is clear** only appear with `?policy=off` (2026-11-29,
+  both hosts).
 - **"Hide this channel's topics" is a `title`, not an `aria-label`.**
   `find role button click --name "Hide this channel's topics"` resolves it, but
   `button[aria-label="Hide this channel's topics"]` matches nothing. After the
@@ -1287,7 +1386,9 @@ Live verification pending.
 
 ### Verification record
 
-**Last verified:** 2026-11-28 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; 12 commits past `5acbd605`). **Scope:** new tonight on `/rooms/`: the category header menu on `?channels=categories` (one **Move to...** row, the flyout's omitted moves at the ends, **Move down** re-sorting the headers with focus and the announcement), and on both hosts the **Edit Category Permissions** dialog with `socialConfig` and `fetch` stubbed (the counts copy, **Private** seeding you, the PATCH and toast). Then the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, with the `notesForRoom` init script on every session. Every step was compared mechanically with the 2026-11-27 logs at `5acbd605`; apart from timing, dates and the blocks that crashed then on the `notesForRoom` fixture bug, every step gave the same result, so no regression came from the delta. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261128/r1/`.
+**Last verified:** 2026-11-29 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-28 pass). **Scope:** new tonight: the channel peek's empty, unread and failed states and **Focus is clear** with **Show all** (both hosts, `?policy=off`), a topic's newest-message preview from `lastEntry` (`/rooms/`) and the **OP** chip (both hosts). Then the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-28 logs at the same tree: apart from timing samples, date drift and last night's fixed steps, every step gave the same result. **Limitations:** the new sections rest on shim seeds and init-script stubs, never a store or daemon round trip; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261129/r1/`.
+
+**Previous record:** 2026-11-28 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; 12 commits past `5acbd605`). **Scope:** new tonight on `/rooms/`: the category header menu on `?channels=categories` (one **Move to...** row, the flyout's omitted moves at the ends, **Move down** re-sorting the headers with focus and the announcement), and on both hosts the **Edit Category Permissions** dialog with `socialConfig` and `fetch` stubbed (the counts copy, **Private** seeding you, the PATCH and toast). Then the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, with the `notesForRoom` init script on every session. Every step was compared mechanically with the 2026-11-27 logs at `5acbd605`; apart from timing, dates and the blocks that crashed then on the `notesForRoom` fixture bug, every step gave the same result, so no regression came from the delta. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261128/r1/`.
 
 **Previous record:** 2026-11-27 (nightly maintenance). **Product commit:** `5acbd605` (GitLab origin/main; rooms-client 0.125.0; 27 commits past `0f3fd22c`). **Scope:** the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, with a `notesForRoom` init script on every session (see alerts.md, Gotchas). Every block a judge flagged was re-run alone on this tree and on a baseline worktree at `0f3fd22c` (18189/18190); the results matched, so no regression came from the delta. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261127/r1/`.
 

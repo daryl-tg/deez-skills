@@ -156,6 +156,39 @@ home chip. Needs you and every write are not proved yet; see [Gotchas](#gotchas)
   in this server haven't moved to Projects yet. Ask for the migration to be
   run, then switch on again."; otherwise **Switch on Projects?** confirms.
   Switching off confirms with **Switch off Projects?**.
+- **Old to-do marker links** (`TodoMarkerLink.tsx`, `lib/todos/marker-links.ts`).
+  On a Projects server, a post that is only a marker (`!todo X`, `!claim`,
+  `!done`…) and was posted at or after `TODO_EPOCH_MS` (2026-08-04,
+  `lib/todo-markers.ts:11`) but before the server switched to Projects reads
+  as a one-line link to its ticket (`isTodoLinkShaped`, `MessageRow.tsx:341-351`;
+  the cutoff is `Date.parse(switchedAt)`, `marker-links.ts:37`). The ticket is
+  the `!todo` post's own seq, or the reply's `inReplyTo` for other verbs
+  (`marker-links.ts:94-101`). A ticket the viewer cannot see reads "a ticket"
+  with `is-dead-ref`. `!unassign` and `!edit` draw nothing (`MessageRow.tsx:1219`).
+  Off Projects every marker stays literal text.
+- **Whole-server people in the pickers** (`components/projects/people-picks.ts`).
+  Before anything is typed the Assignee list offers the ticket's own people
+  (`usePeoplePicks`, `:54`); a query adds the server's hits from
+  `people.searched`, minus app accounts (`:77`), with a status line "1 person"
+  or "N people" (`:103-104`). The comment `@` list uses `useTicketMentions`
+  (`:112`).
+- **Source chip** (`SourceChip`, `TodoTicket.tsx:197-235`, at `:348` and on a
+  phone at `:410`). A ticket made from a message shows "From a message by
+  <name> in #ops · <date>" as a button that opens the channel at that message.
+  A deleted message reads "From a deleted message in #ops" as plain text; a
+  home the viewer cannot open reads "From a message in <home>" as plain text.
+  The phone form drops the author and date.
+- **No agent without the upload permission** (`TodoTicketFields.tsx:400-427`).
+  Picking an agent in the **Agent** combobox when `canAddServerPage` is false
+  opens the alertdialog **Can't put your agent on this ticket** with **OK**
+  (`NoLibraryUpload`, `:369-399`) and writes nothing. Otherwise it asks **Put
+  <agent> on this ticket?** unless you are already the assignee. The picker
+  exists only where `rosterReach === "local"` (`:405`), so not on `/chat/`.
+- **Drag a card across Board columns** (`TodosBoard.tsx:203-224`, cards
+  draggable at `:297`). Dropping an unassigned card on **In progress** shows
+  "Drop here: you become the assignee" while over it (`:244-246`) and writes
+  `{status:"in_progress", assigneeId:<you>}` (`boardMove`,
+  `lib/todos/columns.ts:43-66`).
 
 ## How to get to it (user POV)
 
@@ -164,6 +197,12 @@ Press **Projects** in the server's sidebar actions (beside **Focus** and
 top. Tick a row to bring up the bulk bar. Press a ticket's number to open it. In
 a channel, open the tickets panel from the channel header to see that channel's
 tickets, and press **+** (**New ticket in #channel**) to make one.
+
+On the Board, drag a card to another column to move it. On a ticket, the
+Assignee list finds anyone in the server once you type, a ticket made from a
+message links back to it, and putting your agent on a ticket tells you when you
+lack the library permission it needs. In an older channel, the `!todo` and
+`!claim` posts from before Projects read as links to their tickets.
 
 ## Driving it with control-om-chat
 
@@ -489,6 +528,126 @@ reachable: the settings fixtures spell `openConfirm` as a no-op. Without the
 Projects stub the page falls to its error boundary, because the bare
 `session.todos` is the inert proxy.
 
+The recipes below were run by the kept step runner with
+`vomc-tools/init/people.js` (the people stub), `vomc-tools/init/projects.js`
+(this Projects stub) and `vomc-tools/init/shim.js` (the session-capture shim,
+which exposes the session as `window.__om`), unless a section says otherwise.
+
+### Old to-do marker links (added 2026-11-29)
+
+Route on `/rooms/`: `$T` with a fresh `_s=` value and no hash. Three things
+keep every fixture row plain, so seed around them: fixture timestamps start
+in 2025, before `TODO_EPOCH_MS`; the stub's `switchedAt` (2026-08-01) is also
+before the epoch, so no time fits between them; and the stub's `refs.get`
+keys on `ref.number`, which a legacy ref lacks. Override `switchedAt` and
+`refs.get`, and append marker rows dated Aug 6 2026 by copying the seq 104
+post:
+
+```bash
+agent-browser eval '(()=>{const o=__om,r=o.rooms.get("ops"),t=r.entries.find(e=>e.seq===104),at=(d)=>Date.UTC(2026,7,d,12),vis={status:"visible",todo:o.todos.record("00000000-0000-4000-8000-000000000001"),activity:[]},hid={status:"hidden"};o.todos.switchedAt=()=>"2026-08-08T00:00:00Z";o.todos.refs.get=(ref)=>ref.legacy&&ref.legacy.createSeq===5001?vis:hid;const mk=(seq,d,text,re)=>({...t,seq,ts:at(d),text,clientMsgId:"m"+seq,metadata:undefined,reactions:undefined,inReplyTo:re});r.entries=[...r.entries,mk(5001,6,"!todo Fix alert dedupe"),mk(5002,6,"!claim",5001),mk(5003,6,"!unassign @dax",5001),mk(5004,6,"!done",5099),mk(5005,10,"!todo Late ticket")];o.version=Number(o.version)+1;o.closeConfirm();return r.entries.length})()'
+# scroll [data-tape-scroller] to the bottom, wait ~1 s, then read [data-todo-marker-link]:
+#   todo  "… created !1 Fix alert dedupe"
+#   claim "… claimed !1 Fix alert dedupe"
+#   done  "… finished a ticket", with is-dead-ref (5099 is no visible ticket)
+#   no row and no text for "!unassign @dax"; "!todo Late ticket" (Aug 10, after the switch) stays literal text
+agent-browser click '[data-todo-marker-link="todo"]'
+#   location.hash "#/todo/s1/1", h1.ticket-title "Fix alert dedupe"
+```
+
+With `projectsMode=off` and the same `!todo` and `!claim` rows, there are no
+`[data-todo-marker-link]` rows and "!todo Fix alert dedupe" shows as typed.
+Driven 2026-11-29 at `49bc8c00` on `/rooms/` only; `/chat/` was not driven.
+The ticket states are the stub's answers.
+
+### Whole-server people in the Assignee picker (added 2026-11-29)
+
+Route on `/rooms/`: `$T&_s=<fresh>#/todo/s1/1`. Neither fixture spells out
+`isAppAccount`, so the inert stand-in answers truthy and every person is
+filtered out as an app account; the fixture's `people` spells out only
+`held`, `subscribe` and `version`. Seed through the shim:
+
+```bash
+agent-browser eval '(()=>{const o=__om,P=o.people,zed={userId:"0123456789abcdef01234567",handle:"zed",displayName:"Zed Whole"},bot={userId:"0123456789abcdef01234568",handle:"buildbot",isApp:true},hit={status:"ready",people:[zed,bot]},cards={"u-ana":{userId:"u-ana",handle:"ana"}};o.isAppAccount=()=>false;P.card=(s,id)=>cards[id]??null;P.cachedMembers=()=>[];P.search=()=>()=>{};P.generation=0;P.searched=(s,q)=>q.startsWith("ze")?hit:null;o.version=Number(o.version)+1;o.closeConfirm();return 1})()'
+agent-browser find role combobox click --name "Assignee" --exact
+#   [role=option]: Unassigned, ana (ops), om-91b7aa, dax, mira, kyle, market (no zed yet)
+agent-browser fill 'input[placeholder="Search people"]' ze
+#   one option, zed; no buildbot (an app account); .menu-select-status "1 person"
+```
+
+The seed returns one cached object from `searched` for every query that
+matches, as a store would. Driven 2026-11-29
+at `49bc8c00` on `/rooms/` only. The comment box's `@ze` list was not proved:
+after Escape and typing `@ze` in **Comment**, the **MEMBERS & ROLES** heading
+did not show. `/chat/` was not driven.
+
+### The source chip (added 2026-11-29)
+
+Route on `/rooms/`: `$T&_s=<fresh>#/todo/s1/1`. The stub's tickets have no
+source, but its objects are mutable. Set `sourceMessage` on the record and
+`sourceMessageInfo` on the ticket controller's state, then call
+`setFields({})` so subscribers repaint:
+
+```bash
+agent-browser eval '(async()=>{const o=__om,rec=o.todos.record("00000000-0000-4000-8000-000000000001");rec.sourceMessage={roomId:"ops",seq:105};const c=o.todos.ticket({spaceId:"s1",number:1});c.state().sourceMessageInfo={authorId:"u-ana",postedAt:"2026-08-07T09:00:00Z"};await c.setFields({});return 1})()'
+#   .ticket-source is a BUTTON: "From a message by ana (ops) in #ops · Aug 7"
+# sourceMessageInfo={deleted:true}, setFields({})
+#   a SPAN: "From a deleted message in #ops"
+# restore the first seed, then click button.ticket-source
+#   html[data-fixture-room-open-target]="ops", html[data-message-jump]="105"
+```
+
+At 390x844 the same seed reads "From a message in #ops" (phone form, no
+author). Driven 2026-11-29 at `49bc8c00` on `/rooms/` only. The
+private-channel form is **not proved**: setting `sourceMessage.roomId` to
+`"gone"` with no info still rendered a button "From a message in #ops".
+`/chat/` was not driven.
+
+### No agent without the upload permission (added 2026-11-29)
+
+Route on `/rooms/` only: `$T&_s=<fresh>#/todo/s1/1`, with
+`vomc-tools/init/roster-instances.js` added; it answers
+`/rpc/v1/roster/instances` with two agents, `claude-desk` and `codex-desk`.
+Neither fixture spells out `canAddServerPage`, and the inert stand-in reads
+as allowed, so seed the refusal:
+
+```bash
+agent-browser eval '(()=>{__om.canAddServerPage=()=>false;__om.version=Number(__om.version)+1;__om.closeConfirm();return 1})()'
+#   [aria-label="Agent"] present; no "Couldn't list your agents"
+agent-browser find role combobox click --name "Agent" --exact
+agent-browser find role option click --name "claude-desk"
+#   [role=alertdialog]: "Can't put your agent on this ticket", "Your agent keeps its notes for this
+#   ticket as a page in the server library, and adding pages there needs the Upload to Server Library
+#   permission.", "Ask a server admin for it, then put the agent on again.", OK
+#   no html[data-fixture-set-fields]: nothing was written
+agent-browser find role button click --name "OK" --exact      # the dialog closes
+agent-browser eval '(()=>{__om.canAddServerPage=()=>true;return 1})()'
+# pick codex-desk the same way
+#   the page shows "Put codex-desk on this ticket?"
+```
+
+Driven 2026-11-29 at `49bc8c00` on `/rooms/`. `/chat/` has no Agent picker:
+its `rosterReach` is `"remote"` (`apps/cloud/src/lib/session-host.ts:4`).
+Pressing **Assign to me** in the confirmation was not driven.
+
+### Drag a card across Board columns (added 2026-11-29)
+
+Route on `/rooms/`: `$T&_b=1#/projects/s1` with `projects.js` and the shim,
+then **Board**. Every column holds all three tickets (see Gotchas), so take
+ticket 1 from the Open column. Stub `todos.update` to record and never
+settle, then fire synthetic drag events with one shared `DataTransfer`,
+about 400 ms apart:
+
+```bash
+agent-browser eval '(()=>{const o=window.__om;window.__tcalls=[];o.todos.update=(s,id,patch)=>{window.__tcalls.push([s,id,patch]);return new Promise(()=>{})};return 1})()'
+agent-browser eval '(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const dt=new DataTransfer();const card=document.querySelector("[data-board-column=open] [data-ticket-card=\"00000000-0000-4000-8000-000000000001\"]");const col=document.querySelector("[data-board-column=in_progress]");const fire=(el,type)=>el.dispatchEvent(new DragEvent(type,{bubbles:true,cancelable:true,dataTransfer:dt}));fire(card,"dragstart");await w(400);fire(col,"dragover");await w(400);const hint=(col.querySelector(".ticket-board-drop")||{}).textContent;const over=col.dataset.dropOver;fire(col,"drop");await w(500);fire(card,"dragend");return JSON.stringify({hint,over,calls:window.__tcalls})})()'
+#   hint "Drop here: you become the assignee", over "true",
+#   calls [["s1","00000000-0000-4000-8000-000000000001",{"status":"in_progress","assigneeId":"u1"}]]
+```
+
+Driven 2026-11-29 at `49bc8c00` on `/rooms/` only. The drag is synthetic and
+the write is the stub's. The **Assigned** column's assignee ask, a drop back
+to **Open** and a real pointer drag were not driven.
+
 ## Gotchas
 
 - **The ticket page needs `todos.ticket`.** Without it, `#/todo/s1/1` routes
@@ -498,7 +657,15 @@ Projects stub the page falls to its error boundary, because the bare
   controller returns one cached `state` object; a fresh object per read would
   loop `useSyncExternalStore`.
 - **The Agent row reads "No agent Couldn't list your agents" with Retry.** The
-  fixture lists no agents. That is a stub artefact.
+  fixture lists no agents. That is a stub artefact. On `/rooms/`,
+  `vomc-tools/init/roster-instances.js` answers the roster list and the
+  picker offers `claude-desk` and `codex-desk` (2026-11-29).
+- **The agent confirmation is an alertdialog too.** `openConfirm` renders
+  `ConfirmDialog`, which carries `role="alertdialog"` (`ConfirmDialog.tsx:83`),
+  the same role as **Can't put your agent on this ticket**. On 2026-11-29 a
+  step that expected no alertdialog after picking `codex-desk` with the
+  permission granted found one: the confirmation. Tell the two apart by their
+  titles.
 - **No real upload is proved.** The fixture cannot pick a file through the
   hidden input, and the stub's `upload` answers at once (or holds or fails on
   `upload=`). Paste and drop are synthetic events. Uploading into the server's
@@ -549,7 +716,9 @@ Projects stub the page falls to its error boundary, because the bare
 
 ## Verification record
 
-**Last verified:** 2026-11-28 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; 12 commits past `5acbd605`). **Scope:** the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, with the `notesForRoom` init script on every session. Every step was compared mechanically with the 2026-11-27 logs at `5acbd605`; apart from timing, dates and the blocks that crashed then on the `notesForRoom` fixture bug, every step gave the same result, so no regression came from the delta. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261128/r1/`.
+**Last verified:** 2026-11-29 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-28 pass). **Scope:** new tonight on `/rooms/`: old to-do marker links, whole-server people picks in **Assignee**, the ticket source chip, the no-upload refusal for an agent, and dragging a card across board columns. Then the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-28 logs at the same tree: apart from timing samples, date drift and last night's fixed steps, every step gave the same result. **Limitations:** the new sections rest on shim seeds and init-script stubs, never a store or daemon round trip; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261129/r1/`.
+
+**Previous record:** 2026-11-28 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; 12 commits past `5acbd605`). **Scope:** the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, with the `notesForRoom` init script on every session. Every step was compared mechanically with the 2026-11-27 logs at `5acbd605`; apart from timing, dates and the blocks that crashed then on the `notesForRoom` fixture bug, every step gave the same result, so no regression came from the delta. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261128/r1/`.
 
 **Previous record:** 2026-11-27 (nightly maintenance). **Product commit:** `5acbd605` (GitLab origin/main; rooms-client 0.125.0; 27 commits past `0f3fd22c`). **Scope:** the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, with a `notesForRoom` init script on every session (see alerts.md, Gotchas). Every block a judge flagged was re-run alone on this tree and on a baseline worktree at `0f3fd22c` (18189/18190); the results matched, so no regression came from the delta. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261127/r1/`.
 

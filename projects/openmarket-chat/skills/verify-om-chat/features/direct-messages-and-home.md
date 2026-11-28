@@ -8,6 +8,12 @@ conversation, and the friends surfaces that feed it.
 - Home as a landing surface: unread summary, recent destinations, a
   "Waiting for you" queue, and the agent entry points.
 - The DM list with per-conversation unread counts and presence.
+- **The DM hover peek** (`DmPeekPopover.tsx`, from `Sidebar.tsx`). Hovering a
+  DM row opens a preview of the conversation. An empty one reads "No
+  messages yet. Say something." (`:166`). A failed fetch with no live
+  conversation to fall back on reads "Couldn't load this preview." (`:154-156`;
+  the live fallback is `session.dmFor`, `:50`). Both driven 2026-11-29 on both
+  hosts.
 - One direct or group DM conversation: header, tape, composer, and group
   members panel.
 - A typed `@username` in a DM goes out as its holder's `om://user/<id>` link
@@ -39,7 +45,8 @@ conversation, and the friends surfaces that feed it.
 You open the app and land on Home: what is unread, who is waiting, where you
 were last. The rail on the left has your DMs; clicking one opens the
 conversation with that person's presence in the header. From Home you can also
-add a friend, start a DM, or browse public channels.
+add a friend, start a DM, or browse public channels. Rest the pointer on a
+DM in the list to peek at it without opening it.
 
 ## Driving it with control-om-chat
 
@@ -324,8 +331,11 @@ accepted** above its composer: the fixtures leave that predicate out and the
 inert stand-in answers truthy. It is a fixture artefact, not a state. The accept is the stub above, not
 the relay's; **Ignore** (`closeDm`) and **Decline** were not pressed. The report
 dialog ("Report @handle" with **Harassment**, **Spam or scam**, **Other** and
-**Also block**, `lib/session.ts:11444-11484`) has no fixture route: no fixture
-defines `openDmReportDialog`, so every **Report** entry is hidden.
+**Also block**, `lib/session.ts:11444-11484`) is not wired by either fixture:
+`openDmReportDialog` falls to the inert stand-in. **Report** renders once
+`peerUserId` is set, and by source a press then opens nothing. [profiles.md](profiles.md) ("Report a
+person") points it at the product's own dialog code; driven that way
+2026-11-29 on `/rooms/`, the banner's **Report** opened **Report @ana**.
 
 ### Message requests row (added 2026-11-01)
 
@@ -396,6 +406,35 @@ open (not driven). Set `nameEditPrompt` back to `null` and call
 `closeConfirm()` to close it. The
 natural door, **Change Name** on your own user menu, needs `userMenu` seeded
 and still calls the unstubbed `openNameEditPrompt`, so it was not driven.
+
+### The DM peek's empty and failed states (added 2026-11-29)
+
+Either host, with the session-capture shim, at 1440x900. Stub `peekDm` to
+answer an empty conversation or throw, and `dmFor` to answer nothing, so the
+peek has no live conversation to fall back on:
+
+```bash
+agent-browser set viewport 1440 900
+agent-browser open "$(control-om-chat url 'tools/visual/shell-fixture.html?view=dm&alerts=quiet')"
+agent-browser eval '(()=>{const o=window.__om;window.__dmpeek={mode:"empty"};o.dmFor=()=>undefined;
+  o.peekDm=async({username})=>{if(window.__dmpeek.mode==="fail")throw new Error("dm peek failed");return {label:username,messages:[],hasMore:false}};
+  return document.querySelectorAll(".dm-row").length})()'
+#   5 .dm-row on /rooms/, 3 on /chat/
+agent-browser hover .dm-row
+#   .dm-peek .dm-peek-empty "No messages yet. Say something."
+agent-browser mouse move 900 700
+agent-browser eval 'window.__dmpeek.mode="fail"'
+agent-browser hover .dm-row
+# wait about 2.5 s
+#   .dm-peek .dm-peek-empty "Couldn't load this preview."
+```
+
+The recipe moves the pointer off the row between the two hovers, so the
+first peek closes before the second opens. The step block is `n1129-dm-peek-states` in
+`run-artifacts/vomc-tools/steps-n1129.txt`. Driven 2026-11-29 on `/rooms/`
+(18186) and `/chat/` (18187) with the same copy, frame
+`14-dm-peek-failed-rooms.png`. The fetch answers are stubs; a real empty or
+failing DM history was not driven.
 
 ## Gotchas
 
@@ -475,7 +514,9 @@ and still calls the unstubbed `openNameEditPrompt`, so it was not driven.
 
 ### Verification record
 
-**Last verified:** 2026-11-28 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; 12 commits past `5acbd605`). **Scope:** the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, with the `notesForRoom` init script on every session. Every step was compared mechanically with the 2026-11-27 logs at `5acbd605`; apart from timing, dates and the blocks that crashed then on the `notesForRoom` fixture bug, every step gave the same result, so no regression came from the delta. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261128/r1/`.
+**Last verified:** 2026-11-29 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-28 pass). **Scope:** new tonight: the DM peek's empty and failed states (both hosts). Then the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-28 logs at the same tree: apart from timing samples, date drift and last night's fixed steps, every step gave the same result. **Limitations:** the new sections rest on shim seeds and init-script stubs, never a store or daemon round trip; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261129/r1/`.
+
+**Previous record:** 2026-11-28 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; 12 commits past `5acbd605`). **Scope:** the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, with the `notesForRoom` init script on every session. Every step was compared mechanically with the 2026-11-27 logs at `5acbd605`; apart from timing, dates and the blocks that crashed then on the `notesForRoom` fixture bug, every step gave the same result, so no regression came from the delta. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261128/r1/`.
 
 **Previous record:** 2026-11-27 (nightly maintenance). **Product commit:** `5acbd605` (GitLab origin/main; rooms-client 0.125.0; 27 commits past `0f3fd22c`). **Scope:** the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, with a `notesForRoom` init script on every session (see alerts.md, Gotchas). Every block a judge flagged was re-run alone on this tree and on a baseline worktree at `0f3fd22c` (18189/18190); the results matched, so no regression came from the delta. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261127/r1/`.
 

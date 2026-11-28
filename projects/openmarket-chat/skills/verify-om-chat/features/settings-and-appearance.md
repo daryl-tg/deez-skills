@@ -107,12 +107,37 @@ interaction end to end.
   `SettingsShell.tsx:189` calls `useOverlayHistoryDismiss`
   (`packages/chat-ui/src/lib/overlay-history.ts`), so Esc is no longer the only dismissal path.
 - The **Grammar & shortcuts** modal (`ShortcutsModal.tsx`; keymap `mod+/`, `lib/keymap.ts:145`), the **Log Out** confirmation, and the server **Invites** page's invite-link dialog (`InviteLinkDialog.tsx`).
+- **Tone previews** on Notifications: one `[data-tone-row]` each for
+  `mention`, `notify` and `ring`, with **Import...**, **Preview** and
+  **Reset** (`settings/NotificationTones.tsx:212-250`). **Preview** plays the
+  tone through `previewTone` (`lib/ping.ts:78-83`) at the notification
+  volume. The gain is the percent squared (`lib/notification-volume.ts:54-57`),
+  and at 0 % nothing plays (`ping.ts:40-42`). The call ring itself is in
+  [voice-and-calls.md](voice-and-calls.md).
+- **Work Ledger** toasts (`settings/WorkLedgerPage.tsx`): rotating the hook
+  secret (`[data-worklog-rotate]`, `:418`) shows the new secret once and
+  toasts "Hook secret minted. Copy it now; it is never shown again." (`:240`).
+  Saving the digest schedule (`[data-worklog-save-schedule]`, `:545`) toasts
+  "Digest set for <hour> <tz>" (`:232`).
+- **Integrations, Rotate key**: an owned app's row `[data-app-keys=<appUserId>]`
+  reads "N active key(s)" with **Rotate key** (`settings/IntegrationsPage.tsx:738-753`).
+  Rotating shows the new key and toasts "Key rotated. The old key stops
+  working immediately." (`:345`).
+- **Drag to reorder roles**: each role rail row `[data-role-row=<roleId>]` is
+  draggable unless it is `@everyone`, out of your reach, or the rail is
+  filtered (`settings/RolesEditor.tsx:561-574`). Dragging over a row marks
+  `drop-above` or `drop-below` by the row's midpoint (`:610-619`). The drop
+  permutes the existing positions and calls `updateRole(spaceId, roleId,
+  {position})` for each role that moved (`:322-349`, `:623-636`).
 
 ## How to get to it (user POV)
 
 You click the gear beside your name, a settings dialog opens over the app with
 a list of sections down the left. You pick **Appearance**, choose Light theme,
 and the whole app repaints behind the dialog — no save button, no reload.
+Under **Notifications** you press **Preview** to hear a tone. A server owner
+mints a Work Ledger hook secret, rotates an app's key under **Integrations**,
+or drags a role up the **Roles** rail to change its rank.
 
 ## Driving it with control-om-chat
 
@@ -468,8 +493,8 @@ fixture's Notifications page crashes (Gotchas). Focus `#om-notification-volume`
 and press ArrowLeft five times. The value and readout go to 95 / `95%`,
 `--slider-pct` to `95%`, and `localStorage["om.chat.notificationVolume"]` to
 `"95"`. Reload and all three still read 95. Remove the key afterwards; it is
-sticky. The audio preview needs a real browser with sound and is not proved
-here. Driven 2026-10-30 at `47cb13bf` on `/rooms/` (frames 20-21). The same
+sticky. The audio preview is proved only through an `Audio` recorder; see
+Tone previews below. Driven 2026-10-30 at `47cb13bf` on `/rooms/` (frames 20-21). The same
 page on `/chat/` (`/chat/tools/visual/settings-fixture.html?host=user&page=notifications`)
 renders without a crash; a click on the track set 50, ArrowLeft set 49, and
 `om.chat.notificationVolume` kept `"49"` across a reload (scheduled
@@ -842,6 +867,85 @@ only the managed-by-the-OM-app text. Not driven: **Copy**, **Verify**, **Create 
 new code**, **Accept new key**, **Link**/**Restore**/**Start fresh** submits, the
 code-expired and code-mismatch notes, and a real daemon.
 
+### Tone previews (added 2026-11-29)
+
+`/rooms/` only. Load `run-artifacts/vomc-tools/init/tones-stub.js` before the
+first navigation. It replaces `window.Audio` with a recorder
+(`window.__audio.plays` holds `{id, len, volume}` per `play()`) and answers
+`/api/rooms-tones` with no stored tones, so the rows render. Open
+`settings-fixture.html?host=user&page=notifications`. All three rows have a
+button named **Preview**, so click
+`[data-tone-row="<slot>"] .tone-buttons button:nth-child(2)`. Set the volume
+through `localStorage["om.chat.notificationVolume"]` and clear
+`__audio.plays` before each step. The block is `n1129-tones-preview` in
+`steps-n1129.txt`.
+
+Driven 2026-11-29 on `/rooms/`:
+
+- The rows read `mention`, `notify` and `ring`, each **Default tri-tone**.
+- With no volume key, previewing mention and ring plays twice, volumes
+  `[1,1]`, on two different elements.
+- At `"50"`, previewing notify plays at `0.25`: the gain is the percent
+  squared.
+- At `"0"`, previewing mention plays nothing.
+
+Remove the key afterwards. Not proved: real sound, **Import...** and
+**Reset**, and the preview on the volume slider's pointer-up.
+
+### Work Ledger secret and digest (added 2026-11-29)
+
+`/rooms/` only. The settings fixture seeds the Work Ledger routes, so only the
+shim is needed: `init/people.js` and `init/shim.js`, with `__om.toast`
+replaced by a recorder. Open
+`settings-fixture.html?host=server&page=work-ledger&perms=owner`. The block is
+`n1129-admin-worklog`.
+
+Driven 2026-11-29: `[data-worklog-secret-state]` reads "Set (stored as a
+hash, never readable)" and `[data-worklog-rotate]` is present. Clicking it
+shows the secret `glhook_3f9c1d77a4b2e05846bd1f0c9e73aa21` on the page and
+toasts `success` "Hook secret minted. Copy it now; it is never shown again."
+(frame `05-worklog-secret-rooms.png`). Clicking
+`[data-worklog-save-schedule]` toasts `success` "Digest set for 18:00
+Europe/Zurich". Not proved: `/chat/`, **Copy** of the secret, and a real
+ledger backend.
+
+### Integrations: Rotate key (added 2026-11-29)
+
+`/rooms/` only. The fixture's `/api/apps` answer has no owned app, so add
+`run-artifacts/vomc-tools/init/apps-owned.js` after the shim. It wraps the
+fixture's `window.fetch` assignment and answers two routes: `GET /api/apps`
+with an owned app `u-omagent` (`om-desk-agent`) holding one key `k_old`, and
+`POST /api/apps/u-omagent/keys` with `{apiKey:{key:"omk_rotated_fixture",
+keyId:"k_new"}}`, recording `rotate` in `window.__apps.calls`. Every other
+request passes through, so the production-request Gotcha below still holds.
+Open `settings-fixture.html?host=server&page=integrations&perms=owner` and
+replace `__om.toast` with a recorder. The block is `n1129-admin-rotate-key`.
+
+Driven 2026-11-29: `[data-app-keys="u-omagent"]` reads "1 active key" with
+**Rotate key** and **Revoke k_old**. Pressing **Rotate key** (`--exact`)
+records `["rotate"]`, shows `omk_rotated_fixture` on the page, and toasts
+`success` "Key rotated. The old key stops working immediately." (frame
+`06-key-rotated-rooms.png`). Not proved: `/chat/`, **Revoke**, and a real
+key service.
+
+### Drag to reorder roles (added 2026-11-29)
+
+`/rooms/` only. Open `settings-fixture.html?host=server&page=roles&perms=owner`
+with the shim. Stub `__om.updateRole = async (s, id, patch) => { calls.push([id, patch.position]); return true }`
+and replace `__om.toast` with a recorder. Drive the drag with synthetic
+`DragEvent`s that share one `DataTransfer`, and wait about 400 ms between
+events: `dragstart` on `[data-role-row="r-observer"]`, `dragover` on
+`[data-role-row="r-analyst"]` at its top edge plus 2 px, then `drop` there and
+`dragend` on the source. The block is `n1129-roles-drag-reorder`.
+
+Driven 2026-11-29: `r-lead`, `r-analyst` and `r-observer` carry
+`draggable="true"` and the `@everyone` row `draggable="false"`. During the
+dragover the target's class reads `roles-rail-row drop-above`. The drop calls
+`updateRole` twice, `[["r-observer",2],["r-analyst",1]]`, with no toast. The
+fixture's `getVersion` and `subscribe` do not repaint, so assert the calls,
+not the rail order. Not proved: a real pointer drag, the "You can only
+reorder roles below your highest role." refusal, `drop-below`, and `/chat/`.
+
 ## Gotchas
 
 - **The shell fixtures do not paint a seeded chat background at boot.** The
@@ -929,7 +1033,9 @@ code-expired and code-mismatch notes, and a real daemon.
 
 ### Verification record
 
-**Last verified:** 2026-11-28 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; 12 commits past `5acbd605`). **Scope:** new tonight on both hosts: the channel's category sync line and **Sync with category** (`init/access-space.js`), and a webhook's Ring/Log switch with its dialog (`init/webhook-feeds.js`). Then the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, with the `notesForRoom` init script on every session. Every step was compared mechanically with the 2026-11-27 logs at `5acbd605`; apart from timing, dates and the blocks that crashed then on the `notesForRoom` fixture bug, every step gave the same result, so no regression came from the delta. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261128/r1/`.
+**Last verified:** 2026-11-29 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-28 pass). **Scope:** new tonight on `/rooms/`: the tone previews on Notifications through an `Audio` stub, the Work Ledger hook secret and digest toasts, **Rotate key** on Integrations, and dragging a role in the roles rail. Then the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-28 logs at the same tree: apart from timing samples, date drift and last night's fixed steps, every step gave the same result. **Limitations:** the new sections rest on shim seeds and init-script stubs, never a store or daemon round trip; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261129/r1/`.
+
+**Previous record:** 2026-11-28 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; 12 commits past `5acbd605`). **Scope:** new tonight on both hosts: the channel's category sync line and **Sync with category** (`init/access-space.js`), and a webhook's Ring/Log switch with its dialog (`init/webhook-feeds.js`). Then the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, with the `notesForRoom` init script on every session. Every step was compared mechanically with the 2026-11-27 logs at `5acbd605`; apart from timing, dates and the blocks that crashed then on the `notesForRoom` fixture bug, every step gave the same result, so no regression came from the delta. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261128/r1/`.
 
 **Previous record:** 2026-11-27 (nightly maintenance). **Product commit:** `5acbd605` (GitLab origin/main; rooms-client 0.125.0; 27 commits past `0f3fd22c`). **Scope:** new tonight: the Webhooks rows on `/rooms/` (`by justintg`, `by ada`, no raw id, one-line meta with its title); on `/chat/` they read `by  ·` (fixture artefact). Then the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, with a `notesForRoom` init script on every session (see alerts.md, Gotchas). Every block a judge flagged was re-run alone on this tree and on a baseline worktree at `0f3fd22c` (18189/18190); the results matched, so no regression came from the delta. **Limitations:** a creator who names no one and Integrations subscription rows were not seeded. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261127/r1/`.
 
