@@ -64,8 +64,12 @@ signed-in account with futures trading on and a packaged build. On 2026-11-20, o
 Ultimate plan, `61ac3de124`), every Chromium read below held again on the dev lane with 250 bars, in one Playwright
 pass. That covered the return page valid and invalid, the four checkout-return states, the signin redirect, the card's
 testids, the refusal line and the super-search command as the only result. The refusal drive needs a password the card
-accepts: `passwordRules()` (`src/helpers/inputRules.ts:45`) wants 8 to 20 characters, and a 21-character password kept
-Log In disabled with no message. The shell's production capture showed the code card in a state never seen live
+accepts: `passwordRules()` then wanted 8 to 20 characters, and a 21-character password kept
+Log In disabled with no message. Since `058bc8ccc3` (after `511ce25e50`) it wants 8 to 60 (`PASSWORD_MIN_LENGTH` and
+`PASSWORD_MAX_LENGTH`, `src/helpers/inputRules.ts:50`), the range sign-up, reset and change already set, and the card
+checks the password untrimmed; an Enter on a longer one reads "Maximum password length is 60 characters" under the
+fields (source-read 2026-11-29 on `ae816e402e`, `tests/helpers/passwordRules.spec.ts` 21 of 21; not driven, the dev
+lane's backend did not resolve). The shell's production capture showed the code card in a state never seen live
 before. Cloudflare drew its "Verify you are human" checkbox (`login-signup-turnstile`) under an address the console
 had typed (see the index's `capture` convention). `login-signup-field-message` read "Complete the security check
 above to continue.", and "Email me a code" was disabled. No Passkey pill showed. `14c0c29f8b` (after `c7d4eccfac`)
@@ -332,7 +336,7 @@ Preconditions:
   typed; a disabled submit with the field message "Complete the security check above to continue." needs a sitekey
   that asks for the checkbox.
 - **The refusal line.** On the same card, click `login-signup-use-password-btn`, type an address that has no account
-  (`nightly-refusal@example.com`) and a password of 8 to 20 characters (`passwordRules`, `src/helpers/inputRules.ts`)
+  (`nightly-refusal@example.com`) and a password of 8 to 60 characters (`passwordRules`, `src/helpers/inputRules.ts`; 8 to 20 before `058bc8ccc3`)
   with keystrokes (Playwright `pressSequentially`), press Log In (`login-signup-submit-btn`), and poll
   `login-signup-failure-line` for "Could not sign in with that email and password. Try again."; type one more character
   and read it empty. On 2026-11-14 a pass that set both fields with Playwright `fill()` left Log In disabled for 30 s
