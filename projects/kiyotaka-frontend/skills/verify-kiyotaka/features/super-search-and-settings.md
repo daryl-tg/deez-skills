@@ -7,6 +7,14 @@ keyboard shortcuts, performance, language and release notes, and a guest can
 open all four.
 Every guest-walled control raises the same sign-in dialog, and this entry is
 where that shared wall is described. Created 2026-10-27; last DRIVEN on
+2026-11-29 against product tree `ae816e402e` (`origin/main`, 25 commits past
+`511ce25e50`), lane `18111`, a no-session lane: the empty box's directory
+now puts Build your own in the right column with Convert from Pine first
+(see `ss-open`), the new `Zoom price with time` switch worked from Super
+Search and from Scales & Spacing with no wall and stretched a Manual price
+range on a body zoom (see `set-zoom-price`), and the password pane refused
+7 and 61 characters and took 60 (see `guest-refusal`). Before that, last
+DRIVEN on
 2026-11-28 against product tree `511ce25e50` (`origin/main`, 125 commits
 past `a79bf68710`), lane `18110`, a no-session lane: Chart settings is now
 a list of pages (`set-pages`), Super Search's `Price line width` row opened
@@ -280,6 +288,11 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
   draws on a chart), then `On this chart` Indicators; each row opens its
   page with a back arrow, and a search field finds a setting on any page.
   The nine tabs are gone (`1607afdb85`).
+- `set-zoom-price` one account switch, `Zoom price with time`, makes a
+  wheel or trackpad zoom over the chart also widen or narrow a Manual
+  price range by the same amount, so candles keep their shape; off by
+  default, it sits on the Scales & Spacing page under Scale mode and as a
+  palette row, desktop only (`879b97fd8c`).
 - `set-layouts` My layouts (Shift+T) lists the layouts by group with Select
   and the sort in the list head; an empty search offers `Clear search`
   (`6f7a1e7619`).
@@ -344,9 +357,18 @@ DS="document.querySelector('#tc-container-0').__vueParentComponent.setupState"
   CATEGORY, not the provider (`SuperSearchDialog.vue`; driven 2026-11-01:
   `orderbook` listed `-orderbook-`, `-panel-` and `-indicator-` toggles).
   **The empty box, driven 2026-10-29.** A guest's placeholder reads `Search the
-  platform`, and the empty box shows the directory groups
-  `super-search-directory-{market,orderflow,build,automate,learn}` under
-  `super-search-directory`, plus the foot line `super-search-key-hints` and
+  platform`, and the empty box shows the directory groups under
+  `super-search-directory`. **Since `917261f149` (driven 2026-11-29 on
+  `ae816e402e`) the order is `market, orderflow, trade, automate, build,
+  learn`**, and the first half fills the left column: a guest (no `trade`
+  section) read `market` and `orderflow` on the left and `automate`,
+  `build` and `learn` on the right. `build` (`BUILD YOUR OWN`) lists
+  `super-search-result-featureCommands:convert-from-pine-btn` (`Convert
+  from Pine`), `super-search-result-settings:kata:panel-btn` (`Ask Kata`, an
+  `OFF` toggle for a guest) and `super-search-result-panels:Editor-btn`
+  (`New indicator in wrun`). Read the order from each
+  `super-search-directory-<id>` box's position. The foot line is
+  `super-search-key-hints` and
   `super-search-key-hints-enter`. The Ask starters (`super-search-starters`,
   `super-search-starter-{rsi,funding,alerts}-btn`), `super-search-ask-examples`
   and `super-search-other-results` are absent for a guest: they need the Ask
@@ -764,6 +786,26 @@ DS="document.querySelector('#tc-container-0').__vueParentComponent.setupState"
   `overlay-settings-close-btn`; `Escape` leaves it open. Not driven: the
   Appearance theme tiles (`chart-settings-theme-<key>-btn`) and the live
   `chart-style-preview`.
+- **`set-zoom-price` (driven 2026-11-29 on `ae816e402e`; `879b97fd8c`, a
+  no-session lane).** Fill `zoom price` in the palette: one row,
+  `super-search-result-settings:toggle:zoom-price-with-time-btn` (`Zoom
+  price with time OFF`). A click turned it `ON` with no wall and set
+  `<pinia>.get('user').settings.zoomPriceWithTime` to `true` (the key is
+  absent before the first flip; source lists it among a guest's saved
+  settings, a reload not driven). On the
+  Scales & Spacing page the row is `pane-zoom-price-with-time`, in the
+  `Scale` group under `Scale mode`, main pane only; its switch is
+  `[data-testid=pane-zoom-price-with-time] [data-testid=on-off-toggle-btn]`,
+  named `Zoom price with time` in the a11y tree (`switch`, `checked`). The
+  page row and the palette row write the same value. The engine reads it as
+  `window.tc[0].settings.bodyZoomScalesManualPrice`. **Behaviour proof:**
+  pick `Manual` under Scale mode, then zoom the body with a synthetic wheel
+  (see the boot guide's Gotchas); read the visible bars from
+  `metadata[0].viewport` and the price span from
+  `canvasChartController.api.priceScaleControllers[0].priceScaleValues`.
+  Off: 254 to 185 bars, price ticks unchanged at 53000 to 66500. On: 185 to
+  135 bars and ticks 53000-66500 to 55000-65000, about the same factor. An
+  Auto pane never reads the switch. Put Auto back and the switch off after.
 - **`set-layouts` (driven 2026-11-28 on `511ce25e50`; `6f7a1e7619`).**
   `press Shift+T` opened `layouts-dialog` on `layouts-my-layouts-pane` with
   no wall for a guest (tabs `layouts-tab-my-workspaces` and
@@ -959,13 +1001,22 @@ DS="document.querySelector('#tc-container-0').__vueParentComponent.setupState"
 - **`guest-refusal` (driven 2026-11-14; `c93de362ff`).** Raise the wall
   (`global-nav-screenshot-btn`), click `login-signup-use-password-btn`, fill
   `.login-signup-overlay input[type=text]` with a made-up address and
-  `input[type=password]` with 8 to 20 characters (a 21-character password
-  keeps `Log In` disabled: the rules cap it at 20), then
+  `input[type=password]` with 8 to 60 characters, then
   `login-signup-submit-btn`. Proof: `login-signup-failure` read `Could not
   sign in with that email and password. Try again.`, and the console logged
   `[auth] signIn refused` with `ZKP_USER_NOT_FOUND`. An unknown address and a
   wrong password read the same line on purpose. Never submit `Email me a
-  code` (it sends a real code).
+  code` (it sends a real code). **The length rule is 8 to 60 since
+  `058bc8ccc3` (driven 2026-11-29 on `ae816e402e`, a no-session lane).**
+  Press `Enter` after each fill: 7 characters read `Minimum password length
+  is 8 characters` and 61 read `Maximum password length is 60 characters`
+  in `login-signup-field-message`, both with `Log In` disabled; 60
+  characters cleared the line and enabled `Log In`, so the same `Enter`
+  submitted and read the failure line above. The message fills only after
+  an `Enter` that did nothing and clears on the next edit. On a no-session
+  lane the camera raises `Verify your email to unlock Share Your Chart`
+  instead of this card; open the card with `eval
+  "<pinia>.get('dialog').openAuthenticationDialog()"`.
 - **Release Notes for a guest (driven 2026-11-14).** The `4.55.0` `Trade with
   Tradovate.` spotlight (`1a7075d760`, `TradovateLaunchHero`, CTAs
   `release-spotlight-tradovate-connect-btn` and `-not-now-btn`) is for the

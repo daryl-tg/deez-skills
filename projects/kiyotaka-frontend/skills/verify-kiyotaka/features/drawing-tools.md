@@ -4,7 +4,15 @@ The left toolbar holds the drawing tools: trend line, Fibonacci, patterns,
 positions, brush, shapes, arrows, text, emoji and the ruler. A user picks a tool,
 clicks the chart to place it, and gets a floating toolbar for colour, width,
 lock, settings and delete. A tool search (the `;` key or the magnifier at the
-top of the toolbar) finds a tool by name. Last DRIVEN 2026-11-27 on
+top of the toolbar) finds a tool by name. Last DRIVEN 2026-11-29 on
+`ae816e402e` (`origin/main`, 25 commits past `511ce25e50`), lane `18111`,
+a no-session lane: two Fibonacci Retracements, the second keeping the
+first's levels look after a log-scale edit, through a settings card whose
+sections changed (the log-scale switch now sits in the `MORE` fold); and
+engine `1329.117` dropping a wheel rolled under a held middle button (see
+the magnet note's engine lines). Source, not driven: a press on another
+chart clears a finished Ruler (`d54dcb00ac`, walled by `multi-chart`).
+Before that, last DRIVEN 2026-11-27 on
 `a79bf68710` (`origin/main`, 78 commits past `1d1a3e1410`), lane `18109`, a
 no-session lane: in light mode a Long Position's settings card read the
 `Position` heading (`.psh-title`) at `rgb(61, 63, 66)` on a white ground
@@ -445,7 +453,13 @@ the top overlay cleared.
   order and remove act on all of them, a gear edit, Reset or template reaches
   every one, and a multi-drawing clone is one undo step. A drawing removed
   right behind its creation stays removed, a new drawing lands on top after a
-  reorder, and finishing the ruler disarms every chart. Not driven.
+  reorder, and finishing the ruler disarms every chart. Not driven. Since
+  `d54dcb00ac` a press on another chart's canvas clears a finished Ruler
+  (a left press or one finger; not a right, middle, Ctrl or Cmd press,
+  not under Lock all, not on a legend, axis or symbol button, and not
+  while that chart's own measure is still being placed): source, walled
+  for a guest by `multi-chart`; the perf-sentinel scenario
+  `multichart/ruler-sibling-press-clears` is its real-app proof.
 - **`dt-delete`.** `press Delete` removed the selected line. To reselect a line
   after an outside click, click on the line itself; `.tool-quick-bar` returns.
 - **Proof.** A screenshot with the line and its floating toolbar, then one
@@ -630,7 +644,16 @@ the top overlay cleared.
   and read the point's price (it equals the high), then 60 px (it stays
   raw). Engine `1329.113` keeps a Line with Markers dot on its line when
   the line leaves the pane, and `1329.114` lets a Path of 11 or more points
-  grab handle 10 and up (source).
+  grab handle 10 and up (source). Engine `1329.117` (`d081839077`): a
+  selected Price Range, Date and Price Range, Date Range, Info Line,
+  pattern or Position Forecast no longer hides its own value readout under
+  the size pill (source), and **a wheel notch rolled while the middle,
+  back, forward or eraser button is held no longer zooms** (driven
+  2026-11-29 on `ae816e402e` with synthetic events on the canvas: a
+  `pointerdown` and `mousedown` with `button: 1, buttons: 4`, three
+  `wheel` events with `buttons: 4`, then the ups, left the
+  `metadata[0].viewport` span at 659.81 bars; three plain wheels then
+  took it to 481).
 - **`dt-position-bar` (driven 2026-11-19 on `413f86e5af`; `a46a35a692`,
   `b899aa9439`, `90ebc15657`).** Arm the tool with `find testid
   "toolbar-item-longposition:tool-icon-btn" click` (the testid holds a
@@ -736,14 +759,31 @@ the top overlay cleared.
   2026-11-01 and 2026-11-02).** The Fibonacci retracement and the trend-based fib extension
   carry a `Fib levels based on log scale` switch in their settings card (key
   `levelsOnLogScale`, off by default, `offWhenAbsent` so old fibs show it too;
-  Reset turns it off). The row has no testid, so match its label. Reach it by
-  placing `toolbar-item-fibonacciretracement:tool-icon-btn` with two clicks and
+  Reset turns it off). Reach it by placing
+  `toolbar-item-fibonacciretracement:tool-icon-btn` with two clicks and
   opening `tqb-settings-btn`: the card is a floating panel, not a `.q-dialog`
-  (the overlay union read `0`), headed `FIBONACCI RETRACEMENT` with `Templates`
-  and `Reset`, sections `FILL`, `STROKE`, `TEXT`, `CORNER`, `Levels`,
-  `POSITION` and `SHOW ON`; the log-scale row's switch read
-  `aria-checked="false"`. Flipping it and comparing level prices is still
-  undriven. No settings gate was found for a guest.
+  (the overlay union read `0`). **Its sections changed (driven 2026-11-29
+  on `ae816e402e`):** `COLOR`, `TEXT`, `LEVELS`, `LEVEL VALUES`, `LINES`
+  (`width, style, diagonal`), `MORE` (`extend, reverse, log scale,
+  format`), `POSITION` and `SHOW ON`, each a
+  `tool-props-section-<id>` with a `props-section-header-toggle-btn`. The
+  switch is `tool-props-levelsOnLogScale-toggle` (`role=switch`,
+  `aria-checked`), inside the closed `MORE` fold, so it sits below the
+  window and a click misses until
+  `[data-testid=tool-props-section-more] [data-testid=props-section-header-toggle-btn]`
+  opens the fold. The drawing's own read is
+  `window.tc[0].canvasChartController.tools[i].settings.levelsOnLogScale`.
+  **A new fib keeps its levels look after a remembered edit
+  (`ee458f5c74`).** Smoke driven 2026-11-29 from a clean guest profile:
+  fib A (`levelsInk` `text`, level colours `#9598A1`, `#F23645`,
+  `#FF9800`), its log-scale switch turned on, then fib B drew with the same
+  `levelsInk` and colours and `levelsOnLogScale` `true`;
+  `localStorage['toolStyleMemory']` held `lastUsedByType.FibonacciRetracement
+  {levelsInk: 'text', levelsOnLogScale: true}`. The bug's red state needs a
+  style saved before the levels look existed (no `levelsInk`), which a
+  clean profile never has, so the fix itself is source plus the unit pin.
+  Comparing level prices on a log scale is still undriven. No settings
+  gate was found for a guest.
 - **Vertical and cross lines keep their axis labels at rest (source, titan
   1214 via `612ec349cf`; not driven).** A `highlight` flag, on by default, draws
   the vertical line's time label (settings row `Time label`) and the cross

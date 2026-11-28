@@ -14,7 +14,17 @@ no-session lane: `editor` in Super Search listed
 `super-search-result-panels:Editor-btn` (`Script Editor`), whose click
 opened the drawer with no wall (`kscript-run-btn`, no `kscript-save-btn`),
 and `tb-editor-toggle-btn` raised `Verify your email to unlock Indicator
-Editor`. Source, walled (`KATA`): a Pine conversion that hears nothing for
+Editor` (again on 2026-11-29 on `ae816e402e`, lane `18111`). Source, not
+driven on 2026-11-29: the footer counts a running Pine conversion's fix
+attempts out of 6, `Fixing, attempt {attempt} of 6`
+(`footer-pine-convert-btn`, `eed00d4473`; walled by `KATA`); the Publish
+dialog shows `indicator-publish-top-plan-note` (`Needs {n} slots: only Max
+charts can run it. Max charts have {limit}.`) when a script charges more
+slots than Plus allows, and an Indicator may now charge up to its own
+plan's per-chart slots, up to the Max limit (`ae816e402e`; Publish needs an
+account); a source read that still answers is no longer cut at 45 s and a
+failed rebuild is retried (`acabcc2eac`), with no handle to drive.
+Source, walled (`KATA`): a Pine conversion that hears nothing for
 15 minutes ends with `The conversion stopped responding` and Try again
 (`319ce4e7a0`). Before that, re-driven 2026-11-26 against
 `1d1a3e1410` (`origin/main`, 76 commits past `ec531568de`), lane `18108`, a

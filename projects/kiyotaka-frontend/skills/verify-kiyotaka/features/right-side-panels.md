@@ -5,6 +5,14 @@ panels to the right of the chart: Orderbook, the Tape with its docked
 Liquidations, Alerts, Objects, the ETF screener, the heatmap switch and Options,
 among others. Some open for a guest and some stop at the sign-in wall, and a
 panel can open with no data when the backend has none. Created 2026-10-27; last
+DRIVEN on 2026-11-29 against product tree `ae816e402e` (`origin/main`, 25
+commits past `511ce25e50`), lane `18111`, a no-session lane: the Orderbook
+filled COINBASE BTC-USD levels (`Book`, `Delta`, `DOM`, an imbalance line)
+after one vite re-optimise reload on its first open, and
+`tb-watchlist-toggle-btn` raised `Verify your email to unlock Watchlist`
+(the `Watchlist` and `Editor` buttons leave the bar while a panel is open,
+so close it first). Source, signed-in only: an alert now needs a delivery
+option (see the `Set Alert` notes). Before that, last
 DRIVEN on 2026-11-28 against product tree `511ce25e50` (`origin/main`, 125
 commits past `a79bf68710`), lane `18110`, a no-session lane: the Alerts
 panel's `alert-list-settings-btn` raised `Verify your email to unlock Price
@@ -477,6 +485,15 @@ an open panel.
   down under any `aria-modal` layer, such as a data-terms wall. For a guest
   `Set Alert` still put a raw `Unauthenticated` in
   `alert-dialog-status-error` and raised no wall (product gap).
+  **An alert needs at least one delivery option (source, `bfd23576e4`;
+  live verification pending, signed-in only).** With Toast, Email and
+  Webhook all off the create button stays disabled and says `Turn on Toast,
+  Email or Webhook to get this alert.` (`dialogs.alertCreate.blocked.noChannel`);
+  `Add a webhook URL, or turn Webhook off.` still wins when Webhook is on
+  with no URL. Saved defaults with no email and no webhook force Toast on,
+  the one-click drawing alert reads the same defaults, and an Academy card
+  (`academy-attachment-notify-toast`, `-email`) disables the last box
+  still on.
   **A failed delivery now shows (source, `1d48f6b088`).** A fired alert that
   could not reach Telegram raises a `kscript-alert-delivery-failed-content`
   notice (toast, notification panel and compact row), its History card reads

@@ -4,6 +4,14 @@ The ticker bar is the chart's primary control strip: the symbol picker, a varian
 chip, quick-interval buttons, the interval chevron, the chart-type picker, and the
 layout picker. Changing any of them re-drives the whole data plane, so each proof
 must show the chart actually reloaded — not just that a menu opened. This entry
+was last DRIVEN on 2026-11-29 against product tree `ae816e402e` (`origin/main`,
+25 commits past `511ce25e50`), lane `18111`, a no-session lane, under the
+`search-kind-rows` override: a US stock's pane lists Trades and Price only
+over a price, change and price line summary, a click on Price only charts
+the stock on Price only, and Enter on the Stock row still opens Trades (see
+`sym-kind-rows`). Not reached: the Options quick view (no Options row
+without a session) and the `Real-time` words (a real-time holder). Before
+that, this entry
 was last DRIVEN on 2026-11-28 against product tree `511ce25e50` (`origin/main`,
 125 commits past `a79bf68710`), lane `18110`, a no-session lane: the interval
 dial's one tray (see `tb-interval`), the empty-search line (see
@@ -413,7 +421,9 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
   block and no exchange cell; the old `stock-feed-group-trades` and
   `asset-list-stock-feed-<feedId>-btn` rows are gone and feed words such as
   `aapl iex` are ignored. Enter or a click opens the listing on `All US
-  exchanges`, the Trades feed. **Open product gap (driven 2026-11-13 on
+  exchanges`, the Trades feed. The one exception is the full dialog's
+  venue pane under `search-kind-rows`, which lists Trades and Price only
+  and opens the row clicked (see `sym-kind-rows`). **Open product gap (driven 2026-11-13 on
   `963af59de1`): a click on `asset-row-AAPL|4-btn` while the row's price and
   change are still grey placeholders charted BINANCE.F AAPLUSDT, three times
   in three (from COINBASE BTC-USD, BINANCE.F AAPLUSDT and CRYPTOFACILITIES.F
@@ -475,7 +485,14 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
   each saying what it gives (`Volume, order book, 24/7`) and how many
   venues, and every other result sits under `OTHER MATCHES`; a need typed
   after the name (`gold volume`) narrows the rows (`203418de6d`,
-  `8aee67f057`).
+  `8aee67f057`). Under the same flag a US stock's venue pane lists two
+  feed rows, Trades (the home star) and Price only, over a summary with
+  the price, the day's change and a price line (`7a55075b59`,
+  `bd9ba8efbe`); the Stock row and the Trades row say `Real-time` for a
+  holder of the real-time add-on and `Delayed 15 minutes` otherwise
+  (`fed2376bd6`); and the Options row's pane shows a one-expiry chain as a
+  snapshot read once a minute, shown at once when a copy under a minute
+  old is held (`190ea5d8e4`, `bb730fc88d`).
 
 ## How to get to it (user POV)
 
@@ -1058,6 +1075,28 @@ Preconditions:
   `asset-row-kind-caption`, the bar `asset-list-other-matches`. The Spot
   row of `btc` landed after the first two, so read the rows again before
   counting. Without the override no row carries `data-kind-row`.
+  **A US stock's pane (driven 2026-11-29 on `ae816e402e`, under the
+  override).** Fill `AAPL` and wait about 10 s for the figures: the kind
+  rows read Stock (`Volume, trades · Delayed 15 minutes`, 359.25), Perpetual
+  (`8 venues`) and Tokenized (`7 venues`), with
+  `asset-row-kind:group:AAPL|4:stock-btn` first. The highlighted Stock
+  row's pane (`Stock Apple Inc.`) lists `venue-row-feed-trades-btn`
+  (`Trades`, `Volume and order flow · Delayed 15 minutes`, star cell
+  `data-star-column="home"`) and `venue-row-feed-live-btn` (`Price only`,
+  `No volume or order flow · Current price`, star cell `empty`, a small
+  line in `venue-row-price-line-mark`), then `venue-panel-market-summary`:
+  `venue-panel-market-summary-price` `359.25`, `-change` `↑ 0.94%`,
+  `-feed` `Price only · estimated`, and the smoothed line with an end dot
+  (`-line`; read it in the PNG, it has no `path` child). A click on
+  `venue-row-feed-live-btn` charted AAPL on Price only: the symbol button
+  read `EQUITIES · PRICE ONLY AAPL`, `stock-feed-chip` `Price only`, 252
+  bars. That chart still drew volume bars and a legend `Vol 23.76K` under
+  a row that says `No volume or order flow`; not traced, so it is an open
+  question for the operator, not a recorded gap. `Enter` on the Stock row charted `EQUITIES · TRADES AAPL` (chip
+  `Trades`, 254 bars). A guest always reads `Delayed 15 minutes`; the
+  `Real-time` words need a real-time holder. No Options row listed for
+  AAPL on a no-session lane, so the quick view (`venue-panel-quick-view`,
+  `venue-panel-options-full-chain`) is not driven.
 
 ## Gotchas
 

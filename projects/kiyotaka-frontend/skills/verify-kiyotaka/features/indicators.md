@@ -4,7 +4,14 @@ A user adds an indicator from the Indicators dialog; it mounts as an overlay wit
 an engine-drawn legend carrying a settings button, a visibility toggle, a close
 button, and a loading spinner. Overlays are either native (heatmap, volume, open
 interest) or script-backed (TypeScript Indicators; kScript rows are retired and
-leave the chart at restore). Driven 2026-11-28 on `511ce25e50` (`origin/main`,
+leave the chart at restore). Driven 2026-11-29 on `ae816e402e` (`origin/main`,
+25 commits past `511ce25e50`), lane `18111`, a no-session lane: the moving
+average ribbon's EMA 200 held its value at a fixed bar while 1500 older
+bars loaded (see the ribbon note under `New on 849fb08e95`), and the
+Indicators dialog opened for a guest (`2 / 3`, `1 slot left`). Source,
+not driven: the options flow lane reads DTE and moneyness from a select
+setting (`af132d909e`), and kit `0.124.0` (`ac477641cd`). Before that,
+driven 2026-11-28 on `511ce25e50` (`origin/main`,
 125 commits past `a79bf68710`), lane `18110`, a no-session lane: `net drift`
 listed the official Net Flow first (see `ind-trader-names`), the
 `pane-sides` hint's `Right` moved VRVP to a side column with an `Undo`
@@ -976,8 +983,23 @@ Preconditions:
 - **New on `849fb08e95`, source only, never driven:**
   - The moving average ribbon is a built-in, `MA_RIBBON` (`dedda2c7bf`,
     `src/indicators/controls/ma-ribbon/`, chart-schema `0.8.1`). It needs no
-    catalog row and never fetches history. Mount it the way the other guest
-    recipes do, `chartStore.addIndicator('MA_RIBBON', {}, 0)`; a fresh mount
+    catalog row. Since `d017530f30` a visible EMA line fetches one hidden
+    head of older candles, so its value no longer moves when older history
+    loads; SMA, WMA, HMA and VWMA lines read no head. **Driven 2026-11-29 on
+    `ae816e402e` (a no-session lane):** on BINANCE.F BTCUSDT 4h, mount it
+    with slot 8 on, `chartStore.addIndicator('MA_RIBBON', {meta: {lines:
+    [<SMA 20, 50, 100, 200 visible>, <EMA 8, 21, 50 off>, {type: 'EMA',
+    length: 200, visible: true}]}}, 0)`. Find the overlay as the
+    `metadata` entry whose `id` starts with `MA_RIBBON`; its rows are `[ts,
+    slot1 … slot8]`, so EMA 200 is column 8. Record the column at a fixed
+    bar time T, then pan back until `metadata[0].rawData.length` grows, and
+    read T again by time, not index. 466 to 1966 bars left EMA 200 at T
+    `70776.44440823681` both times, and the first loaded row already held
+    an EMA 200 value while SMA 200 was `null` there (the head). The legend
+    read `Moving Average Ribbon SMA 20 … EMA 200`. The pan needs a visible
+    tab and a synthetic wheel (see the boot guide's Gotchas). Mount it the
+    way the other guest recipes do,
+    `chartStore.addIndicator('MA_RIBBON', {}, 0)`; a fresh mount
     should draw four SMA lines (20, 50, 100, 200) with four EMA slots off, and
     the legend names each line (`SMA 20`).
   - A late read now says why in its legend row (`c4dbe3d045`):

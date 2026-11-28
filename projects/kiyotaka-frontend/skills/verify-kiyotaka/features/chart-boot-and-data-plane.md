@@ -3,6 +3,15 @@
 Opening `/chart/` mounts the chart engine, starts the Web Worker that owns every
 websocket, and draws candles for the last-used symbol. Every other proof in this
 map depends on this one working, so verify it first and never assume it. This
+entry was last DRIVEN on 2026-11-29 against product tree `ae816e402e`
+(`origin/main`, 25 commits past `511ce25e50`), lane `18111`, a no-session
+lane (the backend unreachable, the gateway name resolving on the system
+resolver with no override; the tracked `doctor` failed on its catalog
+line and PR #26's passed twice): boot drew 250 bars on COINBASE BTC-USD
+1h with VWAP 25 s after `open`, no signup modal. The first Orderbook open
+reloaded the page once (vite re-optimise), and the reload came back on
+COINBASE BTC-USD 1h, not the BINANCE.F BTCUSDT 4h chart open before it.
+The wheel gotcha below is new. Before that, this
 entry was last DRIVEN on 2026-11-28 against product tree `511ce25e50`
 (`origin/main`, 125 commits past `a79bf68710`), lane `18110`, a no-session
 lane again (`dboons-nutz` NXDOMAIN, `refresh-token` `502`; the gateway name
@@ -709,6 +718,19 @@ damaged slot, and a `main-heal-commit` with `reason: interior-change`.
 
 ## Gotchas
 
+- **`browser mouse wheel` does not zoom or pan the chart; a synthetic
+  `WheelEvent` on the canvas does (driven 2026-11-29 on `ae816e402e`).**
+  Three `mouse wheel -200` over the body left `metadata[0].viewport`
+  unchanged. This moved it: `eval "(()=>{const el=document.elementFromPoint(500,450);
+  for(let i=0;i<3;i++)el.dispatchEvent(new WheelEvent('wheel',{deltaY:-240,
+  clientX:500,clientY:450,bubbles:true,cancelable:true}));})()"` (the target
+  was `CANVAS.titan-charts-main-grid`; 254 to 185 visible bars). A negative
+  `deltaY` zooms in, and `deltaX: -400` ten times pans back far enough
+  to load older history (466 to 1966 bars on BINANCE.F BTCUSDT 4h). **The
+  tab must be visible:** with `document.visibilityState` `hidden` the
+  events did nothing until `browser tab t1`, and then all landed at once.
+  A mouse drag through `mouse down`, `mouse move` and `mouse up` took over
+  two minutes for three drags under load and moved nothing.
 - **Lite charts turns on by itself on this lane (driven 2026-11-09 and
   2026-11-10).** A fresh device under software GL flips the preset about 12 s
   into the boot and leaves a staying notice at the bottom of the frame. Since
