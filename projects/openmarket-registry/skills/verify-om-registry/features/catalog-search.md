@@ -4,12 +4,13 @@ The home catalog lists the publicly listed packages and lets a visitor search th
 description and filter by kind. The same search answers as JSON at `/v1/search`, and the Indicator
 store reads the same rows at `/v1/store/front` and `/v1/store/list`.
 
-Last verified 2026-11-28 on openmarket-registry `c263de6` (fresh detached worktree, Bun 1.3.14,
+Last verified 2026-11-29 on openmarket-registry `c263de6` (fresh detached worktree, Bun 1.3.14,
 lanes 18150, 18152 and 18154, seed token `dev-token`; a bare lane, then `REGISTRY_WRUN_KINDS=on`
 with `OM_REGISTRY_GUIDE=1`, then watch-pack kinds on). Scope: the empty catalog, a no-match page
 search, the API search, an Indicator row, the Indicators kind filter, a search hit inside the
-filter, the store front and list, and the Watch packs card. Limitations: ranking between several
-rows, priced rows and the community catalog (`OM_REGISTRY_COMMUNITY=1`) were not driven.
+filter, the store front and list, and the Watch packs card with its "soon" placeholders.
+Limitations: ranking between several rows and priced rows were not driven. With
+`OM_REGISTRY_COMMUNITY=1` the home is the Discover feed instead: see [Community](./community.md).
 
 ## Sub-features
 
@@ -23,7 +24,8 @@ rows, priced rows and the community catalog (`OM_REGISTRY_COMMUNITY=1`) were not
 - `catalog-kind`: a card opens `/?kind=<kind>` and lists that kind only; a kind with no rows reads
   "Nothing published in this category yet.".
 - `catalog-cards`: a bare lane shows the "all" and "Indicators" cards. With watch-pack kinds on, a
-  "Watch packs" card joins them, with "soon" placeholders for live series and execution.
+  "Watch packs" card joins them, with "soon" placeholders for workspaces, live series and
+  execution.
 - `search-api`: `GET /v1/search?q=&kind=&rank=` answers `{"results":[…],"total":N,"limit":50}`;
   each row carries name, kind, description, latest, publisher, pricing and `artwork_url`.
 - `store-api`: `GET /v1/store/front` answers `official` and `community` tabs (popular, trending);
@@ -69,6 +71,8 @@ Preconditions:
   needs `REGISTRY_WRUN_KINDS=on`, watch-pack needs the watch-pack lane
   ([Watch pack page](./watch-pack-and-trading-record.md)), and agent-plugin lists only with
   `OM_REGISTRY_COMMUNITY=1`. A published ontology-pack is live at its URL but never in the catalog.
+- The PUBLISHERS counter counts claimed scopes, so a lane whose only package is an ontology-pack
+  reads "0 PACKAGES" and "1 PUBLISHERS".
 - An agent-plugin is internal-only while the community is off: it never appears in search, even
   for its owner's bearer. See [Package details](./package-details.md) `internal-only`.
 - The page is server rendered: the query is the URL, not a client-side filter.

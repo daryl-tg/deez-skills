@@ -1,0 +1,71 @@
+# Devices
+
+A person's om asks to add a machine to their account. The registry gives back an approval link;
+the person opens it signed in, sees which machine and key will publish as their scope, and
+approves or denies. Their Devices page then lists every machine, where each one can be renamed or
+removed. om reads the same list over the API, and anyone can read a device's public key record.
+
+Last verified 2026-11-29 on openmarket-registry `c263de6` (fresh detached worktree, Bun 1.3.14,
+lane 18156 with `OM_REGISTRY_KEY_LOGIN=1` and `OM_REGISTRY_ALERT_SHARE_ORIGIN=https://registry-lane.invalid`,
+seed token `dev-token`). Scope: an enrollment through the API, its refusals, the approval page and
+"Approve", the enrollment and list reads, the public device read, the Devices page, rename and
+remove on the device's page. Limitations: "Deny", key rotation (`key_history`) and
+`OM_REGISTRY_DEVICES_AUTO_APPROVE` were not driven; an expired enrollment was not waited for.
+
+## Sub-features
+
+- `enroll`: `POST /v1/devices/:id/enrollments` with `{"signer_address":"0x<40 hex>","label"}` under
+  a bearer answers 201 `{"enrollment_id","approve_url","expires_at"}` (ten minutes). The device id
+  is 12 lowercase hex characters, or 400 `invalid_device_id`. No bearer answers 503 on a seed-token
+  lane.
+- `approve-page`: `/devices/approve/<enrollment_id>`, signed in, shows h1 "Add device <label>?",
+  "Its key 0x11…1111 will publish as @scope.", "Approve only if you just ran om init on that
+  machine." and the buttons "Approve" and "Deny". "Approve" shows "Device added" and "<label>
+  publishes as @scope. Back on that machine, om finishes on its own."
+- `device-reads`: `GET /v1/devices/:id/enrollments/:eid` answers `{"state":"approved","device":…}`
+  after approval; `GET /v1/devices` answers `{"devices":[…]}` with label, signer, `key_epoch`,
+  `enrolled_at` and `revoked_at`; `GET /v1/accounts/:account/devices/:id` answers the public
+  record with no auth.
+- `devices-page`: `/devices` shows "account / devices", h1 "Devices", "Every machine running om
+  under this account. …", and a link per device ("<label>", "key 1 · enrolled <date>").
+- `device-page`: `/devices/:id` shows Key ("0x11…1111 · key 1"), "Saved to account", the textbox
+  "Device name" with "Rename", and "Remove device…". Rename lands on `?renamed=1` with "Renamed.".
+  "Remove device…" opens `#remove-device` with the button "Remove device"; removing lands on
+  `/devices?removed=<id>` with "<label> removed.", and the API then shows `revoked_at` set.
+- "Deny" and key rotation: live verification pending.
+
+## How to get to it (user POV)
+
+- om prints the approval link after `om init`; the person opens it in a signed-in browser.
+- Signed in, select "Devices" in the header.
+
+## Driving it with control-om-registry
+
+Preconditions:
+
+- A lane started with `OM_REGISTRY_KEY_LOGIN=1 OM_REGISTRY_ALERT_SHARE_ORIGIN=https://registry-lane.invalid`
+  and the seed tokens, and a browser signed in as `dev-token`
+  ([Sign-in and the account page](./sign-in-and-account.md)). `dev-token` owns `@acme` after its
+  first publish.
+- `$CR doctor` passes. Below, `H='authorization: Bearer dev-token'` and `DEV=0a1b2c3d4e5f`.
+
+- **Enroll.** `curl -sS -X POST $O/v1/devices/$DEV/enrollments -H "$H" -H 'content-type: application/json' -d '{"signer_address":"0x1111111111111111111111111111111111111111","label":"Nightly mini"}'`
+  answers 201 with `approve_url`. `GET /v1/devices` still answers `{"devices":[]}`.
+- **Approve.** `$CR browser open <approve_url>`, save the pair, click "Approve" by its ref; the
+  page reads "Device added". Second view: the enrollment read answers `"state":"approved"`, and
+  `GET /v1/devices` lists the device.
+- **Devices page.** `$CR browser open $O/devices`, then click the device's link; the URL is
+  `/devices/$DEV`.
+- **Rename.** Fill "Device name" by its ref, click "Rename"; "Renamed." shows. Second view:
+  `GET /v1/devices` carries the new label.
+- **Remove.** Click "Remove device…", then the button "Remove device". The URL is
+  `/devices?removed=$DEV`. Second view: `GET /v1/devices` and the public read show `revoked_at`.
+
+## Gotchas
+
+- From source, every device route answers 503 `registry_origin_unavailable` when the share origin
+  is http. `$CR up` forces an http `OM_REGISTRY_PUBLIC_URL`, so set
+  `OM_REGISTRY_ALERT_SHARE_ORIGIN` to any https origin with no path. Nothing connects to it; the
+  boot only warns when it is wrong.
+- `approve_url` is built from the http public URL, so the lane's browser can open it directly.
+- A removed device stays in `GET /v1/devices` with `revoked_at`; it is not deleted.

@@ -6,12 +6,13 @@ the page draws it as an account curve with runs, open positions, closed trades w
 loss, and the signals behind them. The catalog lists watch packs under their own "Watch packs" card,
 with a badge naming the account a trading pack uses.
 
-Last verified 2026-11-28 on openmarket-registry `c263de6` (fresh detached worktree, Bun 1.3.14, lane
+Last verified 2026-11-29 on openmarket-registry `c263de6` (fresh detached worktree, Bun 1.3.14, lane
 18154, seed tokens `dev-token` and `other-token`, watch-pack kinds on with a dummy topics service
 and an https share origin). Scope: a recipe-only watch pack with a paper `book` step published
 through the real route, its page before and after a paper record with a win, a loss and two signals,
 the % and $ views and the 1D range, a trade's "Why", the record door's refusals, the record's
-delete, a v1.0.1 that turns the step into a Hyperliquid order, and the catalog card and row.
+delete, a v1.0.1 that turns the step into a Hyperliquid order, the catalog card and row, install
+and follow receipts, and the follow and wanted refusals of a recipe-only pack.
 Limitations: no followable or shared pack (that needs a device proof, the topics service and the
 relay), no real-money record (that needs a signed wallet proof and venue access), so the "Record
 received, its wallet isn't proven yet." and "Fills" states were not seen; "No record of this step's
@@ -47,7 +48,15 @@ current kind yet." was not reachable (see Gotchas); "Open on charts" was not pre
   record; the page then reads "No record received yet." under the new badge ("Hyperliquid").
 - `catalog-watch-row`: the home page gains a "Watch packs N package(s)" card, and the row reads
   "@scope/name", "Paper account", "watch pack", the version and the description.
-- Real-money records, followable packs and share links: live verification pending.
+- `install-receipt`: `POST /v1/packages/@scope/name/<version>/install-receipt` under a bearer
+  answers `{"recorded":true,"install_accounts":1,"follows_granted":[]}`, then `"recorded":false`
+  for the same account, and `{"recorded":false,"reason":"owner",…}` for the scope owner. The
+  summary's `install_accounts` and the page's Installs row read 1. `…/follow-receipt` answers the
+  same shape without raising the count.
+- `follow-and-wanted`: on a recipe-only pack, `GET …/follow` answers 422 `follow_not_live` ("This
+  package has no verified live signal."), and `POST …/wanted` answers 400 `unknown_blank` because
+  the recipe has no list-backed blank; an anonymous `GET …/wanted` answers `{"wanted":[]}`.
+- Real-money records, followable packs, share links and a wanted list: live verification pending.
 
 ## How to get to it (user POV)
 
@@ -60,7 +69,8 @@ Preconditions:
 
 - A lane started with watch-pack kinds on. A bare lane cannot boot them on `http://127.0.0.1`
   alone: the share origin must be https, and the topics service must be named.
-  `WATCH_PACK_KINDS_ENABLED=on ALERT_TOPICS_URL=http://127.0.0.1:9 ALERT_TOPICS_SERVICE_KEY=lane-dummy OM_REGISTRY_ALERT_SHARE_ORIGIN=https://registry-lane.invalid OM_REGISTRY_STATIC_TOKENS='{"dev-token":{"account_id":"acct-dev","tier":"pro"}}' $CR up`.
+  `WATCH_PACK_KINDS_ENABLED=on ALERT_TOPICS_URL=http://127.0.0.1:9 ALERT_TOPICS_SERVICE_KEY=lane-dummy OM_REGISTRY_ALERT_SHARE_ORIGIN=https://registry-lane.invalid OM_REGISTRY_STATIC_TOKENS='{"dev-token":{"account_id":"acct-dev","tier":"pro"},"other-token":{"account_id":"acct-other","tier":"pro"}}' $CR up`.
+  The second token is the other account for the refusals and the receipts.
   A recipe-only pack never calls the topics service, so the dummy URL is enough.
 - `$CR doctor` passes.
 
@@ -93,6 +103,8 @@ Preconditions:
   and the Signals table. Save the pair. Pick "$" with `$CR browser find text '$' click --exact`:
   the axis turns to account value (9,990 to 10,010). Pick "1D" the same way, and confirm with
   `$CR browser eval 'JSON.stringify([...document.querySelectorAll("#trading-record input[type=radio]")].map(r=>[r.labels?.[0]?.textContent.trim(),r.checked]))'`.
+- **Receipts.** `curl -sS -X POST $O/v1/packages/@acme/desk/1.0.0/install-receipt -H 'authorization: Bearer other-token'`
+  twice, then with `dev-token`. Second view: `GET …/summary` reads `"install_accounts":1`.
 - **Catalog.** `$CR browser open $O/` shows the link "Watch packs 1 package" and the row's "Paper
   account" badge.
 - **Delete.** `curl -sS -X DELETE …/trading-record/btc-dip/book -H 'authorization: Bearer dev-token'`

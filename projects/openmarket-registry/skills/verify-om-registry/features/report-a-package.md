@@ -4,11 +4,12 @@ Anyone, signed in or not, can report a package from its page: pick a reason, add
 The page confirms the report and the package is queued for review. Clients send the same report as
 JSON, and each reporter gets a small budget of reports per minute.
 
-Last verified 2026-11-28 on openmarket-registry `c263de6` (fresh detached worktree, Bun 1.3.14, lane
-18150, seed token `dev-token`). Scope: an anonymous report through the form, the confirmation page,
-the JSON door with its update, rate limit and refusals, and the stored reports seen in metrics.
-Limitations: the moderation queue (`/admin/reports`) needs an admin account and was not read; a
-signed-in reporter was not driven.
+Last verified 2026-11-29 on openmarket-registry `c263de6` (fresh detached worktree, Bun 1.3.14, lane
+18150, seed token `dev-token`; the queue on lane 18156). Scope: an anonymous report through the
+form, the confirmation page, the JSON door with its update, rate limit and refusals, and the stored
+reports seen in metrics.
+Limitations: a signed-in reporter was not driven. The report reaching the admin queue is proved in
+[Admin moderation](./admin-moderation.md).
 
 ## Sub-features
 
@@ -24,7 +25,7 @@ signed-in reporter was not driven.
   `report_rate_limited` with `retry-after: 60`.
 - `report-refused`: a non-JSON body answers 415 `unsupported_media_type`, an unknown reason 400
   `bad_request`, and an unknown package 404.
-- The admin queue: live verification pending.
+- The admin queue and its decisions: [Admin moderation](./admin-moderation.md).
 
 ## How to get to it (user POV)
 

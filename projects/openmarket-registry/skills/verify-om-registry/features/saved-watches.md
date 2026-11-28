@@ -1,0 +1,61 @@
+# Saved watches and the watch salt
+
+om keeps a person's watches in their registry account so another of their machines can pick them
+up. Each saved watch is a versioned record: a create, then updates that name the revision they
+change, then a delete that leaves a tombstone. Each account also has one stable salt that its om
+clients share. Both are the account's own: no other account can read them.
+
+Last verified 2026-11-29 on openmarket-registry `c263de6` (fresh detached worktree, Bun 1.3.14,
+lane 18154 with watch-pack kinds on, seed tokens `dev-token` and `other-token`; the routes need no
+flag). Scope: the salt read twice and from a second account, a create, a second create's
+conflict, the record and list reads, the second account's reads, an update with the right and the
+wrong revision, an id mismatch, and the delete with its tombstone. Limitations: the credential scan
+(`saved_watch_holds_a_secret`) was not triggered (a made-up `sk_live_…` label passed), and
+`…/runs-on`, the 413 size limits and the list's `since` paging were not driven.
+
+## Sub-features
+
+- `watch-salt`: `GET /v1/account/watch-salt` answers `{"salt":"<64 hex>"}`, the same value on every
+  read for one account and a different one for another. No bearer answers 503 on a seed-token lane.
+- `saved-create`: `PUT /v1/saved-watches/:id` with `{"body":"<watch JSON as a string>","editor_label"}`
+  and no `If-Match` answers `{"record":{…,"revision":1,…},"generation":0}`. The body must be a
+  spec-version-3 watch whose `id` is the path's, with no `enabled` or `updated_at` at its top.
+  Another create over the same id answers 409 `saved_watch_changed` with the stored record.
+- `saved-read`: `GET /v1/saved-watches/:id` answers the record with its `body`;
+  `GET /v1/saved-watches?since=0` answers `{"records":[…],"revision","generation"}` without bodies.
+  Another account gets 404 `not_found` and an empty list.
+- `saved-update`: the same `PUT` with `If-Match: <revision>` updates and raises the revision; a
+  stale `If-Match` answers 409 `saved_watch_changed`. A body whose `id` is not the path's answers
+  422 `saved_watch_invalid`.
+- `saved-delete`: `DELETE /v1/saved-watches/:id` with the current `If-Match` answers 204; the
+  record stays with `deleted_at` set and a new revision. A stale `If-Match` answers 409.
+- The credential scan, runs-on and size limits: live verification pending.
+
+## How to get to it (user POV)
+
+- om saves and syncs watches by itself once the person is signed in; there is no page for them.
+
+## Driving it with control-om-registry
+
+Preconditions:
+
+- Any lane with both seed tokens. `$CR doctor` passes.
+- A scratch script that writes the PUT envelope: `body` is the JSON text of
+  `{"spec_version":3,"id":"morning-watch","slug":"morning-watch","label":"Morning watch","created_at":"2026-09-15T00:00:00.000Z","sources":[{"source_id":"src_0123456789ab","name":"Clock","role":"trigger","enabled":true,"kind":"timer","cron":"0 9 * * *","tz":"Asia/Kuala_Lumpur"}]}`
+  (`watchBody` in `test/saved-watches.test.ts` is the model; `WATCH_SPEC_VERSION` comes from
+  `@openmarket/contracts`).
+
+- **Salt.** `GET /v1/account/watch-salt` twice with `dev-token` (same value), once with
+  `other-token` (another value).
+- **Create and read.** `PUT /v1/saved-watches/morning-watch` with the envelope; then the record and
+  list reads with `dev-token`, and with `other-token` (404 and `[]`).
+- **Update.** Change the label, `PUT` with `If-Match: 1` (revision 2), and again with `If-Match: 1`
+  (409).
+- **Delete.** `DELETE` with `If-Match: <current revision>` (204). Second view: the list shows the
+  record with `deleted_at`.
+
+## Gotchas
+
+- `If-Match` decides the verb: absent creates only, present updates only.
+- A delete is a tombstone, so the record read still answers it; check `deleted_at`.
+- Every answer, errors included, carries the list's `generation`.

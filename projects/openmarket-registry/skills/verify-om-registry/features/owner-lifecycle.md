@@ -5,12 +5,14 @@ package before publishing it, and manages what they published: yank and unyank a
 package's visibility, and delete a package for good. Every call is a `/v1` JSON route under
 `authenticate`, so a seed token drives all of it.
 
-Last verified 2026-11-28 on openmarket-registry `c263de6` (fresh detached worktree, Bun 1.3.14,
+Last verified 2026-11-29 on openmarket-registry `c263de6` (fresh detached worktree, Bun 1.3.14,
 lanes 18150 and 18152, seed token `dev-token`). Scope: `/v1/me`, `/v1/me/packages`, terms
 acceptance, the validate probe for an ontology-pack (refused) and a wrun-indicator (accepted), the
-draft refusal, yank, unyank, visibility, delete and the deleted name's refusal. Limitations: listing
-edits, plans, install receipts and grants were not driven; the visibility change was read back
-through `/v1/me/packages`, not through the catalog.
+draft refusal, yank, unyank, visibility, delete and the deleted name's refusal. Limitations: plans
+were not driven; the visibility change was read back through `/v1/me/packages`, not through the
+catalog. Listing edits and grants are in
+[Private packages and sharing](./private-packages-and-sharing.md), install receipts in
+[Watch pack page](./watch-pack-and-trading-record.md) and [Community](./community.md).
 
 ## Sub-features
 
@@ -31,7 +33,9 @@ through `/v1/me/packages`, not through the catalog.
   answers `{"package","visibility"}`.
 - `delete`: `DELETE /v1/packages/:scope/:name` answers `{"deleted":true,"name","versions"}`; the
   package then reads 410 `package_deleted`, and a new publish under the name answers 410 too.
-- Listing edits, plans, install receipts and grants: live verification pending.
+- Listing edits and grants: [Private packages and sharing](./private-packages-and-sharing.md).
+  Plans: live verification pending (from source, `PUT …/plan` needs a manifest with non-free
+  `pricing`, or it answers 409 `not_priced`).
 
 ## How to get to it (user POV)
 

@@ -1,0 +1,75 @@
+# Admin moderation
+
+A registry admin works two queues. The package queue holds one row per reported package, with
+the reports, the publisher and the reach; a case page shows the facts and what the package
+ships, and the admin dismisses, suspends, or suspends and bans, with a note for the record. The
+community queue does the same for reported reviews and comments. Every decision lands in a
+record that is never edited. Clients read the package reports as JSON with an admin bearer.
+
+Last verified 2026-11-29 on openmarket-registry `c263de6` (fresh detached worktree, Bun 1.3.14;
+lane 18156 with `OM_REGISTRY_KEY_LOGIN=1 OM_REGISTRY_ADMIN_ACCOUNTS=acct-dev REGISTRY_WRUN_KINDS=on`
+for the package queue, lane 18158 with `OM_REGISTRY_COMMUNITY=1` added for the community queue;
+seed tokens `dev-token` and `other-token`). Scope: a package report reaching the queue, the JSON
+door for an admin and a non-admin, the case page and "Dismiss", "the record", a comment report
+reaching the community queue, its "Dismiss" and "The community record". Limitations: "Suspend
+package", "Suspend + ban publisher" and the community "Remove" were not pressed; account pages
+(`/admin/accounts/:id`) and listing cases were not opened.
+
+## Sub-features
+
+- `package-queue`: `/admin/reports` shows "registry / admin / reports", h1 "Moderation queue",
+  links "open cases N", "suspended N", "closed N" and "the record", comboboxes "reason" and
+  "kind" with "Filter", and a table PACKAGE, REPORTS, PUBLISHER, REACH, LATEST REPORT with an
+  "open" link per row.
+- `package-case`: `/admin/reports/@scope/name` shows h1 "@scope/name <kind> open · N report",
+  FACTS, REPORTS, "WHAT IT SHIPS (<version>, IMMUTABLE)", BANDS and DECIDE: the textboxes "Note
+  (required, for the record)" and "Sentence shown to installers (required for suspend and ban;
+  the author reads it too)", and the buttons "Dismiss", "Suspend package" and "Suspend + ban
+  publisher". Dismiss lands on `?done=dismiss` with "Recorded: dismiss." and "no open reports".
+- `the-record`: `/admin/audit` shows h1 "The record" and a WHEN (UTC), WHO, ACTION, TARGET, NOTE
+  table.
+- `admin-json`: `GET /v1/admin/reports?status=new|closed` with an admin bearer answers
+  `{"reports":[…]}`; another account answers 403 `forbidden` ("report triage is registry-admin or
+  moderation only").
+- `community-queue`: `/admin/community` shows h1 "Community queue", "open N", "closed N",
+  "package queue" and "the record", and a CONTENT, ACCOUNT, REPORTS, REPORTED, STATE table with
+  "Reason to remove", "Remove" and "Dismiss" per row. Dismiss lands on `?status=open&done=dismiss`
+  with "Recorded: dismiss.". `/admin/community/audit` shows h1 "The community record".
+- Suspend, ban and remove: live verification pending.
+
+## How to get to it (user POV)
+
+- An admin opens `/admin/reports`, or `/admin/community` for reviews and comments.
+- From a queue row, "open" leads to the case.
+
+## Driving it with control-om-registry
+
+Preconditions:
+
+- A lane with `OM_REGISTRY_KEY_LOGIN=1 OM_REGISTRY_ADMIN_ACCOUNTS=acct-dev` and the seed tokens;
+  add `OM_REGISTRY_COMMUNITY=1` for the community queue. A browser signed in as `dev-token`
+  ([Sign-in and the account page](./sign-in-and-account.md)).
+- A package published and reported: the JSON door in [Report a package](./report-a-package.md)
+  with a distinct `cf-connecting-ip`. For the community queue, a comment reported from the package
+  page ([Community](./community.md)).
+- `$CR doctor` passes.
+
+- **Queue.** `$CR browser open $O/admin/reports`; the row names the package and the report's
+  details. Save the pair. `curl -s -o /dev/null -w '%{http_code}' $O/admin/reports` reads 404 for
+  an anonymous caller.
+- **JSON.** `curl -sS "$O/v1/admin/reports?status=new" -H 'authorization: Bearer dev-token'` lists
+  the report; with `other-token` it answers 403.
+- **Case and dismiss.** Click the row's "open" link, fill "Note (required, for the record)", click
+  "Dismiss". Second view: `?status=new` answers `{"reports":[]}`, `?status=closed` lists the
+  report, and `/admin/audit` shows the dismiss with the note. The package page still answers 200.
+- **Community.** `$CR browser open $O/admin/community`, click "Dismiss" on the comment's row.
+  Second view: "open 0", "closed 1", and `/admin/community/audit` lists the dismiss. The comment
+  still shows on the package page.
+
+## Gotchas
+
+- Admin pages answer 404, not 403, to anyone outside `OM_REGISTRY_ADMIN_ACCOUNTS`, signed in or
+  not.
+- A dismissed report leaves the package live; only suspend changes what installers see. Never
+  suspend a fixture other guides still use.
+- The queue reads the lane's memory, so it empties when the lane stops.

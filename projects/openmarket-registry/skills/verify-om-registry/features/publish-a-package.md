@@ -4,7 +4,7 @@ A publisher sends a package to the registry with `POST /v1/publish`: a manifest 
 `om-package.json` matches it, under a bearer the registry's verifier accepts. The answer names the
 package's page, and the version is then readable through the API and downloadable as a tarball.
 
-Last verified 2026-11-28 on openmarket-registry `c263de6` (fresh detached worktree, Bun 1.3.14,
+Last verified 2026-11-29 on openmarket-registry `c263de6` (fresh detached worktree, Bun 1.3.14,
 lanes 18150 and 18152, seed token `dev-token`). Scope: an ontology-pack publish with a seed token,
 the refusals without a valid bearer, the package, summary, version, source and metadata reads, an
 alias miss, the tarball download and the metrics count; a wrun-indicator publish on

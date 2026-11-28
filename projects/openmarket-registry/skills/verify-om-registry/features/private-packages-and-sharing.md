@@ -1,0 +1,109 @@
+# Private packages and sharing
+
+An Indicator's owner can make it private and choose who gets it: grant an account by hand from
+the package page or the API, hand out an invite link that either asks for approval or lets people
+straight in, or mint an access key for a bot that manages the list. People with access read and
+install the package; everyone else gets nothing. The owner also edits the listing's name and
+description, and reads how many people saw the Indicator.
+
+Last verified 2026-11-29 on openmarket-registry `c263de6` (fresh detached worktree, Bun 1.3.14,
+lane 18156 with `OM_REGISTRY_KEY_LOGIN=1 REGISTRY_WRUN_KINDS=on OM_REGISTRY_REACH=on`, seed tokens
+`dev-token` and `other-token`). Scope: private visibility for anonymous, a non-entitled bearer and
+the owner's session; the grants door; the page's Access panel and its Revoke; the Access API; a
+package access key; an invite link in ask mode with a request and its approval, in join mode, and
+rotated; the sharing reads; listing edits through the API; seen marks and the reach reads.
+Limitations: groups, personal links (`access/links/*`), `/v1/me/access-keys`, `/access/batch`,
+"ignore" on a request, plans (`PUT …/plan` needs a priced manifest) and the Access panel's "Grant
+access" form were not driven; a non-zero reach count is not reachable on a lane younger than a UTC
+day.
+
+## Sub-features
+
+- `private`: `PATCH /v1/packages/:scope/:name` with `{"visibility":"private"}`. Then an anonymous
+  page answers 404, another account's bearer answers 403 on `…/summary`, search drops it, and the
+  owner still reads it.
+- `private-page-owner`: signed in as the owner, the page header gains "private", and an "ACCESS"
+  section reads "Accounts with a grant can discover and install this private package." with a
+  table of grants (account, rights, until) and a "Revoke" button each, then the textbox "Account
+  id" and "Grant access". With no grants it reads "No grants yet; only you can see it."
+- `grants-door`: `POST …/grants` with `{"account_id":"…"}` answers `{"grant":{…,"rights":["discover","install"],"source":"invite"}}`;
+  the grantee then reads the summary and the tarball (200) and sees it in
+  `GET /v1/me/shared-packages`. `GET …/grants` and `GET /v1/me/package-grants` list it.
+- `access-api`: `PUT …/access/id:<account>` with `{}` answers `{"account_id","until","since","via":"invite"}`;
+  `GET …/access` answers `{"people":[…],"total",…,"by_source":{…}}`; `DELETE …/access/id:<account>`
+  answers 204 and the grantee is back to 403.
+- `access-keys`: `POST …/access/keys` with `{"label"}` answers the key once (`"key":"omk_…"`);
+  `GET …/access/keys` lists it without the secret. The key reads `…/access` of its own package,
+  and any other route answers 403 `insufficient_scope`. After `DELETE …/access/keys/:id` (204) the
+  key answers 401 `unauthorized`.
+- `invite-ask`: `GET …/invite-link` mints `{"code","mode":"ask","max":null,"until":null,"joined":0}`.
+  `GET …/invite-card?code=` as another account answers the card with `"has_access":false,"request_state":"none"`;
+  a wrong code answers 404. `POST …/access-requests` with `{"code"}` answers `{"state":"pending"}`;
+  the owner sees it in `GET …/access-requests` and `GET /v1/me/access-requests`, and
+  `POST …/access-requests/:id/approve` answers `{"grant":…}`.
+- `invite-join`: `PATCH …/invite-link` with `{"mode":"join","max":5}`; the invite card then joins
+  the reader (`"has_access":true,"joined":true`) and `joined` counts 1. `POST …/invite-link` with
+  `{"rotate":true}` mints a new code, and the old one answers 404.
+- `sharing-reads`: `GET /v1/me/sharing` (people, a 7-day delta, a spark, connectors and
+  Indicators), `/v1/me/sharing/people` and `/v1/me/sharing/activity` (an `add` event per join).
+- `listing-edit`: `PATCH …/listing` with `{"display_name","description"}` answers
+  `{"package","listing":{…},"resolved":{…}}`; the summary, the page and search then carry the new
+  text. Another account answers 403 `forbidden`; `keywords` on an Indicator answers 422
+  `invalid_listing` ("only valid on kind 'agent-plugin'").
+- `seen-and-reach`: with `OM_REGISTRY_REACH=on`, `POST …/seen` answers `{"recorded":true}` once a
+  day per reader, `{"recorded":false}` after, and `{"recorded":false,"reason":"owner"}` for the
+  owner. `GET …/reach` and `GET /v1/me/reach` are owner-only (others get 403 `owner_only`) and
+  answer `people_30d`, `change_7d`, `daily` and `as_of`. A non-zero count was not seen live (see
+  Gotchas).
+- Groups, personal links, plans and the panel's grant form: live verification pending.
+
+## How to get to it (user POV)
+
+- An owner's om (or any client with their key) calls these routes; the signed-in package page
+  shows the Access panel for a private package.
+- A reader opens an invite link, or asks for access with it.
+
+## Driving it with control-om-registry
+
+Preconditions:
+
+- A lane with `OM_REGISTRY_KEY_LOGIN=1 REGISTRY_WRUN_KINDS=on OM_REGISTRY_REACH=on` and both seed
+  tokens, `@acme/vol-bands` published with `dev-token`, and a browser signed in as `dev-token`
+  ([Sign-in and the account page](./sign-in-and-account.md)).
+- `$CR doctor` passes. Below, `P=$O/v1/packages/acme/vol-bands`, `H` is the `dev-token` bearer
+  header and `X` the `other-token` one.
+
+- **Private.** `PATCH $P` with `{"visibility":"private"}`. Anonymous `/@acme/vol-bands` reads 404;
+  `GET $P/summary -H "$X"` reads 403.
+- **Grant.** `POST $P/grants -H "$H"` with `{"account_id":"acct-other"}`. Second view: the summary
+  and `/tarballs/acme/vol-bands/1.0.0.tgz` with `$X` read 200.
+- **Panel.** `$CR browser open $O/@acme/vol-bands`; the snapshot shows "ACCESS", the cell
+  "acct-other" and "Revoke". Save the pair. Click "Revoke"; the panel reads "No grants yet; only
+  you can see it." Second view: the summary with `$X` reads 403.
+- **Access API and keys.** `PUT $P/access/id:acct-other` with `{}`, read the summary with `$X`
+  (200), `DELETE` it (204), read again (403). `POST $P/access/keys` with `{"label":"bot"}`, use the
+  key on `$P/access` (200) and `$P/summary` (403), delete it, use it again (401).
+- **Invite.** `GET $P/invite-link -H "$H"`, then the invite card, the request, the approval and
+  the summary in the order above. Remove the grant, `PATCH` join mode, and read the invite card as
+  `$X`: `"joined":true`. Rotate and read the old code (404).
+- **Listing.** `PATCH $P` back to `public`, then `PATCH $P/listing` with a new description. Second
+  view: `GET $P/summary`, `GET /v1/search?q=vol`, and the page's text.
+- **Reach.** `POST $P/seen -H "$X"` twice and once with `$H`. `GET $P/reach -H "$H"`.
+
+## Gotchas
+
+- A private package answers a non-entitled bearer 403, not 404; only anonymous and page readers
+  get 404.
+- The package page reads only the browser session, never a bearer, so the owner's Access panel
+  needs a sign-in door on the lane.
+- From source, not driven: the Access API's `PUT` and join mode need the package private
+  (`422 not_invite_only` otherwise), while the grants door and the invite-link mint work either way.
+  Make it private first, as above.
+- Every invite ticket and request is one person's: approving needs the request id from
+  `GET …/access-requests`.
+- From source, a username subject on the Access API needs the platform user lookup (503
+  `user_lookup_unavailable` on a lane); use the `id:<account>` form.
+- The reach numbers come from a rollup that runs a minute after boot and then every 10 minutes,
+  and it rolls up the last completed UTC day (the log reads `reach rollup for <yesterday>`). A seen
+  mark made on the lane therefore never reaches `people_30d` the same day: the reads stay at
+  `"people_30d":0,"as_of":null`, which proves the door and the owner gate, not the count.
