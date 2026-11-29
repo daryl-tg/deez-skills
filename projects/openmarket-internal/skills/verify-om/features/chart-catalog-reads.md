@@ -1,5 +1,7 @@
 # Chart catalog reads
 
+*Re-driven 2026-11-30 (nightly), tree `e02fd3b840` (origin/main, v0.500.0+internal, SDK 0.503.0; contracts 5.74.0), guest lane on 18184 through `bootstrap.internal.ts`. First live proof of `chart-drawing-anchors` (#2775, #2776): `drawing schema DisjointChannel` reads `anchorCount: 3` (`topLeft`, `topRight`, `bottomRight`) and `DoubleCurve` `anchorCount: 4`; four `drawing add` shape refusals exit 2 `CLIENT_VALIDATION` without reaching the relay; three earlier shapes pass the anchor check and stop at the relay with `UNAUTHORIZED` `invalid api key` on a guest. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261130/r1/` (`cli/46-*`, `cli/47-*`).*
+
 *Re-driven 2026-11-15 (nightly), tree `5a4cb146d4` (origin/main, v0.495.0+internal), guest lane on 18185 started through `bootstrap.internal.ts`, booted with no guest 429. `chart indicator schema rsi` (with and without `--keys period`), `nonsense` exit 2 `indicator_unknown`, `@backquant/order-blocks` exit 2 `kind_retired`, `TECHNICAL_SCRIPT` with no `--sub-type` exit 2 `invalid_arguments`, `--sub-type RSI` (`target.kind script`), `--sub-type NOPE` `indicator_unknown` naming the 15 chart scripts; `indicator list --query rsi` (`scriptSubTypes: ["RSI"]`); `drawing schema TrendLine`, `trend_line` exit 2 `invalid_options`; `chart status` `workspaces: []`. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261115/r1/` (`cli/08-chart-catalog.txt`).*
 
 *Re-driven 2026-11-11 (nightly), tree `0ad4768f66` (origin/main, v0.494.0), guest lane on 18181, booted with no guest 429. `chart indicator schema rsi` (`@om-core/rsi`) and `chart drawing schema` (`anchorFormat`, `TrendLine` first); `chart status --format json` reads `workspaces: []` on a lane with no chart. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261111/r1/`.*
@@ -54,6 +56,20 @@ chart verbs that change a workspace, which need a human's GUI chart tab.
   indicator catalog without a workspace.
 - `chart-drawing-schema`: `om chart drawing schema [tool]` lists drawing tools
   or describes one.
+- `chart-drawing-anchors` (added 2026-11-30, #2775, #2776): `om chart drawing add`
+  checks a tool's anchors against what the chart stores before it calls the
+  relay, so a wrong shape is refused offline. `drawing schema <tool>` names the
+  count and roles: `DisjointChannel` takes 3 (`topLeft`, `topRight`,
+  `bottomRight`; the fourth corner is mirrored), `DoubleCurve` 4 (`start`,
+  `apex1`, `apex2`, `end`). Live refusals, exit 2 `CLIENT_VALIDATION`:
+  `DoubleCurve expects start, apex1, apex2, end; missing apex1, apex2`,
+  `DisjointChannel expects topLeft, topRight, bottomRight; missing bottomRight`,
+  `role 'apex' does not apply to Curve; expected start, end, bow`. The earlier
+  published shapes are accepted again (#2776): a `Curve` as three `point`
+  anchors (read as `start`, `end`, `bow`), an `Arrow` as one `point`, and a
+  `HorizontalRay` as `start` and `end` all pass the check and reach the relay,
+  which a guest answers `UNAUTHORIZED` `invalid api key`. Placing the drawing
+  and `chart drawing auto`'s too-few-swings refusal need a signed-in chart.
 
 ## How to get to it (user POV)
 
@@ -87,6 +103,9 @@ Preconditions: a lane the run started. No chart, workspace or account needed.
 
 ## Gotchas
 
+- A `Curve` sent two `point` anchors is refused `role 'point' does not apply
+  to Curve; expected start, end, bow`, although three `point` anchors are
+  accepted (live 2026-11-30). The refusal reads as if `point` never works.
 - Driven non-interactively (stdout piped), `chart indicator schema rsi` printed
   JSON even without `--format json`. Source also has a text renderer (a head
   line, then one row per setting), so pass `--format json` explicitly rather
