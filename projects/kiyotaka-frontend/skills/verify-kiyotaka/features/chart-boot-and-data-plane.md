@@ -3,6 +3,14 @@
 Opening `/chart/` mounts the chart engine, starts the Web Worker that owns every
 websocket, and draws candles for the last-used symbol. Every other proof in this
 map depends on this one working, so verify it first and never assume it. This
+entry was last DRIVEN on 2026-11-30 against product tree `51a3af0e08`
+(`origin/main`, 40 commits past `ae816e402e`), lane `18112`, a no-session
+lane (the tracked `doctor` failed on its catalog line; PR #26's passed):
+boot drew 250 bars on COINBASE BTC-USD 1h with VWAP about 45 s after
+`open`, no signup modal. The closed-market note on AAPL now folds to its
+glyph with a click (see `boot-closure-fold`). The tab drifted hidden
+again and again; while hidden, screenshots repeated the last frame and evals saw
+stale DOM (see Gotchas). Before that, this
 entry was last DRIVEN on 2026-11-29 against product tree `ae816e402e`
 (`origin/main`, 25 commits past `511ce25e50`), lane `18111`, a no-session
 lane (the backend unreachable, the gateway name resolving on the system
@@ -714,7 +722,27 @@ damaged slot, and a `main-heal-commit` with `reason: interior-change`.
   57m`. `[data-testid=market-closure-note]` holds the same text at opacity
   0 whatever the pointer does, so read its `textContent`, not its look.
   Only a holiday or an early-close date shows it; dismiss the `Lite charts
-  is on.` notice with `Keep` first if it covers the plot.
+  is on.` notice with `Keep` first if it covers the plot. (2026-11-30: the
+  opacity 0 is the note's width ladder, not a rule: with no room right of
+  the last candle it is `visibility: hidden`; see `boot-closure-fold`.)
+- **`boot-closure-fold` (driven 2026-11-30 on `51a3af0e08` at 20:06 UTC
+  Sunday, `5a92804bea`).** The note is now a button: a click folds the
+  line to its glyph and a click on the glyph unfolds it, one choice per
+  device in `localStorage['kiyo:chart:closure-note-collapsed']` (`'1'`
+  folded, removed when unfolded), never in the workspace. On EQUITIES ·
+  TRADES AAPL 1h the note read `Closed · Reopens Mon, 9:30 AM EST · in 18h
+  25m` but sat hidden (opacity 0) with the last candle at the right edge.
+  Make room with synthetic `WheelEvent`s on the canvas, `deltaX: 200` one
+  at a time, polling the note's opacity (four steps here; `deltaX: 400`
+  four times overshot and parked it behind the legend). Unfolded:
+  `data-collapsed` `false`, `aria-expanded` `true`, `aria-label` the
+  sentence, `textContent` the sentence plus `· Reopens in 18h 24m`. A
+  `browser click "[data-testid=market-closure-note]"` folded it:
+  `data-collapsed` `true`, `aria-expanded` `false`, `textContent` empty,
+  the sentence kept in `aria-label`, the key `'1'`, only the glyph drawn
+  (frame `10-closure-note-folded.png`). A second click unfolded it and
+  removed the key. Not driven: the tooltip words (`Click to hide`, or the
+  sentence when folded) and a reload keeping the fold.
 
 ## Gotchas
 
@@ -731,6 +759,16 @@ damaged slot, and a `main-heal-commit` with `reason: interior-change`.
   events did nothing until `browser tab t1`, and then all landed at once.
   A mouse drag through `mouse down`, `mouse move` and `mouse up` took over
   two minutes for three drags under load and moved nothing.
+- **A hidden tab freezes more than the wheel (driven 2026-11-30 on
+  `51a3af0e08`).** The tab went `hidden` at least four times in one pass,
+  unprompted.
+  While hidden, a screenshot returned the last painted frame (the footer
+  clock did not move between two shots minutes apart), the Release Notes
+  pane looked empty, and evals read a DOM that had not caught up (`0` rows
+  on a page showing 87). `browser tab t1` brought it back and the next read
+  was right. Read `document.visibilityState` before any screenshot or
+  count you mean to trust, and re-front the tab before each step of a long
+  drive.
 - **Lite charts turns on by itself on this lane (driven 2026-11-09 and
   2026-11-10).** A fresh device under software GL flips the preset about 12 s
   into the boot and leaves a staying notice at the bottom of the frame. Since

@@ -4,6 +4,18 @@ The ticker bar is the chart's primary control strip: the symbol picker, a varian
 chip, quick-interval buttons, the interval chevron, the chart-type picker, and the
 layout picker. Changing any of them re-drives the whole data plane, so each proof
 must show the chart actually reloaded — not just that a menu opened. This entry
+was last DRIVEN on 2026-11-30 against product tree `51a3af0e08` (`origin/main`,
+40 commits past `ae816e402e`), lane `18112`, a no-session lane, with **no
+flag override**: since `91cf8934ea` the `search-kind-rows` flag is deleted and
+kind rows are every session's (see `sym-kind-rows`). A US stock's pane adds a
+`Trades by exchange` group and Price only now reads `Live price`
+(`1ce29b03b6`); the quick search lists a US stock's exchange doors
+(`86d40b251d`, see `sym-stock`); a forex Spot row reads `Tick volume, no
+order book` and `xauusd` lists `Gold in other currencies` (`b08dd61de1`).
+Not reached: the stock Time and sales exchange filter (the stock tape
+lookup fails with the backend down, so the crypto tape takes the panel),
+`gc` (no rows), and the Refine menu's `US STOCK FEED` heading. Before that,
+this entry
 was last DRIVEN on 2026-11-29 against product tree `ae816e402e` (`origin/main`,
 25 commits past `511ce25e50`), lane `18111`, a no-session lane, under the
 `search-kind-rows` override: a US stock's pane lists Trades and Price only
@@ -417,13 +429,23 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
   (`XAUUSD Gold (one troy ounce)`) within 1.5 s, with no network wait.
 - **`sym-stock`: one search row per US stock, open to guests (driven
   2026-11-06 on `8bcd72f8f5`).** Since `a743605d03` the dialog and the quick
-  search list ONE row per stock, captioned `<Name> · Equities`, with no feed
-  block and no exchange cell; the old `stock-feed-group-trades` and
-  `asset-list-stock-feed-<feedId>-btn` rows are gone and feed words such as
-  `aapl iex` are ignored. Enter or a click opens the listing on `All US
-  exchanges`, the Trades feed. The one exception is the full dialog's
-  venue pane under `search-kind-rows`, which lists Trades and Price only
-  and opens the row clicked (see `sym-kind-rows`). **Open product gap (driven 2026-11-13 on
+  search list ONE row per stock, captioned `<Name> · Equities`. Enter or a
+  click opens the listing on `All US exchanges`, the Trades feed. **Since
+  `86d40b251d` the stock row carries its exchange doors again (driven
+  2026-11-30 on `51a3af0e08`).** In the quick search, `fill "aapl"` listed
+  `quick-search-v2-group-stock:AAPL-btn` (`AAPL Apple Inc. · Equities`),
+  its expander `quick-search-v2-expander-stock:AAPL-btn`, and the doors
+  `quick-search-v2-stock-feed-stock:AAPL-<id>-btn`: `trades` (`All US
+  exchanges`), then `NASDAQ`, `NASDAQ_BX`, `NASDAQ_PSX`, `NYSE`, ... in the
+  pane's order. A click on the `NYSE` door kept the chart on `EQUITIES ·
+  TRADES AAPL` (chip `Trades`, 252 bars) and stored the Time and sales
+  filter, `localStorage['stockTape.venuePicks']` `{"guest-workspace/guest-workspace":"NYSE"}`:
+  a door picks the Tape's exchange, never the chart's feed. The quick list
+  stayed open after the pick. Source only: the classic dialog's
+  `asset-list-stock-feeds-<id>` block and the Refine `Exchange` menu's `US
+  STOCK FEED` heading (`search-v2-refine-stock-feeds-head`, chip
+  `search-v2-chip-stockFeed-<code>`). The full dialog's venue pane lists
+  Trades and Price only plus the exchange group (see `sym-kind-rows`). **Open product gap (driven 2026-11-13 on
   `963af59de1`): a click on `asset-row-AAPL|4-btn` while the row's price and
   change are still grey placeholders charted BINANCE.F AAPLUSDT, three times
   in three (from COINBASE BTC-USD, BINANCE.F AAPLUSDT and CRYPTOFACILITIES.F
@@ -479,16 +501,23 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
   lands on the person's own chart at `/chart/` with that market open
   (`a16a420c79`; before, the market was dropped). Any other layout id stays
   in the path.
-- `sym-kind-rows` behind the `search-kind-rows` flag (off for everyone
-  unless minted; a dev build's override turns it on), a typed name leads
+- `sym-kind-rows` for every session since `91cf8934ea` (the
+  `search-kind-rows` flag and its gate are deleted), a typed name leads
   with one row per kind of market (Perpetual, Spot, Futures, Stock, ...),
   each saying what it gives (`Volume, order book, 24/7`) and how many
   venues, and every other result sits under `OTHER MATCHES`; a need typed
   after the name (`gold volume`) narrows the rows (`203418de6d`,
-  `8aee67f057`). Under the same flag a US stock's venue pane lists two
-  feed rows, Trades (the home star) and Price only, over a summary with
+  `8aee67f057`). A benchmark's own ticker (`xauusd`, `es`) ranks by its
+  benchmark name, its non-USD pairs read `<Subject> in other currencies`,
+  and a forex Spot row reads `Tick volume, no order book` where the chart
+  draws tick volume (`b08dd61de1`). A US stock's venue pane lists two
+  feed rows, Trades (the home star) and Price only (`Live price · No
+  volume or order flow` since `1ce29b03b6`), over a summary with
   the price, the day's change and a price line (`7a55075b59`,
-  `bd9ba8efbe`); the Stock row and the Trades row say `Real-time` for a
+  `bd9ba8efbe`), then a `Trades by exchange` group: one cell per US
+  exchange and an `Off-exchange` cell (`FINRA reports`); a cell charts
+  Trades and sets the Time and sales filter to that exchange
+  (`1ce29b03b6`); the Stock row and the Trades row say `Real-time` for a
   holder of the real-time add-on and `Delayed 15 minutes` otherwise
   (`fed2376bd6`); and the Options row's pane shows a one-expiry chain as a
   snapshot read once a minute, shown at once when a copy under a minute
@@ -1062,10 +1091,39 @@ Preconditions:
   `/chart/` with no query, the symbol button read `BINANCE ETHUSDT` and
   `metadata[0]` drew 250 bars. One read during the switch showed `COINBASE
   ETHUSDT` on the button; read it again after the candles land.
-- **`sym-kind-rows` (driven 2026-11-27 on `a79bf68710`, under the
-  override).** Set `localStorage['kiyo.flag-overrides']` to
-  `{"search-kind-rows":true}` and reload (the override is read on a dev
-  build or for an internal role only; remove the key after). Fill the
+- **`sym-kind-rows` with no override (driven 2026-11-30 on `51a3af0e08`,
+  a no-session lane).** `kiyo.flag-overrides` read `null`. Fill the dialog
+  and wait about 8 s: `btc` read Perpetual (`18 venues`), Spot (`81
+  venues`) and Futures (`Sun to Fri`) over `asset-list-other-matches`;
+  `xauusd` read Spot (`Tick volume, no order book`, `XAU/USD`) and
+  Perpetual, with an `XAU Gold in other currencies Forex` row below;
+  `eurusd` read Spot (`Tick volume, no order book`, `EUR/USD 1.09355`) and
+  Perpetual; `gc` listed no rows after 9 s (CME unrouted on this seat).
+  `AAPL` read Stock (`Volume, trades · Delayed 15 minutes`, 358.92),
+  Perpetual (`8 venues`) and Tokenized (`7 venues`). The Stock pane's
+  Price only row reads `Live price · No volume or order flow` and the
+  summary's `-feed` reads `Live price · estimated`. Under the summary,
+  `venue-panel-exchanges-head` reads `Trades by exchange` / `The same
+  chart. Time and sales shows that exchange only.`, and
+  `venue-panel-exchanges` holds `venue-panel-exchange-<code>-btn` for
+  NASDAQ, NASDAQ_BX, NASDAQ_PSX, NYSE, NYSE_ARCA, NYSE_AMERICAN,
+  NYSE_NATIONAL, NYSE_CHICAGO, CBOE_BZX, CBOE_BYX, CBOE_EDGX, CBOE_EDGA,
+  IEX, MEMBERS_EXCHANGE (`MEMX`), MIAX_PEARL, LTSE and OFF_EXCHANGE
+  (`Off-exchange FINRA reports`). The group sits below the pane's scroll
+  edge at 1440x900: scroll the cell into view first (see Gotchas). A click
+  on `venue-panel-exchange-IEX-btn` charted `EQUITIES · TRADES AAPL` (chip
+  `Trades`, 252 bars), closed the dialog, opened the Tape and stored
+  `stockTape.venuePicks` `{"guest-workspace/guest-workspace":"IEX"}`. With
+  the backend down the stock tape lookup fails, so the Tape showed the
+  crypto tape (`AAPL/USD`, `No trades for this market`) instead of
+  `stock-tape-panel` and its `stock-tape-venue-selector-btn`: the filter
+  itself is not proved. **The earlier override recipe below is history:**
+  the flag no longer exists. Tonight `btc` and `AAPL` read as it says
+  without it, except the forex caption (now `Tick volume, no order book`)
+  and the Price only words (now `Live price`); `nvda`, `gold` and `gold
+  volume` were not re-driven.
+  **Driven 2026-11-27 on `a79bf68710`, under the override.** With
+  `{"search-kind-rows":true}` set, fill the
   dialog and wait about 8 s: `btc` read Perpetual (`18 venues`), Spot (`81
   venues`) and Futures (`Sun to Fri`) over `OTHER MATCHES`; `nvda` read
   Stock (`Volume, trades`, `Delayed 15 minutes`) and Perpetual; `gold` read
@@ -1100,6 +1158,13 @@ Preconditions:
 
 ## Gotchas
 
+- **A venue pane cell below the pane's scroll edge takes a reported click
+  that does nothing (driven 2026-11-30 on `51a3af0e08`).** `find testid
+  venue-panel-exchange-IEX-btn click` printed `✓ Done` with the cell at
+  `y=885` under a pane ending near `y=733`; the dialog stayed open and the
+  chart stayed on BTC-USD. `eval "document.querySelector('[data-testid=venue-panel-exchange-IEX-btn]').scrollIntoView({block:'center'})"`
+  first, then the same click charted AAPL. Read the symbol button after
+  every pane click.
 - **`tb-digit-keys` now types (`30e7cf86f1`; driven 2026-11-21 on
   `92f4a841ef`).** With `document.activeElement` `BODY`, `browser press 5`
   opened Super Search with `5` in `super-search-input` and

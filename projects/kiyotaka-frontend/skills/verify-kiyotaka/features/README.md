@@ -3,7 +3,56 @@
 The maintained source for verifying user-facing chart behavior. Read this index
 before driving, then use the matching feature file as the recipe.
 
-Maintenance pass: 2026-11-29 (nightly). Source read and live drive on the same
+Maintenance pass: 2026-11-30 (nightly). Source read and live drive on the same
+tree, `origin/main` `51a3af0e08`, 40 commits past the 2026-11-29 tree
+`ae816e402e`. The lane was `18112` in a detached worktree, with the
+operator's `.env.local` linked in and a fresh `pnpm install` (10 s). Load
+was 4.6 to 17 on 10 cores.
+
+**A no-session pass again.** The backend proxy to `dboons-nutz` was
+unreachable and `/scripts/query` answered `502`. The tracked `doctor`
+failed on its catalog line; hub PR #26's `doctor` passed, and PR #26 is
+still open. Boot drew 250 bars with VWAP in about 45 s.
+
+Driven:
+- **Kind rows with no override**: the `search-kind-rows` flag is deleted
+  (`91cf8934ea`). A US stock's pane adds `Trades by exchange` (17 cells),
+  Price only reads `Live price`, and a cell charts Trades and stores the
+  Tape's exchange; the quick search lists the stock's exchange doors.
+  `xauusd` and `eurusd` read `Tick volume, no order book`.
+- The **closed-market note folds** to its glyph with a click and back,
+  one choice per device.
+- **Crosshair Style and Width**, and **Session break colour, style and
+  width**, on the Chart settings pages.
+- VWAP's **`Show indicator values in legend`** switch.
+- **Release Notes** lead with `4.62.0`, the pane opening on the row title.
+- Under the `om-social-network` override: the **social Super Search rows**
+  and **Board settings** with its folded notification groups.
+- A wrun dev fixture's **folded section creates its rows** at first open.
+- A Long Position's **`Pips` chip** on FX OTC EUR/USD.
+
+Not reached: the stock Tape's exchange filter (the tape lookup fails with
+the backend down, so the crypto tape shows), `Remove N Tools` keeping a
+locked drawing (this lane's drawings never reach the store's list),
+Treasury 32nds (`ZN` lists no future), the GPU shapes drawer (refused at
+the flag, and at `gpuClass` under its force key), and the held rows of a
+waiting Indicators search (the registry answered at once).
+
+Harness:
+- The tab drifted hidden at least four times. While hidden, screenshots repeat the
+  last frame and evals read stale DOM; `browser tab t1` before each step.
+- A venue pane cell below the pane's scroll edge takes a reported click
+  that does nothing; scroll it into view first.
+
+Product gap still open (re-driven): the Chart settings search shows a row
+inside a closed Advanced fold as a blank gap (`tooltips`). The forex
+caption gap from 2026-11-27 is gone: the row now reads `Tick volume, no
+order book`.
+
+Evidence (local, `evidence check` passed):
+`~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/vk-nightly-20261130/r1/`.
+
+Previous pass: 2026-11-29 (nightly). Source read and live drive on the same
 tree, `origin/main` `ae816e402e`, 25 commits past the 2026-11-28 tree
 `511ce25e50`. The lane was `18111` in a detached worktree, with the
 operator's `.env.local` linked in and a fresh `pnpm install` (9 s). Load
@@ -136,7 +185,8 @@ refusals, the history-edge chip, Pine's stall, cTrader and Rithmic, the
 starter layouts, the sign-up name checks) and feed views (no relay rig).
 Possible product gap (the operator's call): the `search-kind-rows` caption
 for forex Spot reads `Price only, no volume` while the same market now
-draws a `Tick vol` pane of quote counts (the flag is dark). Harness: the
+draws a `Tick vol` pane of quote counts (the flag is dark). (Gone on
+2026-11-30, `51a3af0e08`: the row reads `Tick volume, no order book`.) Harness: the
 tab drifted hidden once (`browser tab t1`); `find css` is not a locator
 (use `find first "<css>"`). Evidence (local,
 `evidence check` passed):
@@ -1191,7 +1241,39 @@ symbol run:
 
 ## Surface inventory
 
-Re-discovered 2026-11-29 from kiyotaka-frontend source on `origin/main`
+Re-discovered 2026-11-30 from kiyotaka-frontend source on `origin/main`
+`51a3af0e08` (40 commits past `ae816e402e`). Against `ae816e402e`: the
+router gained the social routes behind `om-social-network` (`SocialOm`
+`om/:id`, `SocialNotifications`, `SocialMessages`, `SocialSaved`,
+`SocialLists`, `SocialList`, `SocialVibes`, `SocialSettings`,
+`SocialProfile` `u/:handle`, `SocialFeedView`, `SocialMod`, `@:handle`).
+`GUEST_DEFAULT_FLAGS` has no diff. The flag registry gained
+`om-social-network` and lost `search-kind-rows`. Super Search gained the
+`social.ts` provider (gated), the desktop `profile-script` command, Board
+panel aliases, and keyword rows for the crosshair and session break rows.
+New rows:
+- The exchange doors in a stock's pane, the quick search and the classic
+  search; benchmark tickers and the forex gets line.
+- The OM social network and Board settings.
+- The closed-market note's fold, crosshair style and width, session break
+  look, and the legend's settings and values switches.
+- Remove N Tools keeping locked drawings, the position Pips/Ticks chip,
+  Fib Circles on the scales, and a drawing past the last candle.
+- Treasury 32nds, and TPO Chart session on futures.
+- The Indicators list held while a search waits, a folded wrun section's
+  rows at first open, the GPU shapes drawer, a wrun panel dashboard, the
+  broker pause card's instrument, kit `0.125.0` and kit `0.127.0`.
+- Saved pane heights beside a Clean strip, the heatmap's live-hole
+  refetch, Release Notes `4.62.0`, the collab take-copy, and the Board
+  push click.
+
+Changed rows: kind rows (no flag) and the US stock pane. No user surface:
+the stalled-row analytics (`9c279c9e3d`), history pieces in flight
+(`01273e3657`), the boot strip skins and banner rise (`6c4519e24d`, a
+look), the `wrun-chart-host` releases, and the reverted UI clean-up
+(`4d85a79953`; no map text described it).
+
+Previous discovery: 2026-11-29 from kiyotaka-frontend source on `origin/main`
 `ae816e402e` (25 commits past `511ce25e50`). Against `511ce25e50`: the
 router has no diff, and neither do `GUEST_DEFAULT_FLAGS` nor the flag
 registry. Super Search gained one provider row,
@@ -2000,7 +2082,7 @@ no agent can sign in on this stack (see Baseline preconditions).
 | An expanded price pane stays expanded across a tab switch, a reload and a market switch (`5b43233522`) | `src/utility/chart/pane-maximize.util.ts` | [boot](./chart-boot-and-data-plane.md) `boot-pane-expanded` | live verification pending | a saved layout for the reload half (`maximizedPaneId`); not driven |
 | A signed-out star on a symbol dialog row raises the `Favorites` wall and sends nothing (`6ea15ccc04`) | `src/components/symbolSelection/SymbolSelectionDialog.vue`, `src/store/user.favorite-tokens-write.util.ts` | [symbol search](./symbol-search-and-ticker-bar.md) `sym-star-wall` | 2026-11-27, `a79bf68710`, a no-session lane: the first `btc` row's `.asset-row__fav` raised `Verify your email to unlock Favorites`, `aria-pressed` stayed `false`, no favorites request | a guest JWT for the `Favorites` sign-in card itself |
 | A signed-out `/chart/new?symbol=…` link opens the market on the person's own chart (`a16a420c79`) | `src/router/guards/chart-symbol-link.guard.ts`, `src/utility/chart/landing-workspace.util.ts` | [symbol search](./symbol-search-and-ticker-bar.md) `sym-new-link` | 2026-11-27, `a79bf68710`, a no-session lane: `/chart/new?symbol=BINANCE:ETHUSDT` landed on `/chart/` with `BINANCE ETHUSDT`, 250 bars | none |
-| Kind rows: a typed name leads with one row per kind of market with what each gives and its venue count, and the rest under `OTHER MATCHES`; a need typed after the name narrows them (`203418de6d`, `8aee67f057`, `cb69aa2bff`, `db71ecd395`, `28afd877b9`) | `src/utility/symbol-search-v2/kind-rows.util.ts`, `src/utility/symbol-search-v2/kind-rows-gate.util.ts`, `src/utility/symbol-search-v2/need-words.util.ts` | [symbol search](./symbol-search-and-ticker-bar.md) `sym-kind-rows` | 2026-11-29, `ae816e402e`, a no-session lane: under the override, AAPL read Stock, Perpetual (`8 venues`), Tokenized (`7 venues`); the Stock pane listed Trades and Price only over a `359.25`, `↑ 0.94%`, `Price only · estimated` summary with its line; Price only charted `EQUITIES · PRICE ONLY AAPL`, Enter on Stock `EQUITIES · TRADES AAPL`. Before that: 2026-11-27, `a79bf68710`, a no-session lane, under the dev override: btc Perpetual, Spot, Futures; nvda Stock, Perpetual; gold and eurusd Spot, Perpetual; `gold volume` Perpetual first | the flag is off unless minted and off for a guest; the override works on a dev build or an internal role only; one FRONT tag on a merged futures row and a row one lane lists kept (`43534b0c2c`) not driven (CME); the `Real-time` words need a real-time holder and the Options quick view an Options row, which no-session AAPL did not list |
+| Kind rows: a typed name leads with one row per kind of market with what each gives and its venue count, and the rest under `OTHER MATCHES`; a need typed after the name narrows them (`203418de6d`, `8aee67f057`, `cb69aa2bff`, `db71ecd395`, `28afd877b9`) | `src/utility/symbol-search-v2/kind-rows.util.ts`, `src/utility/symbol-search-v2/kind-rows-gate.util.ts`, `src/utility/symbol-search-v2/need-words.util.ts` | [symbol search](./symbol-search-and-ticker-bar.md) `sym-kind-rows` | 2026-11-30, `51a3af0e08`, a no-session lane, NO override (`91cf8934ea` deleted the flag): btc Perpetual, Spot, Futures; AAPL Stock, Perpetual, Tokenized; xauusd and eurusd Spot `Tick volume, no order book`, Perpetual. Before that: 2026-11-29, `ae816e402e`, a no-session lane: under the override, AAPL read Stock, Perpetual (`8 venues`), Tokenized (`7 venues`); the Stock pane listed Trades and Price only over a `359.25`, `↑ 0.94%`, `Price only · estimated` summary with its line; Price only charted `EQUITIES · PRICE ONLY AAPL`, Enter on Stock `EQUITIES · TRADES AAPL`. Before that: 2026-11-27, `a79bf68710`, a no-session lane, under the dev override: btc Perpetual, Spot, Futures; nvda Stock, Perpetual; gold and eurusd Spot, Perpetual; `gold volume` Perpetual first | every session's since `91cf8934ea` (`kind-rows-gate.util.ts` deleted); one FRONT tag on a merged futures row and a row one lane lists kept (`43534b0c2c`) not driven (CME); the `Real-time` words need a real-time holder and the Options quick view an Options row, which no-session AAPL did not list |
 | The day-restart custom sizes 5h, 7h, 9h, 10h and 11h, on by default under `typed-interval-widths` (`0432d8e8c4`, `87c56ef081`) | `packages/wrun-chart-host/src/constants/typed-width.leaf.ts`, `src/utility/chart/typed-width-flag.leaf.ts` | [symbol search](./symbol-search-and-ticker-bar.md) `tb-interval` | 2026-11-27, `a79bf68710`, a no-session lane: partial, under the `typed-interval-widths` override: `Use 7h` offered, the chart landed on `4h` | a signed-in Free account to draw a custom size |
 | A US stock's status knows NYSE holidays and early closes (`Closed · Reopens …`) (`1904e61078`) | `src/utility/chart/market-status.util.ts`, `src/composables/chart/useMarketSessionStatus.ts` | [boot](./chart-boot-and-data-plane.md) `boot-nyse-holiday` | 2026-11-27, `a79bf68710`, a no-session lane, at 20:33 UTC on Thanksgiving (2026-11-26 in New York): POLYGON AAPL showed the moon icon, and hovering it read `Closed · Reopens Fri, 9:30 AM EST · in 17h 57m` (`market-closure-note` held the same) | an early close (13:00 ET) not driven; the check only shows on a holiday or early-close date |
 | The candle countdown ends at the session close on a session market (MES1! 4h) (`44ecedfbb6`) | `src/utility/chart/market-status.util.ts`, `src/instances/titan-charts.ts` | [boot](./chart-boot-and-data-plane.md) `boot-countdown` | live verification pending | a CME chart near its halt |
@@ -2041,7 +2123,7 @@ no agent can sign in on this stack (see Baseline preconditions).
 | The empty Super Search box's directory puts Build your own in the right column, Convert from Pine first, so a new account sees it with no scroll (`917261f149`) | `src/constants/superSearchDirectory.constants.ts`, `src/components/superSearch/SuperSearchDialog.vue` (`super-search-directory-<id>`) | [Super Search](./super-search-and-settings.md) `ss-open` | 2026-11-29, `ae816e402e`, a no-session lane: left `market`, `orderflow`; right `automate`, `build` (`Convert from Pine`, `Ask Kata`, `New indicator in wrun`), `learn` | the first-run Ask step's folded box (two rows a section, `first-run-ask-directory-more-btn`) needs a new account, not driven |
 | `Zoom price with time`: an account switch that makes a body zoom also stretch a Manual price range (`879b97fd8c`) | `src/components/dialogs/PaneSettingsComponent.vue` (`pane-zoom-price-with-time`), `src/composables/superSearch/providers/settings.ts` (`toggle:zoom-price-with-time`), `src/utility/chart/zoom-price-with-time.util.ts` | [Super Search](./super-search-and-settings.md) `set-zoom-price` | 2026-11-29, `ae816e402e`, a no-session lane: the palette row and the Scales & Spacing row flipped `settings.zoomPriceWithTime` and `tc[0].settings.bodyZoomScalesManualPrice` with no wall; on Manual a synthetic body zoom kept the price ticks off and narrowed them by the bars' factor on | a trackpad pinch and a signed-in account's sync across devices not driven |
 | Sign-in takes a password of 8 to 60 characters, checked untrimmed (`058bc8ccc3`) | `src/helpers/inputRules.ts`, `src/components/dialogs/login-signup-dialog/AuthFormView.vue` (`login-signup-field-message`) | [Super Search](./super-search-and-settings.md) `guest-refusal` | 2026-11-29, `ae816e402e`, a no-session lane (card opened through `openAuthenticationDialog`): 7 read `Minimum password length is 8 characters`, 61 `Maximum password length is 60 characters`, 60 enabled `Log In` | a real sign-in with a long password needs an account |
-| A US stock's venue pane lists Trades and Price only over a price, change and price line summary; its timing words say `Real-time` for a real-time holder (`7a55075b59`, `bd9ba8efbe`, `fed2376bd6`) | `src/components/symbolSelection/component/VenueMarketSummary.vue` (`venue-panel-market-summary-*`), `src/components/symbolSelection/component/VenueRow.vue` (`venue-row-feed-{trades,live}-btn`), `src/utility/symbol-search-v2/stock-feed-search.util.ts` | [symbol search](./symbol-search-and-ticker-bar.md) `sym-kind-rows` | partial, 2026-11-29, `ae816e402e`, a no-session lane under the `search-kind-rows` override: AAPL's pane, summary and both rows; Price only charted Price only, Enter on Stock charted Trades | the flag (off unless minted, off for a guest); `Real-time` needs a holder; the Price only chart still drew a volume pane (`Vol 23.76K`) under a row saying `No volume or order flow`, not traced |
+| A US stock's venue pane lists Trades and Price only over a price, change and price line summary; its timing words say `Real-time` for a real-time holder (`7a55075b59`, `bd9ba8efbe`, `fed2376bd6`) | `src/components/symbolSelection/component/VenueMarketSummary.vue` (`venue-panel-market-summary-*`), `src/components/symbolSelection/component/VenueRow.vue` (`venue-row-feed-{trades,live}-btn`), `src/utility/symbol-search-v2/stock-feed-search.util.ts` | [symbol search](./symbol-search-and-ticker-bar.md) `sym-kind-rows` | partial, 2026-11-30, `51a3af0e08`, a no-session lane with no override: the pane, `Live price · No volume or order flow` on Price only and `Live price · estimated` on the summary. Before that: 2026-11-29, `ae816e402e`, under the `search-kind-rows` override: AAPL's pane, summary and both rows; Price only charted Price only, Enter on Stock charted Trades | no flag since `91cf8934ea`; `Real-time` needs a holder; the Price only chart still drew a volume pane (`Vol 23.76K`) under a row saying `No volume or order flow`, not traced |
 | The Options row's quick view is a snapshot read once a minute with no live channels, shown at once when a copy under a minute old is held (`190ea5d8e4`, `bb730fc88d`) | `src/composables/options/useOptionChainSummaryBrowser.ts`, `src/utility/options/option-chain-snapshot-cache.util.ts`, `src/components/symbolSelection/component/OptionsQuickViewChain.vue` (`venue-panel-quick-view`) | [symbol search](./symbol-search-and-ticker-bar.md) `sym-kind-rows` | live verification pending | `search-kind-rows` and an Options row (`opra`): no-session AAPL listed none on 2026-11-29 |
 | Engine `1329.117`: the size pill no longer covers a range or forecast drawing's readout; a wheel rolled under a held middle, back, forward or eraser button does not zoom (`d081839077`) | engine pins `tests/utility/chart/size-pill-clears-readouts.pin.spec.ts`, `tests/utility/chart/wheel-under-held-button.pin.spec.ts` | [drawing tools](./drawing-tools.md) lead | partial, 2026-11-29, `ae816e402e`: synthetic middle-held wheels left the span at 659.81 bars, plain wheels took it to 481 | the size pill over a Price Range's readout not driven; real hardware wheel events not used |
 | A new fib keeps its levels look after a remembered style edit; the fib card's sections are COLOR, TEXT, LEVELS, LEVEL VALUES, LINES, MORE, POSITION, SHOW ON (`ee458f5c74`) | `src/store/tool-style-memory.ts`, `src/components/objects/tool-prop-sections.ts` (`tool-props-section-<id>`) | [drawing tools](./drawing-tools.md) the fib log-scale note | partial, 2026-11-29, `ae816e402e`: fib B matched fib A's `levelsInk` and colours after A's log-scale flip, from a clean profile | the red state needs a style saved before the levels look (no `levelsInk`), never present on a clean profile |
@@ -2052,3 +2134,26 @@ no agent can sign in on this stack (see Baseline preconditions).
 | Two windows of one account keep the layout in step: a window with no unsaved changes takes the other's update, one that skipped the newest copy waits for it (`dc0491cb88`, `f56e6b174b`) | `src/collab-sync/own-tabs.ts`, `src/collab-sync/digest.ts`, `src/store/workspace.ts` | unmapped | live verification pending | signed in as the workspace owner in two windows (a guest is refused) |
 | A wrun Indicator's far-back source pieces follow the measured link, a source read that still answers is not cut at 45 s, and a failed rebuild is retried (`33f971b47e`, `acabcc2eac`) | `src/utility/chart/kscript-source-chunks.util.ts`, `packages/wrun-chart-host/src/utility/wrun/wrun-deadline.util.ts`, `packages/wrun-chart-host/src/utility/wrun/wrun-overlay-recovery.util.ts` | [indicators](./indicators.md) lead | live verification pending | a slow-answering wrun source; no handle to force it |
 | The options flow lane reads DTE and moneyness from a select setting (`af132d909e`) | `packages/wrun-chart-host/src/utility/wrun/sources/lanes/options_flow.ts`, `packages/wrun-chart-host/src/utility/wrun/sources/wrun-poll-lanes.util.ts` | [indicators](./indicators.md) lead | live verification pending | an option-capable lane (signed in) |
+| A US stock's pane, quick search and classic search list its exchanges: the pane's `Trades by exchange` cells and the quick search's doors chart Trades and set the Time and sales filter to that exchange (`1ce29b03b6`, `86d40b251d`) | `src/components/symbolSelection/component/VenuePanel.vue` (`venue-panel-exchange-<code>-btn`), `src/components/TickerBar/QuickSymbolSearchDropdown.vue` (`quick-search-v2-stock-feed-stock:<T>-<id>-btn`), `src/components/symbolSelection/component/StockFeedBlock.vue`, `src/components/symbolSearchV2/ScopeFilterMenu.vue`, `src/store/stock-tape-venue.ts` | [symbol search](./symbol-search-and-ticker-bar.md) `sym-kind-rows`, `sym-stock`; [panels](./right-side-panels.md) `rp-stock-tape` | partial, 2026-11-30, `51a3af0e08`, a no-session lane: 17 cells listed; IEX charted `EQUITIES · TRADES AAPL` and stored `stockTape.venuePicks` IEX; the quick search's NYSE door stored NYSE | the stock Tape itself (the tape lookup fails with the backend down, the crypto tape shows); the classic dialog's feed block and the Refine `US STOCK FEED` heading not driven |
+| A benchmark's own ticker shows its group (`xauusd`, `gc`, `es`), its non-USD pairs read `<Subject> in other currencies`, and a forex Spot row reads `Tick volume, no order book` (`b08dd61de1`) | `src/utility/symbol-search-v2/kind-rows.util.ts`, `src/utility/symbol-search-v2/benchmark-search.util.ts`, `src/components/symbolSelection/component/AssetRow.vue` | [symbol search](./symbol-search-and-ticker-bar.md) `sym-kind-rows` | partial, 2026-11-30, `51a3af0e08`, a no-session lane: xauusd and eurusd Spot `Tick volume, no order book`; `XAU Gold in other currencies` listed | `gc` and `es` listed no rows (CME unrouted) |
+| The OM social network: the Board, oms, Like and Vibe, a rail beside the chart, an inbox, messages, pages under `/chart/om`, `/chart/u/:handle` and the rest, and Super Search rows (`e5425d5a72`) | `src/composables/academy/useOmSocialFlag.ts`, `src/composables/superSearch/providers/social.ts`, `src/router/routes.ts` | [Super Search](./super-search-and-settings.md) `ss-social` | partial, 2026-11-30, `51a3af0e08`, a no-session lane under the `om-social-network` override: the Super Search rows | the flag is off unless minted (a dev override for a guest); the Board feed, posting, messages and the pages need a session and the backend |
+| Board settings: grouped rows with a search and folded notification groups (`eae248b745`); a push click marks the Board row and each card note reads its own sentence (`b3befadb13`) | `src/components/academy/social/settings/` (`social-settings-dialog`, `social-settings-notify-group-<id>`), `src/composables/academy/social/social-push.ts`, `public/push-handler.js` | [Super Search](./super-search-and-settings.md) `ss-social` | partial, 2026-11-30, `51a3af0e08`, under the override: the dialog's eight pages, four folded groups with counts, Reactions opened | the dialog's search, saving with the backend down, and the push click (signed in, a real push) not driven |
+| The closed-market note folds to its glyph with a click and back; one choice per device (`5a92804bea`) | `src/components/chart/MarketClosureNote.vue` (`market-closure-note`), `src/utility/chart/market-closure-note-collapse.util.ts` | [boot](./chart-boot-and-data-plane.md) `boot-closure-fold` | 2026-11-30, `51a3af0e08`, a no-session lane, AAPL on a Sunday: fold and unfold, `kiyo:chart:closure-note-collapsed` `1` then removed | the tooltip words and a reload not driven |
+| Chart settings set the crosshair's style and width (`6e0a09a8f2`) | `src/components/dialogs/MainChartSettingsComponent.vue` (`chart-style-crosshair-{style,width}`), `src/utility/chart/chart-chrome-colors.util.ts` | [Super Search](./super-search-and-settings.md) `set-crosshair` | 2026-11-30, `51a3af0e08`, a no-session lane: Dotted 3 px stored and drawn, Solid and Dashed read back | Reset style not driven |
+| Session break lines take a colour, style and width (`74c76cdca6`) | `src/components/dialogs/TimeAxisSettingsComponent.vue` (`time-axis-session-break-*`), `src/composables/chart/useSessionBreaks.ts` | [Super Search](./super-search-and-settings.md) `set-session-breaks` | 2026-11-30, `51a3af0e08`, a no-session lane: the three rows under Session breaks, Solid 3 px stored and drawn | the colour pick not driven |
+| An indicator's legend can hide its settings and its values; built-in scripts get the name switch (`63978d90d1`) | `src/utility/chart/legend-show.util.ts`, `src/components/settings/ChartDataSettings.vue` (`chart-data-settings-legend-{name,args,values}-toggle`) | [indicators](./indicators.md) `ind-legend-show` | partial, 2026-11-30, `51a3af0e08`, a no-session lane: VWAP's values switch, `legendShow` `{values:false}` then `{values:true}` | the settings (args) switch on an indicator with arguments not driven |
+| Remove N Tools, Remove All, the chart menu and voice leave locked and read-only drawings, and the item says how many stay (`da013453eb`) | `src/utility/objects/tool-delete.util.ts` (`bulkRemovableTools`), `src/composables/toolsSidebar/useDrawingControls.ts` (`dropdown-item-removealltools`, `floating-dropdown-RemoveAllTools-btn`) | [drawing tools](./drawing-tools.md) `dt-remove-all-locked` | live verification pending | on a no-session lane the drawings never reach `toolsByChart`, so the item reads `Remove 0 Tools`; needs a lane whose tools reach the store |
+| A position's labels can count the move in Pips (FX) or Ticks (a pane with a known tick) (`cc3d9534c0`) | `src/components/objects/ToolPositionStatsSection.vue` (`tool-position-stats-chip-ticks`), `src/components/objects/position-look.util.ts` | [drawing tools](./drawing-tools.md) `dt-position-step` | partial, 2026-11-30, `51a3af0e08`: `Pips` on FX OTC EUR/USD, none on COINBASE BTC-USD; on, `positionStats` gains `ticks` | the Ticks chip on a futures pane (CME unrouted) and the drawn label not driven |
+| Engine `1329.121` to `.126`: Fib Circles follow the time and price scales; a drawing past the last candle keeps its shape when dragged; `Extend left / right` on Rectangle, Parallel Line and the fib tools (`fca9af78ee`, `51a3af0e08`, `7917d5a3a6`) | the engine pins in `package.json`; `extendSides` in `@orangecharts/chart-schema` `0.10.2` | [drawing tools](./drawing-tools.md) lead | live verification pending | not driven (source only) |
+| Treasury futures print handle and 32nds on the legend, axis, top bar, right-click card and alert field; a precision switch repaints the legend (`448c97a689`, `240cf357fd`, `82f3dc81fa`) | `src/utility/titan-charts/chart-init-config.util.ts` (`MAIN_SERIES_UNIT_KINDS`), `src/utility/chart/market-price-text.util.ts`, `src/utility/alert/alert-price-tick.util.ts` | unmapped | live verification pending | 2026-11-30: `ZN` listed no futures row on a no-session lane (CME unrouted) |
+| TPO Chart session follows a future's regular hours on an RTH chart (`a6566e9150`) | `packages/wrun-chart-host/src/indicators/controls/tpo-session.util.ts` | [indicators](./indicators.md) the TPO session note | live verification pending | a CME chart and a TPO (CME unrouted) |
+| The Indicators list keeps its rows, dimmed, while a search waits (`36606be2b5`) | `src/components/dialogs/indicator-dialog-v2/IndicatorList.vue` (`il-scroll--dim`, `indicator-list-searching`) | [indicators](./indicators.md) `ind-search-held` | live verification pending | 2026-11-30: the registry answered in 140 ms, so nothing waited; needs a slow store read |
+| A wrun Indicator's folded settings section creates its rows at its first open (`11635ca8d0`) | `src/indicators/controls/technical-script/inputs/WrunLayoutPanel.vue` (`wrun-fold-<id>-btn`) | [indicators](./indicators.md) `ind-wrun-fold-rows` | 2026-11-30, `51a3af0e08`, the `typed-inputs-tour` dev fixture: Session 0 rows, then 2, kept hidden on refold | none |
+| The GPU shapes drawer: script drawings on the chart's WebGL canvas under the `gpu-shapes` flag on Chrome with a hardware GPU (`4c4e68689d`, `7056ee96ba`, `1f151e2f49`, `9def63908c`) | `src/utility/chart/shape-drawer-arm.util.ts`, `src/instances/titan-charts.ts` | [indicators](./indicators.md) `ind-gpu-shapes` | live verification pending | 2026-11-30: a guest read `source: flag`; the `gl` force key read `source: gpuClass` under SwiftShader; needs the real-GPU lane |
+| One wrun script draws a dashboard in one cell: a `panel_layout` grid, wrapped cells, filled tiles (`448b829081`) | `packages/wrun-chart-host/src/utility/wrun/wrun-panel-layout.leaf.ts`, `wrun-panel-mount.util.ts` | [indicators](./indicators.md) `ind-wrun-panels` | live verification pending | no fixture carries a `panel_layout`; authoring needs an account |
+| A broker chart's pause card offers the same instrument, never an unrelated coin (`145768364a`) | `src/utility/wrun/wrun-input-requirements.util.ts`, `src/utility/ctrader/ctrader-index-names.leaf.ts` | [script editor](./script-editor-and-kscript.md) `ks-broker-pause` | live verification pending | a cTrader broker chart |
+| Kit `0.125.0`: wrong-number `WRUN_DECL_*` warnings, `Profile run` and `Profile this script`, `log.*` lines; kit `0.127.0`: up to 1,024 settings (`54af54be91`, `9d8d66742e`) | `src/workers/wrun/wrun-compile-pipeline.ts`, `src/utility/wrun/wrun-compile-diagnostics.util.ts` | [script editor](./script-editor-and-kscript.md) `ks-decl-warnings` | live verification pending | the editor's write paths need an account |
+| Saved pane heights come back beside a Clean strip or a side chart (`9546e1dab8`) | `src/utility/chart/offchart-grid-heights.util.ts`, `src/instances/titan-charts.ts` | [indicators](./indicators.md) `ind-pane-sides` | live verification pending | the `pane-sides` override and a reload |
+| The Order Book Heatmap refetches the bars a silent live book stream skipped (`4107ad23b2`) | `src/utility/chart/book-live-continuity.util.ts`, `src/services/live-feed.service.ts` | [panels](./right-side-panels.md) `rp-heatmap-live-hole` | live verification pending | a silenced book stream; perf-sentinel `dataload/heatmap-hole-after-feed-break` (`book-silent`) |
+| Release Notes `4.62.0`; the pane starts with the row title (`2987c6990e`) | `src/constants/releases.constant.ts`, `src/pages/settings/ReleaseNotes.vue`, `src/components/dialogs/ReleaseNotesDialog.vue` | [Super Search](./super-search-and-settings.md) `set-notes` | 2026-11-30, `51a3af0e08`, a no-session lane: 87 rows led by `4.62.0 Latest`, the pane opening on its title | the per-release dialog's rail not driven |
+| A window that is behind takes the newer copy first, with the heal chip held while it arrives (`d76246499c`) | `src/collab-sync/own-tabs-take-copy.ts`, `src/collab-sync/heal-chip.ts` | unmapped | live verification pending | signed in as the workspace owner in two windows |

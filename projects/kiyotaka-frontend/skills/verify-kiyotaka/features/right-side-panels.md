@@ -5,6 +5,15 @@ panels to the right of the chart: Orderbook, the Tape with its docked
 Liquidations, Alerts, Objects, the ETF screener, the heatmap switch and Options,
 among others. Some open for a guest and some stop at the sign-in wall, and a
 panel can open with no data when the backend has none. Created 2026-10-27; last
+DRIVEN on 2026-11-30 against product tree `51a3af0e08` (`origin/main`, 40
+commits past `ae816e402e`), lane `18112`, a no-session lane: a search
+pick of one US exchange (the venue pane's `Trades by exchange` cell or a
+quick search door) opened the Tape and stored that exchange as the
+filter, but with the backend down the stock tape lookup failed and the
+crypto tape took the panel (`AAPL/USD`, `No trades for this market`; see
+`rp-stock-tape`); on BINANCE.F BTCUSDT the Tape showed live trades and the
+docked Liquidations. Source, not driven: the Order Book Heatmap refetches
+the bars a silent live book stream skipped (`4107ad23b2`). Before that, last
 DRIVEN on 2026-11-29 against product tree `ae816e402e` (`origin/main`, 25
 commits past `511ce25e50`), lane `18111`, a no-session lane: the Orderbook
 filled COINBASE BTC-USD levels (`Book`, `Delta`, `DOM`, an imbalance line)
@@ -320,7 +329,26 @@ panels, which a guest is not offered.
 - `rp-stock-tape` on a US stock the Tape is the stock Tape, open to guests
   since `bda0563ab1` on the 15-minute delayed lane: Time and sales with an
   exchange pick, docked Dark pool and Option flow sections that resize, and a
-  detail card beside a Dark pool, Option flow or Heatmap row.
+  detail card beside a Dark pool, Option flow or Heatmap row. Since
+  `1ce29b03b6` and `86d40b251d` a search pick of one exchange opens the Tape
+  following the chart with its filter on that exchange; the chart stays on
+  Trades. The filter is this device's own, per chart pane
+  (`localStorage['stockTape.venuePicks']`, keyed `<workspace>/<pane>`).
+  When the ticker's tape lookup fails on Trades, the crypto tape takes the
+  panel; on Price only the stock panel stays, empty, with its switch to
+  Trades (source). **Driven 2026-11-30 on `51a3af0e08` (no-session lane):** the IEX
+  cell, then the quick search's NYSE door, stored `IEX` then `NYSE` under
+  `guest-workspace/guest-workspace` and opened the Tape, which showed the
+  crypto tape (`AAPL/USD`, `No trades for this market`) because the lookup
+  failed with the backend down. `stock-tape-panel` and its
+  `stock-tape-venue-selector-btn` did not mount: the filter on the stock
+  tape is live verification pending.
+- `rp-heatmap-live-hole` a live book stream that goes silent while candles
+  keep coming (60 s of bars or more past the last accounted bar) arms
+  coverage recovery, so blank heatmap columns refill within minutes with no
+  reload; the ring logs `book-live-continuity-arm` (`4107ad23b2`, source;
+  the repo's rig is perf-sentinel `dataload/heatmap-hole-after-feed-break`,
+  variant `book-silent`).
 - `rp-stats` the Market, Volume and Liquidity Stats panels open.
 - `rp-journal` the Journal panel opens.
 - `rp-walled` the Scanner, Footprint, Chat, News, Watchlist, Editor and Replay

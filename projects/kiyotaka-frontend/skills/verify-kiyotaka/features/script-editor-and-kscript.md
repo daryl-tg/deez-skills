@@ -23,7 +23,17 @@ charts can run it. Max charts have {limit}.`) when a script charges more
 slots than Plus allows, and an Indicator may now charge up to its own
 plan's per-chart slots, up to the Max limit (`ae816e402e`; Publish needs an
 account); a source read that still answers is no longer cut at 45 s and a
-failed rebuild is retried (`acabcc2eac`), with no handle to drive.
+failed rebuild is retried (`acabcc2eac`), with no handle to drive. Source,
+not driven on 2026-11-30 (`51a3af0e08`; the editor's write paths need an
+account): kit `0.125.0` (`54af54be91`) adds seven `WRUN_DECL_*`
+wrong-number warnings to the console's Problems tab and the code (they
+never block Run or Publish; `// om-allow update-in-branch: <reason>` and
+`// om-allow update-shared: <reason>` silence two), a `Profile run` button
+in the console's Resources tab (`kscript-profile-run`, disabled with no
+tab, browser scripts only) with the desktop palette command `Profile this
+script` (`featureCommands:profile-script`), and `log.info`, `log.warning`
+and `log.error` lines in the console; kit `0.127.0` (`9d8d66742e`) lets an
+Indicator declare up to 1,024 settings (was 128), with an error past it.
 Source, walled (`KATA`): a Pine conversion that hears nothing for
 15 minutes ends with `The conversion stopped responding` and Try again
 (`319ce4e7a0`). Before that, re-driven 2026-11-26 against
@@ -176,6 +186,15 @@ authenticated coverage obligations.
 - `ks-wrun-launch` the WRUN launch box/ring and Pine conversion hand-offs create
   the appropriate hosted or TypeScript draft, including retained conversion
   failures and the shared hosted-run path (authed, entitlement-dependent).
+- `ks-decl-warnings` the editor warns about wrong-number declarations
+  (`WRUN_DECL_*`) in Problems without blocking Run or Publish, and the
+  Resources tab's `Profile run` profiles the open browser script (kit
+  `0.125.0`, `54af54be91`; authed, live verification pending).
+- `ks-broker-pause` on a broker chart a script cannot run on, the pause
+  card offers the same instrument elsewhere (`Switch to US100` on a
+  broker's `USTEC`, `Switch to BTCUSDT Perp` on `BTCUSD`) or the works-on
+  list, never an unrelated coin (`145768364a`; needs a cTrader chart,
+  live verification pending).
 
 Guests can open the drawer read-only, but creating a new script requires an
 account and raises the sign-in wall. Do not describe the guest Run button as a

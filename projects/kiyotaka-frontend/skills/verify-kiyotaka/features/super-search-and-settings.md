@@ -7,6 +7,16 @@ keyboard shortcuts, performance, language and release notes, and a guest can
 open all four.
 Every guest-walled control raises the same sign-in dialog, and this entry is
 where that shared wall is described. Created 2026-10-27; last DRIVEN on
+2026-11-30 against product tree `51a3af0e08` (`origin/main`, 40 commits past
+`ae816e402e`), lane `18112`, a no-session lane: Appearance's Chart fold
+gained `Crosshair Style` and `Crosshair Width` (see `set-crosshair`);
+Session breaks on the Trading Hours page now shows `Break color`, `Break
+style` and `Break width` (see `set-session-breaks`); Release Notes leads
+with `4.62.0 Latest` and its pane opens on the row's title (see
+`set-notes`); under the `om-social-network` override, `board` lists the
+social rows and `Board settings` opens for a guest (see `ss-social`). The
+settings search still shows a row inside a closed fold as a blank gap (see
+Gotchas). Before that, last DRIVEN on
 2026-11-29 against product tree `ae816e402e` (`origin/main`, 25 commits past
 `511ce25e50`), lane `18111`, a no-session lane: the empty box's directory
 now puts Build your own in the right column with Convert from Pine first
@@ -265,7 +275,14 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
 - `set-lite` the Performance page's Lite charts switch, its chip, and the
   notice a slow device gets when the preset turns itself on.
 - `set-notes` the Release Notes page lists versions, and a release's
-  Spotlight badge replays its spotlight.
+  Spotlight badge replays its spotlight. On a computer the selected
+  release's pane starts with the row's title (`2987c6990e`).
+- `ss-social` behind the `om-social-network` flag (`e5425d5a72`; off for
+  everyone unless minted), Super Search lists the OM social network's rows:
+  the Board panel and page, Messages, Notifications, Saved oms, My vibes,
+  Board settings, Write an om, Write an article, New feed and a Board tile
+  under the layout picker. Board settings is a dialog of grouped rows with
+  folded push notification groups (`eae248b745`).
 - `ss-ask-commands` a query lists app commands as palette rows (hide candles,
   swap candle colours, and the rest) and a click runs them.
 - `guest-wall` a walled control raises the sign-in dialog and names its feature.
@@ -288,6 +305,12 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
   draws on a chart), then `On this chart` Indicators; each row opens its
   page with a back arrow, and a search field finds a setting on any page.
   The nine tabs are gone (`1607afdb85`).
+- `set-crosshair` Appearance's Chart fold sets the crosshair's line style
+  (Solid, Dashed, Dotted) and width (1 to 4 px) per chart; unset reads
+  Dashed, 1 px (`6e0a09a8f2`).
+- `set-session-breaks` with Session breaks on (intraday only), the Trading
+  Hours page sets the break lines' colour, style and width; the futures
+  session-gap line keeps its own look (`74c76cdca6`).
 - `set-zoom-price` one account switch, `Zoom price with time`, makes a
   wheel or trackpad zoom over the chart also widen or narrow a Manual
   price range by the same amount, so candles keep their shape; off by
@@ -516,6 +539,42 @@ DS="document.querySelector('#tc-container-0').__vueParentComponent.setupState"
   switch and Remove rows do not.
 - **`set-notes`.** `find testid settings-pages-nav-notes-btn click`. Proof: the
   `release-notes-version-<ver>-btn` rows (81 on 2026-10-28, `4.49.0` newest).
+  **Driven 2026-11-30 on `51a3af0e08` (a no-session lane)** from Super
+  Search (`release notes`, `Enter`): 87 rows led by `4.62.0 Latest` (`New
+  indicators, Net Flow filters and more.`, November 30, 2026), then
+  `4.61.0`, `4.59.0`, `4.53.0 Spotlight`. The selected row's pane
+  (`.rn-content`) opened on its own with the title `New indicators, Net
+  Flow filters and more.` first, then `New` and `Order Flow Signals.`,
+  `Naked Levels.`, `A new symbol search.` One open looked empty: the tab
+  had drifted hidden, so the frame was stale and the row count read `0`;
+  after `browser tab t1` the same page read 87 rows and a filled pane. The
+  per-release dialog (`ReleaseNotesDialog.vue`) labels New, Improved and
+  Fixed on its rail and keeps the counter and arrows for the phone card
+  (source, not driven).
+- **`ss-social` (driven 2026-11-30 on `51a3af0e08`, a no-session lane,
+  under the override).** Set `localStorage['kiyo.flag-overrides']` to
+  `{"om-social-network":true}` and reload (read on a dev build only;
+  remove the key after). A `Create` button joined the top nav and the
+  footer showed `OM Board`. `board` in Super Search listed
+  `super-search-result-panels:Board-btn` first, then
+  `featureCommands:academy-btn` (`Open OM Board`), and the `social:` rows
+  `notifications`, `messages`, `board-tile` (`The Board feed as one cell of
+  ...`), `settings` (`Board settings`, `Profile, privacy and
+  notifications`), `saved` (`Saved oms`), `vibes` (`My vibes`) and `write`
+  (`Write an om`). A click on `super-search-result-social:settings-btn`
+  opened `social-settings-dialog` with no wall, nav
+  `social-settings-nav-<id>` for profile, privacy, notifications, feed,
+  messages, vibes, trades (`Verified trades`) and blocked. Notifications
+  (`social-settings-page-notifications`) shows From, Trading focus and a
+  replies switch, then four folded push groups,
+  `social-settings-notify-group-<id>` with `-count` and `-toggle`:
+  Conversations `All on`, Reactions `3 of 4 on`, People `Off`, From
+  OpenMarket `2 of 5 on`. The Reactions toggle opened Vibes, Omifies,
+  Likes (`In app only`), Replies marked Helped and My cards. Not driven:
+  the dialog's settings search (no testid found), a change saved with the
+  backend down, a push click marking the Board row (`b3befadb13`, signed in
+  only), and the social routes (`SocialOm` `om/:id`, `SocialMessages`,
+  `SocialProfile` `u/:handle`, ...).
   **Driven 2026-11-26 on `1d1a3e1410` (a guest JWT)** from Super Search
   (`release notes`, `Enter`): 84 rows led by `4.61.0 Latest` (`Custom
   intervals, free on every plan.`, November 25, 2026), then `4.59.0`,
@@ -786,6 +845,33 @@ DS="document.querySelector('#tc-container-0').__vueParentComponent.setupState"
   `overlay-settings-close-btn`; `Escape` leaves it open. Not driven: the
   Appearance theme tiles (`chart-settings-theme-<key>-btn`) and the live
   `chart-style-preview`.
+- **`set-crosshair` (driven 2026-11-30 on `51a3af0e08`; `6e0a09a8f2`, a
+  no-session lane).** Open Chart settings (`set-pages`), then
+  `chart-settings-page-appearance-btn` and `chart-style-chart-fold-toggle`.
+  The fold lists `Crosshair Style` (`chart-style-crosshair-style`, read
+  `Dashed`) and `Crosshair Width` (`chart-style-crosshair-width`, read `1
+  px`) under the Crosshair colour. Click the row's testid, then `find role
+  option click --name "Dotted" --exact` (options Solid, Dashed, Dotted;
+  widths `1 px` to `4 px`). Dotted and `3 px` stored
+  `mergedAllCharts[0].metadata.customChartStyles` `crosshairStyle: 3,
+  crosshairWidth: 3`, and `#tc-inner-0` carried `--tc-crosshair-width`
+  `3px`, `--tc-crosshair-dash` `3px`, `--tc-crosshair-gap` `6px`; the
+  crosshair drew dotted and thick. Solid read dash `4px`, gap `0px`.
+  Dashed and `1 px` cleared all three variables and stored `crosshairStyle:
+  2, crosshairWidth: 1`. Super Search's settings rows gained keywords for
+  both rows (source). Not driven: Reset style and a reload.
+- **`set-session-breaks` (driven 2026-11-30 on `51a3af0e08`; `74c76cdca6`,
+  BINANCE.F BTCUSDT 1h).** `chart-settings-page-hours-btn`, then the
+  `Session breaks` switch (an `on-off-toggle-btn` beside the label; it is
+  disabled at 1d and above). On, three rows appear:
+  `time-axis-session-break-color` (`Break color`, with
+  `time-axis-session-break-color-reset` once a colour is picked),
+  `time-axis-session-break-style` (`Break style`, `Dashed`) and
+  `time-axis-session-break-width` (`Break width`, `1 px`). Solid and `3 px`
+  stored `customChartStyles.sessionBreakStyle` `1` and `sessionBreakWidth`
+  `3`, and the chart drew solid 3 px break lines (frame
+  `13-session-break-rows.png`). Off again, the three rows left the DOM.
+  Not driven: the colour picker (`colorsByMode.<mode>.sessionBreakColor`).
 - **`set-zoom-price` (driven 2026-11-29 on `ae816e402e`; `879b97fd8c`, a
   no-session lane).** Fill `zoom price` in the palette: one row,
   `super-search-result-settings:toggle:zoom-price-with-time-btn` (`Zoom
@@ -1028,7 +1114,8 @@ DS="document.querySelector('#tc-container-0').__vueParentComponent.setupState"
 ## Gotchas
 
 - **The Chart settings search shows a row inside a closed `Advanced` fold
-  as a blank gap (product gap, driven 2026-11-28 on `511ce25e50`).** Fill
+  as a blank gap (product gap, driven 2026-11-28 on `511ce25e50`; still
+  there 2026-11-30 on `51a3af0e08`).** Fill
   `tooltips` in `settings-search-input`: the `On Screen` caption shows and
   `tooltips-setting-row` is in the DOM with its text, but the frame is
   empty under the caption, because its fold's `.saf__rows` computes

@@ -4,7 +4,19 @@ The left toolbar holds the drawing tools: trend line, Fibonacci, patterns,
 positions, brush, shapes, arrows, text, emoji and the ruler. A user picks a tool,
 clicks the chart to place it, and gets a floating toolbar for colour, width,
 lock, settings and delete. A tool search (the `;` key or the magnifier at the
-top of the toolbar) finds a tool by name. Last DRIVEN 2026-11-29 on
+top of the toolbar) finds a tool by name. Last DRIVEN 2026-11-30 on
+`51a3af0e08` (`origin/main`, 40 commits past `ae816e402e`), lane `18112`,
+a no-session lane: a Long Position on FX OTC EUR/USD offers a `Pips`
+label chip, absent on COINBASE BTC-USD (see `dt-position-step`). Not
+reached: `Remove N Tools` leaving a locked drawing (on this lane the
+store's drawing list stayed empty with four lines on the engine, so the
+item read `Remove 0 Tools`; see `dt-remove-all-locked`). Source, not
+driven: Fib Circles follow the time and price scales (engine `1329.121`,
+`fca9af78ee`), a drawing past the last candle keeps its shape when
+dragged (engine `1329.126`, `51a3af0e08`), and `Extend left / right` on
+Rectangle, Parallel Line, Fib Retracement, Trend-Based Fib Extension and
+Fib Channel (`extendSides`, engine `1329.119`, `7917d5a3a6`). Before that,
+last DRIVEN 2026-11-29 on
 `ae816e402e` (`origin/main`, 25 commits past `511ce25e50`), lane `18111`,
 a no-session lane: two Fibonacci Retracements, the second keeping the
 first's levels look after a log-scale edit, through a settings card whose
@@ -198,6 +210,13 @@ the cancelled creation, the right-click menu and the magnet.
 - `dt-place` a tool places a drawing on the chart.
 - `dt-toolbar` the floating toolbar appears for the selected drawing.
 - `dt-delete` the selected drawing is removed.
+- `dt-remove-all-locked` every bulk removal (the toolbar and sidebar
+  `Remove N Tools`, Remove All, the chart menu, voice) leaves locked and
+  read-only drawings, as the Delete key does; N counts only what goes, and
+  a second line says how many locked tools stay (`da013453eb`).
+- `dt-position-step` a Long or Short Position's Labels chips add `Pips` on
+  an FX pane or `Ticks` where the pane knows a tick, off by default; on, the
+  drawing's `positionStats` gains `ticks` (`cc3d9534c0`).
 - `dt-colour` the floating toolbar's colour popover keeps a typed colour on an
   outside click and drops it on `Escape`.
 - `dt-cancel` `Escape` during a creation leaves no drawing behind.
@@ -734,6 +753,34 @@ the top overlay cleared.
   `Always show labels` carried to the next position and into templates and
   `Use for new ones` (`908ee0ff6c`), and exits typed in ticks on a futures
   pane (`cc33f124e1`, needs the CME plane).
+- **`dt-position-step` (driven 2026-11-30 on `51a3af0e08`; `cc3d9534c0`).**
+  The same steps (`toolbar-item-longposition:tool-icon-btn`, one click at
+  `700 380`, `tqb-settings-btn`, `tool-sizing-more`). On COINBASE BTC-USD
+  1h the Labels chips read `Target Stop Points Qty Risk / reward`, no step
+  chip. On FX OTC EUR/USD 1h (Spot row of `eurusd`) they read `Target Stop
+  Points Pips Qty Risk / reward`; the Pips chip is
+  `tool-position-stats-chip-ticks` (`aria-pressed` `false`). A click set it
+  `true` and the drawing's `settings.positionStats` went from `[target,
+  stop, points, qty, riskReward]` to `[target, stop, points, ticks, qty,
+  riskReward]`. Not driven: the Ticks label on a futures pane (CME
+  unrouted) and the label's text on the drawing (`Always show labels` was
+  off, so the deselected position drew no label).
+- **`dt-remove-all-locked` (attempted 2026-11-30 on `51a3af0e08`).** The
+  trash tile `toolbar-item-delete-icon-btn` opens the list
+  `dropdown-item-removealltools` (`Remove N Tools`, with the locked line
+  under it when any stay), `-removeallindicators`,
+  `-removeallonchartindicators`, `-removealloffchartindicators` and
+  `-removealltoolsindicators` (`Remove All`); the sidebar flyout's item is
+  `floating-dropdown-RemoveAllTools-btn`. N reads
+  `chartStore.toolsByChart[i]` through `bulkRemovableTools`. On this
+  no-session lane four trend lines placed by clicks (two of them
+  zero-length, from a placement whose `mouse move` lost its arguments) sat
+  in `tc[0].canvasChartController.tools`
+  while `toolsByChart[0]` stayed `[]`, so the item read `Remove 0 Tools`
+  and the chart menu listed no drawing row. Draw on a lane whose tools
+  reach the store (a session, or a guest JWT lane), lock one line, and
+  expect `Remove 1 Tool` with `1 locked tool stays`: live verification
+  pending.
 - **`dt-picker-settle` (driven 2026-11-19 on `413f86e5af`; `91f480aa42`).**
   `find testid "toolbar-item-emoji:tool-icon-btn" click` opened the glyph
   picker (`glyph-picker-cell-*` cells) and lit the button

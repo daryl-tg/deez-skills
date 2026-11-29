@@ -4,7 +4,18 @@ A user adds an indicator from the Indicators dialog; it mounts as an overlay wit
 an engine-drawn legend carrying a settings button, a visibility toggle, a close
 button, and a loading spinner. Overlays are either native (heatmap, volume, open
 interest) or script-backed (TypeScript Indicators; kScript rows are retired and
-leave the chart at restore). Driven 2026-11-29 on `ae816e402e` (`origin/main`,
+leave the chart at restore). Driven 2026-11-30 on `51a3af0e08` (`origin/main`,
+40 commits past `ae816e402e`), lane `18112`, a no-session lane: VWAP's Plot
+settings hide its legend values (see `ind-legend-show`); a wrun dev
+fixture's folded settings section creates its rows at the first open (see
+`ind-wrun-fold-rows`); the GPU shapes drawer refuses a guest at the flag
+and SwiftShader at the GPU class, even under its force key (see
+`ind-gpu-shapes`). Not reached: the held, dimmed rows while an Indicators
+search waits (the registry answered in about 140 ms). Source, not driven:
+TPO Chart session on futures (`a6566e9150`), saved pane heights beside a
+Clean strip or side chart (`9546e1dab8`), kit `0.125.0` and `0.127.0` (an
+indicator may declare 1,024 settings), and a wrun `panel_layout` dashboard
+in one cell (`448b829081`). Before that, driven 2026-11-29 on `ae816e402e` (`origin/main`,
 25 commits past `511ce25e50`), lane `18111`, a no-session lane: the moving
 average ribbon's EMA 200 held its value at a fixed bar while 1500 older
 bars loaded (see the ribbon note under `New on 849fb08e95`), and the
@@ -303,7 +314,11 @@ indicators were not driven.
   driven.
 - `ind-pane-sides` with the dark `pane-sides` flag, an indicator's own pane
   moves left, right, above or below the chart from its legend's menu, and a
-  pane below takes a Classic or Clean look.
+  pane below takes a Classic or Clean look. Since `9546e1dab8` a layout
+  dragged beside a Clean strip or a side chart comes back at its saved
+  heights after a reload (a price pane under 0.13 of the stack is lifted
+  to 0.13; a restore that still moves the shares logs
+  `pane-heights-rescaled`; source, not driven).
 - `ind-net-longs` Net Longs & Shorts (`OPEN_INTEREST_POSITIONS`,
   `fa22c19308`) splits open interest by the side that traded at market, perps
   only. A guest's dialog Add raises `indicators`, so mount it with
@@ -404,6 +419,26 @@ indicators were not driven.
   that held Shift left every `rsi` row's pill at `Add` on a one-chart guest
   layout, and the menu needs an added row, which a guest cannot make from
   the dialog: live verification pending.
+- `ind-legend-show` an indicator's Plot settings carry `Show indicator name
+  in legend` and `Show indicator values in legend`, plus `Show indicator
+  settings in legend` where the indicator has arguments; built-in scripts
+  get the name switch too; user and community scripts get none. The choice
+  is the overlay setting `legendShow`, and a part turned back on is
+  written `true`, never dropped (`63978d90d1`).
+- `ind-search-held` while an Indicators search waits on the store listing,
+  the rows already painted stay, dimmed to half opacity under one status
+  line (`Searching` after about 700 ms), and no skeleton paints over typed
+  words (`36606be2b5`).
+- `ind-wrun-fold-rows` a wrun Indicator's folded settings section shows its
+  header only; its rows are created at its first open and stay (hidden)
+  when folded again, until a page or filter change (`11635ca8d0`).
+- `ind-gpu-shapes` behind the `gpu-shapes` flag, on Chrome with a hardware
+  GPU, every script drawing (lines, boxes, labels) draws on the chart's
+  WebGL canvas and 2D ink lies over it; a shed script keeps its marks
+  (`4c4e68689d`, `7056ee96ba`, `1f151e2f49`, engine `1329.125`).
+- `ind-wrun-panels` one wrun script may draw a dashboard in one cell: a
+  `panel_layout` grid with wrapped cells and filled tiles (`448b829081`,
+  kit `0.126` or later; source only, no fixture carries one).
 
 ## How to get to it (user POV)
 
@@ -867,6 +902,50 @@ Preconditions:
 - **Proof.** Screenshot the pane with the legend visible, plus the engine-state
   read naming the overlay. Capture the settings dialog as its own frame if the
   claim is about settings.
+- **`ind-legend-show` (driven 2026-11-30 on `51a3af0e08`, BINANCE.F
+  BTCUSDT 1h, a no-session lane).** `eval
+  "window.tc[0].metadata.find(m=>m.settings?.ovType==='VWAP').legends.settingsBtn.click()"`,
+  then the `Plot settings` tab. The tab's content sits in the DOM while
+  another tab shows, so a click by testid lands under the nav bar
+  (`covered by <header.global-nav...>`): take the tab's ref from `snapshot
+  -i -c` (`tab "Plot settings"`) and click it, then the switch's ref.
+  VWAP listed `Hide weekends`, `Show indicator name in legend`
+  (`chart-data-settings-legend-name-toggle`) and `Show indicator values in
+  legend` (`chart-data-settings-legend-values-toggle`), no settings
+  switch (VWAP shows no arguments in its legend). Values off: the switch
+  read `OFF`, the overlay's `settings.legendShow` `{values:false}`, and
+  the legend read `VWAP` with no number. On again: `{values:true}`.
+- **`ind-search-held` (attempted 2026-11-30 on `51a3af0e08`).** With
+  `rsi` settled (188 rows in `indicator-results-list`), a MutationObserver
+  recorded the list while `fill "rsi divergence xyz"` ran: the status
+  stayed `indicator-list-finding-status` (empty), `indicator-list-scroll`
+  never took `il-scroll--dim`, opacity stayed `1`, no
+  `indicator-list-skeleton`, and the rows settled to 50 within 140 ms.
+  The registry listing answered at once, so nothing waited. The held,
+  dimmed state needs a slow store read: live verification pending.
+- **`ind-wrun-fold-rows` (driven 2026-11-30 on `51a3af0e08`).** `browser
+  open "<lane>/chart/?wrunDev=1"` (dev builds; no backend needed), wait for
+  candles, then `eval "window.__wrunDev.add('typed-inputs-tour')"` (it
+  resolves to the overlay id; poll a stored copy). The overlay
+  `Typed Inputs Tour (wrun dev)` (`ovType` `TECHNICAL_SCRIPT`) mounts;
+  open its card with `legends.settingsBtn.click()`. The Signal page held
+  two `.wrun-sec` sections: the first with 8 rows shown, `Session` with
+  an empty `.wrun-sec__body` (`display: none`, 0 children).
+  `wrun-fold-session-btn` (`aria-expanded` `false`) opened it: 2 rows,
+  `Active hours` and `Active days 5 selected`. A second click folded it
+  and kept both rows in the DOM, `display: none`. Pages are
+  `wrun-page-<id>-btn` (`signal`, `bands`, `style`, `plot`, `visibility`,
+  `priceMarker`). A symbol switch afterwards dropped the dev overlay.
+- **`ind-gpu-shapes` (driven 2026-11-30 on `51a3af0e08`).** `eval
+  "window.__enableKiyoLazyLoadDebug()"`, then read the dump's
+  `"shapeDrawer"` section from `String(window.__dumpKiyoLazyLoadDebug())`
+  (the dump is not one JSON document; slice the text). A guest read
+  `page {drawer:"2d", source:"flag"}`, chart 0 `drawer "2d"`. With
+  `localStorage['kiyo:shape-drawer-rig']='gl'` set and the page reloaded
+  (read once before the page answer; dev, staging and INT only):
+  `page {drawer:"2d", source:"gpuClass"}`, `force "gl"`. SwiftShader is
+  not a hardware GPU class, so the GL drawer needs the real-GPU lane:
+  live verification pending. Remove the key after.
 
 ## Gotchas
 
@@ -1073,7 +1152,11 @@ Preconditions:
     Open the card with `legends.settingsBtn.click()` and the list with the
     `.combo-box__trigger` that holds `Chart session`. On a crypto chart Chart
     session draws the whole day; the regular-hours case needs a US stock
-    chart (the `us-equities-full` flag graduated in `06e62c10c2`; not driven). TPO and
+    chart (the `us-equities-full` flag graduated in `06e62c10c2`; not driven).
+    Since `a6566e9150` Chart session also follows a future's regular hours
+    on a chart set to RTH (ES 09:30 to 16:15, CL 09:00 to 14:30, New York),
+    derived and never stored (`tradingHour` stays `null`), and the tooltip
+    says `stock or futures chart` (source; CME is unrouted on this seat). TPO and
     range profiles now draw on US stock charts instead of `No data in range`
     (`e5dee82216`, source), and the order-flow and session tools start a
     regular-hours stock day at 09:30 (`e4bda0a273`, source).
