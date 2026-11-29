@@ -98,7 +98,7 @@ Preconditions:
   `navigationStayedOnChart`, `navigationOpenedInBrowser`, `windowOpenDocs`, `windowOpenSign`,
   `windowOpenChartInPlace`, `updateCheckSkippedUnpackaged`, `darwinStaysOpenWithNoWindow`,
   `darwinSecondInstanceReopens` and `darwinActivateReopens`. It saves `unit-02-external-link.png`.
-- **Known red since 2026-10-27 (last 2026-11-29).** The scenario clicks "Got it" on the "Draw by holding" tip, then clicks `chart-watermark-link`.
+- **Known red since 2026-10-27 (last 2026-11-30).** The scenario clicks "Got it" on the "Draw by holding" tip, then clicks `chart-watermark-link`.
   A `.dialog-overlay` (the guest signup prompt, `guest-signup-modal-close-btn`) intercepts the click and Playwright times out after 30 s at
   `launch.mjs:237` (`:234` until the leave lane's lines went in above it), so no summary prints. Until the lane dismisses that dialog, report every links sub-feature as
   pending and quote the timeout. The parity sweep closes the same prompt itself.
@@ -113,7 +113,7 @@ Preconditions:
   `windowOpenDocs`, `windowOpenSign`, `windowOpenChartInPlace`, `updateCheckSkippedUnpackaged`,
   `darwinStaysOpenWithNoWindow` and `darwinActivateReopens`; it has no second-instance step, so
   `darwinSecondInstanceReopens` stays the lane's. The "Got it" tip did not show; the guest signup prompt ("See what
-  moves price.") did. On 2026-11-21 on `92f4a841ef` the same script passed the same 14 in 28 s. On 2026-11-28 on `511ce25e50` a copy of the whole `launch.mjs` in the run's scratch folder, with its imports, `ROOT` and the `electron` require pointed at the worktree's `desktop/` and that one step added, passed 15 of 15 in 52 s with `node -r ./tools/verify/quiet-mac.cjs <copy> <dir> links` run from `desktop/` (`OPENMARKET_DESKTOP_URL` unset), `darwinSecondInstanceReopens` included. On 2026-11-29 on `ae816e402e` the same copy passed 15 of 15 in 52 s again (`closedGuestPrompt` true, `dismissedGuestTip` false), while the lane on its own went red at `launch.mjs:237` in 63 s. Report it as a scratch drive, never as the `links` lane, and keep the lane's red in the report.
+  moves price.") did. On 2026-11-21 on `92f4a841ef` the same script passed the same 14 in 28 s. On 2026-11-28 on `511ce25e50` a copy of the whole `launch.mjs` in the run's scratch folder, with its imports, `ROOT` and the `electron` require pointed at the worktree's `desktop/` and that one step added, passed 15 of 15 in 52 s with `node -r ./tools/verify/quiet-mac.cjs <copy> <dir> links` run from `desktop/` (`OPENMARKET_DESKTOP_URL` unset), `darwinSecondInstanceReopens` included. On 2026-11-29 on `ae816e402e` the same copy passed 15 of 15 in 52 s again (`closedGuestPrompt` true, `dismissedGuestTip` false), while the lane on its own went red at `launch.mjs:237` in 63 s. On 2026-11-30 on `76acdfb963` the same copy passed 15 of 15 in 54 s (`closedGuestPrompt` true, `dismissedGuestTip` false, `https://percept.one/` opened), while the lane went red at `launch.mjs:237` in 63 s. Report it as a scratch drive, never as the `links` lane, and keep the lane's red in the report.
 - **Unit level.** `control-kiyotaka-desktop cli -- pnpm --filter @openmarket/desktop test` covers `link-policy`,
   `menu`, `navigation`, `context-menu`, `downloads`, `permissions` and `permission-consent`. It is not a live proof.
 - **Proof.** The lane's JSON summary and its PNG.
