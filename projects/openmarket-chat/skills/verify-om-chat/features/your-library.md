@@ -293,8 +293,10 @@ and rewrite the doc to one ` ```om ` block (`verb: tasks`), then bump
 `__om.version` and call `__om.closeConfirm()`. After about 1.5 s,
 `section.doc-live-card` is named "Open tasks, live data" and holds
 `.doc-live-empty` "No matching data right now." with no `.doc-live-table`
-(`Markdown.tsx:4162`). Driven 2026-11-29 at `49bc8c00` on `/rooms/` only, in
-the step runner's block `n1129-doc-live-empty`.
+(`Markdown.tsx:4162`). Driven 2026-11-29 at `49bc8c00` on `/rooms/`, and
+2026-11-30 on `/chat/` with the same shim seed (the shim assigns
+`libraryDaemon` over the cloud fixture's `null`), identical on both, in the
+step runner's block `n1129-doc-live-empty`.
 
 ### Tasks and tables in the doc reader (added 2026-11-24)
 
@@ -531,24 +533,63 @@ agent-browser press Escape
 #   no [data-peek-doc]
 ```
 
-Driven 2026-11-29 at `49bc8c00` on `/rooms/` only; `/chat/` was not driven.
-The excerpt is the stub's; the editor's wikilink peek (`LibraryDocPeek`,
+Driven 2026-11-29 at `49bc8c00` on `/rooms/`, and 2026-11-30 on `/chat/` with
+the same recipe: one pill **Journal/2026/2026-08-07.md**, the peek **Preview of
+Journal/2026/2026-08-07.md**, and no peek after Escape. The excerpt is the stub's; the editor's wikilink peek (`LibraryDocPeek`,
 `DocPeek.tsx:479`) was not driven.
 
-### File this into the roster wiki (attempted 2026-11-29, not proved)
+### File this into the roster wiki (added 2026-11-30)
 
-An agent's reply that cites a doc can offer **File this** in its **More**
-menu, which opens a dialog to file the answer into the roster wiki
-(`RosterWikiFileDialog`, mounted at `MessageRow.tsx:3496`). It was attempted
-on `/rooms/` with `vomc-tools/init/roster-wiki.js`, which answers `/healthz`
-with roster capabilities including `vault.wiki.file` and
-`vault.wiki-writers`, and the vault `config` and `wiki-writers` reads, and
-records every path in `window.__wiki.calls`. A seeded agent post (`isAgent`,
-`handle "scribe"`, text citing `om://doc/visual-doc`, `roster` metadata) and
-the `/healthz` read both landed, but the row's **More** menu held none of
-**File this**, **Always do this** or **Why did it say that?**. Live
-verification pending. `/chat/` reads roster support remotely
-(`rosterReach "remote"`), so it was not tried there.
+An agent's reply that cites a doc can be filed into the roster wiki. **File
+this** opens **File this answer** (`RosterWikiFileDialog`, mounted at
+`MessageRow.tsx:3496`). Only the message context menu offers it: right-click
+on desktop, long-press on touch. Those doors call `onOpenMenu`
+(`MessageRow.tsx:2175`), which loads the roster menu module. The hover
+toolbar's **More** (`title="More"`, `MessageRow.tsx:3076`, `:3283`) opens the
+menu without loading it, so that menu holds none of **File this**, **Always do
+this** or **Why did it say that?** (17 items against the context menu's 20).
+That is reported as a product gap. Drive the context menu.
+
+The item needs all of these (`roster/message-menu.ts:7`,
+`MessageRow.tsx:213-259`, `roster/reply-actions.ts:53`):
+
+- roster support from `/healthz`, with `roster.capabilities.schemaVersions.records`
+  at least 1 and `operations` holding `vault.wiki.file` and `vault.wiki-writers`;
+- an agent post with roster metadata (`instanceId`, `runId`, an integer
+  `threadRoot` of 1 or more) and an `om://doc/` link in its text, with no
+  attachments, edits, secret or private topic;
+- a live connection, a signed-in user, and the room in exactly one server
+  space with public or server access. The root fixture's `ops` qualifies.
+
+Route on `/rooms/`: `shell-fixture.html?policy=off&alerts=quiet&view=room`
+with the session-capture shim and `vomc-tools/init/roster-wiki-file.js`. That
+script answers `/healthz`, the vault `config` and `wiki-writers` reads (one
+candidate, **Scribe**, `inst-scribe`) and `POST /rpc/v1/roster/vault/wiki/runs`.
+It records every path in `window.__wiki.calls` and the POST's method, body,
+`If-Match` and `Idempotency-Key` in `window.__wiki.posts`.
+
+```bash
+agent-browser eval '(()=>{const o=window.__om;const r=o.rooms.get("ops");const t=r.entries.find(e=>e.seq===104);r.entries=[...r.entries,{...t,seq:991,ts:Date.now(),clientMsgId:"c991",isAgent:true,handle:"scribe",text:"Summary filed under om://doc/visual-doc for review",roster:{instanceId:"inst-scribe",runId:"run-1",threadRoot:104}}];o.version=Number(o.version)+1;o.closeConfirm();return 1})()'
+# right-click #msg-ops-991: dispatch a contextmenu MouseEvent at its centre
+#   the menu items include Always do this, Why did it say that?, File this
+agent-browser find role menuitem click --name "File this"
+#   .roster-wiki-file-dialog "File this answer"; Synthesis title "Answer from @scribe";
+#   Selected librarian: Choose a librarian, Scribe; File answer disabled; config and wiki-writers read
+agent-browser select '.roster-wiki-file-dialog select' inst-scribe     # File answer enables
+# press File answer (an eval click on the button whose text is "File answer")
+#   one POST /rpc/v1/roster/vault/wiki/runs, If-Match "1", a 36-character Idempotency-Key,
+#   body {instanceId:"inst-scribe",room:"ops",sourceSeq:991,kind:"file",title:"Answer from @scribe",reply:{seq:991,clientMsgId:"c991"}};
+#   .roster-wiki-file-status "Queued for filing"
+```
+
+Driven 2026-11-30 at `49bc8c00` on `/rooms/` (18186), step block
+`n1130-roster-wiki-file`, frames `01`, `02` and `03` of
+`vomc-nightly-20261130/r1`. The answers are the stub's. Not driven: a real
+librarian run, a refused or conflicting filing, **Refresh** and **Retry**, and
+the touch long-press. `/chat/` was not driven: it reads roster support and the
+vault through a registered remote operator (`rosterReach "remote"`,
+`lib/remote-operation.ts`), not `fetch`, and the cloud fixture registers one
+only for `view=agents` or `agentPicker=1`, without the vault operations.
 
 ## Gotchas
 
@@ -594,7 +635,9 @@ verification pending. `/chat/` reads roster support remotely
 
 ### Verification record
 
-**Last verified:** 2026-11-29 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-28 pass). **Scope:** new tonight: the mirror conflict strip (both hosts) and the local-file-ahead chip (`/rooms/`), the live-data block's empty state, dragging a note into a folder and the bulk move (both hosts), and the doc-link hover peek (`/rooms/`); **File this** into the roster wiki was attempted and not offered. Then the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-28 logs at the same tree: apart from timing samples, date drift and last night's fixed steps, every step gave the same result. **Limitations:** the new sections rest on shim seeds and init-script stubs, never a store or daemon round trip; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261129/r1/`.
+**Last verified:** 2026-11-30 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-29 pass). **Scope:** new tonight: **File this** into the roster wiki from the message context menu (`/rooms/`), and on `/chat/` the live-data empty card and the doc link peek. Then the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-29 logs at the same tree: apart from timing samples and date drift, no step that passed then fails now. **Limitations:** the new sections rest on shim seeds and init-script stubs, never a store or daemon round trip; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261130/r1/`.
+
+**Previous record:** 2026-11-29 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-28 pass). **Scope:** new tonight: the mirror conflict strip (both hosts) and the local-file-ahead chip (`/rooms/`), the live-data block's empty state, dragging a note into a folder and the bulk move (both hosts), and the doc-link hover peek (`/rooms/`); **File this** into the roster wiki was attempted and not offered. Then the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-28 logs at the same tree: apart from timing samples, date drift and last night's fixed steps, every step gave the same result. **Limitations:** the new sections rest on shim seeds and init-script stubs, never a store or daemon round trip; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261129/r1/`.
 
 **Previous record:** 2026-11-28 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; 12 commits past `5acbd605`). **Scope:** the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, with the `notesForRoom` init script on every session. Every step was compared mechanically with the 2026-11-27 logs at `5acbd605`; apart from timing, dates and the blocks that crashed then on the `notesForRoom` fixture bug, every step gave the same result, so no regression came from the delta. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261128/r1/`.
 

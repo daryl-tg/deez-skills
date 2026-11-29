@@ -100,8 +100,15 @@ A correct product shows, on both hosts:
 - **Leave voice**: `data-state="ended"`, text "#ops Call ended — left
   Rejoin", with a live region. **Rejoin** records `rejoin` and the dock goes.
 
-Not proved: **Click to listen** (the recipe's selector missed it; see
-Gotchas), **Voice devices** contents, and real audio.
+- **Click to listen** (find the button by its text; see Gotchas) records
+  `listen` and the button goes (`needsListenGesture` false). Driven 2026-11-30
+  on `/rooms/` in the block `n1130-voice-listen`.
+- **Voice devices** opens its `details` menu: "Microphone System default",
+  "Output System default", "Call volume 80%". Driven 2026-11-30 on `/rooms/`,
+  frame `06-voice-devices-rooms.png` of `vomc-nightly-20261130/r1`.
+
+Not proved: choosing a device, the volume slider, **Click to listen** and
+**Voice devices** on `/chat/`, and real audio.
 
 ### Joining (`n1129-voice-joining`)
 
@@ -187,4 +194,6 @@ Not proved: the session call sites that ring on a live frame, and `/chat/`.
 
 ### Verification record
 
-**Last verified:** 2026-11-29 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-28 pass). **Scope:** `/rooms/` (18186) and `/chat/` (18187): the room pill **Join voice (2 in call)**, the live dock (**Voice connected**, **2 in voice**, You and ana, the five controls), Mute and Deafen to **Unmute microphone** and **Restore call audio**, Leave to **Call ended — left** and **Rejoin**; the joining dock with **Cancel voice join**; the DM pill **Join call (1 in call)**, **Ringing...** / **Calling @ana**, **Call connected**, and the group title; the incoming call card for a 1:1 and a group ring, with Decline. `/rooms/` only: `startCallRing`, `playSoundOnce`, and the join, leave and outgoing call sounds through `init/tones-stub.js`. **Limitations:** every session field and action is a shim seed or stub, and the Audio element is a recorder. Not proved: **Click to listen**, **Accept**, **Voice devices**, screen share (desktop only), the session's real ring on a live frame, and real audio or LiveKit. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261129/r1/`.
+**Last verified:** 2026-11-30 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-29 pass). **Scope:** new tonight: **Click to listen** and the **Voice devices** menu (`/rooms/`). Then the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-29 logs at the same tree: apart from timing samples and date drift, no step that passed then fails now. **Limitations:** the new sections rest on shim seeds and init-script stubs, never a store or daemon round trip; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261130/r1/`.
+
+**Previous record:** 2026-11-29 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-28 pass). **Scope:** `/rooms/` (18186) and `/chat/` (18187): the room pill **Join voice (2 in call)**, the live dock (**Voice connected**, **2 in voice**, You and ana, the five controls), Mute and Deafen to **Unmute microphone** and **Restore call audio**, Leave to **Call ended — left** and **Rejoin**; the joining dock with **Cancel voice join**; the DM pill **Join call (1 in call)**, **Ringing...** / **Calling @ana**, **Call connected**, and the group title; the incoming call card for a 1:1 and a group ring, with Decline. `/rooms/` only: `startCallRing`, `playSoundOnce`, and the join, leave and outgoing call sounds through `init/tones-stub.js`. **Limitations:** every session field and action is a shim seed or stub, and the Audio element is a recorder. Not proved: **Click to listen**, **Accept**, **Voice devices**, screen share (desktop only), the session's real ring on a live frame, and real audio or LiveKit. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261129/r1/`.

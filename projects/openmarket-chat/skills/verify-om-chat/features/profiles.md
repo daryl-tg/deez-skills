@@ -188,9 +188,13 @@ the first of the two) opens the same **Report @ana** dialog.
 The step blocks are `n1129-report-person` and
 `n1129-report-message-request-door`. Driven 2026-11-29 on `/rooms/` (18186),
 frame `07-report-dialog-rooms.png`. This drives the real dialog definition
-and submit code; only the relay calls are stubs. Not proved: `/chat/`
-(`profile=1` is a `/rooms/` seed, and the module import path above is the
-root app's), the user-menu door, the Friends-pane door, a submit from the
+and submit code; only the relay calls are stubs. On `/chat/` (2026-11-30) the
+request door works too: import the session module from the cloud lane's own
+URL, `/chat/@fs/<tree>/packages/chat-ui/src/lib/session.ts` (read it from
+`performance.getEntriesByType("resource")`). The banner shows **Accept**,
+**Ignore**, **Decline**, **Report** and **Block**, and **Report** opens
+**Report @ana**. Not proved: the profile door on `/chat/` (no **Report user**
+button appeared there), the user-menu door, the Friends-pane door, a submit from the
 request banner, and the failure toasts.
 
 ## Gotchas
@@ -222,7 +226,9 @@ request banner, and the failure toasts.
 
 ### Verification record
 
-**Last verified:** 2026-11-29 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-28 pass). **Scope:** new tonight: **Promote to Admin** and the **Kick from Server** confirm from an owner's user menu (both hosts), and **Report @ana** from the profile and from a message request (`/rooms/`). Then the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-28 logs at the same tree: apart from timing samples, date drift and last night's fixed steps, every step gave the same result. **Limitations:** the new sections rest on shim seeds and init-script stubs, never a store or daemon round trip; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261129/r1/`.
+**Last verified:** 2026-11-30 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-29 pass). **Scope:** new tonight: the message-request **Report** door on `/chat/`. Then the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-29 logs at the same tree: apart from timing samples and date drift, no step that passed then fails now. **Limitations:** the new sections rest on shim seeds and init-script stubs, never a store or daemon round trip; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261130/r1/`.
+
+**Previous record:** 2026-11-29 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-28 pass). **Scope:** new tonight: **Promote to Admin** and the **Kick from Server** confirm from an owner's user menu (both hosts), and **Report @ana** from the profile and from a message request (`/rooms/`). Then the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-28 logs at the same tree: apart from timing samples, date drift and last night's fixed steps, every step gave the same result. **Limitations:** the new sections rest on shim seeds and init-script stubs, never a store or daemon round trip; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261129/r1/`.
 
 **Previous record:** 2026-11-28 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; 12 commits past `5acbd605`). **Scope:** the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, with the `notesForRoom` init script on every session. Every step was compared mechanically with the 2026-11-27 logs at `5acbd605`; apart from timing, dates and the blocks that crashed then on the `notesForRoom` fixture bug, every step gave the same result, so no regression came from the delta. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261128/r1/`.
 

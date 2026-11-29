@@ -556,8 +556,9 @@ agent-browser click '[data-todo-marker-link="todo"]'
 
 With `projectsMode=off` and the same `!todo` and `!claim` rows, there are no
 `[data-todo-marker-link]` rows and "!todo Fix alert dedupe" shows as typed.
-Driven 2026-11-29 at `49bc8c00` on `/rooms/` only; `/chat/` was not driven.
-The ticket states are the stub's answers.
+Driven 2026-11-29 at `49bc8c00` on `/rooms/`, and 2026-11-30 on `/chat/`: the
+same three marker rows, and following one opens **Fix alert dedupe** (on
+`/chat/` `location.hash` stays empty while the ticket opens). The ticket states are the stub's answers.
 
 ### Whole-server people in the Assignee picker (added 2026-11-29)
 
@@ -576,9 +577,21 @@ agent-browser fill 'input[placeholder="Search people"]' ze
 
 The seed returns one cached object from `searched` for every query that
 matches, as a store would. Driven 2026-11-29
-at `49bc8c00` on `/rooms/` only. The comment box's `@ze` list was not proved:
-after Escape and typing `@ze` in **Comment**, the **MEMBERS & ROLES** heading
-did not show. `/chat/` was not driven.
+at `49bc8c00` on `/rooms/`, and 2026-11-30 on `/chat/` (the same Assignee
+options, and `ze` offers only zed with "1 person").
+
+**The comment box's `@` list (added 2026-11-30).** Same route and seed. Click
+`textarea[aria-label=Comment]` and type `@` with real keystrokes
+(`agent-browser keyboard type`). A `fill` may not fire the box's `onChange`.
+`[role=listbox]` opens under **MEMBERS & ROLES** with the channel people (ana,
+dax, kyle, market, mira, om-91b7aa) and three roles (**@Devops**, **@Full
+Stack**, **@traders**). Typing `ze` narrows it to the whole-server hit **Zed
+Whole** (zed), and Enter inserts `@zed ` and closes the list
+(`TodoCommentBox.tsx:216-228`, `:383`). Driven 2026-11-30 on `/rooms/` in the
+block `n1130-comment-at-list`, frame `07-comment-at-list-rooms.png`. The
+2026-11-29 attempt pressed Escape and then filled the box, and saw no list.
+This recipe focuses the box and types real keys. `/chat/` was not driven for
+the comment box.
 
 ### The source chip (added 2026-11-29)
 
@@ -597,10 +610,11 @@ agent-browser eval '(async()=>{const o=__om,rec=o.todos.record("00000000-0000-40
 ```
 
 At 390x844 the same seed reads "From a message in #ops" (phone form, no
-author). Driven 2026-11-29 at `49bc8c00` on `/rooms/` only. The
-private-channel form is **not proved**: setting `sourceMessage.roomId` to
-`"gone"` with no info still rendered a button "From a message in #ops".
-`/chat/` was not driven.
+author). Driven 2026-11-29 at `49bc8c00` on `/rooms/`, and 2026-11-30 on
+`/chat/`: the author button, the deleted-message span and the jump to `ops`
+seq 105 read the same. The private-channel form is **not proved** on either
+host: setting `sourceMessage.roomId` to `"gone"` with no info still rendered a
+button "From a message in #ops".
 
 ### No agent without the upload permission (added 2026-11-29)
 
@@ -644,8 +658,8 @@ agent-browser eval '(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));cons
 #   calls [["s1","00000000-0000-4000-8000-000000000001",{"status":"in_progress","assigneeId":"u1"}]]
 ```
 
-Driven 2026-11-29 at `49bc8c00` on `/rooms/` only. The drag is synthetic and
-the write is the stub's. The **Assigned** column's assignee ask, a drop back
+Driven 2026-11-29 at `49bc8c00` on `/rooms/`, and 2026-11-30 on `/chat/` with
+the same hint and call. The drag is synthetic and the write is the stub's. The **Assigned** column's assignee ask, a drop back
 to **Open** and a real pointer drag were not driven.
 
 ## Gotchas
@@ -716,7 +730,9 @@ to **Open** and a real pointer drag were not driven.
 
 ## Verification record
 
-**Last verified:** 2026-11-29 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-28 pass). **Scope:** new tonight on `/rooms/`: old to-do marker links, whole-server people picks in **Assignee**, the ticket source chip, the no-upload refusal for an agent, and dragging a card across board columns. Then the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-28 logs at the same tree: apart from timing samples, date drift and last night's fixed steps, every step gave the same result. **Limitations:** the new sections rest on shim seeds and init-script stubs, never a store or daemon round trip; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261129/r1/`.
+**Last verified:** 2026-11-30 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-29 pass). **Scope:** new tonight: the comment box's `@` list (`/rooms/`), and on `/chat/` the marker links, the whole-server Assignee picks, the source chip and the board drag. Then the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-29 logs at the same tree: apart from timing samples and date drift, no step that passed then fails now. **Limitations:** the new sections rest on shim seeds and init-script stubs, never a store or daemon round trip; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261130/r1/`.
+
+**Previous record:** 2026-11-29 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-28 pass). **Scope:** new tonight on `/rooms/`: old to-do marker links, whole-server people picks in **Assignee**, the ticket source chip, the no-upload refusal for an agent, and dragging a card across board columns. Then the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-28 logs at the same tree: apart from timing samples, date drift and last night's fixed steps, every step gave the same result. **Limitations:** the new sections rest on shim seeds and init-script stubs, never a store or daemon round trip; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261129/r1/`.
 
 **Previous record:** 2026-11-28 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; 12 commits past `5acbd605`). **Scope:** the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, with the `notesForRoom` init script on every session. Every step was compared mechanically with the 2026-11-27 logs at `5acbd605`; apart from timing, dates and the blocks that crashed then on the `notesForRoom` fixture bug, every step gave the same result, so no regression came from the delta. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261128/r1/`.
 

@@ -1180,9 +1180,37 @@ agent-browser eval '(()=>{const o=window.__om;const t=o.topics.inboxFor("ops").t
 #   the "Bridge incident, first pass" card now reads "kyle Bridge incident first pass notes landed" and "2m ago"
 ```
 
-Driven 2026-11-29 at `49bc8c00` on `/rooms/` only; `/chat/` was not driven.
-A newer loaded row winning over `lastEntry`, and a deleted `lastEntry` being
+Driven 2026-11-29 at `49bc8c00` on `/rooms/`, and 2026-11-30 on `/chat/` with
+the same seed and result. A newer loaded row winning over `lastEntry`, and a deleted `lastEntry` being
 skipped (`TopicListView.tsx:819`), were not driven.
+
+### A topic outside every list, named from its birth row (added 2026-11-30)
+
+When a topic is not in any loaded topic list (a store with more than 200
+topics, or one deleted), its name comes from the row that created it
+(`metadata.topicCreated.name`, `lib/topic-lane.ts:123` `topicBirthName`) and
+not `topic:<id>` (`lib/session.ts:24473` `topicName`, `6014975c`). The topic
+view reads that name through `session.topicName` (`TopicListView.tsx:347-349`).
+The fixture's `topicName` is the inert stand-in, so route it through the
+page's own helper with the session-capture shim.
+
+Route on `/rooms/`: `shell-fixture.html?view=room&topics=on&alerts=quiet`.
+
+```bash
+agent-browser eval '(async()=>{const o=window.__om;const m=await import("/rooms/packages/chat-ui/src/lib/topic-lane.ts");const id="c72f56a3e1b24d07";const r=o.rooms.get("ops");const t=r.entries.find(e=>e.seq===104);r.entries=[...r.entries,{...t,seq:995,ts:Date.now(),clientMsgId:"c995",text:"started a topic",metadata:{topicCreated:{topicId:id,name:"Born outside the list"}}}];o.topicName=(room,topicId)=>{const ib=o.topics.inboxFor(room);const row=ib&&ib.topicFor&&ib.topicFor(topicId);return (row&&row.name)||m.topicBirthName(o.rooms.get(room)&&o.rooms.get(room).entries,topicId)};o.version=Number(o.version)+1;o.closeConfirm();return 1})()'
+#   topicBirthName reads "Born outside the list"; the topic is in no topic list
+agent-browser eval '(async()=>{await window.__om.openRoom("ops","c72f56a3e1b24d07");return 1})()'
+#   breadcrumb "#ops / Born outside the list", the topic heading "Born outside the list",
+#   aria-labels "Topic Born outside the list in ops", composer placeholder "Message in Born outside the list";
+#   no "topic:c72f56a3" and no "unknown topic" anywhere
+```
+
+Driven 2026-11-30 at `49bc8c00` on `/rooms/` in the block
+`n1130-topic-birth-name`, frame `04-topic-birth-name-rooms.png` of
+`vomc-nightly-20261130/r1`. This proves the helper and the consumers that read
+`topicName`. The session's own `topicName` was not run: a shim stood in for
+it, built on the same helper. Not driven: `/chat/`, the draft-context chip
+(it needs `agentDraftContext`), and a store with more than 200 topics.
 
 ### The OP chip (added 2026-11-29)
 
@@ -1386,7 +1414,9 @@ topic peek pane's chip (`TopicPeekPane.tsx:719-721`) was not driven.
 
 ### Verification record
 
-**Last verified:** 2026-11-29 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-28 pass). **Scope:** new tonight: the channel peek's empty, unread and failed states and **Focus is clear** with **Show all** (both hosts, `?policy=off`), a topic's newest-message preview from `lastEntry` (`/rooms/`) and the **OP** chip (both hosts). Then the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-28 logs at the same tree: apart from timing samples, date drift and last night's fixed steps, every step gave the same result. **Limitations:** the new sections rest on shim seeds and init-script stubs, never a store or daemon round trip; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261129/r1/`.
+**Last verified:** 2026-11-30 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-29 pass). **Scope:** new tonight: a topic outside every list named from its birth row (`/rooms/`), and a topic card's newest message on `/chat/`. Then the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-29 logs at the same tree: apart from timing samples and date drift, no step that passed then fails now. **Limitations:** the new sections rest on shim seeds and init-script stubs, never a store or daemon round trip; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261130/r1/`.
+
+**Previous record:** 2026-11-29 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-28 pass). **Scope:** new tonight: the channel peek's empty, unread and failed states and **Focus is clear** with **Show all** (both hosts, `?policy=off`), a topic's newest-message preview from `lastEntry` (`/rooms/`) and the **OP** chip (both hosts). Then the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-28 logs at the same tree: apart from timing samples, date drift and last night's fixed steps, every step gave the same result. **Limitations:** the new sections rest on shim seeds and init-script stubs, never a store or daemon round trip; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261129/r1/`.
 
 **Previous record:** 2026-11-28 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; 12 commits past `5acbd605`). **Scope:** new tonight on `/rooms/`: the category header menu on `?channels=categories` (one **Move to...** row, the flyout's omitted moves at the ends, **Move down** re-sorting the headers with focus and the announcement), and on both hosts the **Edit Category Permissions** dialog with `socialConfig` and `fetch` stubbed (the counts copy, **Private** seeding you, the PATCH and toast). Then the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, with the `notesForRoom` init script on every session. Every step was compared mechanically with the 2026-11-27 logs at `5acbd605`; apart from timing, dates and the blocks that crashed then on the `notesForRoom` fixture bug, every step gave the same result, so no regression came from the delta. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261128/r1/`.
 
