@@ -6,17 +6,18 @@ the page draws it as an account curve with runs, open positions, closed trades w
 loss, and the signals behind them. The catalog lists watch packs under their own "Watch packs" card,
 with a badge naming the account a trading pack uses.
 
-Last verified 2026-11-29 on openmarket-registry `c263de6` (fresh detached worktree, Bun 1.3.14, lane
+Last verified 2026-11-30 on openmarket-registry `3fa2581` (fresh detached worktree, Bun 1.3.14, lane
 18154, seed tokens `dev-token` and `other-token`, watch-pack kinds on with a dummy topics service
 and an https share origin). Scope: a recipe-only watch pack with a paper `book` step published
 through the real route, its page before and after a paper record with a win, a loss and two signals,
-the % and $ views and the 1D range, a trade's "Why", the record door's refusals, the record's
-delete, a v1.0.1 that turns the step into a Hyperliquid order, the catalog card and row, install
-and follow receipts, and the follow and wanted refusals of a recipe-only pack.
-Limitations: no followable or shared pack (that needs a device proof, the topics service and the
-relay), no real-money record (that needs a signed wallet proof and venue access), so the "Record
-received, its wallet isn't proven yet." and "Fills" states were not seen; "No record of this step's
-current kind yet." was not reachable (see Gotchas); "Open on charts" was not pressed.
+the % and $ views and the 1D range, the record door's refusals, the record's delete, a v1.0.1
+that turns the step into a Hyperliquid order, the catalog card and row, and install receipts.
+Limitations: a trade's "Why", the follow receipt and the follow and wanted refusals were driven
+2026-11-29 and not again on `3fa2581`; no followable or shared pack (that needs a device proof,
+the topics service and the relay), no real-money record (that needs a signed wallet proof and
+venue access), so the "Record received, its wallet isn't proven yet." and "Fills" states were not
+seen; "No record of this step's current kind yet." was not reachable (see Gotchas); "Open on
+charts" was not pressed.
 
 ## Sub-features
 
@@ -117,6 +118,8 @@ Preconditions:
 
 ## Gotchas
 
+- The row's "Paper account" and "watch pack" badges are not in `snapshot -c`; read them with
+  `get text main` or the screenshot.
 - From source, not driven: with `WATCH_PACK_KINDS_ENABLED=on` and only an http public URL the boot
   fails, because the share origin goes through `canonicalRegistryOrigin`, which refuses http; and
   without `ALERT_TOPICS_URL` and `ALERT_TOPICS_SERVICE_KEY` it refuses to boot. The lane above sets

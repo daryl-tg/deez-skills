@@ -5,7 +5,7 @@ Saved shelf and a "Surprise me" door. Every listed package, agents included, is 
 person can comment on a package and vote on comments, write a review once they have installed it,
 save packages for later, and report a comment or a review for moderation.
 
-Last verified 2026-11-29 on openmarket-registry `c263de6` (fresh detached worktree, Bun 1.3.14,
+Last verified 2026-11-30 on openmarket-registry `3fa2581` (fresh detached worktree, Bun 1.3.14,
 lane 18158 with `OM_REGISTRY_COMMUNITY=1 OM_REGISTRY_KEY_LOGIN=1 OM_REGISTRY_ADMIN_ACCOUNTS=acct-dev REGISTRY_WRUN_KINDS=on`,
 seed tokens `dev-token` and `other-token`). Scope: the anonymous Discover home, `/agents`,
 `/surprise`, an agent public in search and at its URL, a comment from a second account, an upvote,

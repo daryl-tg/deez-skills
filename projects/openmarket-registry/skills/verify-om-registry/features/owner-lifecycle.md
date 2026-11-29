@@ -5,8 +5,8 @@ package before publishing it, and manages what they published: yank and unyank a
 package's visibility, and delete a package for good. Every call is a `/v1` JSON route under
 `authenticate`, so a seed token drives all of it.
 
-Last verified 2026-11-29 on openmarket-registry `c263de6` (fresh detached worktree, Bun 1.3.14,
-lanes 18150 and 18152, seed token `dev-token`). Scope: `/v1/me`, `/v1/me/packages`, terms
+Last verified 2026-11-30 on openmarket-registry `3fa2581` (fresh detached worktree, Bun 1.3.14,
+lanes 18150 and 18162, seed token `dev-token`). Scope: `/v1/me`, `/v1/me/packages`, terms
 acceptance, the validate probe for an ontology-pack (refused) and a wrun-indicator (accepted), the
 draft refusal, yank, unyank, visibility, delete and the deleted name's refusal. Limitations: plans
 were not driven; the visibility change was read back through `/v1/me/packages`, not through the

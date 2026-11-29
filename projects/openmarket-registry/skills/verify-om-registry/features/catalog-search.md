@@ -4,7 +4,7 @@ The home catalog lists the publicly listed packages and lets a visitor search th
 description and filter by kind. The same search answers as JSON at `/v1/search`, and the Indicator
 store reads the same rows at `/v1/store/front` and `/v1/store/list`.
 
-Last verified 2026-11-29 on openmarket-registry `c263de6` (fresh detached worktree, Bun 1.3.14,
+Last verified 2026-11-30 on openmarket-registry `3fa2581` (fresh detached worktree, Bun 1.3.14,
 lanes 18150, 18152 and 18154, seed token `dev-token`; a bare lane, then `REGISTRY_WRUN_KINDS=on`
 with `OM_REGISTRY_GUIDE=1`, then watch-pack kinds on). Scope: the empty catalog, a no-match page
 search, the API search, an Indicator row, the Indicators kind filter, a search hit inside the

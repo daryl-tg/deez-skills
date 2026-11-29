@@ -5,12 +5,12 @@ copy buttons, the chapters and a glossary, then one page per chapter with its vi
 and a pager to the next chapter. The guide exists only where `OM_REGISTRY_GUIDE` is on; elsewhere
 every `/guide` path answers 404 and the header has no Guide link.
 
-Last verified 2026-11-29 on openmarket-registry `c263de6` (fresh detached worktree, Bun 1.3.14, lane
+Last verified 2026-11-30 on openmarket-registry `3fa2581` (fresh detached worktree, Bun 1.3.14, lane
 18152 with `OM_REGISTRY_GUIDE=1`, and lane 18150 without it). Scope: the off state, the header link,
 the index, all eight page slugs, an unknown slug, chapter 1 with its video playing, the pager to
 chapter 2, "For your agent", the "Copy the prompt" button, a per-AI copy button, the "Copy the
-guide for your agent" link, the light theme, the media route's full, ranged and unsatisfiable
-answers, and the request metrics. Limitations: the clipboard's contents were not read (the harness
+guide for your agent" link, the light theme, the media route's ranged and unsatisfiable answers,
+and the request metrics. Limitations: the clipboard's contents were not read (the harness
 browser refuses `navigator.clipboard.readText()`).
 
 ## Sub-features

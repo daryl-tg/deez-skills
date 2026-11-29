@@ -5,9 +5,9 @@ reaches what they own: their packages, the cover editor for a package's artwork,
 editor for an agent. Signing out ends the browser session and shows a signed-out page. On a box
 without SSO, the key door at `/login` is the only way in.
 
-Last verified 2026-11-29 on openmarket-registry `c263de6` (fresh detached worktree, Bun 1.3.14,
+Last verified 2026-11-30 on openmarket-registry `3fa2581` (fresh detached worktree, Bun 1.3.14,
 lane 18156 with `OM_REGISTRY_KEY_LOGIN=1`, `REGISTRY_WRUN_KINDS=on`, seed tokens `dev-token` and
-`other-token`; the agent editor also on lane 18158 with the community on). Scope: the anonymous
+`other-token`; sign-out from the community header's menu on lane 18158). Scope: the anonymous
 redirect, the key form in Chromium, the CSRF, origin and wrong-key refusals by `curl`, the account
 page, the cover editor's library pick and save, the agent listing editor's save, sign-out and
 `/signed-out`. Limitations: SSO sign-in (`OM_REGISTRY_SSO`) needs the chart app and orange and was

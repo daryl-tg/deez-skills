@@ -5,11 +5,12 @@ up. Each saved watch is a versioned record: a create, then updates that name the
 change, then a delete that leaves a tombstone. Each account also has one stable salt that its om
 clients share. Both are the account's own: no other account can read them.
 
-Last verified 2026-11-29 on openmarket-registry `c263de6` (fresh detached worktree, Bun 1.3.14,
-lane 18154 with watch-pack kinds on, seed tokens `dev-token` and `other-token`; the routes need no
+Last verified 2026-11-30 on openmarket-registry `3fa2581` (fresh detached worktree, Bun 1.3.14,
+lanes 18150 and 18162, seed tokens `dev-token` and `other-token`; the routes need no
 flag). Scope: the salt read twice and from a second account, a create, a second create's
 conflict, the record and list reads, the second account's reads, an update with the right and the
-wrong revision, an id mismatch, and the delete with its tombstone. Limitations: the credential scan
+wrong revision, the delete with its tombstone, and an envelope without `editor_label`. Limitations:
+the id mismatch was driven 2026-11-29 and not again on `3fa2581`; the credential scan
 (`saved_watch_holds_a_secret`) was not triggered (a made-up `sk_live_…` label passed), and
 `…/runs-on`, the 413 size limits and the list's `since` paging were not driven.
 
@@ -40,7 +41,8 @@ wrong revision, an id mismatch, and the delete with its tombstone. Limitations: 
 Preconditions:
 
 - Any lane with both seed tokens. `$CR doctor` passes.
-- A scratch script that writes the PUT envelope: `body` is the JSON text of
+- A scratch script that writes the PUT envelope `{"body","editor_label"}`. `editor_label` is
+  required (any short name, such as `"Desk"`). `body` is the JSON text of
   `{"spec_version":3,"id":"morning-watch","slug":"morning-watch","label":"Morning watch","created_at":"2026-09-15T00:00:00.000Z","sources":[{"source_id":"src_0123456789ab","name":"Clock","role":"trigger","enabled":true,"kind":"timer","cron":"0 9 * * *","tz":"Asia/Kuala_Lumpur"}]}`
   (`watchBody` in `test/saved-watches.test.ts` is the model; `WATCH_SPEC_VERSION` comes from
   `@openmarket/contracts`).
@@ -48,7 +50,8 @@ Preconditions:
 - **Salt.** `GET /v1/account/watch-salt` twice with `dev-token` (same value), once with
   `other-token` (another value).
 - **Create and read.** `PUT /v1/saved-watches/morning-watch` with the envelope; then the record and
-  list reads with `dev-token`, and with `other-token` (404 and `[]`).
+  list reads with `dev-token`, and with `other-token` (404 and `[]`). The same `PUT` again answers
+  409 `saved_watch_changed` with the stored record.
 - **Update.** Change the label, `PUT` with `If-Match: 1` (revision 2), and again with `If-Match: 1`
   (409).
 - **Delete.** `DELETE` with `If-Match: <current revision>` (204). Second view: the list shows the
@@ -57,5 +60,9 @@ Preconditions:
 ## Gotchas
 
 - `If-Match` decides the verb: absent creates only, present updates only.
+- An envelope without `editor_label`, or with any key besides `body` and `editor_label`, answers
+  422 `saved_watch_invalid` "invalid saved watch" (`SavedWatchPutBodySchema`, strict). A body that
+  is not a watch of the path's id answers the same code with a longer message that names the spec
+  version.
 - A delete is a tombstone, so the record read still answers it; check `deleted_at`.
 - Every answer, errors included, carries the list's `generation`.

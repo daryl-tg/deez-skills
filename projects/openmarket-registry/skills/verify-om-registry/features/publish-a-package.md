@@ -4,11 +4,14 @@ A publisher sends a package to the registry with `POST /v1/publish`: a manifest 
 `om-package.json` matches it, under a bearer the registry's verifier accepts. The answer names the
 package's page, and the version is then readable through the API and downloadable as a tarball.
 
-Last verified 2026-11-29 on openmarket-registry `c263de6` (fresh detached worktree, Bun 1.3.14,
-lanes 18150 and 18152, seed token `dev-token`). Scope: an ontology-pack publish with a seed token,
-the refusals without a valid bearer, the package, summary, version, source and metadata reads, an
-alias miss, the tarball download and the metrics count; a wrun-indicator publish on
-`REGISTRY_WRUN_KINDS=on`; an agent-plugin publish. Limitations: paid packages and tarball custody
+Last verified 2026-11-30 on openmarket-registry `3fa2581` (fresh detached worktree, Bun 1.3.14,
+lanes 18150, 18152 and 18156, seed tokens `dev-token` and `other-token`). Scope: an ontology-pack
+publish with a seed token, the refusals without a valid bearer, the package, summary, version,
+source and metadata reads, an alias miss, the tarball download and the metrics count; a
+wrun-indicator publish on `REGISTRY_WRUN_KINDS=on`; a wrun-7 strategy sheet with opt-in keys and
+three refused sheets; the inputs and settings caps on both sides; an agent-plugin publish, a
+bundle-engine agent and the refused per-platform engine; the new-name limit and its env.
+Limitations: paid packages and tarball custody
 rules were not driven; the owner routes (validate, yank, visibility, delete) are in [Owner account
 and package lifecycle](./owner-lifecycle.md).
 
@@ -19,6 +22,22 @@ and package lifecycle](./owner-lifecycle.md).
   `verifier_not_configured` when the only verifier is seed tokens.
 - `listed-publish`: a wrun-indicator (with `REGISTRY_WRUN_KINDS=on`) publishes and lists; an
   agent-plugin publishes on any lane but stays internal-only while the community is off.
+- `wrun-gate`: a sheet with `abi_version: "wrun-7"` and a `strategy` section that sets the SDK's
+  opt-in keys publishes. A bad opt-in answers 422 `invalid_wrun_metadata`, for example
+  `wrun/metadata.json: strategy.max_drawdown_percent: max_drawdown_percent must be a number literal >= 0 and <= 100`,
+  or `strategy: unknown strategy field 'calc_on_every_tick'; the strategy fields are …`.
+  `abi_version: "wrun-8"` answers `abi_version must be one of wrun-1, wrun-2, wrun-3, wrun-4, wrun-5, wrun-6, wrun-7`.
+- `wrun-caps`: 128 inputs publish and 129 answer 422 `wrun/metadata.json: inputs cap is 128`;
+  1,024 settings publish (stored whole) and 1,025 answer `params cap is 1024`. A sheet past 256
+  settings publishes but reads `unsupported` on the Enterprise catalog
+  ([Service doors](./service-doors.md) `catalog-support`).
+- `agent-engine`: an agent-plugin whose `engine` carries `bundle: {sha256, bytes}` and ships
+  `artifacts/bundle.js` publishes. An `engine` with per-platform `artifacts` answers 422
+  `invalid_manifest` with the issues `engine.bundle: Invalid input: expected object, received undefined`
+  and `engine: Unrecognized key: "artifacts"`.
+- `new-name-limit`: each account publishes five new names at once, then one every ten minutes; the
+  next new name answers 429 `new_name_limit` with `next_at` (from source, also a `retry-after`
+  header). The message adds "Existing packages take new versions now."
 - `package-read`: `GET /v1/packages/:scope/:name` returns kind, latest, publisher, owner,
   `tarball_url`, `sha256` and the version list.
 - `package-summary`: `GET …/summary` adds keywords, first and latest publish times, downloads,
@@ -68,7 +87,22 @@ Preconditions:
   `README.md`). Publish it with the same `curl`; `GET /v1/search?q=vol` then names it.
 - **An agent-plugin.** The bytes of `agentTarball(fixture)` with `agentManifest(fixture)` from
   `test/agent-fixtures.ts` (`om-package.json`, `plugin.json`, `README.md`,
-  `agents/<name>/AGENT.md`) publish with 200 on any lane.
+  `agents/<name>/AGENT.md`) publish with 200 on any lane. The guides use
+  `{ ...SOCRATIC_TUTOR, name: "@acme/desk-tutor" }`.
+- **A bundle-engine agent.** `engineAgentFolder("@acme/sweep")` from `test/agent-fixtures.ts`
+  returns `{manifest, files}`; publish `manifest` with the bytes of `agentFolderTarball(folder)`
+  (200). For the refusal, replace the manifest's `engine.bundle` with
+  `artifacts: {"darwin-arm64": …, "linux-x64": …}` and ship those two files instead of
+  `artifacts/bundle.js`: 422 `invalid_manifest`.
+- **A wrun-7 strategy sheet.** With `makeWrunMetadata` and `makeWrunPackageTarGz(manifest, {metadata})`
+  from `test/wrun-helpers.ts`, publish `@acme/bracket-bot` with the sheet
+  `makeWrunMetadata({abi_version:"wrun-7", params:[{name:"capital",default:5000,min:100},{name:"risk",default:25,min:1,max:100}], outputs:[{index:0,name:"sig",plot:"line",panel:"overlay"},{index:1,name:"at",plot:""}], handles:{line:{}}, strategy:{brackets_on_entry_bar:true, commission_per_order:50, allow_entry_in:"long", max_drawdown_percent:5, commission_per_contract:{param:"risk"}, process_orders_on_close:false}})`.
+  The default module needs no strategy import. Swap the strategy for
+  `{max_drawdown_percent:150}` or `{calc_on_every_tick:true}`, or set `abi_version:"wrun-8"`, for
+  the refusals.
+- **Caps.** Override `inputs` (with one `inputSources` entry each, `{source:"ohlcv",field:"close"}`)
+  or `params` (`{name:"p<i>",default:1}`) in `makeWrunMetadata` to 128 and 129 inputs, and 256,
+  257, 1,024 and 1,025 settings. The version read of the 1,024 sheet lists every param.
 
 ## Gotchas
 
@@ -82,6 +116,10 @@ Preconditions:
 - Tarballs land in `./data/tarballs` relative to the lane's working directory and survive a restart;
   the metadata does not. Run the lane from a disposable worktree.
 - A `guest` tier token is refused unless `OM_REGISTRY_ALLOW_GUEST_PUBLISH=1`; use `pro`.
+- A lane that publishes more than five new names for one account hits 429 `new_name_limit`. Start
+  it with `OM_REGISTRY_NEW_NAME_BURST=20` (the boot log reads `name gate 20 new names, then 1 per
+  10 min`), or publish the rest from `other-token` under another scope. A refused publish does not
+  spend a name.
 - From source, not driven: with the marketplace terms gate enforced (`parseTermsGateEnv` in
   `src/main.ts`), a publish from an account that has not accepted the terms answers 403
   `terms_required`; accept them first through `POST /v1/me/terms`. A lane leaves the gate off.

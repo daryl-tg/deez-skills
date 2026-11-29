@@ -3,7 +3,7 @@
 A publisher's page at `/@scope` names the scope and lists its public, listed packages, with a count.
 The scope's owner and claim state read at `/v1/scopes/:scope`, and the page has its own share card.
 
-Last verified 2026-11-29 on openmarket-registry `c263de6` (fresh detached worktree, Bun 1.3.14,
+Last verified 2026-11-30 on openmarket-registry `3fa2581` (fresh detached worktree, Bun 1.3.14,
 lanes 18150 and 18152, seed token `dev-token`). Scope: a scope whose only package is an
 ontology-pack, and a scope with a listed Indicator, each reached from the package page's author
 link; following a row to its package; the API read and the share card. Limitations: a scope with

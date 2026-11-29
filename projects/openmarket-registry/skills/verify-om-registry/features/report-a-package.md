@@ -4,12 +4,11 @@ Anyone, signed in or not, can report a package from its page: pick a reason, add
 The page confirms the report and the package is queued for review. Clients send the same report as
 JSON, and each reporter gets a small budget of reports per minute.
 
-Last verified 2026-11-29 on openmarket-registry `c263de6` (fresh detached worktree, Bun 1.3.14, lane
-18150, seed token `dev-token`; the queue on lane 18156). Scope: an anonymous report through the
-form, the confirmation page, the JSON door with its update, rate limit and refusals, and the stored
-reports seen in metrics.
-Limitations: a signed-in reporter was not driven. The report reaching the admin queue is proved in
-[Admin moderation](./admin-moderation.md).
+Last verified 2026-11-30 on openmarket-registry `3fa2581` (fresh detached worktree, Bun 1.3.14, lane
+18150, seed token `dev-token`; the refusals on lane 18162 and the queue on lane 18156). Scope: an
+anonymous report through the form, the confirmation page, the JSON door with its update, rate limit
+and refusals, and the stored reports seen in metrics. Limitations: a signed-in reporter was not
+driven. The report reaching the admin queue is proved in [Admin moderation](./admin-moderation.md).
 
 ## Sub-features
 

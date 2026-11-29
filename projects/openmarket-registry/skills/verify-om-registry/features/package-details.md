@@ -5,11 +5,12 @@ price and install command, the details and author cards, and Readme, Versions an
 Indicator's page adds its outputs, params and inputs. An agent-plugin is hidden from the public
 while the community is off.
 
-Last verified 2026-11-29 on openmarket-registry `c263de6` (fresh detached worktree, Bun 1.3.14,
-lanes 18150 and 18152, seed token `dev-token`; the private variant on 18156 and the community
-side of the gate on 18158). Scope: an ontology-pack's page, its Versions tab, the author link, the
-share cards and preview tags, an Indicator's page reached from the catalog, an agent-plugin behind
-the internal-only gate and public once the community is on, and a private Indicator for anonymous,
+Last verified 2026-11-30 on openmarket-registry `3fa2581` (fresh detached worktree, Bun 1.3.14,
+lanes 18150 and 18152, seed tokens `dev-token` and `other-token`; the private variant on 18156
+and the community side of the gate on 18158). Scope: an ontology-pack's page, its Versions tab,
+the author link, the share cards and preview tags, an Indicator's page reached from the catalog, a
+wrun-7 Indicator's Strategy table with its opt-in rows, an agent-plugin behind the internal-only
+gate, a bundle-engine agent's page with the community on, and a private Indicator for anonymous,
 another account and its owner's session. Limitations: no managed package was driven; "Open in
 OpenMarket" and Copy were not pressed; the internal reader (SSO session, chart web token or a
 platform-internal bearer) was not driven. Watch packs have their own guide:
@@ -27,7 +28,19 @@ platform-internal bearer) was not driven. Watch packs have their own guide:
 - `package-author`: the Author card links to `/@scope` with "N package · N installs".
 - `indicator-block`: an Indicator's Readme tab shows h2 "INDICATOR" with Outputs (OUTPUT, PLOT,
   PANEL, STYLE), Params (NAME, DEFAULT, MIN, MAX), Inputs (INPUT, SOURCE, SELECTION) and
-  Provenance (ABI `wrun-1`).
+  Provenance with the sheet's ABI (`wrun-1` for the default fixture, `wrun-7` for the strategy
+  fixture below).
+- `strategy-block`: an Indicator whose sheet has a `strategy` section adds "Strategy" with a
+  SETTING, VALUE table: the fields the sheet leaves unset read "<value> (default)" (ten rows on a
+  spot sheet, `initial_capital` through `instrument`), then one row for each of the SDK's six opt-in
+  keys the sheet sets off its default (`brackets_on_entry_bar`, `process_orders_on_close`,
+  `commission_per_contract`, `commission_per_order`, `allow_entry_in`, `max_drawdown_percent`). A
+  param link reads "param <name>". A key left at its default has no row. Then the NAME, KIND,
+  MEANING table of `strategy.order`, `strategy.fill`, `strategy.position` and `strategy.equity`.
+- `agent-engine`: an agent-plugin whose manifest `engine` ships the one JavaScript bundle shows the
+  Engine facts "Protocol tool-engine-1", "Every platform, runs on om's runtime" and "Needs om 1.4.0
+  or later". From source, not driven: a sheet stored from an older per-platform engine still lists
+  its platforms (`engineValue` in `src/agents/present.ts`).
 - `package-card`: `GET /v1/packages/:scope/:name/card.jpg` returns a JPEG share card, and the page's
   `og:image` names it with a `?v=` hash. The card exists only once an anonymous visitor has
   rendered the page; before that it answers 404.
@@ -67,6 +80,15 @@ Preconditions:
 - **Indicator page.** On a `REGISTRY_WRUN_KINDS=on` lane with `@acme/vol-bands`, follow its
   catalog row; `get text main` shows "INDICATOR", the Outputs, Params and Inputs tables and
   "Type Indicator".
+- **Strategy rows.** On the Indicator lane publish the wrun-7 strategy fixture from
+  [Publish a package](./publish-a-package.md) (`@acme/bracket-bot`), open its page and read
+  `get text main`: after "instrument spot (default)" come "brackets_on_entry_bar true",
+  "commission_per_contract param risk", "commission_per_order 50", "allow_entry_in long" and
+  "max_drawdown_percent 5", and no `process_orders_on_close` row (the fixture sets it to its
+  default, `false`). The Provenance table reads "ABI wrun-7".
+- **Engine row.** On a lane with `OM_REGISTRY_COMMUNITY=1` publish the bundle-engine agent from
+  [Publish a package](./publish-a-package.md) (`@acme/sweep`). `get text main` on `/@acme/sweep`
+  shows "Engine" with the three facts above.
 - **Internal-only gate.** Publish the agent-plugin from [Publish a package](./publish-a-package.md).
   Anonymous: `curl -s -o /dev/null -w '%{http_code}' $O/@acme/desk-tutor` reads 404, and
   `diff <(curl -s $O/v1/packages/acme/desk-tutor) <(curl -s $O/v1/packages/acme/no-such)` is
@@ -77,6 +99,9 @@ Preconditions:
 - The tab radios sit under the cover image, so a click by ref or by label is refused as covered.
   Click the visible label text with `find text "<label>" click --exact`.
 - A new package gets a generated cover; the image is not the package's own artwork.
+- The page reads only the browser session. With the community off, the owner's bearer opens an
+  internal-only agent's `/v1` reads and tarball (200) but its page still answers 404; sign in on a
+  key-door lane to see the page as the owner.
 - On a lane with `OM_REGISTRY_GUIDE=1` the site header gains a "Guide" link; it is not part of the
   package page.
 - `find role link --name "Report"` without `--exact` matches the footer's "Report abuse".

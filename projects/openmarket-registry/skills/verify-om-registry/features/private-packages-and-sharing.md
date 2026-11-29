@@ -6,12 +6,13 @@ straight in, or mint an access key for a bot that manages the list. People with 
 install the package; everyone else gets nothing. The owner also edits the listing's name and
 description, and reads how many people saw the Indicator.
 
-Last verified 2026-11-29 on openmarket-registry `c263de6` (fresh detached worktree, Bun 1.3.14,
-lane 18156 with `OM_REGISTRY_KEY_LOGIN=1 REGISTRY_WRUN_KINDS=on OM_REGISTRY_REACH=on`, seed tokens
-`dev-token` and `other-token`). Scope: private visibility for anonymous, a non-entitled bearer and
-the owner's session; the grants door; the page's Access panel and its Revoke; the Access API; a
-package access key; an invite link in ask mode with a request and its approval, in join mode, and
-rotated; the sharing reads; listing edits through the API; seen marks and the reach reads.
+Last verified 2026-11-30 on openmarket-registry `3fa2581` (fresh detached worktree, Bun 1.3.14, lane
+18156 with `OM_REGISTRY_KEY_LOGIN=1 REGISTRY_WRUN_KINDS=on OM_REGISTRY_REACH=on`, seed tokens
+`dev-token` and `other-token`; run access on lane 18160). Scope: private visibility for anonymous, a
+non-entitled bearer and the owner's session; the grants door; the page's Access panel and its
+Revoke; the Access API; a package access key; an invite link in ask mode with a request and its
+approval, in join mode, and rotated; the sharing reads; listing edits through the API; seen marks
+and the reach reads; the run-access verdict for the owner, another account and a public row.
 Limitations: groups, personal links (`access/links/*`), `/v1/me/access-keys`, `/access/batch`,
 "ignore" on a request, plans (`PUT …/plan` needs a priced manifest) and the Access panel's "Grant
 access" form were not driven; a non-zero reach count is not reachable on a lane younger than a UTC
@@ -43,7 +44,8 @@ day.
   `POST …/access-requests/:id/approve` answers `{"grant":…}`.
 - `invite-join`: `PATCH …/invite-link` with `{"mode":"join","max":5}`; the invite card then joins
   the reader (`"has_access":true,"joined":true`) and `joined` counts 1. `POST …/invite-link` with
-  `{"rotate":true}` mints a new code, and the old one answers 404.
+  `{"rotate":true}` mints a new code. The old code answers 404 only to a reader without access: a
+  reader who still has access gets the card whatever the code (`inviteCard` checks access first).
 - `sharing-reads`: `GET /v1/me/sharing` (people, a 7-day delta, a spark, connectors and
   Indicators), `/v1/me/sharing/people` and `/v1/me/sharing/activity` (an `add` event per join).
 - `listing-edit`: `PATCH …/listing` with `{"display_name","description"}` answers
@@ -55,6 +57,11 @@ day.
   owner. `GET …/reach` and `GET /v1/me/reach` are owner-only (others get 403 `owner_only`) and
   answer `people_30d`, `change_7d`, `daily` and `as_of`. A non-zero count was not seen live (see
   Gotchas).
+- `run-access`: `GET …/:version/run-access` answers 204 to a caller who may run the version (the
+  owner's bearer on a private row, anyone on a public one) and 403
+  `{"error":{"code":"not_entitled",…},"verdict":"not_entitled"}` to another account; an unknown
+  package answers 404 with `"verdict":"not_found"`. With only seed tokens, no bearer on a private
+  row answers 503 `verifier_not_configured` (source: 401).
 - Groups, personal links, plans and the panel's grant form: live verification pending.
 
 ## How to get to it (user POV)
@@ -85,10 +92,15 @@ Preconditions:
   key on `$P/access` (200) and `$P/summary` (403), delete it, use it again (401).
 - **Invite.** `GET $P/invite-link -H "$H"`, then the invite card, the request, the approval and
   the summary in the order above. Remove the grant, `PATCH` join mode, and read the invite card as
-  `$X`: `"joined":true`. Rotate and read the old code (404).
+  `$X`: `"joined":true`. Rotate with `POST $P/invite-link` `{"rotate":true}`, remove the joined
+  grant (`DELETE $P/access/id:acct-other`), then read the old code as `$X` (404). Read before the
+  grant goes, it answers 200.
 - **Listing.** `PATCH $P` back to `public`, then `PATCH $P/listing` with a new description. Second
   view: `GET $P/summary`, `GET /v1/search?q=vol`, and the page's text.
 - **Reach.** `POST $P/seen -H "$X"` twice and once with `$H`. `GET $P/reach -H "$H"`.
+- **Run access.** With the package private and no grant:
+  `curl -sS -w ' %{http_code}' $O/v1/packages/acme/vol-bands/1.0.0/run-access -H "$H"` reads 204,
+  with `$X` 403 `not_entitled`; a public package reads 204 with no bearer, and `acme/no-such` 404.
 
 ## Gotchas
 
