@@ -1,40 +1,75 @@
 # The om guide
 
-A visitor reads the om guide at `/guide`: an index with a hero, a "Connect om to your AI" block of
-copy buttons, the chapters and a glossary, then one page per chapter with its video, its sections
-and a pager to the next chapter. The guide exists only where `OM_REGISTRY_GUIDE` is on; elsewhere
-every `/guide` path answers 404 and the header has no Guide link.
+A visitor reads the om guide at `/guide`: an index with a hero, a cookbook of recipes ("What do you
+want om to do?"), a "Connect om to your AI" block of copy buttons, the chapters and a glossary; one
+page per chapter with its video, its sections, its recipes and a pager to the next chapter; and a
+cookbook at `/guide/cookbook` with one page per recipe: steps to copy, screenshots of the result and
+links to real watches built the same way. The guide exists only where `OM_REGISTRY_GUIDE` is on;
+elsewhere every `/guide` path answers 404 and the header has no Guide link.
 
-Last verified 2026-11-30 on openmarket-registry `3fa2581` (fresh detached worktree, Bun 1.3.14, lane
-18152 with `OM_REGISTRY_GUIDE=1`, and lane 18150 without it). Scope: the off state, the header link,
-the index, all eight page slugs, an unknown slug, chapter 1 with its video playing, the pager to
-chapter 2, "For your agent", the "Copy the prompt" button, a per-AI copy button, the "Copy the
-guide for your agent" link, the light theme, the media route's ranged and unsatisfiable answers,
-and the request metrics. Limitations: the clipboard's contents were not read (the harness
-browser refuses `navigator.clipboard.readText()`).
+Last verified 2026-12-01 on openmarket-registry `27c78ff` (fresh detached worktree, Bun 1.3.14, lane
+18140 with `OM_REGISTRY_GUIDE=1`, and lane 18142 without it). Scope: the off state, the header
+link, the index with its cookbook section, all eight page slugs, the cookbook index and all 16
+recipe slugs, the 404s, the CSP, every `/guide/media` file the pages reference (65) plus a font,
+the featured recipe "Watch ships through the Strait of Hormuz" with "Copy the prompt", the connect
+recipe's "In each app" copy buttons, a "Keep going" link to a seeded `@dboon333/weather-kit`,
+chapter 1 with its video playing and "Recipes from this chapter", the pager to chapter 2, the
+"Copy the guide for your agent" link, the light theme, the media route's ranged and unsatisfiable
+answers, and the request metrics. Limitations: the clipboard's contents were not read (the harness
+browser refuses `navigator.clipboard.readText()`); the index's per-AI copy buttons were driven
+2026-11-30 on `3fa2581` and not again; only one of the 16 recipes' "Copy the prompt" was pressed.
 
 ## Sub-features
 
-- `guide-off`: without the flag, `/guide`, `/guide/<slug>` and `/guide/media/<file>` answer 404
+- `guide-off`: without the flag, every `/guide` path answers 404
   with the JSON body `{"error":{"code":"not_found",…}}`, and the home page holds no `/guide` link.
 - `guide-link`: with the flag, the header gains the link "Guide", between the two "Search
   packages" boxes in snapshot order. The boot log prints
   `registry: the om guide ENABLED (OM_REGISTRY_GUIDE=1)`.
-- `guide-index`: `/guide` answers 200 HTML with `cache-control: no-store` and `media-src 'self'` in
-  its CSP. It shows h1 "Watches that keep going when you don't.", the link "Start with chapter 1 ·
-  1:06", the list "What om does, step by step", h2 "Connect om to your AI" with the button "Copy the
-  prompt" and "Copy for Claude", "Copy for ChatGPT", "Copy for Grok", "Copy for Claude Code",
-  "Copy for Codex", "Copy for Cursor", h2 "Chapters" (h3 "What om is", "Bring your own data",
-  "Watches and AI steps", "om, Claude and your agents", "Share it", "Grok's computer"), h2
-  "Glossary" and h2 "How to use this guide".
+- `guide-index`: `/guide` answers 200 HTML with `cache-control: no-store`, and its CSP ends
+  `media-src 'self'; font-src 'self'` (the guide's Inter and JetBrains Mono load from
+  `/guide/media/fonts/`). It shows h1 "Watches that keep going when you don't.", the link "Start
+  with chapter 1 · 1:28", the link "Copy the guide for your agent", the list "What om does, step by
+  step", then h2 "What do you want om to do?" ("Pick a recipe. Each one has the steps to copy and
+  the real result it gave.") with h3 groups FEATURED BUILDS, WATCH THINGS, YOUR OWN NUMBERS, LET AI
+  ACT, TRADE ON PAPER, WORK WITH YOUR AI and SHARE, each recipe a link named by its title and setup
+  time ("Bet on who holds the top AI model 5 min"), and the link "Every recipe, with its result";
+  then h2 "Connect om to your AI" with the button "Copy the prompt" and "Copy for Claude", "Copy
+  for ChatGPT", "Copy for Grok", "Copy for Claude Code", "Copy for Codex", "Copy for Cursor", h2
+  "Chapters" (h3 "What om is", "Bring your own data", "Watches and AI steps", "om, Claude and your
+  agents", "Share it", "Grok's computer"), h2 "Glossary" and h2 "How to use this guide". Most
+  links in "What om does, step by step" now open a recipe (`/guide/cookbook/<slug>`); a few still
+  open a chapter section.
 - `guide-chapter`: the chapters `/guide/01-what-om-is`, `02-bring-your-own-data`,
   `03-watches-and-ai-steps`, `04-om-and-ai`, `05-share-it` and `06-groks-computer`, plus
-  `/guide/reference` and `/guide/for-your-agent`, answer 200; `/guide/nope` and `/guide/a/b`
-  answer the JSON 404. A
-  chapter page has h1 with its title, h2 sections ("How it works", "What you'll see in the video",
-  "Do it yourself", "Commands" in chapter 1), and the navigations "Guide chapters", "On this page"
-  and "More of the guide". Chapters 1 to 6 carry a `<video controls>` with a poster;
-  `reference` and `for-your-agent` carry none.
+  `/guide/reference` and `/guide/for-your-agent`, answer 200; `/guide/nope` and `/guide/a/b` answer
+  the JSON 404. A chapter page has h1 with its title, h2 sections ("How it works", "What you'll see
+  in the video", "Do it yourself", "Commands" in chapter 1, then "Recipes from this chapter"), and
+  the navigations "Guide chapters", "On this page" and "More of the guide". Chapters 1 to 6 carry a
+  `<video controls>` with a poster; `reference` and `for-your-agent` carry none.
+- `guide-cookbook`: `/guide/cookbook` (and `/guide/cookbook/`) answers 200: label "Cookbook", h1
+  "Recipes", the navigations "Guide chapters" (with a Cookbook group: "All recipes" and a link per
+  group) and "On this page", then h2 "Featured builds", "Watch things", "Your own numbers", "Let AI
+  act", "Trade on paper", "Work with your AI" and "Share". Each row is a link named by title,
+  one-line result and setup time ("Watch a website for new posts om finds the site's feed, … 1
+  min"), with a screenshot that loads lazily.
+- `guide-recipe`: the 16 recipes are `bet-on-the-top-ai-model` and `ships-through-hormuz`
+  (featured), `morning-sunscreen-call`, `watch-a-website`, `follow-an-x-account`,
+  `chart-your-macs-memory`, `warn-when-a-number-crosses-a-line`, `long-short-or-flat-on-a-move`,
+  `make-your-own-agent`, `paper-trade-an-idea`, `see-every-trade-and-its-pnl`,
+  `ask-claude-what-fired`, `connect-om-in-your-ai`, `let-grok-fetch-a-feed`,
+  `install-a-kit-for-your-city` and `share-a-watch`. A recipe page has h1 with its title, "Setup: N
+  min", the button "Copy the prompt", then h2 "What you need", "How it connects", "Steps", "What
+  you'll get", "Variations", "Why it works" (with a chapter link such as "Chapter 3: A step can
+  paper trade"), "Related recipes" and "Keep going"; Variations and Related are optional. Code
+  blocks carry "Copy" buttons. The two featured recipes draw "How it connects" as the figure "How
+  it runs, top to bottom". `connect-om-in-your-ai` adds h3 "In each app" with the six "Copy for
+  <AI>" buttons. "Copy the prompt" turns to "Copied" with the class `is-done`, as on the index.
+- `guide-watches`: "Keep going" lists real watches as links to `/@dboon333/<name>` with the name,
+  the address, one line and brand chips ("Weather kit @dboon333/weather-kit UV, rain, …"). The
+  list is fixed in `src/guide/watches.ts` (`GUIDE_WATCHES`); the page reads no store, so on a lane
+  each link answers the JSON 404 until a package of that name is published, and then lands on its
+  package page.
 - `guide-pager`: "More of the guide" links the next chapter. On chapter 1 the snapshot names the
   link "NEXT Bring your own data" (the label is uppercase on screen), to
   `/guide/02-bring-your-own-data`.
@@ -44,17 +79,23 @@ browser refuses `navigator.clipboard.readText()`).
   navigating: the URL stays `/guide` and its label reads "Copied, paste it to your agent".
 - `guide-theme`: the header's "Theme: auto. Switch to light" turns to "Theme: light. Switch to
   dark", sets `data-theme="light"` on the root and stores `om-theme` in `localStorage`.
-- `guide-media`: `/guide/media/om-v1-what-om-is.mp4` answers `video/mp4` with `accept-ranges:
-  bytes`, a quoted `etag` and `cache-control: public, max-age=86400, must-revalidate`; a `Range:
-  bytes=0-99` answers 206 with `content-range: bytes 0-99/<size>`; a range past the end answers
-  416; the `.jpg` poster answers `image/jpeg`; a name outside the list answers the JSON 404.
-- `guide-metrics`: the request series count `path="/guide"`, `path="/guide/:page"` and
-  `path="/guide/media/:file"`.
+- `guide-media`: `/guide/media/<file>` and `/guide/media/<folder>/<file>` serve only the listed
+  files: the chapter videos (`video/mp4`) and posters (`image/jpeg`), and the folders `fonts`
+  (`font/woff2`), `logos` (`image/png`), `recipes` and `steps` (`image/jpeg`).
+  `/guide/media/om-v1-what-om-is.mp4` answers `accept-ranges: bytes`, a quoted `etag` and
+  `cache-control: public, max-age=86400, must-revalidate`; a `Range: bytes=0-99` answers 206 with
+  `content-range: bytes 0-99/<size>`; a range past the end answers 416. A name outside the list,
+  or a path with three segments after `media`, answers the JSON 404.
+- `guide-metrics`: the request series count `path="/guide"`, `"/guide/:page"`,
+  `"/guide/cookbook"`, `"/guide/cookbook/:recipe"`, `"/guide/media/:file"` and
+  `"/guide/media/:folder/:file"`.
 
 ## How to get to it (user POV)
 
 - On a registry with the guide on, select "Guide" in the header, or open `/guide`.
 - From the index, select a chapter or "Start with chapter 1"; from a chapter, follow "Next".
+- From the index, pick a recipe under "What do you want om to do?", or "Every recipe, with its
+  result" for the cookbook; a chapter lists its own under "Recipes from this chapter".
 
 ## Driving it with control-om-registry
 
@@ -69,8 +110,25 @@ Preconditions:
   and `curl -s $O/ | grep -c /guide` reads 0.
 - **Header link.** `$CR browser open $O/`, then `$CR browser find role link click --name "Guide" --exact`;
   `$CR browser get url` reads `/guide`. Save `snapshot -c` and a screenshot.
-- **Pages.** Loop the eight slugs with `curl -s -o /dev/null -w '%{http_code}' $O/guide/<slug>`
-  (200 each), then `/guide/nope` (404).
+- **Pages.** Loop the eight slugs with `curl -s -o /dev/null -w '%{http_code}' $O/guide/<slug>`,
+  then `/guide/cookbook` and `/guide/cookbook/<recipe>` for the 16 recipes (200 each), then
+  `/guide/nope`, `/guide/cookbook/nope` and `/guide/cookbook/a/b` (404). Check the CSP with
+  `curl -s -D - -o /dev/null $O/guide | grep -i content-security-policy` (ends `font-src 'self'`).
+- **Cookbook.** On `/guide`, `$CR browser find role link click --name "Every recipe, with its result" --exact`;
+  the URL is `/guide/cookbook`. Save `snapshot -c` and a screenshot. Prove the fonts with
+  `$CR browser eval 'JSON.stringify([...document.fonts].map(f=>f.family+":"+f.status))'`
+  ("Inter:loaded", "JetBrains Mono:loaded").
+- **Recipe.** `$CR browser open $O/guide/cookbook/ships-through-hormuz`, save `snapshot -c` and a
+  `screenshot --full`, then `$CR browser find role button click --name "Copy the prompt" --exact`
+  and read the button's `textContent` and `className` ("Copied", `is-done`). On
+  `/guide/cookbook/connect-om-in-your-ai` press "Copy for Claude Code" the same way.
+- **Keep going.** Publish a watch pack named `@dboon333/weather-kit` with the seed token (the
+  first publish claims the scope), open `/guide/cookbook/morning-sunscreen-call`, and click the
+  link that starts "Weather kit @dboon333/weather-kit"; the URL is `/@dboon333/weather-kit`.
+- **Media files.** Collect every `/guide/media/…` reference from the index, the cookbook, the 16
+  recipes and a chapter with `grep -oE '/guide/media/[^"'"'"' )]+'`, then fetch each: 200 with
+  `video/mp4`, `image/jpeg` or `image/png`. Fetch `/guide/media/fonts/inter-latin.woff2` too
+  (`font/woff2`); the fonts are named only in the stylesheet.
 - **Chapter and video.** `$CR browser open $O/guide/01-what-om-is`, snapshot and screenshot. Read
   the navigations and the video with
   `$CR browser eval 'JSON.stringify({navs:[...document.querySelectorAll("nav")].map(n=>n.getAttribute("aria-label")),video:[...document.querySelectorAll("video")].map(v=>({src:v.currentSrc,poster:v.poster,controls:v.controls}))})'`.
@@ -87,7 +145,8 @@ Preconditions:
   then read `document.documentElement.dataset.theme` ("light") and save a screenshot.
 - **Media.** `curl -sS -D - -o /dev/null -H 'Range: bytes=0-99' $O/guide/media/om-v1-what-om-is.mp4`
   reads 206; `-H 'Range: bytes=999999999-'` reads 416.
-- **Metrics.** `curl -fsS http://127.0.0.1:<port+1>/metrics | grep -E '^http_requests_total.*path="/guide'`.
+- **Metrics.** `curl -fsS http://127.0.0.1:<port+1>/metrics | grep -E '^http_requests_total.*path="/guide'`
+  lists the six families.
 
 ## Gotchas
 
@@ -95,6 +154,15 @@ Preconditions:
   button keeps "Copy". Use `find role button click`, which sends a real click.
 - The copy feedback changes the text, not the accessible name, so a snapshot still reads "Copy the
   prompt". Read `textContent`, and read it quickly: it reverts after 1.6 s.
+- The feedback waits for the clipboard write. On the connect recipe an `eval` sent straight after
+  the click once read "Copy" without `is-done`; a read a moment later read "Copied". Wait about
+  300 ms before you read, and well inside the 1.6 s.
+- A recipe's screenshots load lazily, so `naturalWidth` reads 0 for images below the fold. Prove
+  them with `curl`, not with `document.images`.
+- The "Keep going" links point at the `@dboon333` scope on every registry. Seeding one claims that
+  scope on the lane; publish it with its own watch slug, because a watch already published in
+  another package of the account is refused (see
+  [Watch pack page and trading record](./watch-pack-and-trading-record.md)).
 - The off state answers JSON, not an HTML page, like every other unknown path.
 - The harness browser denies clipboard reads, so prove a copy by the button's feedback, not by
   reading the clipboard back.

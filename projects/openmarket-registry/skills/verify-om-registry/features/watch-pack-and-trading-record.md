@@ -6,18 +6,19 @@ the page draws it as an account curve with runs, open positions, closed trades w
 loss, and the signals behind them. The catalog lists watch packs under their own "Watch packs" card,
 with a badge naming the account a trading pack uses.
 
-Last verified 2026-11-30 on openmarket-registry `3fa2581` (fresh detached worktree, Bun 1.3.14, lane
-18154, seed tokens `dev-token` and `other-token`, watch-pack kinds on with a dummy topics service
-and an https share origin). Scope: a recipe-only watch pack with a paper `book` step published
-through the real route, its page before and after a paper record with a win, a loss and two signals,
-the % and $ views and the 1D range, the record door's refusals, the record's delete, a v1.0.1
-that turns the step into a Hyperliquid order, the catalog card and row, and install receipts.
-Limitations: a trade's "Why", the follow receipt and the follow and wanted refusals were driven
-2026-11-29 and not again on `3fa2581`; no followable or shared pack (that needs a device proof,
-the topics service and the relay), no real-money record (that needs a signed wallet proof and
-venue access), so the "Record received, its wallet isn't proven yet." and "Fills" states were not
-seen; "No record of this step's current kind yet." was not reachable (see Gotchas); "Open on
-charts" was not pressed.
+Last verified 2026-12-01 on openmarket-registry `27c78ff` (fresh detached worktree, Bun 1.3.14,
+lane 18140 with seed tokens `dev-token` and `other-token`, watch-pack kinds on with a dummy topics
+service and an https share origin). Scope: a recipe-only watch pack with a paper `book` step
+published through the real route, its page before and after a paper record with a win, a loss and
+two signals, the "$" view and the 1D range, a "Thesis" disclosure, the record door's refusals
+including the stale-snapshot conflict, the record's delete, a v1.0.1 that turns the step into a
+Hyperliquid order, the catalog card and row, install and follow receipts, and the follow and
+wanted refusals. Limitations: no followable or shared pack (that needs a device proof, the topics
+service and the relay), no real-money record (that needs a signed wallet proof and venue access),
+no Polymarket record and no record with two or more runs, so the "Record received, its wallet
+isn't proven yet." and "Fills" states, the runs table, the Polymarket outcome chips and market
+links were not seen; "No record of this step's current kind yet." was not reachable (see
+Gotchas); "Open on charts" was not pressed.
 
 ## Sub-features
 
@@ -31,20 +32,29 @@ charts" was not pressed.
   no longer fits the step reads "No record of this step's current kind yet.", and a real record
   with no wallet proof reads "Record received, its wallet isn't proven yet.". Live verification
   pending for both.
-- `record-shown`: after a record lands, "As of <UTC time>" (for a record two hours old), radios "%"
+- `record-shown`: after a record lands, the panel leads with a headline: "Return since <Mon D>",
+  plus ", as of <Mon D> <hh:mm> UTC" when the record is more than ten minutes old, then the signed
+  money ("-$10.00", red with a down arrow for a loss) and the percent in brackets without a sign
+  ("(0.10%)", only when the run sent `starting_value`). A one-run record then reads "Max drawdown
+  -0.20%", "Trades 2" and "Win rate 50%" (no runs table; that table, with Run, "Started, UTC",
+  Return, the drawdown, Trades and "Win rate", shows only for two or more runs). Then radios "%"
   and "$" and "1D", "1W", "1M", "All", a curve group named "Paper account curve, N points. …", the
-  caption "Curve: paper account value, marked to market, from each run's start", a runs table (RUN,
-  STARTED, UTC, RETURN, MAX DRAWDOWN, TRADES, WIN RATE; rows "Run 1", …), h3 "Open positions" ("None
-  open." or a table), h3 "Trades" (CLOSED, UTC, SIDE, ENTRY → EXIT, PNL, RESULT; a loss reads
-  "-$20.00" and "-18.18%"), and h3 "Signals" (TIME, UTC, OUTCOME, REASON) when the record carries
-  `decisions`. Each trade and signal row has a "Why" disclosure.
+  caption "Curve: paper account value, marked to market, from each run's start", h3 "Open
+  positions" ("None open." or a table), "Trades" (Closed, UTC / Side / Entry → exit / PnL /
+  Result; a loss reads "long 110.00 → 90.00 -$20.00 -18.18%") and "Signals" (Time, UTC / Outcome /
+  Reason; "Closed Stop hit", "Opened Dip bought") when the record carries `decisions`. Column
+  heads are mixed case. Each trade and signal row has a "Thesis" disclosure; a trade's reads "Open
+  <reason>" (from source, a signal's reads "Signal …" and a trade adds "Close …" when its closing
+  fill has a reason).
 - `record-door`: `PUT` and `DELETE /v1/packages/:scope/:name/trading-record/:watch/:step` under
   the scope owner's bearer. PUT answers `{"package","watch","step","checks":{"matches","not_found",
   "unchecked"}}`; DELETE answers `{"package","watch","step","deleted":true}`, or `false` when no
   record was stored. Refusals: no bearer 503 `verifier_not_configured`, another account 403
   `forbidden`, a non-JSON body 400 `bad_request`, and 422 `invalid_trading_record` with an
   `issues` line for an `as_of` more than ten minutes ahead, a `step_id` that is not the path's, or
-  a paper record against an order step ("basis: this step trades on real money").
+  a paper record against an order step ("basis: this step trades on real money"). A snapshot whose
+  `as_of` is older than the stored one answers 409 `trading_record_conflict` ("a newer snapshot of
+  this record is already stored").
 - `record-dropped`: publishing a version whose step no longer fits the stored record deletes the
   record; the page then reads "No record received yet." under the new badge ("Hyperliquid").
 - `catalog-watch-row`: the home page gains a "Watch packs N package(s)" card, and the row reads
@@ -55,8 +65,10 @@ charts" was not pressed.
   summary's `install_accounts` and the page's Installs row read 1. `…/follow-receipt` answers the
   same shape without raising the count.
 - `follow-and-wanted`: on a recipe-only pack, `GET …/follow` answers 422 `follow_not_live` ("This
-  package has no verified live signal."), and `POST …/wanted` answers 400 `unknown_blank` because
-  the recipe has no list-backed blank; an anonymous `GET …/wanted` answers `{"wanted":[]}`.
+  package has no verified live signal."), and `POST …/wanted` with `{"blank":"city","answer":"kl"}`
+  answers 400 `unknown_blank` ("@acme/desk has no blank city") because the recipe has no list-backed
+  blank (a body without a list-key `answer` answers 400 `bad_request` first); an anonymous `GET
+  …/wanted` answers `{"wanted":[]}`.
 - Real-money records, followable packs, share links and a wanted list: live verification pending.
 
 ## How to get to it (user POV)
@@ -100,9 +112,11 @@ Preconditions:
 - **Refusals.** The same PUT with no bearer (503), with a second seed token for another account
   (403 `forbidden`), with `-d x` (400), with `as_of` eleven minutes ahead (422) and with
   `step_id:"judge"` (422).
-- **Page with the record.** Reopen the page; `get text main` shows "As of", "Run 1", the two trades
-  and the Signals table. Save the pair. Pick "$" with `$CR browser find text '$' click --exact`:
-  the axis turns to account value (9,990 to 10,010). Pick "1D" the same way, and confirm with
+- **Page with the record.** Reopen the page; `get text main` shows "Return since <Mon D>, as of
+  …", "-$10.00", "(0.10%)", "Max drawdown", "Trades 2", "Win rate 50%", the two trades and the
+  Signals table. Save the pair. Open a row's "Thesis" with `$CR browser find text 'Thesis' click`
+  and read it with `eval` over `#trading-record details`. Pick "$" with
+  `$CR browser find text '$' click --exact` and "1D" the same way, and confirm with
   `$CR browser eval 'JSON.stringify([...document.querySelectorAll("#trading-record input[type=radio]")].map(r=>[r.labels?.[0]?.textContent.trim(),r.checked]))'`.
 - **Receipts.** `curl -sS -X POST $O/v1/packages/@acme/desk/1.0.0/install-receipt -H 'authorization: Bearer other-token'`
   twice, then with `dev-token`. Second view: `GET …/summary` reads `"install_accounts":1`.
@@ -133,5 +147,20 @@ Preconditions:
 - An order step's judge must emit a word (`buy`, `sell`, `none`); a `paper_signal` judge fails the
   publish with 422 `watching_reader_unsatisfied`. `terms` needs `asset` and `size_mode`, and an
   unknown key such as `size` fails with 422 `invalid_watch_pack`.
-- From source, not driven: "As of" shows only when the record is more than ten minutes old
-  (`src/trading-record-page.ts`), so a fresh `as_of` hides it.
+- ", as of <date> <time> UTC" joins the headline only when the record is more than ten minutes
+  old (`TRADING_RECORD_STALE_AFTER_MS` in `src/trading-record-page.ts`), so a fresh `as_of` hides
+  it. A two-hour-old `as_of` shows it.
+- Write the eleven-minutes-ahead snapshot just before its PUT. A file written ten minutes earlier
+  is no longer ahead: the door stores it (200), and the stored record is then newer than a
+  two-hour-old one, which answers 409 `trading_record_conflict`. DELETE the record to push an
+  older snapshot again.
+- A watch already published in one package is refused in the next: a second package from the
+  same account (in another scope) that copies the watch file `btc-dip` answers 409
+  `watch_already_published` and names the package that holds it. Give each fixture pack its own
+  watch slug, or delete the other package first.
+- From source, not driven: `OM_REGISTRY_TRADING_RECORD_VENUE_CHECKS` is on when unset, so a
+  Polymarket record's PUT asks Gamma for its markets' facts; without network the PUT still
+  succeeds and the page shows the outcome chips without market links.
+- From source, not driven: a pack that ships no recipes (posts only) takes its trading steps, and
+  so its badge and record panel, from the manifest's `trading_steps` (`shownTradingSteps` in
+  `src/trading-record-steps.ts`); a pack with recipes infers them from its money steps, as above.

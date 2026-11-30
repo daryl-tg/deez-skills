@@ -5,16 +5,19 @@ price and install command, the details and author cards, and Readme, Versions an
 Indicator's page adds its outputs, params and inputs. An agent-plugin is hidden from the public
 while the community is off.
 
-Last verified 2026-11-30 on openmarket-registry `3fa2581` (fresh detached worktree, Bun 1.3.14,
-lanes 18150 and 18152, seed tokens `dev-token` and `other-token`; the private variant on 18156
-and the community side of the gate on 18158). Scope: an ontology-pack's page, its Versions tab,
-the author link, the share cards and preview tags, an Indicator's page reached from the catalog, a
-wrun-7 Indicator's Strategy table with its opt-in rows, an agent-plugin behind the internal-only
-gate, a bundle-engine agent's page with the community on, and a private Indicator for anonymous,
-another account and its owner's session. Limitations: no managed package was driven; "Open in
+Last verified 2026-12-01 on openmarket-registry `27c78ff` (fresh detached worktree, Bun 1.3.14, lane
+18140, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide, watch
+packs, the key door, admin, reach, the service keys and the connector fixtures at once, and lane
+18142 with `OM_REGISTRY_COMMUNITY=1 OM_REGISTRY_KEY_LOGIN=1 OM_REGISTRY_ADMIN_ACCOUNTS=acct-dev
+REGISTRY_WRUN_KINDS=on` and both seed tokens for the bundle-engine agent). Scope: an ontology-pack's
+page, its Versions tab, the author link, the share card and preview tag, an Indicator's page reached
+from the scope page, a wrun-7 Indicator's Strategy table with its opt-in rows, an agent-plugin
+behind the internal-only gate (anonymous and bearer), the same agent public with the community on,
+and a bundle-engine agent's Engine facts. Limitations: the private variant for the owner's session
+was driven 2026-11-30 on `3fa2581` and not again; no managed package was driven; "Open in
 OpenMarket" and Copy were not pressed; the internal reader (SSO session, chart web token or a
-platform-internal bearer) was not driven. Watch packs have their own guide:
-[Watch pack page and trading record](./watch-pack-and-trading-record.md).
+platform-internal bearer) was not driven. Watch packs have their own guide: [Watch pack page and
+trading record](./watch-pack-and-trading-record.md).
 
 ## Sub-features
 

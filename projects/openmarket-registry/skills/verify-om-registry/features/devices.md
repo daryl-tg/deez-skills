@@ -5,13 +5,14 @@ the person opens it signed in, sees which machine and key will publish as their 
 approves or denies. Their Devices page then lists every machine, where each one can be renamed or
 removed. om reads the same list over the API, and anyone can read a device's public key record.
 
-Last verified 2026-11-30 on openmarket-registry `3fa2581` (fresh detached worktree, Bun 1.3.14, lane
-18156 with `OM_REGISTRY_KEY_LOGIN=1` and
-`OM_REGISTRY_ALERT_SHARE_ORIGIN=https://registry-lane.invalid`, the refusals on lane 18162, seed
-token `dev-token`). Scope: an enrollment through the API, its refusals, the approval page and
-"Approve", the enrollment and list reads, the public device read, the Devices page, rename and
-remove on the device's page. Limitations: "Deny", key rotation (`key_history`) and
-`OM_REGISTRY_DEVICES_AUTO_APPROVE` were not driven; an expired enrollment was not waited for.
+Last verified 2026-12-01 on openmarket-registry `27c78ff` (fresh detached worktree, Bun 1.3.14, lane
+18140, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide, watch
+packs, the key door, admin, reach, the service keys and the connector fixtures at once). Scope: an
+enrollment through the API, the approval page and "Approve", the list read, the Devices page, rename
+and remove on the device's page, and the list's `revoked_at`. Limitations: the enrollment refusals
+and the public device read were driven 2026-11-30 on `3fa2581` and not again; "Deny", key rotation
+(`key_history`) and `OM_REGISTRY_DEVICES_AUTO_APPROVE` were not driven; an expired enrollment was
+not waited for.
 
 ## Sub-features
 

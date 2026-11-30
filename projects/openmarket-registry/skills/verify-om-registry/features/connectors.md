@@ -5,16 +5,16 @@ Each sync grants access to the members who hold a mapped role and have linked th
 account, and takes it away when they lose the role or the server is disconnected. Whop connects
 through a company API key instead. On a lane, fixture files stand in for both vendors.
 
-Last verified 2026-11-30 on openmarket-registry `3fa2581` (fresh detached worktree, Bun 1.3.14,
-lanes 18160 and 18162 with `OM_REGISTRY_CONNECTORS=on`, `OM_REGISTRY_CONNECTORS_FIXTURES`,
-`OM_REGISTRY_CHART_APP_URL` and `REGISTRY_WRUN_KINDS=on`, seed tokens `dev-token` and
-`other-token`). Scope: the empty connection list, a Discord install through the fixture
-callback, its one-use state and ticket, the account check on confirm, the connection read, a role
-mapped to a private Indicator, a sync that granted the linked member, and the disconnect that took
-the access away; the Whop start refusal. Limitations: the package's sources count was driven
-2026-11-29 and not again on `3fa2581`; the Whop company
-key, member and webhook routes, the sharing pages in the chart app, `…/connections/claim`, a broken
-or down server and the nightly reconcile were not driven.
+Last verified 2026-12-01 on openmarket-registry `27c78ff` (fresh detached worktree, Bun 1.3.14, lane
+18140, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide, watch
+packs, the key door, admin, reach, the service keys and the connector fixtures at once). Scope: a
+Discord install through the fixture callback, its one-use state, the ticket confirm, the connection
+list, a role mapped to a private Indicator, a sync that granted the linked member
+(`"via":"discord"`), the disconnect that took the access away, and the Whop start refusal.
+Limitations: the empty list, the account check on confirm and the connection read were driven
+2026-11-30 on `3fa2581`, and the package's sources count 2026-11-29 on `c263de6`, and not again; the
+Whop company key, member and webhook routes, the sharing pages in the chart app,
+`…/connections/claim`, a broken or down server and the nightly reconcile were not driven.
 
 ## Sub-features
 

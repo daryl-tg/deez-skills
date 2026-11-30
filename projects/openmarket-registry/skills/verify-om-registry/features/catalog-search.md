@@ -4,12 +4,13 @@ The home catalog lists the publicly listed packages and lets a visitor search th
 description and filter by kind. The same search answers as JSON at `/v1/search`, and the Indicator
 store reads the same rows at `/v1/store/front` and `/v1/store/list`.
 
-Last verified 2026-11-30 on openmarket-registry `3fa2581` (fresh detached worktree, Bun 1.3.14,
-lanes 18150, 18152 and 18154, seed token `dev-token`; a bare lane, then `REGISTRY_WRUN_KINDS=on`
-with `OM_REGISTRY_GUIDE=1`, then watch-pack kinds on). Scope: the empty catalog, a no-match page
-search, the API search, an Indicator row, the Indicators kind filter, a search hit inside the
-filter, the store front and list, and the Watch packs card with its "soon" placeholders.
-Limitations: ranking between several rows and priced rows were not driven. With
+Last verified 2026-12-01 on openmarket-registry `27c78ff` (fresh detached worktree, Bun 1.3.14, lane
+18140, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide, watch
+packs, the key door, admin, reach, the service keys and the connector fixtures at once). Scope: the
+empty catalog and empty API search, a no-match page search, four Indicator rows and a watch pack,
+the "Indicators 4 packages" filter, an empty kind (`?kind=agent-plugin`), the API search and the
+store front and list. Limitations: a search hit inside the filter was driven 2026-11-30 on `3fa2581`
+and not again; ranking between several rows and priced rows were not driven. With
 `OM_REGISTRY_COMMUNITY=1` the home is the Discover feed instead: see [Community](./community.md).
 
 ## Sub-features

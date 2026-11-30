@@ -5,14 +5,16 @@ Saved shelf and a "Surprise me" door. Every listed package, agents included, is 
 person can comment on a package and vote on comments, write a review once they have installed it,
 save packages for later, and report a comment or a review for moderation.
 
-Last verified 2026-11-30 on openmarket-registry `3fa2581` (fresh detached worktree, Bun 1.3.14,
-lane 18158 with `OM_REGISTRY_COMMUNITY=1 OM_REGISTRY_KEY_LOGIN=1 OM_REGISTRY_ADMIN_ACCOUNTS=acct-dev REGISTRY_WRUN_KINDS=on`,
-seed tokens `dev-token` and `other-token`). Scope: the anonymous Discover home, `/agents`,
-`/surprise`, an agent public in search and at its URL, a comment from a second account, an upvote,
-a 4-star review after an install receipt, save and unsave with the Saved shelf, and a comment
-report. Limitations: Following and people follow (`OM_REGISTRY_PEOPLE_URL` unset), comment images,
-replies, edits and deletes, "Helpful" votes, hide, review reports and the discover feed's
-preferences were not driven; search v2 and the search judge were off.
+Last verified 2026-12-01 on openmarket-registry `27c78ff` (fresh detached worktree, Bun 1.3.14, lane
+18142 with `OM_REGISTRY_COMMUNITY=1 OM_REGISTRY_KEY_LOGIN=1 OM_REGISTRY_ADMIN_ACCOUNTS=acct-dev
+REGISTRY_WRUN_KINDS=on` and both seed tokens). Scope: the anonymous Discover home, its Filters
+drawer with the Agent filter applied, `/agents`, `/surprise`, an agent public in search and at its
+URL, a comment from a second account, an upvote, a 4-star review after an install receipt, save and
+unsave with the Saved shelf, sign-out from the header's menu, a comment report, and a bundle-engine
+agent's Engine facts. Limitations: Following and people follow (`OM_REGISTRY_PEOPLE_URL` unset),
+comment images, replies, edits and deletes, "Helpful" votes, hide, review reports, the Free and Paid
+filters, the drawer's narrow-screen layout and the discover feed's preferences were not driven;
+search v2 and the search judge were off.
 
 ## Sub-features
 
@@ -20,6 +22,13 @@ preferences were not driven; search v2 and the search judge were off.
   searchbox "Search OpenMarket", h1 "Discover", "Surprise me", the "Sort packages" navigation
   (Latest, Popular) and a card per package with "Install @scope/name, N installs". Empty, it reads
   "NO PACKAGES FOUND".
+- `catalog-filters`: under the sort links sits the disclosure "Filters" and "Showing N of N
+  packages". Opening it turns its panel into a modal dialog (`role="dialog"`, `aria-modal`,
+  label "Filters") with h2 "Filters", two "Close filters" buttons, a checkbox per kind with its
+  count ("Agent 2", "Indicator 1"), radios "All", "Free" and "Paid", and the button "Show N
+  packages", whose count follows the checked boxes. While it is open the page's root has
+  `overflow: hidden`. "Show N packages" closes it, puts back the root's overflow and lands on
+  `/?catalog=1&kind=<kind>` with "Showing N of N packages" and only that kind's cards.
 - `agents-public`: an agent-plugin is listed, searchable and readable at its URL by anyone; the
   internal-only gate in [Package details](./package-details.md) applies only while the community is
   off.
@@ -66,6 +75,12 @@ Preconditions:
 - **Anonymous.** `$CR browser open $O/`; the cards name both packages. Save the pair. Click "Agents";
   the URL is `/agents`. `curl -s -o /dev/null -w '%{http_code} %{redirect_url}' $O/surprise` reads
   303 and a package URL. `GET /v1/search?q=tutor` names the agent.
+- **Filters.** On `/`, `$CR browser find text "Filters" click`; `snapshot -i -c` lists the
+  dialog's controls. Check "Agent 2" by its ref, then
+  `$CR browser find role button click --name "Show 2 packages" --exact`: the URL is
+  `/?catalog=1&kind=agent-plugin` and the cards are the two agents. Read the drawer's state with
+  `$CR browser eval 'JSON.stringify({open:document.querySelector("[data-catalog-drawer]")?.open,role:document.querySelector("[data-catalog-drawer-panel]")?.getAttribute("role"),overflow:document.documentElement.style.overflow})'`
+  while it is open and after it closes.
 - **Comment.** Sign in as `other-token`. On `/@acme/desk-tutor`, fill "Write a comment" by its ref,
   click "Comment". The URL gains `#comment-<id>` and "The conversation 1". Second view: an
   anonymous `curl` of the page contains the comment's text.

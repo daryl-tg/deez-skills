@@ -5,14 +5,15 @@ package before publishing it, and manages what they published: yank and unyank a
 package's visibility, and delete a package for good. Every call is a `/v1` JSON route under
 `authenticate`, so a seed token drives all of it.
 
-Last verified 2026-11-30 on openmarket-registry `3fa2581` (fresh detached worktree, Bun 1.3.14,
-lanes 18150 and 18162, seed token `dev-token`). Scope: `/v1/me`, `/v1/me/packages`, terms
-acceptance, the validate probe for an ontology-pack (refused) and a wrun-indicator (accepted), the
-draft refusal, yank, unyank, visibility, delete and the deleted name's refusal. Limitations: plans
-were not driven; the visibility change was read back through `/v1/me/packages`, not through the
-catalog. Listing edits and grants are in
-[Private packages and sharing](./private-packages-and-sharing.md), install receipts in
-[Watch pack page](./watch-pack-and-trading-record.md) and [Community](./community.md).
+Last verified 2026-12-01 on openmarket-registry `27c78ff` (fresh detached worktree, Bun 1.3.14, lane
+18140, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide, watch
+packs, the key door, admin, reach, the service keys and the connector fixtures at once). Scope:
+`/v1/me`, `/v1/me/packages`, terms acceptance with a wrong and the right version, the validate probe
+for an ontology-pack (refused) and a wrun-indicator (accepted, nothing stored), the draft refusal,
+yank, unyank, visibility, delete and the deleted name's refusal. Limitations: plans were not driven;
+the visibility change was read back through `/v1/me/packages`, not through the catalog. Listing
+edits and grants are in [Private packages and sharing](./private-packages-and-sharing.md), install
+receipts in [Watch pack page](./watch-pack-and-trading-record.md) and [Community](./community.md).
 
 ## Sub-features
 

@@ -5,14 +5,15 @@ catalog, the commerce service reads a seller's terms state and activates grants 
 ledger posts package stats, and the paint checker posts verdicts. Each door admits only the
 services on its own roster, and an Enterprise read carries the tenant it is for.
 
-Last verified 2026-11-30 on openmarket-registry `3fa2581` (fresh detached worktree, Bun 1.3.14,
-lane 18160 with `OM_REGISTRY_SERVICE_KEYS="orange:svc-orange,om-ledger:svc-ledger,paint-verdict:svc-paint,mirror:svc-mirror"`
-and `REGISTRY_WRUN_KINDS=on`, seed tokens `dev-token` and `other-token`). Scope: the Enterprise
-catalog read with its refusals, its support envelope at 2, 256, 257 and 1,024 settings and the
-one-package read, the entitlement verdict, the commerce terms read, and the admission of the
-stats, paint-verdict and mirror doors (no key, another roster's key, the door's own key with an
-empty body). Limitations: no door wrote
-anything: package grants and sales, managed activation, stats, verdicts, mirror publishes, the
+Last verified 2026-12-01 on openmarket-registry `27c78ff` (fresh detached worktree, Bun 1.3.14, lane
+18140, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide, watch
+packs, the key door, admin, reach, the service keys and the connector fixtures at once). Scope: the
+Enterprise catalog read and its refusals (no key, another roster's key, an account header beside the
+context, a foreign group), the support envelope at 256 and 257 settings, the entitlement verdict on
+a public and a private row, the commerce terms read, and the stats, paint-verdict and mirror doors'
+answers to no key and to the commerce key. Limitations: the envelope at 2 and 1,024 settings, the
+one-package read and each door's own key were driven 2026-11-30 on `3fa2581` and not again; no door
+wrote anything: package grants and sales, managed activation, stats, verdicts, mirror publishes, the
 Enterprise package and distribution routes, `/v1/internal/tiers/rename` and
 `/v1/internal/sellers/:seller/status` were not driven with real bodies.
 

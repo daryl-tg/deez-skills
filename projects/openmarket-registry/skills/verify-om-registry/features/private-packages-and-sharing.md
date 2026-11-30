@@ -6,17 +6,18 @@ straight in, or mint an access key for a bot that manages the list. People with 
 install the package; everyone else gets nothing. The owner also edits the listing's name and
 description, and reads how many people saw the Indicator.
 
-Last verified 2026-11-30 on openmarket-registry `3fa2581` (fresh detached worktree, Bun 1.3.14, lane
-18156 with `OM_REGISTRY_KEY_LOGIN=1 REGISTRY_WRUN_KINDS=on OM_REGISTRY_REACH=on`, seed tokens
-`dev-token` and `other-token`; run access on lane 18160). Scope: private visibility for anonymous, a
-non-entitled bearer and the owner's session; the grants door; the page's Access panel and its
-Revoke; the Access API; a package access key; an invite link in ask mode with a request and its
-approval, in join mode, and rotated; the sharing reads; listing edits through the API; seen marks
-and the reach reads; the run-access verdict for the owner, another account and a public row.
-Limitations: groups, personal links (`access/links/*`), `/v1/me/access-keys`, `/access/batch`,
-"ignore" on a request, plans (`PUT …/plan` needs a priced manifest) and the Access panel's "Grant
-access" form were not driven; a non-zero reach count is not reachable on a lane younger than a UTC
-day.
+Last verified 2026-12-01 on openmarket-registry `27c78ff` (fresh detached worktree, Bun 1.3.14, lane
+18140, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide, watch
+packs, the key door, admin, reach, the service keys and the connector fixtures at once). Scope:
+private visibility for anonymous and a non-entitled bearer; the grants door and the tarball under a
+grant; the page's Access panel and its Revoke; the Access API; a package access key; an invite link
+in ask mode with a request and its approval, in join mode, and rotated; `/v1/me/sharing`; listing
+edits through the API; seen marks and the reach reads; the run-access verdict for the owner, another
+account, a public row and a missing one. Limitations: `/v1/me/sharing/people` and `…/activity` were
+driven 2026-11-30 on `3fa2581` and not again; groups, personal links (`access/links/*`),
+`/v1/me/access-keys`, `/access/batch`, "ignore" on a request, plans (`PUT …/plan` needs a priced
+manifest) and the Access panel's "Grant access" form were not driven; a non-zero reach count is not
+reachable on a lane younger than a UTC day.
 
 ## Sub-features
 

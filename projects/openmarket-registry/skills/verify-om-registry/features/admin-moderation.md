@@ -6,14 +6,17 @@ ships, and the admin dismisses, suspends, or suspends and bans, with a note for 
 community queue does the same for reported reviews and comments. Every decision lands in a
 record that is never edited. Clients read the package reports as JSON with an admin bearer.
 
-Last verified 2026-11-30 on openmarket-registry `3fa2581` (fresh detached worktree, Bun 1.3.14;
-lane 18156 with `OM_REGISTRY_KEY_LOGIN=1 OM_REGISTRY_ADMIN_ACCOUNTS=acct-dev REGISTRY_WRUN_KINDS=on`
-for the package queue, lane 18158 with `OM_REGISTRY_COMMUNITY=1` added for the community queue;
-seed tokens `dev-token` and `other-token`). Scope: a package report reaching the queue, the JSON
-door for an admin and a non-admin, the case page and "Dismiss", "the record", a comment report
-reaching the community queue, its "Dismiss" and "The community record". Limitations: "Suspend
-package", "Suspend + ban publisher" and the community "Remove" were not pressed; account pages
-(`/admin/accounts/:id`) and listing cases were not opened.
+Last verified 2026-12-01 on openmarket-registry `27c78ff` (fresh detached worktree, Bun 1.3.14, lane
+18140, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide, watch
+packs, the key door, admin, reach, the service keys and the connector fixtures at once for the
+package queue, and lane 18142 with `OM_REGISTRY_COMMUNITY=1 OM_REGISTRY_KEY_LOGIN=1
+OM_REGISTRY_ADMIN_ACCOUNTS=acct-dev REGISTRY_WRUN_KINDS=on` and both seed tokens for the community
+queue). Scope: a package report reaching the queue, the JSON door for an admin and a non-admin, an
+anonymous `/admin/reports` (404), the case page and "Dismiss" with a note, `?status=new` and
+`?status=closed`, the audit record, a comment report reaching the community queue, its "Dismiss"
+(open 0, closed 1) and the community record. Limitations: "Suspend package", "Suspend + ban
+publisher" and the community "Remove" were not pressed; account pages (`/admin/accounts/:id`) and
+listing cases were not opened.
 
 ## Sub-features
 

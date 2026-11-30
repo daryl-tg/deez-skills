@@ -5,14 +5,15 @@ reaches what they own: their packages, the cover editor for a package's artwork,
 editor for an agent. Signing out ends the browser session and shows a signed-out page. On a box
 without SSO, the key door at `/login` is the only way in.
 
-Last verified 2026-11-30 on openmarket-registry `3fa2581` (fresh detached worktree, Bun 1.3.14,
-lane 18156 with `OM_REGISTRY_KEY_LOGIN=1`, `REGISTRY_WRUN_KINDS=on`, seed tokens `dev-token` and
-`other-token`; sign-out from the community header's menu on lane 18158). Scope: the anonymous
-redirect, the key form in Chromium, the CSRF, origin and wrong-key refusals by `curl`, the account
-page, the cover editor's library pick and save, the agent listing editor's save, sign-out and
-`/signed-out`. Limitations: SSO sign-in (`OM_REGISTRY_SSO`) needs the chart app and orange and was
-not driven; the cover editor's Upload mode and Shuffle were not pressed; the watch listing editor
-(`/me/watches/…/edit`) was not opened.
+Last verified 2026-12-01 on openmarket-registry `27c78ff` (fresh detached worktree, Bun 1.3.14,
+lane 18140 with `OM_REGISTRY_KEY_LOGIN=1`, `REGISTRY_WRUN_KINDS=on`, watch packs and both seed
+tokens; sign-out from the community header's menu on lane 18142). Scope: the anonymous redirect,
+the key form in Chromium, the CSRF, origin and wrong-key refusals and the `next` redirect by
+`curl`, the account page with its "My watches" and "My agents" regions, the cover editor's library
+pick and save, the agent listing editor's save, sign-out and `/signed-out` on both lanes.
+Limitations: SSO sign-in (`OM_REGISTRY_SSO`) needs the chart app and orange and was not driven;
+the cover editor's Upload mode and Shuffle were not pressed; the watch listing editor
+(`/me/watches/…/edit`) and the "My watches" search, Visibility and Sort controls were not used.
 
 ## Sub-features
 
@@ -24,8 +25,11 @@ not driven; the cover editor's Upload mode and Shuffle were not pressed; the wat
 - `key-refused`: a CSRF mismatch or a foreign `Origin` answers 403; a key the verifier does not
   know answers 503 on a seed-token lane (the same `verifier_not_configured` gap as the API).
 - `account-page`: `/me` shows h1 "@scope" (or the account id when it owns no scope), "View public
-  profile", "Account details" and "YOUR PACKAGES" with each package's row and its `om install`
-  line. An agent row has an "Edit" link. Anonymous, `/me` answers 302 to `/login`.
+  profile", the "Account details" disclosure and "YOUR PACKAGES" with each package's row and its
+  `om install` line. An owner of a watch pack also gets the region "My watches" (searchbox "Search
+  watches", "Apply", comboboxes "Visibility" and "Sort", and per pack "View @scope/name", "Edit"
+  and "View"); an owner of an agent gets the region "My agents" with "Edit" and "View" per agent.
+  Anonymous, `/me` answers 302 to `/login`.
 - `cover-editor`: an owner's package page shows "Edit artwork", which opens
   `/@scope/name/artwork`: h1 "Cover artwork", radios "Automatic", "Choose artwork" and "Upload",
   "Shuffle", "Cancel" and "Save cover". "Choose artwork" shows h2 "The artwork collection" with a

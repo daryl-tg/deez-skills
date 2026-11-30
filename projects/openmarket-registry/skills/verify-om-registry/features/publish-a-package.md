@@ -4,16 +4,19 @@ A publisher sends a package to the registry with `POST /v1/publish`: a manifest 
 `om-package.json` matches it, under a bearer the registry's verifier accepts. The answer names the
 package's page, and the version is then readable through the API and downloadable as a tarball.
 
-Last verified 2026-11-30 on openmarket-registry `3fa2581` (fresh detached worktree, Bun 1.3.14,
-lanes 18150, 18152 and 18156, seed tokens `dev-token` and `other-token`). Scope: an ontology-pack
-publish with a seed token, the refusals without a valid bearer, the package, summary, version,
-source and metadata reads, an alias miss, the tarball download and the metrics count; a
-wrun-indicator publish on `REGISTRY_WRUN_KINDS=on`; a wrun-7 strategy sheet with opt-in keys and
-three refused sheets; the inputs and settings caps on both sides; an agent-plugin publish, a
-bundle-engine agent and the refused per-platform engine; the new-name limit and its env.
-Limitations: paid packages and tarball custody
-rules were not driven; the owner routes (validate, yank, visibility, delete) are in [Owner account
-and package lifecycle](./owner-lifecycle.md).
+Last verified 2026-12-01 on openmarket-registry `27c78ff` (fresh detached worktree, Bun 1.3.14, lane
+18140, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide, watch
+packs, the key door, admin, reach, the service keys and the connector fixtures at once, and lane
+18142 with `OM_REGISTRY_COMMUNITY=1 OM_REGISTRY_KEY_LOGIN=1 OM_REGISTRY_ADMIN_ACCOUNTS=acct-dev
+REGISTRY_WRUN_KINDS=on` and both seed tokens). Scope: an ontology-pack publish, the refusals without
+a valid bearer, the package, summary, version and source reads, the tarball download and the metrics
+count; wrun-indicator publishes with 256 and 257 settings; a wrun-7 strategy sheet; an agent-plugin
+and a bundle-engine agent; a watch pack. Limitations: the refused strategy sheets, the inputs and
+settings caps (128/129 inputs, 1,024/1,025 settings), the refused per-platform engine, the metadata
+`POST`, the alias miss and the new-name limit were driven 2026-11-30 on `3fa2581` and not again
+(both lanes here set `OM_REGISTRY_NEW_NAME_BURST=20`); paid packages and tarball custody rules were
+not driven; the owner routes (validate, yank, visibility, delete) are in [Owner account and package
+lifecycle](./owner-lifecycle.md).
 
 ## Sub-features
 
