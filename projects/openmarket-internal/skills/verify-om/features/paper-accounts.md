@@ -1,5 +1,7 @@
 # Paper trading accounts
 
+*Re-driven 2026-12-01 (nightly), tree `0cdd5aa108` (origin/main, v0.501.0+internal), guest lane on 18150 through `bootstrap.internal.ts`. `paper ls`, `paper create vom-1201 --yes` (`cash 1000`, `desk: off`), `paper show`, and `paper digest vom-1201` in text and JSON, with #2794's `Since:` row and `since_ms`/`until_ms`; a `book` step on that account added to a watch on a dev-only source (#2800). Not driven: a fill, so the `this period` labels; #2791's booking on a held timer check; #2789's book step on an `agent.*` feed (needs the relay). Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261201/r1/` (`cli/paper.txt`, `cli/pcreate.txt`, `cli/pshow.txt`, `cli/pdig*.txt`, `cli/book1.txt`).*
+
 *Re-driven 2026-11-28 (nightly), tree `a5dfab1169` (origin/main, v0.499.0+internal), guest lane on 18184 through `bootstrap.internal.ts`. `paper create vom-book --yes` (`cash 1000`, `desk: off`), `paper ls`, and an imported watch with one `book` step on that account (the `payload` and `channels` shape below), which reads `the book step is not approved yet · om watch arm book-probe` in `watch list`. Not driven: an arm, a booking, the Paper tab. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261128/r1/` (`cli/13`, `cli/15`, `cli/54`).*
 
 *Source-checked 2026-11-25 (nightly) against origin/main `d5ff40419` (v0.497.0+internal): #2707's late fence added as `paper-late-fence`; `paper ls` answered `{"accounts":[]}` on a guest lane. Nothing else driven.*
@@ -110,7 +112,18 @@ credential, no venue.
   outside a TTY prints `{"digests":[{"title","body"}]}`. `paper digest <name>`
   renders one account, titled `Paper <name>`, with no `Steps` paragraph. Nothing
   is posted or stored. The `Steps` paragraph appears only while the digest's
-  sections include positions or fills.
+  sections include positions or fills. Since #2794 each block opens with
+  `Since: <date> at <HH:MM> <zone>` (live 2026-12-01: `Since: Nov 30 at 03:20
+  Asia/Kuala_Lumpur` on an account made a minute earlier, the period's start
+  24 hours back, not the account's birth), each digest in the JSON carries
+  `since_ms` and `until_ms`, and the period labels read `Realized this period`
+  and `P&L this period` (source; no fill was made).
+- **A book step on a dev-only source** (#2800, live 2026-12-01): a paper `book`
+  step lands on a watch that reads the fictitious Synoptic backend, where a
+  live order step is refused `watching_dev_gated_money`; see
+  [fictitious-news-vendor.md](fictitious-news-vendor.md). On `watch action
+  add`, the book payload takes `account` only (`account_id` is `Unrecognized
+  key`).
 - **Cross-check the other surface.** Open `control-om url /strategies`, click
   `tab "Paper"`, and assert the table: a paragraph reading
   `Pretend money on local paper accounts. Nothing here is a venue account.`

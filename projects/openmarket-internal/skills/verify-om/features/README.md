@@ -145,6 +145,7 @@ state, commands, and observable proof.
 - [A timer checks your own numbers](./timer-data-check.md) — on main since #2463 (`74ca42aeed`), re-proved on main 2026-11-12: `--check` on a timer, holding and quiet slots, preview, the unknown-upstream refusal; the missing-data notice and import were proved on the branch; 2026-11-20 on main `2d01b6b5d4` adds a feed as the check's read (#2642), fired once per reading on a real relay rig, and records a missing-data notice lost when two checks share a tick (defect)
 - [Move watch legs an AI provider switch stranded](./watch-reseal.md) — new 2026-11-12 (#2462): `om watch reseal`, its card, `--yes` moving a model leg in place, a search leg left as not movable, and four refusals on a bare lane with seeded legs; the switch notices and the chat card are source only
 - [Source resolution: one resolver for any source](./source-resolution.md) — on main since f838c0d73b; live on main 2026-11-24: `om watch <url>` takes the linked feed, `om watch resolve` on a walled page finds the feed the page linked, its `Apply:` edit keeps the source id, `watch_source_not_resolvable` on a healthy source. Branch proofs of real sites from 2026-11-06
+- [Fictitious news: generated test posts on a dev home](./fictitious-news-vendor.md): new 2026-12-01 (#2803, #2812, #2814, #2795, #2800), live on main `0cdd5aa108`: the four settings, the generated Synoptic stream over MCP, a watch backfilled with 12 marked posts, and live money refused on dev-only data while a paper book step lands; the CLI `om news` group refuses a guest
 - [The approval ledger from the CLI](./approvals-ledger.md) — new 2026-11-06 (#2253 to #2344): `om approvals list`, `om approve`, `om deny` on ledger rows, the harness refusal and the stream frames; the money, chain and fan-out paths are pending
 - [Import another agent's setup](./migrate-from-other-agents.md) — new 2026-11-06 (#2366): `om migrate hermes|openclaw|grok-bot` with `--dry-run` and `--yes`
 - [Watches with blanks](./watches-with-blanks.md) — on main since `d2c5f0c4e` (v0.497.0); `om want` and `om watch blank` re-read live on main 2026-11-25; the recipe was driven on branches only, and stream follow, registry install and search are pending proof on main
@@ -245,6 +246,55 @@ the real publish and install paths of packages and the registry (the retired-kin
 
 
 ## Surface inventory
+
+Nightly maintenance, **2026-12-01**, against **origin/main `0cdd5aa108` (v0.501.0 `+internal`; contracts 5.79.0)**, 41 commits past the 2026-11-30 nightly's `e02fd3b840` (an ancestor). The census, from the tree diff (451 files):
+
+- **Commands:** `om deny <approvalIds...>` takes several ids (#2404). New `om agent grant-scope`, `revoke-scope` and `approve-money` (#2806, #2810, #2617). `om watch share` gains `--as-one-watch`, `--as-folder` and `--no-record` (#2788, #2809). `om watch <url>` takes `--dry-run` (#2758).
+- **Settings:** `news.backfill_fallback` is gone (`unsupported config key`). New: `news.history.vendors` (#2792), and the dev-only `news.fictitious.config`, `news.fictitious.seed` and `news.synoptic.backend` (#2803, #2812).
+- **Env:** `OM_DEV=1` now also gates the fictitious vendor; `OM_HOSTED_METRICS_PORT` is new on the hosted service (#2749).
+- **Actions:** `docs/TOOLS.md` still lists 552. Descriptions or schemas changed for `metric_screen`, `memory_search`, `paper_digest`, the watch lists and shows (`broken_since_ms`), the backtest reports, `agent_runs` and the package tools.
+- **Contracts:** `exchange_id` grows from 38 to 49 venues, and `POLYGON_INDICES` reads are refused before they leave (#2576).
+
+Where each change is proved:
+
+- **First live proofs:**
+  - #2576 venues: the enum, `exchanges`, `points` and `markets` on the CLI and MCP. This fixes the 2026-10-28 LIGHTER gap. See [market-data-reads.md](market-data-reads.md).
+  - The fictitious vendor end to end: settings, an MCP catalog, 12 marked posts backfilled. #2795 and #2800's money fence (`watching_dev_gated_money`, a paper book step accepted). See [fictitious-news-vendor.md](fictitious-news-vendor.md), new.
+  - Package scopes: four install refusals, the card's `Scope` and `Warning` rows with a `scope_details` line, `grant-scope` and `revoke-scope`, `max_concurrent_runs`, and `approve-money` `terminal_required`. See [agents-cli-and-tui.md](agents-cli-and-tui.md) `package-scopes`.
+  - `news.history.vendors`, and funding in a perps package backtest. See [watch-lifecycle-cli.md](watch-lifecycle-cli.md).
+  - Multi-id `deny`. See [approvals-ledger.md](approvals-ledger.md).
+  - Row clocks, ages and the source tally, plus `memory_search` word matching. See [mcp-stdio.md](mcp-stdio.md).
+  - The digest's `Since:` row. See [paper-accounts.md](paper-accounts.md).
+  - `om watch <url> --dry-run`. See [source-resolution.md](source-resolution.md).
+- **Found by driving:** three gaps, all under "Known product gaps":
+  - a folder-installed chat agent cannot be removed with `om uninstall`;
+  - `om news` refuses a guest on the fictitious backend;
+  - a typo in the `news.fictitious.config` refusal.
+- **Re-driven older guides:** `status`, `exchanges`, `coins`, `approvals list`, `calendar list`, `paper ls`, `computer status`, `watch list`, `wrun list`, `wrun templates`, `config get data.fallback`, `skill list`, `agent list`, `assistants`, `doctor`, the ingest probe (`watch create --inbound`, `edit`, `event push`), the `strategy-ma-cross` package backtest, and the dashboard's Watches page.
+- **Source only:**
+  - the draft row's stager (#2404);
+  - the machine-wide LLM sign-in (#2743);
+  - the live-pack receipt after `--set --yes` (#2766);
+  - the estimate's `coverage` and `history_short` (#2797);
+  - run-time scope holds and effects holds (#2810, #2613);
+  - verdicts and profile-gated fields (#2790, #2793);
+  - the money install card (#2617);
+  - the trading record and share changes (#2788, #2801, #2809, b63f7b168d);
+  - #2789's paper step on an `agent.*` feed;
+  - #2791's booking on a held check;
+  - #2814's timing;
+  - #2813's USD series on v3;
+  - #2636's `package_costs`;
+  - the signal lane's per-trade funding;
+  - `/metrics` on the hosted service (#2749);
+  - `metric_screen` paging and `broken since` (#2794, #2805);
+  - the notis details-tap fix (1da4a955ec).
+- **Readers:** four read-only readers covered approvals, CLI and watch; roster, agents and scopes; watch, paper, news and backtest; and MCP, hosted and contracts with a census. Three reader claims were wrong:
+  - `market:read` is not exempt: an engine package must declare it and `llm:spend`.
+  - `grant-scope` and `revoke-scope` take the agent's name, not `@local/<name>`.
+  - `news catalog --provider synoptic` does not reach the fictitious vendor for a guest.
+- **Not re-driven:** every guide not named above, including the `om chat` TUI guides, roster runs, the timer check, the HTTP research endpoint, the hosted service, and every guide that needs a relay, a registry, a rig, a compiled daemon, a model or an account.
+- **Lane:** one guest lane on 18150 through `bootstrap.internal.ts` (PR #24's wrapper, still open), with no guest 429 and no fake model. It was restarted once with `OM_DEV=1` and `OM_FEED_ALLOW_LOOPBACK=1`. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261201/r1/`.
 
 Nightly maintenance, **2026-11-30**, against **origin/main `e02fd3b840` (v0.500.0 `+internal`; SDK 0.503.0; contracts 5.74.0)**, 13 commits past the 2026-11-29 nightly's `ad88a54715` (an ancestor): #2769, #2635, #2775, the v0.500.0 release, #2776, #2777, #2778, #2780, #2779, #2782, #2781, the SDK release #2784 and #2783. The census, from the tree diff:
 
@@ -1477,7 +1527,7 @@ removed with source evidence.
 | Watch an engine's batch and progress while a call runs (`Running:`; opt-in `engine.progress`) (#2718, #2724) | `private/agents/tui/agent-run-detail.ts:275-281,320`; `runner/engine-host/` | [agents-cli-and-tui.md](agents-cli-and-tui.md) (`run-progress`) | live verification pending | a live `backtest_batch` (data account) or a fake engine that emits `engine.progress` |
 | A new watch says how others could pick their own value, and the reply says it once (#2716, #2721) | `actions/watch/_blank-offer.ts`; `actions/watch/_blank-offer-reply.ts`; `cmd/watch-verbs.ts:2252,2872`; `cmd/watch-condition.ts:153` | [watches-with-blanks.md](watches-with-blanks.md) (step 24) | 2026-11-26, main `1c10d34a9` (condition and X offers, `blank_offer` JSON, the row run as printed, share `recipe`/`fires_only`) | the chat reply (a model); the TUI `b`; page-add's offer (an AI credential) |
 | A watch's feed carries its chart layout, derived when not given, saved from a chart, charted on install (#2710, #2717) | `contracts/src/feed-layout.ts:187`; `actions/watch/layout-save.ts`; `cmd/watch-engine-verbs.ts:717,3402`; `cmd/install.ts` | [own-data-streams-and-views.md](own-data-streams-and-views.md) (`feed-layout`) | 2026-11-26, main `1c10d34a9` (create/edit `--layout`, `Layout:` rows, derivation, refusals, the guest `watch_layout_no_feed`) | a signed-in account and chart for `layout save`; a registry for an install charting a layout |
-| A backfill says where its history came from and what it could not read, and can fall back to a second vendor or search (#2713) | `cmd/watch-engine-verbs.ts:4862`; `actions/watch/backfill.ts:959`; `cmd/config-keys.ts`; `cmd/news.ts` | [watch-lifecycle-cli.md](watch-lifecycle-cli.md) (`backfill-action`) | `news.backfill_fallback` live 2026-11-26; the rows source only | a vendor credential and a followed feed |
+| A backfill says where its history came from and what it could not read, and reads further only from the vendors you list (#2713, #2792, #2797) | `cmd/watch-engine-verbs.ts:4876`; `actions/watch/backfill.ts:1356`; `cmd/config-keys.ts:595`; `news/history-vendors.ts` | [watch-lifecycle-cli.md](watch-lifecycle-cli.md) (`backfill-action`) | 2026-12-01, main `0cdd5aa108` (`news.history.vendors` set, read, refused, emptied; `news.backfill_fallback` now an unsupported key); the rows, the estimate's `coverage` and `history_short` source only | a vendor credential and a followed feed |
 | Backfilled news rows stay out of away, catch-up and unread counts (#2709) | `runner/watch-engine/news-feed.ts`; `runner/home-status.ts` | [watch-lifecycle-cli.md](watch-lifecycle-cli.md) (`backfill-action`) | live verification pending | seeded `data_mode: backfill` rows and the TUI |
 | A new assistant gets in on its first call with a notice, or waits for a yes with auto-allow off; `om assistants block` keeps one out (#2715) | `cmd/assistants.ts:345-368,533-549`; `runner/http/assistant-consent.ts`; `runner/approvals/ledger.ts` | [assistant-bridge-and-wakes.md](assistant-bridge-and-wakes.md) (`auto-allow`, `block`, `ask`) | setting live 2026-11-26, main `1c10d34a9` | the hosted relay for a first call; a human terminal for `on`, `block` and `allow` |
 | An MCP client shows the OpenMarket icon and website (#2719) | `mcp/brand.ts`; `mcp/server-core.ts:1396`; `hosted/server.ts` | [mcp-stdio.md](mcp-stdio.md) (`mcp-handshake`) | stdio 2026-11-26, main `1c10d34a9` | the hosted `/favicon.ico`; a client drawing it |
@@ -1522,8 +1572,38 @@ removed with source evidence.
 | Drawing tools check the anchors the chart stores and take earlier shapes again (#2775, #2776) | `runner/collab/intents/drawing-tools.ts` (`MODEL_POINT_COUNT`); `actions/collab/{drawing-add,drawing-auto}.ts` | [chart-catalog-reads.md](chart-catalog-reads.md) (`chart-drawing-anchors`) | 2026-11-30, main `e02fd3b840` (two schema counts, four refusals, three earlier shapes reach the relay) | Placing a drawing and `drawing auto` need a signed-in chart. |
 | An engine run removes only the local drafts it built (`wrun_remove`, #2635) | `actions/wrun/remove.ts`; `packages/roster/src/roster-tool-queue.ts` | unmapped | live verification pending (2026-11-30: source) | Reached only from a roster engine run; needs an engine package, a model and a roster. |
 | No om surface: new official ports Order Flow Signals and Naked Levels, Cipher B and Anchored VWAP upgrades and fixes (#2779, #2782); the Pine guide's forced marks (#2777); the skimmable release notes (#2780) | `packages/cli/test/fixtures/wrun-ports/`; `docs/indicators-internal/pine-to-wrun.md`; `docs/indicators/reference/release-notes.md` | [local-reads-and-discovery.md](local-reads-and-discovery.md) (`wrun-ports-no-template`) | 2026-11-30, main `e02fd3b840` (`--template order-flow-signals` refused as unknown) | Ports are published by hand; their behaviour is proved by tests only. |
+| Every venue the v3 gateway serves is in `exchange_id`; retired `POLYGON_INDICES` is refused before it leaves (#2576) | `packages/contracts/src/types/enums.ts`; `runner/v3/retired-venues.ts` | [market-data-reads.md](market-data-reads.md) | 2026-12-01, main `0cdd5aa108` (enum 49, `exchanges` 45 with 13 unselectable, `points` on LIGHTER, CLI and MCP `markets` on LIGHTER and KRAKEN, `venue_not_served`) | Options IV and skew on `BULLISH`/`DERIVE` not driven. |
+| Generated test posts on a dev home: the fictitious Synoptic backend (#2803, #2812, #2814) | `packages/cli/src/fictitious/{config,policy,synoptic-backend}.ts`; `news/registry.ts:184`; `cmd/config-keys.ts:595-621` | [fictitious-news-vendor.md](fictitious-news-vendor.md) | 2026-12-01, main `0cdd5aa108` (settings and refusals, MCP `news_catalog`, a watch backfilled with 12 marked posts) | `timing`, `direction`, `stamp_delay` and the non-dev refusal not driven; the CLI `om news` group refuses a guest. |
+| Live money never runs on dev-only data; paper may (#2795, #2800) | `actions/watch/_timer-data-check.ts:17`; `runner/watching/money-reach.ts` (`watchReachesRealMoney`) | [fictitious-news-vendor.md](fictitious-news-vendor.md) (`dev-gated-money`) | 2026-12-01, main `0cdd5aa108` (`watching_dev_gated_money` on a chained order step; a book step accepted) | The reader-chain walk and the backfill's skipped vendor are source only. |
+| A package declares its scopes; install checks, shows and grants them, and the owner grants or revokes one (#2804, #2806, #2773, #2810) | `packages/contracts/src/package-scopes.ts`; `packages/roster/src/scope-coverage.ts`; `cli/src/private/agents/packages/handlers.ts:352-375`; `cli/src/private/agents/cmd/agent-scope-{grant,revoke}.ts` | [agents-cli-and-tui.md](agents-cli-and-tui.md) (`package-scopes`) | 2026-12-01, main `0cdd5aa108` (four refusals, card rows and warnings, `scope_details`, grant and revoke) | Run-time holds and the first-use ask need a model. |
+| One engine agent runs several runs at once (`max_concurrent_runs`, #2764) | `packages/roster/src/executor-intent.ts:328-337` | [agents-cli-and-tui.md](agents-cli-and-tui.md) (`package-scopes`) | 2026-12-01, main `0cdd5aa108` (9 refused, 2 accepted) | Concurrency itself needs a model. |
+| Money tools in an agent package need a terminal yes at install or later (#2617) | `cli/src/cmd/install.ts:488-547`; `cli/src/private/agents/packages/handlers.ts:108-190` | [agents-cli-and-tui.md](agents-cli-and-tui.md) (`package-scopes`) | 2026-12-01, main `0cdd5aa108` (`agent approve-money` `terminal_required` only) | live verification pending: the card's `Money:`/`Account:` rows need a registry package and a signed-in account. |
+| An engine run's verdict label; profile-gated tool fields; effects holds (#2790, #2793, #2613) | `contracts/src/engine.ts:246-262,470`; `cli/src/private/agents/agent-run-detail.ts:196-201` | [agents-cli-and-tui.md](agents-cli-and-tui.md) (`package-scopes`) | live verification pending (2026-12-01: source) | Needs an engine run, so a model. |
+| `om deny` takes several ids; a draft row names who staged it (#2404) | `cmd/approvals.ts:108-112,461` | [approvals-ledger.md](approvals-ledger.md) (`answer`, `draft-stager`) | 2026-12-01, main `0cdd5aa108` (multi-id deny stops at the first unknown id) | A draft row needs a room agent. |
+| `om watch <url> --dry-run` reads once and saves nothing (#2758) | `cmd/watch.ts` (`previewPageAtTerminal`) | [source-resolution.md](source-resolution.md) (`url-dry-run`) | 2026-12-01, main `0cdd5aa108` (feed form JSON and text; page form `llm_not_configured`) | The page form's cost and cadence need a model. |
+| Assistant rows carry the daemon's clock, ages and a source tally; `broken since` on a broken watch (#2794, #2802, #2805) | `packages/cli/src/mcp/assistant-rows.ts` | [mcp-stdio.md](mcp-stdio.md) (`mcp-stdio-answers`, `mcp-row-answers`) | 2026-12-01, main `0cdd5aa108` (lean `watch_list`, `watch_show`, `watching_overview`) | The `broken since` suffix and the hosted bridge's `find` aliases are source only. |
+| `memory_search` matches any word on slug, type, description or body (#2794) | `runner/memory.ts`; `actions/memory/search.ts` | [mcp-stdio.md](mcp-stdio.md) (memory round trip) | 2026-12-01, main `0cdd5aa108` | None. |
+| The paper digest opens with its period (#2794) | `runner/paper/digest.ts:489`; `actions/paper/digest.ts:57-58` | [paper-accounts.md](paper-accounts.md) (Digest) | 2026-12-01, main `0cdd5aa108` (`Since:` row, `since_ms`, `until_ms`) | The `this period` labels need a fill. |
+| A perps strategy package settles funding in a backtest (#2668) | `runner/funding-source.ts`; `runner/wrun/data.ts:3425-3440`; `actions/research/backtest.ts:1753` | [watch-lifecycle-cli.md](watch-lifecycle-cli.md) (Backtest an Indicator strategy package, step 6) | 2026-12-01, main `0cdd5aa108` (53 events on Binance Futures, 53 unavailable on spot) | The signal lane's per-trade `funding` and `funding_unavailable` warning are source only. |
+| A package backtest reads USD series; a package batch reports its charged costs (#2813, #2636) | `runner/backtest/strategy-wrun-replay.ts`; `runner/engine-host/backtest-batch.ts:148,415` | unmapped | live verification pending (2026-12-01: source) | #2813's failure was on the v3 socket; `package_costs` is reached through `backtest_batch` only. |
+| Trading share forms: `--as-one-watch`, `--as-folder`, `--no-record`, `trading_steps`, condition ids, a timer check's feed as the share's series (#2788, #2801, #2809, b63f7b168d) | `cmd/share.ts`; `actions/watch/share*.ts` | [watch-trading-record.md](watch-trading-record.md), [shared-watch-series.md](shared-watch-series.md) | live verification pending (2026-12-01: source) | Needs a registry and the relay. |
+| Paper steps on an assistant's feed; a book on a held timer check (#2789, #2791) | `runner/watching/money-reach.ts:219`; `runner/watching/*` | [account-feeds.md](account-feeds.md) (`agent-feed-money`), [timer-data-check.md](timer-data-check.md) | live verification pending (2026-12-01: source) | Needs the relay, or a feed read and a model. |
+| An LLM sign-in is machine-wide; a stopped login lands on the account (#2743) | `packages/cli/src/vault/llm-vault.ts`; `cmd/login.ts` | unmapped | live verification pending (2026-12-01: source) | Needs an account sign-in. |
+| A live pack installed with `--set --yes` reports its answered copy (#2766) | `cmd/install.ts` (`recordConfirmedPlan`) | [watches-with-blanks.md](watches-with-blanks.md) | live verification pending (2026-12-01: source) | Needs a registry pack. |
+| The hosted service serves Prometheus `/metrics` on `OM_HOSTED_METRICS_PORT` (#2749) | `packages/cli/src/hosted/{config,metrics,server}.ts` | [hosted-chart-mcp-tenant-state.md](hosted-chart-mcp-tenant-state.md) | live verification pending (2026-12-01: source) | Needs the hosted service booted. |
 
 ### Known product gaps (reported, not map drift)
+
+- **New 2026-12-01 (`0cdd5aa108`): a folder-installed chat agent cannot be removed with `om uninstall`.**
+  - `om install <dir from om agent init> --yes` installs it, and `om packages` lists it (`package: vom-engine`, `agent.package_id: local.vom-engine`).
+  - `om uninstall` answers exit 2 `not_installed` for each of `@local/vom-engine`, `@local/vom-engine@0.1.0`, `vom-engine` and `local.vom-engine`.
+  - The uninstall reads only the package ledger (`runner/packages/ledger.ts:1024-1048`), and a folder install of a chat agent writes no ledger row. A local engine build does write one and uninstalls.
+  - Not checked against an earlier tree.
+- **New 2026-12-01, behaviour: the CLI `om news` group refuses a guest even when Synoptic is the fictitious backend.**
+  - `om news catalog --provider synoptic` exits 2 `guest_not_allowed` on a dev home with the vendor set up.
+  - MCP `news_catalog` on the same home lists the generated stream, as `news/registry.ts:184-190` intends (a generated backend needs no key).
+  - The dev vendor is reachable from the CLI only through a watch's `--stream-ref`.
+- **New 2026-12-01, copy: `news.fictitious.config must be a absolute path.`** The article should read "an".
 
 - **New 2026-11-30 (`e02fd3b840`), copy: the bundled `net-flow` template builds with six choice-index warnings.** Its card-title code compares `expiry` and `moneyness` with bare numbers (`if (expiry == 1) sb_text(", 0DTE")`, template lines 118-123), which #2771's warning flags: `param.choice 'expiry' is compared with the number 1 (line 118), … compare with pc_expiry_today_0dte ("Today (0DTE)") instead`. A user's first build of an untouched template is not clean (`packages/cli/test/fixtures/wrun-recipes/net-flow/indicator.ts`).
 - **New 2026-11-30, docs: the panel layout example is refused as printed.** `cards-frames-panels.md` ("Panel layout") puts `trend`, `delta` and `flow` in `areas` but declares no such panels, so `wrun build` exits 2 `panel.layout areas names "trend", which is no declared panel`.
@@ -1761,6 +1841,9 @@ removed with source evidence.
   MCP `markets` with `exchanges:["LIGHTER"]` is refused with `"LIGHTER" is not
   a valid exchange_id`. So an agent cannot address venues the CLI reads. #2175
   bumped the contract and left tool schemas unchanged. Driven at `a8fa10974`.
+  **Fixed by #2576 (contracts 5.79.0), live 2026-12-01 at `0cdd5aa108`:**
+  `exchange_id` holds 49 values with all three, and MCP `markets` with
+  `exchanges:["LIGHTER"]` or `["KRAKEN"]` returns rows.
 - **New 2026-10-28:** during a challenge hold, the status rows stop naming the
   challenge once the held source is overdue. The rows were read 12 minutes
   into a 15-minute hold:

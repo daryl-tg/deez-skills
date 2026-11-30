@@ -1,5 +1,7 @@
 # The approval ledger from the CLI
 
+*Re-driven 2026-12-01 (nightly), tree `0cdd5aa108` (origin/main, v0.501.0+internal), guest lane on 18150 through `bootstrap.internal.ts`. `approvals list --format json` `[]`; first live proof of #2404's multi-id `deny`, which stops at the first unknown id (JSON and text). Source only: the draft row's staged time and agent. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261201/r1/` (`cli/approvals.txt`, `cli/deny2.txt`, `cli/deny2t.txt`).*
+
 *Re-checked 2026-11-22 (nightly), tree `01482928a5` (origin/main, v0.496.0+internal), guest lane on 18188 through `bootstrap.internal.ts`. `approvals list --format json` answered `[]` on a lane with no pending row. Nothing else re-driven. (`cli/33-approvals.out`.) Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261122/r1/`*
 
 *Re-driven 2026-11-21 (nightly), tree `3c4839c59d` (origin/main, v0.496.0+internal), guest lane on 18188 through `bootstrap.internal.ts`. Read-only: `approvals list` `No pending approvals.`, `--kind bogus` exit 2 naming `chain | mcp | grant | draft | proposal | repo`, `approvals show nope` and `approve nope` exit 2 `nope is not an approval id`. Not re-driven: a real row, the stream frames, the money and chain paths. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261121/r1/` (`cli/74-*`).*
@@ -37,7 +39,16 @@ card, and a chain request only at an interactive terminal.
   kind (#2450, `runner/approvals/inbox.ts:20`) lists a coding agent's repo
   grants, which only a plug-in supplies; it is always empty on a fresh lane.
 - `answer`: `om approve <id>` and `om deny <id>` resolve a ledger row by its
-  `apr_…` id. An unknown id is refused with exit 2.
+  `apr_…` id. An unknown id is refused with exit 2. Since #2404 `om deny`
+  takes several ids (`deny <approvalIds...>`) and answers each in order, one
+  line or JSON document per id, stopping at the first refusal (live
+  2026-12-01: `deny apr_nope1 apr_nope2` exits 2 with only `apr_nope1 is not
+  an approval id`, hint ``Run `om approvals list` to see pending ids.``).
+  `om approve` still takes one.
+- `draft-stager` (#2404, source only): `approvals list` prints a draft row as
+  `<id>  draft  <when it was staged>  <agent>  <summary>`
+  (`cmd/approvals.ts:108-112`); other kinds keep their expiry. Staging a draft
+  needs a room agent.
 - `harness-refusal`: `om approve` refuses when its process ancestry is an
   auto-approve harness (`assertApprovalCliHasHuman`, `cmd/approvals.ts`). `om
   deny` has no such door.

@@ -1,5 +1,7 @@
 # Market data reads
 
+*Re-driven 2026-12-01 (nightly), tree `0cdd5aa108` (origin/main, v0.501.0+internal; contracts 5.79.0), guest lane on 18150 through `bootstrap.internal.ts`, no guest 429. First live proof of #2576: `enum --domain exchange_id` 49 values with the eleven new venues; `exchanges` 45 with 13 unselectable and none of the new ones; `points` on `LIGHTER`; `markets --exchange LIGHTER` and `KRAKEN` on the CLI and over MCP `markets`; `points --exchange POLYGON_INDICES` `venue_not_served`. Not re-driven: `tenors`, `metric screen` (#2794's `universe` paging fields, #2805), options IV and skew on `BULLISH` and `DERIVE`, the v3 transport. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261201/r1/` (`cli/exchanges.txt`, `cli/enumx.txt`, `cli/lighter.txt`, `cli/mk*.txt`, `cli/poly.txt`, `cli/mcp-markets.txt`).*
+
 *Verified 2026-11-27 (nightly), tree `68d49523c` (origin/main, v0.498.1+internal), guest lane on 18184 through `bootstrap.internal.ts`, booted with no guest 429. The new `data-transport` sub-feature, live: the four settings' defaults and refusals, a guest's candle read served on `data.transport v3`, `transport_fallback_off` on a `TPO_AGG` read under `data.fallback off`, `data.port off` still answering, and the daemon's `Points:`, `Shadow v3:` and `Mismatch:` rows from a condition watch's reads. Not driven: a sign-in's v3 default (#2728), the v2 stream, the `(points, v2 stream)` error suffix and the GUI's requests on the port (#2645). Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261127/r1/` (`cli/data-*.txt`, `cli/status-*.txt`).*
 
 *Re-checked 2026-11-24 (nightly), tree `26d502c689` (origin/main, v0.496.0+internal), guest lane on 18188 through `bootstrap.internal.ts`. `coins`, `exchanges`, `markets` and `enum --list` (`exchange_id` 38) answered; `tenors` is still 500 `server_error`; `hyperliquid dexes` lists the HIP-3 dexes and `hyperliquid balance` exits 4 `Hyperliquid is not paired.` Not re-driven: `points`, the v3 refusals, Polymarket. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261124/r1/` (`cli/breadth/31-*`, `cli/breadth/35-*`).*
@@ -282,14 +284,19 @@ Reset every setting you changed: they are the lane home's, and the daemon reads 
   --interval HOUR --lookback 3h --flatten --block-size 100` exits
   `tier_forbidden` (`403 Forbidden: type not permitted`) on `v3` and on `auto`,
   so #2513's flattened v3 read needs a paid key.
-- **The `exchange_id` domain is narrower than `om exchanges`** (driven
-  2026-10-28). On `auto`, `exchanges` listed 48 venues. (45 on 2026-10-30, a service-side count that moves.) `enum --list`
-  reported `exchange_id` with 35, and `enum --domain exchange_id --query
-  LIGHTER` gave `total: 0`. The CLI `markets --exchange LIGHTER` returned rows,
-  but MCP `markets` with `exchanges:["LIGHTER"]` was refused with
-  `"LIGHTER" is not a valid exchange_id`. This is a product gap (README). Do
-  not take a venue from `exchanges` into an MCP call without checking the
-  domain. Under `OM_DATA_TRANSPORT=v3`, `exchanges` returned 30 venues, and
+- **The `exchange_id` domain now covers every venue `om exchanges` serves**
+  (#2576, live 2026-12-01). `enum --domain exchange_id` holds 49 values, adding
+  `LIGHTER`, `VARIATIONAL`, `VARIATIONAL_SWAP`, `KRAKEN`, `CRYPTOFACILITIES`,
+  `GEMINI`, `BULLISH`, `DERIVE`, `HYPERLIQUID_HIP4`, `BINANCE_OPTIONS` and
+  `OKEX_OPTIONS`; `POLYGON_INDICES` stays in the domain. `exchanges` lists 45
+  with 13 `unselectable` (`FTX` and twelve US equity venues), and none of the
+  new ones is unselectable. MCP `markets` with `exchanges:["LIGHTER"]` or
+  `["KRAKEN"]` returns rows (it was refused `"LIGHTER" is not a valid
+  exchange_id` from 2026-10-28 until this fix), and `points --exchange LIGHTER
+  --raw-symbol BTC --type TRADE_SIDE_AGNOSTIC_AGG --interval HOUR --lookback 3h`
+  returns a `BTC-USD` perpetual series. A read naming `POLYGON_INDICES` is
+  refused before it leaves: exit 2 `venue_not_served` `POLYGON_INDICES market
+  data is not served here (equities, CME, FX and index venues).` Under `OM_DATA_TRANSPORT=v3`, `exchanges` returned 30 venues, and
   #2173 makes it refetch a cached directory that has no venue classes.
 - **Enum discovery has two more forms.** `om enum --list` is the domain index
   (`domains[]` with `name`, `count`, `dynamic`, `sample`). `om enum --domain

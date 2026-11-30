@@ -1,5 +1,7 @@
 # Watch lifecycle from the CLI
 
+*Re-driven 2026-12-01 (nightly), tree `0cdd5aa108` (origin/main, v0.501.0+internal), guest lane on 18150 through `bootstrap.internal.ts`. `news.history.vendors` set, read, refused and emptied, and `news.backfill_fallback` refused as an unsupported key (#2792). First live proof of #2668 in a package backtest: a `strategy-ma-cross` copy declaring `instrument: "perps"` settled 53 funding events (`fundingPaid` 2.03) on `BINANCE_FUTURES:BTCUSDT` and counted 53 `fundingUnavailableCount` on `BINANCE:BTCUSDT`; the untouched template (`instrument: spot`) settled none. `watch create --inbound`, `edit --classifier-mode accept_all`, `event push`, `watch list` and `watch show` re-driven. Source only: the estimate's `coverage` and `history_short` (#2797), the signal lane's per-trade `funding`, #2813's USD series on the v3 transport. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261201/r1/` (`cli/hv*`, `cli/bf*`, `cli/bt*`, `cli/wb2.txt`, `cli/wi2.txt`).*
+
 *Re-driven 2026-11-29 (nightly), tree `ad88a54715` (origin/main, SDK 0.502.0, CLI v0.499.0+internal), guest lane on 18184 through `bootstrap.internal.ts`. First live proof of #2771's strategy calls in a backtest: a `strategy-ma-cross` copy with the opt-in fields, a commented stop-limit entry and a `closePercent` call built as `wrun-7`, installed and ran (2 trades, `entryComment: "ma cross"`, $1 per order in `fees`); `processOrdersOnClose: true` moved each fill one bar earlier at the same price; tick exits were refused `wrun_strategy_tick_size_unknown` with and without `market.tick_size()`. Two disclosure gaps found (README). Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261129/r1/` (`cli/60` to `cli/68`).*
 
 *Re-driven 2026-11-28 (nightly), tree `a5dfab1169` (origin/main, v0.499.0+internal), guest lane on 18184 through `bootstrap.internal.ts`. `watch pause cond-probe` (`enabled: false`), `resume`, `archive` (`archived: [{id: cond-probe}]`; `--yes` is `unknown option`), `unarchive`, `watch list`. First live proof of #2756's Ctrl-D: `om watch remove cond-probe` in a private tmux showed the Warning box and `Permanently remove event watch cond-probe?`; Ctrl-D printed `Cancelled — nothing was changed.` and exited 130, and `watch list` still listed the watch. With no terminal the same remove exits 2 at once (`… It needs a yes.`, `Pass --yes (-y) to remove it, or run in a terminal to read the whole question.`). Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261128/r1/` (`cli/26`, `cli/27`, `cli/28`, `cli/57` to `cli/60`).*
@@ -93,16 +95,30 @@ whole lifecycle is provable on a guest lane.
   reads); L left …`, hint `Pass max_llm_calls <n> or fewer, with a narrower
   window.`), and one with no `max_llm_calls` `watch_backfill_cap_required`.
   An estimate needs the vendor's credential, so a guest lane cannot drive it.
+  Since #2797 an estimate never follows a feed or makes a watch: a feed this
+  home does not hold, or holds with no watch, answers a run's default page
+  with an unsized reason (`feed_not_held`: `This home does not follow the
+  feed; the estimate follows nothing.`), a vendor timeout is asked once more,
+  and the estimate adds `coverage` (the journal's spans over the window, by
+  backfill or live, and gaps of a week or more). A short backfill adds
+  `history_short.line` `Short: N days|weeks missing.`, with a `Fix: om config
+  set news.history.vendors …` line when a vendor the setting leaves out could
+  serve it (source).
   Since #2713 `om watch backfill` also prints `Earliest: <iso>`, one
   `Source <name>: N appended[, M already from another source][, from <iso>]`
   row per source and `History short: <from> -> <until> unread, N fires[ of
   <min_fires>]` (JSON `earliest_source_at`, `sources[]`, `history_short`;
   the action takes `min_fires`), and `om news backtest` adds `first <iso> |
-  last <iso>[ | older fires not read]`. `news.backfill_fallback` (live
-  2026-11-26) picks where a backfill reads when the feed's vendor lacks the
-  history: `off`, `vendors` (the default, a keyless second vendor, GDELT) or
-  `web` (also the watch's own search leg, paid); another value is refused
-  `news.backfill_fallback must be one of: off, vendors, web.` Since #2709
+  last <iso>[ | older fires not read]`. `news.history.vendors` (#2792,
+  live 2026-12-01; it replaced `news.backfill_fallback`, which is now
+  `unsupported config key`) lists, in order, where a backfill reads when the
+  feed's vendor lacks the history: `gdelt` (a free news index), `web-search`
+  (the watch's search leg, paid) and `fictitious` (generated test posts,
+  `OM_DEV=1` only; [fictitious-news-vendor.md](fictitious-news-vendor.md)). It
+  is empty by default, so a backfill now reads the feed alone; `gdelt` gives
+  the old default reach (`vendors`) and `gdelt,web-search` the old `web`. Another word
+  is refused `news.history.vendors must be a comma-separated list of gdelt,
+  web-search, fictitious.` (exit 2) and `""` sets it empty. Since #2709
   backfilled rows (`data_mode: backfill`) stay in `/news` and
   `watch_history` but count in neither "While you were away", `/catchup`, the
   unread badge nor the read cursors (source).
@@ -282,6 +298,20 @@ Driven 2026-11-16 on a guest lane, tree `53885683de`. No account and no model ar
    - **`processOrdersOnClose`.** Run two plain copies, one with only `processOrdersOnClose: true` added. Its entries fill one bar earlier at the same price, which is the signal bar's close: bars 95 and 124 against 96 and 125.
    - **Tick exits.** An exit with `.profitTicks(n)` or `.lossTicks(n)` makes `backtest run` exit 2: `WRUN wrun_strategy_tick_size: the run's market has no known tick size (wrun_strategy_tick_size_unknown); declare market.tick_size() so the chart's tick travels with the strategy, or give distances in price points with .loss(points) and .profit(points)`. Declaring `market.tick_size()` (a hidden `market_tick_size`, `host_fill: "tick_size"`) gives the same refusal, and so does `--params market_tick_size=0.1`. The backtest plane fills the tick with 0 by design (`runner/wrun/data.ts:3427-3433`), so a tick exit never runs here. Use price points.
    - Source only: `bracketsOnEntryBar`, `allowEntryIn` and `maxDrawdownPercent` on fills; a comment over 64 bytes or one no order takes (`wrun_strategy_comment_too_long`, `wrun_strategy_comment_unused`, both run-time); `strategy.openTrades`; `closeQty`; and `closePercent`'s effect, since the copy's condition needs more than 3 closed trades and the run made 2. The stop-limit entry did fill: its entries are dearer than the plain copy's (60,298.10 against 60,249.92).
+
+
+6. **Perps funding (added 2026-12-01, #2668).** The template's sheet declares
+   `funding: "data"` but `instrument: "spot"`, so it settles nothing:
+   `report.strategy.output.stats` reads `fundingPaid 0`, `fundingEventsApplied
+   0`, `fundingUnavailableCount 0`. In a copy, put `instrument: "perps"` first
+   in `strategy({...})`, give `om-package.json` and `package.json` another name
+   (`@vom/macperp`), then `wrun build`, `install` and `backtest run @vom/macperp
+   --asset BINANCE_FUTURES:BTCUSDT --window 7d --interval 1h --no-open --format
+   json`. On 2026-12-01: `fundingEventsApplied 53`, `fundingPaid 2.03` (4
+   trades). The same run on spot `BINANCE:BTCUSDT` reads
+   `fundingUnavailableCount 53` and pays nothing. A package run's trades carry
+   no per-trade `funding`; that field and the `funding_unavailable` warning are
+   the signal lane's (research rounds and tree runs; source only).
 
 
 ### Amend a fired row (added 2026-11-10)

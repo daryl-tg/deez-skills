@@ -36,7 +36,7 @@ A job or an assistant logs numbers to a feed on the owner's account and charts i
 - `daemon-refusals`: `feed_append` refuses, with no write to the relay:
   - `feed_daemon_owned` for a `watch.*` feed, an authored series feed and a feed the daemon pushes for a chart series. `… is a feed om pushes to itself.`
   - `feed_money_read` for a feed a money-reaching watch reads. `… so an append here could move money.`
-- `agent-feed-money`: a watch that reads an `agent.*` feed and holds a money step is refused `watching_agent_feed_money`: `money never runs on a number an assistant pushes.`
+- `agent-feed-money`: a watch that reads an `agent.*` feed and holds a real-money step is refused `watching_agent_feed_money`: `money never runs on a number an assistant pushes.` Since #2789 (source-checked 2026-12-01, `0cdd5aa108`) only the real-money modes `order`, `cancel_order`, `transfer`, `purchase` and `cancel_subscription` are refused; a paper `book` or `target` step passes, and a money step with no mode or an unknown one is still refused (`MONEY_MODE_ON_ASSISTANT_FEED`, `runner/watching/money-reach.ts`). The paper half needs the relay and is not driven.
   - It is refused on `watch create` with steps, on `watch action add` of the money step, on `watch edit --check`, and at the arm.
   - A feed with no `agent.` prefix takes the same money step.
 - `hosted-feed-tools`: the hosted charts face, with no daemon link, lists `feed_append` and `feed_show` (53 tools on this tree).
