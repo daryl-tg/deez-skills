@@ -51,8 +51,10 @@ interaction end to end.
 - High-contrast mode and its interaction with every palette. The system
   contrast preset follows `prefers-contrast: more` independently of the
   explicit high-contrast switch (`packages/chat-ui/src/components/settings/appearance.ts`, `prefers-contrast: more` at `:311`).
-- Server settings: Overview, Roles, Members, Moderation, Invites, Integrations,
-  Work Ledger, Library, Recovery, Import Vault, Danger. There is **no Access
+- Server settings: Overview, Roles, Members, Moderation, Invites, Emojis,
+  Integrations, Work Ledger, Projects, Library, Recovery, Import Vault, Danger.
+  **Emojis** (`4b6a4124`) shows only with `manage-server`; see
+  [custom-emojis.md](custom-emojis.md). There is **no Access
   page on the server host** — Access is a channel page.
 - Channel settings: Overview, Access, Webhooks, Moderation, Danger — gated by
   the viewer's role (`ChannelSettings.tsx:729-743`). Overview has no to-do
@@ -216,7 +218,7 @@ agent-browser find role tab      click --name "Direct message"   # preview toggl
 ### Shortcuts modal, Log Out confirm, invite link (added 2026-10-27)
 
 - **Shortcuts modal:** on any shell route, press `Meta+/` (mod is Meta on macOS). It opens dialog **Grammar & shortcuts**, which **Close shortcuts** dismisses. Both `/rooms/` and `/chat/` were driven. `Control+/` did not open it on `/chat/`, so use Meta.
-- **Log Out:** `shell-fixture.html?view=settings&alerts=quiet` → button **Log Out** (`--exact`) opens alertdialog **Log Out**, reading "Are you sure you want to log out?", over the **Settings** dialog. Driven on both hosts. Confirming is a no-op (`onLogout={() => {}}`, `shell-fixture.tsx:4957`), so real logout stays pending.
+- **Log Out:** `shell-fixture.html?view=settings&alerts=quiet` → button **Log Out** (`--exact`) opens alertdialog **Log Out**, reading "Are you sure you want to log out?", over the **Settings** dialog. Driven on both hosts. Confirming is a no-op (`onLogout={() => {}}`, `shell-fixture.tsx:5207`), so real logout stays pending.
 - **Invite link:** `shell-fixture.html?view=server-settings&settingsPage=invites&alerts=quiet` → **Create invite link** opens dialog **Invite link settings**, with expiry and max-uses controls. Creating a link is INERT. The inbound `InviteLanding` has no harness (it is mounted only by `src/App.tsx:738`).
 
 Verified 2026-10-27 at `6c15b0fb` (maintenance pass, fixture lane). Evidence: `http://127.0.0.1:8098/verify-om-chat-maint-20261027/r1/` (frames 22-23, 31, 40-41).
@@ -279,7 +281,7 @@ Driven on `/rooms/` at `eae9681d` (2026-11-10). Evidence:
 Open `shell-fixture.html?view=settings&alerts=quiet` (user) or
 `?view=server-settings&alerts=quiet` (server, space "Macro Lab"), then click the
 page's nav button. `?settingsPage=<id>` lands on a page directly
-(`shell-fixture.tsx:2701-2706`; the `/chat/` fixture reads the same param). Ids:
+(`shell-fixture.tsx:2912-2917`; the `/chat/` fixture reads the same param). Ids:
 `privacy`, `secrets`, `notifications`, `audio`, `accessibility`, `docs`,
 `draft-recovery`, `agent-guide`, `library-guide`, `apps-guide`,
 `slash-commands`, `moderation-guide`; server `overview`, `roles`, `members`,
@@ -327,8 +329,8 @@ class was `.role-swatch` at `ea399e62`.
 
 A **Projects** server page (keywords "labels tickets"; ticket labels) joins
 the server nav when the space runs to-dos in records mode and the viewer can
-manage the server or ticket labels (`settings/ServerSettings.tsx:207-210`,
-`:274-276`). Its gate is `session.todos?.recordsOn(spaceId) === true`, which
+manage the server or ticket labels (`settings/ServerSettings.tsx:208-211`,
+`:276-278`). Its gate is `session.todos?.recordsOn(spaceId) === true`, which
 `INERT` never satisfies, so neither settings fixture shows it: live
 verification pending.
 
@@ -681,7 +683,7 @@ and the row **Remove** are still `live verification pending`.
 
 On `/chat/`, `settings-fixture.html?host=server&page=moderation` renders blank
 because the cloud settings fixture has no `spaceModerationState`. The root
-fixture spells it out (`tools/visual/settings-fixture.tsx:626`); on `/chat/` it
+fixture spells it out (`tools/visual/settings-fixture.tsx:631`); on `/chat/` it
 answers `INERT`, and the page throws "session.spaceModerationState(...).then is
 not a function". Add one more init script after the people stub:
 
@@ -960,7 +962,7 @@ can only reorder roles below your highest role." refusal, and `drop-below`.
 - **Notifications crashes the shell fixture's whole User settings surface.**
   `ChannelStripRow` calls `alerts.stripEnabled()` (`NotificationSettings.tsx:607`),
   and neither fixture's plain-object `alertsStub` has it
-  (`shell-fixture.tsx:1511`, `apps/cloud/tools/visual/shell-fixture.tsx:535`).
+  (`shell-fixture.tsx:1554`, `apps/cloud/tools/visual/shell-fixture.tsx:535`).
   `LazySurfaceGate` then swaps the entire dialog, nav included, for **User
   settings could not load** / **Try again**. Any further page click finds no
   button, and **Try again** returns to My Account. Reload before driving the
@@ -971,7 +973,7 @@ can only reorder roles below your highest role." refusal, and `drop-below`.
   stub.
 - **`settings-fixture.html` talks to production for some pages.** Its
   `socialConfig` points at `https://api.openmarket.xyz` with key `k-fixture`
-  (`settings-fixture.tsx:562`). Notifications and Integrations there can send
+  (`settings-fixture.tsx:567`). Notifications and Integrations there can send
   real requests. This pass opened Notifications there once per host and saw no
   such request in the network log. Prefer the shell fixture, and do not drive
   Integrations in `settings-fixture.html`.
@@ -1034,7 +1036,9 @@ can only reorder roles below your highest role." refusal, and `drop-below`.
 
 ### Verification record
 
-**Last verified:** 2026-11-30 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-29 pass). **Scope:** new tonight: role drag reorder on `/chat/`. Then the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-29 logs at the same tree: apart from timing samples and date drift, no step that passed then fails now. **Limitations:** the new sections rest on shim seeds and init-script stubs, never a store or daemon round trip; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261130/r1/`.
+**Last verified:** 2026-12-01 (nightly maintenance). **Product commit:** `84f91cfb` (GitLab origin/main; 13 commits past `49bc8c00`: custom server emojis, alert header Notes in both header kinds, the topic list's Resolved view, the Board article card). **Scope:** the scripted re-drive; the server page list now names **Emojis** and **Projects** (the Emojis page itself is proved in custom-emojis.md). **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261201/r1/`.
+
+**Previous record:** 2026-11-30 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-29 pass). **Scope:** new tonight: role drag reorder on `/chat/`. Then the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-29 logs at the same tree: apart from timing samples and date drift, no step that passed then fails now. **Limitations:** the new sections rest on shim seeds and init-script stubs, never a store or daemon round trip; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261130/r1/`.
 
 **Previous record:** 2026-11-29 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-28 pass). **Scope:** new tonight on `/rooms/`: the tone previews on Notifications through an `Audio` stub, the Work Ledger hook secret and digest toasts, **Rotate key** on Integrations, and dragging a role in the roles rail. Then the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-28 logs at the same tree: apart from timing samples, date drift and last night's fixed steps, every step gave the same result. **Limitations:** the new sections rest on shim seeds and init-script stubs, never a store or daemon round trip; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261129/r1/`.
 

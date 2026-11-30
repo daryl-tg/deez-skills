@@ -9,12 +9,12 @@ photos and videos as a grid, documents as a list (`7e3f0cde`, #chat 3391).
   actions** menu, between **Summon your om** and **Channel settings**. It reads
   **Media and files**, or **Topic media and files** while a topic is open
   (`packages/chat-ui/src/components/ConversationMediaEntry.tsx:44-52`,
-  `ChatPane.tsx:1322`). The topics list header carries the same row
-  (`TopicListView.tsx:500`). The menu now has 14 items in `#ops`.
+  `ChatPane.tsx:1334`). The topics list header carries the same row
+  (`TopicListView.tsx:523`). The menu now has 14 items in `#ops`.
 - **The door in a DM or group DM** is a header icon button named **Media and
   files** (`[data-conversation-media]`, `aria-haspopup="dialog"`), after
   **Nudge** and before the search buttons (`ConversationMediaEntry.tsx:65-75`,
-  `ChatPane.tsx:1431`).
+  `ChatPane.tsx:1443`).
 - **On a phone** the row sits in the header's ⋯ sheet, and the dialog takes over
   the screen (`mobilePresentation="takeover"`,
   `ConversationMediaDialog.tsx:125`) with a three-column grid.
@@ -80,7 +80,7 @@ picture to see it large and step through the others with the arrows.
 ## Driving it with control-om-chat
 
 The root shell fixture seeds 31 messages with one image each, and a document on
-every fourth (`tools/visual/shell-fixture.tsx:4754`, `:4830`). The seed needs
+every fourth (`tools/visual/shell-fixture.tsx:5004`, `:5080`). The seed needs
 no query parameter and answers the same for every conversation. Since
 `bc2ffd55` it logs each page it serves on `window.__fixtureAttachmentPages`,
 and `?mediaDelay=<ms>` makes each answer wait, so a proof can count the reads
@@ -164,7 +164,7 @@ retry box.
 
 The page function returns `newest` and `oldest` (added 2026-11-21): the reopen
 merge reads them, as the root seed's pages now carry them
-(`tools/visual/shell-fixture.tsx:4876-4877`). With them, a reopen on `/chat/`
+(`tools/visual/shell-fixture.tsx:5126-5127`). With them, a reopen on `/chat/`
 kept 31 tiles on the first frame, and a counter in the page function read
 `[0,1,0]`.
 
@@ -203,7 +203,9 @@ kept 31 tiles on the first frame, and a counter in the page function read
 
 ### Verification record
 
-**Last verified:** 2026-11-30 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-29 pass). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-29 logs at the same tree: apart from timing samples and date drift, no step that passed then fails now. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261130/r1/`.
+**Last verified:** 2026-12-01 (nightly maintenance). **Product commit:** `84f91cfb` (GitLab origin/main; 13 commits past `49bc8c00`: custom server emojis, alert header Notes in both header kinds, the topic list's Resolved view, the Board article card). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-30 logs: apart from timing samples, date drift and flaky steps that also flip on a `49bc8c00` baseline, no step that passed then fails now. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261201/r1/`.
+
+**Previous record:** 2026-11-30 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-29 pass). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-29 logs at the same tree: apart from timing samples and date drift, no step that passed then fails now. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261130/r1/`.
 
 **Previous record:** 2026-11-29 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-28 pass). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-28 logs at the same tree: apart from timing samples, date drift and last night's fixed steps, every step gave the same result. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261129/r1/`.
 

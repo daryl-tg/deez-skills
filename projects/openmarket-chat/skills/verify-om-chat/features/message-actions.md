@@ -32,8 +32,8 @@ covered in the README inventory and [polls-and-reactions.md](polls-and-reactions
   attached**, **Video attached** or **File attached**; the first attachment
   picks, a held one draws the paperclip). It shows on the room quote line and
   bubble quote (`ReplyQuote`, `MessageRow.tsx:4010-4174`), the DM quotes
-  (`ChatPane.tsx:3789-3804`) and the composer's **Replying to** strip
-  (`Composer.tsx:6345-6354`). A text-less poll is quoted as italic
+  (`ChatPane.tsx:3801-3816`) and the composer's **Replying to** strip
+  (`Composer.tsx:6353-6362`). A text-less poll is quoted as italic
   "Poll: <question>" with an `aria-hidden` poll glyph, a poll with text keeps
   the text and adds `role="img"` **Poll**, and a quote with nothing nameable
   reads "Click to see message" (`lib/attachment-quote-hint.ts`,
@@ -129,7 +129,7 @@ The DM path is `?view=dm&dm=ana&alerts=quiet`: hover `#dm-msg-m2`, then click
 
 Open `shell-fixture.html?view=room&alerts=quiet&reply=1`. The composer shows
 the reply strip **Replying to dax** with a **Cancel reply** button
-(`Composer.tsx:6368`; the fixture seeds seq 103, `shell-fixture.tsx:2690`).
+(`Composer.tsx:6376`; the fixture seeds seq 103, `shell-fixture.tsx:2901`).
 Scroll `#msg-ops-104` into view, hover it, and click
 `#msg-ops-104 .msg-toolbar button[title="Reply"]`: the strip retargets to
 **Replying to kyle: @ana the alert fired twice last night …** and the composer
@@ -176,8 +176,8 @@ nothing is searched. The title drops the link and a polite lead-in, so
 "`om://user/<nova> could you rerun the job`" becomes **Rerun the job**.
 
 The toolbar button calls `session.openTodoPromote` (`MessageRow.tsx:3202`),
-and both fixtures spell out `todoPromote: null` (`tools/visual/shell-fixture.tsx:3353`,
-cloud `:1646`), so the click opens nothing until the shim stubs it. The
+and both fixtures spell out `todoPromote: null` (`tools/visual/shell-fixture.tsx:3564`,
+cloud `:1690`), so the click opens nothing until the shim stubs it. The
 fixture also leaves `isAppAccount` out, so the autofill proxy answers a truthy
 `INERT` and every person reads as an app account until it is stubbed too:
 
@@ -229,7 +229,7 @@ agent-browser eval '(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));cons
 
 Past `SWIPE_COMMIT_PX` (56) the pull gains resistance (70 → 60.9), and the
 release past the commit calls `session.setReplyTarget`, which the fixture
-implements (`shell-fixture.tsx:3736`). A long press is `pointerdown`, a 700 ms
+implements (`shell-fixture.tsx:3947`). A long press is `pointerdown`, a 700 ms
 wait, `pointerup` on the same row: it opens the row menu as a sheet,
 `div.msg-sheet[role=menu][data-mobile-sheet]` behind `.msg-sheet-backdrop`,
 21 menu items for `msg-ops-104` (22 until `05df35a7` removed the to-do entry;
@@ -468,9 +468,9 @@ Stack role members**.
 Since `b3544ca4` a Markdown task in a message ticks wherever the row offers
 **Edit**: your own message, saved (not pending), not deleted, with its rendered
 text equal to the stored text (`MessageRow.tsx:2641-2653`; DM rows through
-`ChatPane.tsx:3316`). The marker is then `span.task-list-marker[role=checkbox]`
+`ChatPane.tsx:3328`). The marker is then `span.task-list-marker[role=checkbox]`
 with `aria-checked`, `tabindex="0"`, `data-task-line` and the task's text as
-its name (`Markdown.tsx:2359-2372`). A click, Enter or Space flips exactly
+its name (`Markdown.tsx:2366-2379`). A click, Enter or Space flips exactly
 that line (`components/message-ticks.tsx:30-60`; a line inside a fence never
 flips) and saves it as an edit: `session.commitEdit(next, {room, seq})` for a
 room message, `session.editDm(username, id, next, true)` for a DM, so the row
@@ -515,7 +515,7 @@ checklist seed. Unit tests: `packages/chat-ui/test/message/checklist-ticks.test.
 - **Every verb is a fixture no-op except the clipboard.** The shell fixture
   stubs `toggleBookmark`, `togglePin`, `markUnreadFrom`, `removeUnfurls`,
   `askAgentAboutMessage`, `summarizeThreadWithAgent` and `captureFromSeq`
-  as `noop` or `asyncNoop` (`shell-fixture.tsx:3777-3870`), and `openForward` never sets
+  as `noop` or `asyncNoop` (`shell-fixture.tsx:3990-4087`), and `openForward` never sets
   `forwardSource`. Prove the offer here; the effects need the daemon-pair lane.
   The copy verbs write to the clipboard, which this lane did not read back.
 - A data attribute set by `eval` can vanish when React re-renders the row.
@@ -523,7 +523,9 @@ checklist seed. Unit tests: `packages/chat-ui/test/message/checklist-ticks.test.
 
 ## Verification record
 
-**Last verified:** 2026-11-30 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-29 pass). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-29 logs at the same tree: apart from timing samples and date drift, no step that passed then fails now. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261130/r1/`.
+**Last verified:** 2026-12-01 (nightly maintenance). **Product commit:** `84f91cfb` (GitLab origin/main; 13 commits past `49bc8c00`: custom server emojis, alert header Notes in both header kinds, the topic list's Resolved view, the Board article card). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-30 logs: apart from timing samples, date drift and flaky steps that also flip on a `49bc8c00` baseline, no step that passed then fails now. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261201/r1/`.
+
+**Previous record:** 2026-11-30 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-29 pass). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-29 logs at the same tree: apart from timing samples and date drift, no step that passed then fails now. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261130/r1/`.
 
 **Previous record:** 2026-11-29 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-28 pass). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-28 logs at the same tree: apart from timing samples, date drift and last night's fixed steps, every step gave the same result. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261129/r1/`.
 

@@ -17,7 +17,8 @@ who reacted.
 - **Roster cache** (`#752`): reopening results in the same session does not
   refetch the voter roster.
 - **Reaction row** (`ReactionRow.tsx`): buttons named `<emoji> <count>, you
-  reacted|not reacted`, plus **Add a reaction** and **See who reacted**. Since
+  reacted|not reacted` (a custom server emoji is named by its `:name:`, see
+  [custom-emojis.md](custom-emojis.md)), plus **Add a reaction** and **See who reacted**. Since
   `01bf4481` the row renders those two tools itself, only when it has chips and
   its caller passes `tools`. **See who reacted** carries `aria-haspopup="dialog"`
   and `aria-expanded`, and both take an `is-open` class while open.
@@ -31,25 +32,26 @@ who reacted.
   failed load shows `[role=alert][data-lazy-surface-error]` "`<name>` could not
   load." with **Try again** (`LazySurface.tsx:512-530`).
 - **Emoji picker**: **Add a reaction** opens a dialog named **Choose an emoji**,
-  with a `Search emoji (:fire:)` field and, once the table loads, 1,896 emoji
-  buttons since the 26 letter tiles (`2b6cbbb7`; 1,870 before, rooms-client
+  with a `Search emoji (:fire:)` field and, once the table loads, 1,896 Unicode
+  emoji buttons (a server with custom emojis adds its own section after
+  **Frequently used**, see [custom-emojis.md](custom-emojis.md)) since the 26 letter tiles (`2b6cbbb7`; 1,870 before, rooms-client
   `0.104.0`, `7e57ee84`). Since `de32f43d` the marks are
-  searchable (`lib/emoji-search.ts:39-41`): `?` lists ❓ ❔ ⁉️ and the
+  searchable (`lib/emoji-search.ts:50-52`): `?` lists ❓ ❔ ⁉️ and the
   questioning faces (🤔 🤨 😕 🧐, the shrugs; 15 hits), and `!` lists ❗ ❕ ⁉️
   ‼️. Before it, `?` read `No emoji match "?"`. The composer's own picker
   (**Choose emoji or GIF (⌘E)**) shares the same search. (Marks:
-  `lib/emoji-search.ts:41-46`.)
+  `lib/emoji-search.ts:52-57`.)
 - **Letter tiles 🇦–🇿** (`2b6cbbb7`, `879a7e5c`, `afd1b543`). The 26 regional
   indicators sit at the end of Symbols (`LETTER_TILES`,
-  `lib/emoji-search.ts:64-78`), keyworded `regional_indicator_x`, `x`,
+  `lib/emoji-search.ts:75-89`), keyworded `regional_indicator_x`, `x`,
   `letter x` and `letter_x`. Searching a letter puts its tile first
-  (`searchEmoji`, `:93-113`): `l` leads with **:regional_indicator_l:**,
+  (`searchEmoji`, `:104-124`): `l` leads with **:regional_indicator_l:**,
   `letter` lists all 26 (30 cells), `regional_indicator_q` leads with Q. Every
   surface draws the tile itself rather than trusting the system font: a
   `span.letter-tile[data-letter=L][role=img]` named **regional indicator L**,
   blue (`rgb(59, 136, 195)`, `--letter-tile-bg`), with the real 🇱 kept as its
   text so copy still yields the character (`lib/letter-tile.ts:39-51`,
-  `styles.css:9652-9677`). It renders in the picker cell, the reaction chip
+  `styles.css:9669-9690`). It renders in the picker cell, the reaction chip
   (`.chip-glyph`), the reactors header, the `:` autocomplete row and message
   text (see [composer-and-sending.md](composer-and-sending.md)).
 - **Reaction scenes** (`afabb11c`). When a visible chip's count rises, a scene
@@ -57,9 +59,9 @@ who reacted.
   the signature and shipped ones) keep their own scenes. Every other emoji now
   plays one of six family scenes: rise, burst, pulse, fall, shake or shimmer.
   Since `de32f43d` a one-piece mark plays a one-piece scene: ❓ has its own
-  hand-built **question** scene (1,500 ms, `lib/reaction-scenes.ts:79`), ❔ and
-  🤨 alias to it (`:161-162`), and the two-piece ⁉️ keeps **double take**
-  (`:75`). Its layer is `.reaction-scene--question`, with no `--family-` part.
+  hand-built **question** scene (1,500 ms, `lib/reaction-scenes.ts:81`), ❔ and
+  🤨 alias to it (`:163-164`), and the two-piece ⁉️ keeps **double take**
+  (`:77`). Its layer is `.reaction-scene--question`, with no `--family-` part.
   😠 😡 🤬 now play **fall**, not shake (`lib/reaction-scene-themes.ts:62`).
   The family is picked by keyword rules over the emoji table
   (`lib/reaction-scene-themes.ts`, overrides in `THEME_OVERRIDES`). Faces and
@@ -202,7 +204,8 @@ session.
 - **Prove the reactors dialog on `fixture.html?surface=reaction-polish`, not the
   shell.** The gallery supplies `fetchReactors`; the shell fixture leaves it to
   the INERT proxy, so a Reactions dialog there would show every emoji as
-  unavailable.
+  unavailable. The exception is `tape=custom-emoji`, which supplies its own
+  `fetchReactors` (ana, dax, mira; see [custom-emojis.md](custom-emojis.md)).
 
 ### A letter tile as a reaction (added 2026-11-25)
 
@@ -226,7 +229,9 @@ them tiles; `regional_indicator_q` → Q first.
 
 ### Verification record
 
-**Last verified:** 2026-11-30 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-29 pass). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-29 logs at the same tree: apart from timing samples and date drift, no step that passed then fails now. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261130/r1/`.
+**Last verified:** 2026-12-01 (nightly maintenance). **Product commit:** `84f91cfb` (GitLab origin/main; 13 commits past `49bc8c00`: custom server emojis, alert header Notes in both header kinds, the topic list's Resolved view, the Board article card). **Scope:** the scripted re-drive; chip names, the picker count and the shell reactors note now account for custom server emojis (proved in custom-emojis.md). **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261201/r1/`.
+
+**Previous record:** 2026-11-30 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-29 pass). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-29 logs at the same tree: apart from timing samples and date drift, no step that passed then fails now. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261130/r1/`.
 
 **Previous record:** 2026-11-29 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-28 pass). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-28 logs at the same tree: apart from timing samples, date drift and last night's fixed steps, every step gave the same result. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261129/r1/`.
 

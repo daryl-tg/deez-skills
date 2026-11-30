@@ -47,7 +47,7 @@ present in this lane; Archive is the newest. **`?lens=agents` renders on both
 hosts since `e7c375ce`.** It crashed on `/rooms/` through 2026-11-03 ("Your
 Library could not load", `TypeError … reading 'tone'` in `LibraryPersonaCard`):
 the shell fixture never stubs `session.libraryDaemon`, so the autofill proxy
-answers `INERT` (`shell-fixture.tsx:2825-2830`), `LibraryView.tsx:6969` takes the
+answers `INERT` (`shell-fixture.tsx:3036-3041`), `LibraryView.tsx:6969` takes the
 `ready` branch, and `personaStatusPresentation` matched no state. It now has a
 `default` branch, "Unknown status" (`LibraryView.tsx:6164-6196`), and the
 production client no longer rejects unlisted states (`src/lib/om-daemon.ts:1459`
@@ -72,8 +72,8 @@ Archive renders `data-home-library-archive` (`LibraryView.tsx:8725`) with an
 
 - **Mirror conflict strip** (`MirrorConflictStrip.tsx:61`): when your on-disk copy of a library doc collided with a newer revision, the doc shows "On this computer: your on-disk copy diverges." with **Review and merge**, **✦ Propose merge**, **Use mine**, **Use theirs** and **Skip**. Mounted at `DocPane.tsx:1707` and `LibraryView.tsx:5589`.
 - **Local file ahead chip** (`MirrorAheadChip.tsx:53`, `[data-mirror-ahead-chip]`): "local file ahead · not synced" while your file holds edits the library has not synced (`:147-149`). A conflicted doc shows only the strip. Mounted at `DocPane.tsx:1716` and `LibraryView.tsx:5596`.
-- **Live-data block with no rows**: the card shows "No matching data right now." (`Markdown.tsx:4162`).
-- **Doc link hover peek**: hovering an `om://doc/…` pill in a message opens a card named **Preview of <doc title>** (`useDocPeek`, `DocPeek.tsx:253`; card at `:400-401`; wired in `MessageText.tsx:1752`). Escape or a scroll closes it (`DocPeek.tsx:220-231`).
+- **Live-data block with no rows**: the card shows "No matching data right now." (`Markdown.tsx:4176`).
+- **Doc link hover peek**: hovering an `om://doc/…` pill in a message opens a card named **Preview of <doc title>** (`useDocPeek`, `DocPeek.tsx:253`; card at `:400-401`; wired in `MessageText.tsx:1846`). Escape or a scroll closes it (`DocPeek.tsx:220-231`).
 
 ## How to get to it (user POV)
 
@@ -99,7 +99,7 @@ agent-browser open "$(control-om-chat url \
   'tools/visual/shell-fixture.html?view=room&alerts=quiet&panel=library&scope=server')"
 ```
 
-`?scope=server` selects the server tab at boot (`shell-fixture.tsx:219`). A
+`?scope=server` selects the server tab at boot (`shell-fixture.tsx:225`). A
 five-observation proof, each step verified live on lane 18116:
 
 ```bash
@@ -130,16 +130,16 @@ across the collapse. A proof that asserts on the route will see nothing happen
 and call it broken; assert on `data-library-presentation`.
 
 Other seeding routes confirmed present in the fixture: `?docs=500` (a
-1337-doc corpus, `shell-fixture.tsx:274`), `?list=flat` (**not sticky** — it
+1337-doc corpus, `shell-fixture.tsx:280`), `?list=flat` (**not sticky** — it
 writes `localStorage["om.chat.libraryList"]` and the `else` branch at
-`:123-124` removes it, so the next load without the parameter clears it;
+`:129-130` removes it, so the next load without the parameter clears it;
 measured live: `flat`, then `null`), `?note=long|wrapped`, and
-`?libraryState=error` (`:4578`, applied only while the active view is library).
+`?libraryState=error` (`:4827`, applied only while the active view is library).
 
 ### Import folder and the library to-dos lens (added 2026-10-27)
 
-- **Import folder:** `shell-fixture.html?view=home&alerts=quiet&homeImport=open` opens dialog **Import folder into Your Library** on `/rooms/`. On `/chat/` the same URL showed no dialog. `import=<phase>` (`shell-fixture.tsx:4530`) seeds later phases, which were not driven.
-- **No conversation To-dos panel.** `05df35a7` removed it, its cached skeleton, the promote popover and the create dialog. The shell's `?panel=todos` mounts the lazy surface `Tickets` (`lazy-surfaces.tsx:239-242`) only on a Projects server (`RightPanels.tsx:450-451`). On a bare fixture it opens nothing: no aside, and no "could not load" text. With the Projects stub it is the **Tickets in #ops** panel. Both were driven 2026-11-15 on both hosts. The gallery's `fixture.html?surface=conversation-qol` now shows only the `#product-feedback` conversation, with no to-dos tab and no **Add a to-do** (driven 2026-11-15, both hosts).
+- **Import folder:** `shell-fixture.html?view=home&alerts=quiet&homeImport=open` opens dialog **Import folder into Your Library** on `/rooms/`. On `/chat/` the same URL showed no dialog. `import=<phase>` (`shell-fixture.tsx:4779`) seeds later phases, which were not driven.
+- **No conversation To-dos panel.** `05df35a7` removed it, its cached skeleton, the promote popover and the create dialog. The shell's `?panel=todos` mounts the lazy surface `Tickets` (`lazy-surfaces.tsx:245-248`) only on a Projects server (`RightPanels.tsx:450-451`). On a bare fixture it opens nothing: no aside, and no "could not load" text. With the Projects stub it is the **Tickets in #ops** panel. Both were driven 2026-11-15 on both hosts. The gallery's `fixture.html?surface=conversation-qol` now shows only the `#product-feedback` conversation, with no to-dos tab and no **Add a to-do** (driven 2026-11-15, both hosts).
 
 - **Library to-dos lens per host:** `?view=library&lens=todos` routes to `#/library/todos` on `/rooms/`, where the **Todos** heading reads **2 open** and lists "Review the launch checklist" and "Share the customer notes" (driven 2026-11-15). Since `f6a1c31b` the count is the open tasks the lens lists. On `/chat/` it routes to `/chat/library/todos` and shows the cloud fixture's own seed instead: a **Todos** heading with **1 open** beside it and "Share the customer notes". The two read as "Todos · 1 open" on screen but are separate text nodes, so `innerText.includes("Todos · 1 open")` is false; assert "1 open" and "Share the customer notes" (re-measured 2026-11-02 on `/chat/`). Both seeds are fine; assert the right one for each host.
 
@@ -155,13 +155,13 @@ press the ContextMenu key (`LibraryPanel.tsx:699`, `:1197`). Either one opens
 Edit, History, Share..., Copy link, Export as Markdown..., Copy path, Move /
 rename, Make read-only, Archive and Delete. Escape closes it. The full page's
 **More note actions** button and doc links in messages open the same menu
-(`LibraryView.tsx:5518`, `MessageText.tsx:1788`).
+(`LibraryView.tsx:5518`, `MessageText.tsx:1882`).
 
 The verbs are not proved: `setDocReadOnly` and `setDocRestriction` are
 unstubbed. The `/chat/` fixture stubs `openDocMenu` as a no-op
 (`apps/cloud/tools/visual/shell-fixture.tsx:2394`), so no menu opens there.
 The **Set topic index...** picker (`DocIndexPicker.tsx`) has no fixture route
-(`docIndexPicker: null`, `shell-fixture.tsx:4515`).
+(`docIndexPicker: null`, `shell-fixture.tsx:4764`).
 
 Verified 2026-10-29 at `cdfb1b0f` (scheduled maintenance; menu on `/rooms/`, absence on `/chat/`). Evidence: `http://127.0.0.1:8098/verify-om-chat-maint-20261029/r1/` (`doc-menu-*`).
 
@@ -186,7 +186,7 @@ Driven 2026-11-08: the row on `/rooms/`, its absence on `/chat/`.
 The full page's **Today's note ⌘D** button (`[data-library-action="daily-note"]`
 with `data-daily-note-day` set to the local day, `LibraryView.tsx:3226-3234`;
 the add menu lists it as **Daily note**, `:3762`, `:4133`; the `d` key at
-`:1771`) calls `session.openDailyNote()` (`:1602`; `lib/session.ts:36826`),
+`:1771`) calls `session.openDailyNote()` (`:1602`; `lib/session.ts:36834`),
 which the fixture never stubs. On `?view=library&alerts=quiet` the button is
 there with `data-daily-note-day="2026-11-01"`, and clicking it opens nothing:
 no doc pane, no `.library-daily-note` section (`LibraryView.tsx:6541`), no toast, hash still
@@ -223,7 +223,7 @@ Drawing and saving are not proved.
 
 Three fixture seeds render doc-pane states that no other guide covers. Each needs
 `doc=server`: `docState` and `docMode` do nothing without it
-(`shell-fixture.tsx:393-459`), and `doc=journal` cannot reconcile because the
+(`shell-fixture.tsx:399-465`), and `doc=journal` cannot reconcile because the
 conflict model is built against the server doc.
 
 | Route (`shell-fixture.html?view=room&alerts=quiet&doc=server&…`) | What renders |
@@ -237,7 +237,7 @@ conflict model is built against the server doc.
 driven. No fixture seed opens an agent's doc **proposal** in the doc pane
 (`DocProposalInlineReview.tsx:248`, "Review <author>'s proposal for <path>"),
 so the inline review remains live verification pending. The Agents lens does
-seed two proposals (`shell-fixture.tsx:4188-4218`): on
+seed two proposals (`shell-fixture.tsx:4433-4460`): on
 `?view=library&lens=agents` the lens tab's badge reads **2** (driven
 2026-11-22 on `/rooms/`). The Needs-you review door for a library edit is in
 [om-and-agents.md](om-and-agents.md).
@@ -246,7 +246,7 @@ seed two proposals (`shell-fixture.tsx:4188-4218`): on
 
 A fenced ` ```om ` block in a doc is a live query. The reader asks the daemon
 for it (`session.libraryDaemon.renderLiveBlock`, passed in at `DocPane.tsx:1842`)
-and draws one of three things (`DocLiveBlock`, `Markdown.tsx:4198-4290`):
+and draws one of three things (`DocLiveBlock`, `Markdown.tsx:4212-4304`):
 
 - **Loading live data...** while it waits.
 - A note, "Live data is unavailable. The authored query is shown instead.",
@@ -257,10 +257,10 @@ and draws one of three things (`DocLiveBlock`, `Markdown.tsx:4198-4290`):
   shows. A ready card re-asks every 60 s while the tab is visible.
 
 A doc runs at most eight live blocks (`LIBRARY_LIVE_BLOCK_LIMIT`,
-`Markdown.tsx:112`); the rest stay authored under a `.doc-live-cap` line.
+`Markdown.tsx:114`); the rest stay authored under a `.doc-live-cap` line.
 
 Math: `$x^2$` inline and a `$$ … $$` block draw through KaTeX, loaded on first
-use (`Markdown.tsx:1319`, `:3790`). TeX that fails to parse stays as typed.
+use (`Markdown.tsx:1326`, `:3804`). TeX that fails to parse stays as typed.
 
 The root fixture leaves `libraryDaemon` out, so the session-capture shim can
 assign it, and `docPane.doc.content` can be rewritten in place:
@@ -293,7 +293,7 @@ and rewrite the doc to one ` ```om ` block (`verb: tasks`), then bump
 `__om.version` and call `__om.closeConfirm()`. After about 1.5 s,
 `section.doc-live-card` is named "Open tasks, live data" and holds
 `.doc-live-empty` "No matching data right now." with no `.doc-live-table`
-(`Markdown.tsx:4162`). Driven 2026-11-29 at `49bc8c00` on `/rooms/`, and
+(`Markdown.tsx:4176`). Driven 2026-11-29 at `49bc8c00` on `/rooms/`, and
 2026-11-30 on `/chat/` with the same shim seed (the shim assigns
 `libraryDaemon` over the cloud fixture's `null`), identical on both, in the
 step runner's block `n1129-doc-live-empty`.
@@ -354,10 +354,10 @@ agent-browser eval "$D"                                   # mode "view", editor 
 Send ex commands one key at a time with `press`. `agent-browser keyboard type
 ":w"` inserts the literal text into the document, because it bypasses the Vim
 keymap, even in normal mode. `:w` cannot be proved here. The fixture's
-`session.docs` stub (`shell-fixture.tsx:4289-4365`) has no `publish` method, so
+`session.docs` stub (`shell-fixture.tsx:4538-4614`) has no `publish` method, so
 `:w`, like the **Publish** button, calls a method that does not exist. Driven,
 Publish stayed enabled and `fixtureDocDirty` stayed `true`. (The
-"Fixture publish is not configured" stub at `:4645` belongs to the checkpoint
+"Fixture publish is not configured" stub at `:4895` belongs to the checkpoint
 restore store, not to this pane.)
 
 ## Doc reader select-all
@@ -520,7 +520,7 @@ bar were not driven.
 Route on `/rooms/`: `shell-fixture.html?view=room&alerts=quiet`, with the
 session-capture shim. No fixture row carries a doc pill, so append one by
 copying the seq 104 post. The pill needs a doc id of 8 to 64 characters
-followed by U+2063 (`MARKDOWN_DOC_REF_RE`, `MessageText.tsx:114`), so
+followed by U+2063 (`MARKDOWN_DOC_REF_RE`, `MessageText.tsx:119`), so
 `visual-doc` works and `d1` does not. `fetchDocPreview` is not spelled out;
 stub it:
 
@@ -635,7 +635,9 @@ only for `view=agents` or `agentPicker=1`, without the vault operations.
 
 ### Verification record
 
-**Last verified:** 2026-11-30 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-29 pass). **Scope:** new tonight: **File this** into the roster wiki from the message context menu (`/rooms/`), and on `/chat/` the live-data empty card and the doc link peek. Then the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-29 logs at the same tree: apart from timing samples and date drift, no step that passed then fails now. **Limitations:** the new sections rest on shim seeds and init-script stubs, never a store or daemon round trip; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261130/r1/`.
+**Last verified:** 2026-12-01 (nightly maintenance). **Product commit:** `84f91cfb` (GitLab origin/main; 13 commits past `49bc8c00`: custom server emojis, alert header Notes in both header kinds, the topic list's Resolved view, the Board article card). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-30 logs: apart from timing samples, date drift and flaky steps that also flip on a `49bc8c00` baseline, no step that passed then fails now. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261201/r1/`.
+
+**Previous record:** 2026-11-30 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-29 pass). **Scope:** new tonight: **File this** into the roster wiki from the message context menu (`/rooms/`), and on `/chat/` the live-data empty card and the doc link peek. Then the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-29 logs at the same tree: apart from timing samples and date drift, no step that passed then fails now. **Limitations:** the new sections rest on shim seeds and init-script stubs, never a store or daemon round trip; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261130/r1/`.
 
 **Previous record:** 2026-11-29 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-28 pass). **Scope:** new tonight: the mirror conflict strip (both hosts) and the local-file-ahead chip (`/rooms/`), the live-data block's empty state, dragging a note into a folder and the bulk move (both hosts), and the doc-link hover peek (`/rooms/`); **File this** into the roster wiki was attempted and not offered. Then the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-28 logs at the same tree: apart from timing samples, date drift and last night's fixed steps, every step gave the same result. **Limitations:** the new sections rest on shim seeds and init-script stubs, never a store or daemon round trip; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261129/r1/`.
 

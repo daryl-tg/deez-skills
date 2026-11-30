@@ -15,8 +15,8 @@ ring card is `IncomingCallCard.tsx` (`Shell.tsx:4313`). The tones live in
   **Join voice (N in call)**, **Leave voice (N connected)** or **Cancel
   joining voice** (`:25-29`), with `aria-pressed` true while you are in or
   joining, and `data-voice-joining="true"` while joining (`:34-38`). It sits in
-  the topic list header (`TopicListView.tsx:417`) and the chat header
-  (`ChatPane.tsx:1306`).
+  the topic list header (`TopicListView.tsx:440`) and the chat header
+  (`ChatPane.tsx:1318`).
 - **Joining dock** (`VoiceDock.tsx:60-79`): `[data-voice-dock]`
   `data-state="joining"`, `role="status"`, `aria-busy="true"`, the kicker
   **Connecting to voice**, "Joining #room" and **Cancel voice join**.
@@ -42,7 +42,7 @@ ring card is `IncomingCallCard.tsx` (`Shell.tsx:4313`). The tones live in
   `playCallSound("join" | "leave")` and `startOutgoingCallRing()` play short
   synthesised WAV data URIs, the outgoing ring every 2200 ms
   (`call-sounds.ts:41`, `:209-214`). The real incoming ring starts in
-  `presentIncomingCall` (`session.ts:21431`).
+  `presentIncomingCall` (`session.ts:21439`).
 - **Share your screen** appears only when `screenShareSupported()` is true,
   which is the desktop shell (`VoiceDock.tsx:235-242`). Not driven.
 
@@ -59,7 +59,8 @@ Every block runs on `tools/visual/shell-fixture.html` at 1440×900 with
 `vomc-tools/init/people.js` (the people directory stub) and
 `vomc-tools/init/shim.js` (the session-capture shim that exposes
 `window.__om`). The step runner adds `vomc-tools/init/alerts-notes.js` to
-every session. The voice keys (`voice`, `voiceEnded`, `voiceJoining`,
+every session; only the `/chat/` fixture still needs it (see
+[alerts.md](alerts.md), Gotchas). The voice keys (`voice`, `voiceEnded`, `voiceJoining`,
 `incomingCall`, `voiceRosterFor`) are own properties of the fixture session,
 so `__om.<key> = …` overwrites them. The actions (`joinVoice`, `leaveVoice`,
 `acceptIncomingCall`, …) answer `INERT`, so each recipe stubs them to record a
@@ -194,6 +195,8 @@ Not proved: the session call sites that ring on a live frame, and `/chat/`.
 
 ### Verification record
 
-**Last verified:** 2026-11-30 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-29 pass). **Scope:** new tonight: **Click to listen** and the **Voice devices** menu (`/rooms/`). Then the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-29 logs at the same tree: apart from timing samples and date drift, no step that passed then fails now. **Limitations:** the new sections rest on shim seeds and init-script stubs, never a store or daemon round trip; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261130/r1/`.
+**Last verified:** 2026-12-01 (nightly maintenance). **Product commit:** `84f91cfb` (GitLab origin/main; 13 commits past `49bc8c00`: custom server emojis, alert header Notes in both header kinds, the topic list's Resolved view, the Board article card). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-30 logs: apart from timing samples, date drift and flaky steps that also flip on a `49bc8c00` baseline, no step that passed then fails now. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261201/r1/`.
+
+**Previous record:** 2026-11-30 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-29 pass). **Scope:** new tonight: **Click to listen** and the **Voice devices** menu (`/rooms/`). Then the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-29 logs at the same tree: apart from timing samples and date drift, no step that passed then fails now. **Limitations:** the new sections rest on shim seeds and init-script stubs, never a store or daemon round trip; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261130/r1/`.
 
 **Previous record:** 2026-11-29 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-28 pass). **Scope:** `/rooms/` (18186) and `/chat/` (18187): the room pill **Join voice (2 in call)**, the live dock (**Voice connected**, **2 in voice**, You and ana, the five controls), Mute and Deafen to **Unmute microphone** and **Restore call audio**, Leave to **Call ended — left** and **Rejoin**; the joining dock with **Cancel voice join**; the DM pill **Join call (1 in call)**, **Ringing...** / **Calling @ana**, **Call connected**, and the group title; the incoming call card for a 1:1 and a group ring, with Decline. `/rooms/` only: `startCallRing`, `playSoundOnce`, and the join, leave and outgoing call sounds through `init/tones-stub.js`. **Limitations:** every session field and action is a shim seed or stub, and the Audio element is a recorder. Not proved: **Click to listen**, **Accept**, **Voice devices**, screen share (desktop only), the session's real ring on a live frame, and real audio or LiveKit. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261129/r1/`.

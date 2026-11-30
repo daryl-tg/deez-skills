@@ -30,7 +30,7 @@ toasts come from `recoverConnection` in `Shell.tsx:2755-2795`.
   resolves `"later"`, which raises the reminder with **Save it now** and
   **Dismiss recovery reminder** (`Shell.tsx:4319-4358`).
 - **What starts the ceremony**: `session.noteSealedActivity({justSent:true})`
-  (`session.ts:8727`) reads the secrets status, mints a code when none is
+  (`session.ts:8735`) reads the secrets status, mints a code when none is
   saved, then sets `recoveryCodePending` and `recoveryCeremony`.
 - **Desktop connection toasts** (desktop shell only, through
   `window.omShell`):
@@ -58,7 +58,8 @@ Every block runs on `tools/visual/shell-fixture.html?view=room&alerts=quiet`
 at 1440×900 with `vomc-tools/init/people.js` (the people directory stub) and
 `vomc-tools/init/shim.js` (the session-capture shim that exposes
 `window.__om`). The step runner adds `vomc-tools/init/alerts-notes.js` to
-every session. Repaint after a seed with
+every session; only the `/chat/` fixture still needs it (see
+[alerts.md](alerts.md), Gotchas). Repaint after a seed with
 `o.version = Number(o.version) + 1; o.closeConfirm()`. The blocks are in
 `run-artifacts/vomc-tools/steps-n1129.txt`.
 
@@ -165,6 +166,8 @@ repair and the `ready` path that reloads the session need the desktop shell.
 
 ### Verification record
 
-**Last verified:** 2026-11-30 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-29 pass). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-29 logs at the same tree: apart from timing samples and date drift, no step that passed then fails now. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261130/r1/`.
+**Last verified:** 2026-12-01 (nightly maintenance). **Product commit:** `84f91cfb` (GitLab origin/main; 13 commits past `49bc8c00`: custom server emojis, alert header Notes in both header kinds, the topic list's Resolved view, the Board article card). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-30 logs: apart from timing samples, date drift and flaky steps that also flip on a `49bc8c00` baseline, no step that passed then fails now. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261201/r1/`.
+
+**Previous record:** 2026-11-30 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-29 pass). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-29 logs at the same tree: apart from timing samples and date drift, no step that passed then fails now. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261130/r1/`.
 
 **Previous record:** 2026-11-29 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-28 pass). **Scope:** `/rooms/` (18186) and `/chat/` (18187): **New version available** with **Reload** and **Dismiss update notice**, re-raised by a new stamp; **Update ready** with **Restart** superseding it and posting `SKIP_WAITING`; dismiss of both; **Reload** reloading the page; the recovery ceremony with the code, focus on **Copy**, the clipboard write and "Recovery code copied", **Remind me later** to the reminder, and **I saved it**; the desktop toasts "OM Chat is checking for the signed update needed to reconnect" (with `update:checkNow`) and "OM Chat could not check its local service. It will keep trying." through `init/omshell-recovery.js`. `/rooms/` only: `noteSealedActivity` setting the ceremony from the `init/secrets.js` mint stub. **Limitations:** the stale stamp and the waiting worker are fed to the modules directly; the session fields, the clipboard, the toast and `window.omShell` are stubs. Not proved: the served-bundle stamp check, a real worker reload, **Save it now** and the reminder's dismiss, the trigger on `/chat/`, and the Electron update and daemon repair. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261129/r1/`.

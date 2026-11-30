@@ -13,7 +13,7 @@ it.
   regard to case, notes of at most 500 characters, `total` above zero and
   `done` not above `total` (`progress-block.ts:22-24`, `:52`). One bad line
   leaves the whole fence as an ordinary code block. A message draws at most
-  four blocks (`Markdown.tsx:115`, `:3704-3726`).
+  four blocks (`Markdown.tsx:117`, `:3718-3740`).
 - **What is drawn** (`components/ProgressBlock.tsx:36`, `:111-116`). A
   `.md-progress` group named **Progress**. Each row has its name, a
   `role="progressbar"` track named by the row with `aria-valuenow` as the
@@ -33,7 +33,7 @@ it.
   "N min ago", "N h ago" or "N d ago" from the message's edit time, or its post
   time (`progress-block.ts:119-126`, `MessageRow.tsx:321-322`).
 - **Only message rows draw bars** (`MessageRow.tsx:2654`, `:2719`). Documents
-  keep the code block (`Markdown.tsx:3704`). Per the repo's
+  keep the code block (`Markdown.tsx:3718`). Per the repo's
   `docs/feature-map/progress-block.md`, the pins panel, reply previews, the
   forward dialog and the composer also keep it (source only).
 - The authored `pre` stays in the DOM with `hidden`, and the bars mount in a
@@ -113,7 +113,7 @@ sheet was imported by hand.
 - Read `aria-valuetext` and `data-state`, not the fill's inline style: the
   width comes from the `--md-progress-value` custom property.
 - An edit that moves a bar animates from the old value
-  (`Markdown.tsx:3714-3719`). The update was driven on 2026-11-21; the
+  (`Markdown.tsx:3728-3733`). The update was driven on 2026-11-21; the
   animation was not seen. The fill's computed transition was `width 1e-05s`
   in the headless browser, and the bar was at its new width 150 ms after the
   save.
@@ -122,7 +122,9 @@ sheet was imported by hand.
 
 ### Verification record
 
-**Last verified:** 2026-11-30 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-29 pass). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-29 logs at the same tree: apart from timing samples and date drift, no step that passed then fails now. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261130/r1/`.
+**Last verified:** 2026-12-01 (nightly maintenance). **Product commit:** `84f91cfb` (GitLab origin/main; 13 commits past `49bc8c00`: custom server emojis, alert header Notes in both header kinds, the topic list's Resolved view, the Board article card). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-30 logs: apart from timing samples, date drift and flaky steps that also flip on a `49bc8c00` baseline, no step that passed then fails now. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261201/r1/`.
+
+**Previous record:** 2026-11-30 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-29 pass). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-29 logs at the same tree: apart from timing samples and date drift, no step that passed then fails now. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261130/r1/`.
 
 **Previous record:** 2026-11-29 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-28 pass). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-28 logs at the same tree: apart from timing samples, date drift and last night's fixed steps, every step gave the same result. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261129/r1/`.
 

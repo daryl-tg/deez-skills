@@ -13,6 +13,13 @@ topics. The most-driven surface in the app and the cheapest one to prove.
 - Opening a topic from the rail, and the `All N topics in <channel>` overflow
   row.
 - The topic view's breadcrumb and its **Back to #channel** return.
+- **The Resolved view in the topic list** (`e7422b94`, `f8c77a62`): the topic
+  list's **Filter topics** group has **All**, **Unread**, **Following** and
+  **Resolved** (`data-topic-view-filter`, `TopicListView.tsx:1263-1288`).
+  **Resolved** lists only closed topics as shelf rows, month-grouped under the
+  Recent sort, with one date column, **Reopen** for whoever may resolve the
+  topic, and **Load more** when the room's list was cut short. See "The
+  Resolved view and Load more".
 - The composer retargeting to whatever is open.
 - **Mark As Unread** on a channel or topic row (`503a0a4f`), the inverse of
   Mark As Read: the row turns unread again from the newest message in its own
@@ -51,7 +58,7 @@ topics. The most-driven surface in the app and the cheapest one to prove.
 - The channel header, which is **three** separate mechanisms, not one list:
   - a `tablist` named "Channel view" holding **Chat** and **Topics**
     (`[data-topic-view="chat"]` and `[data-topic-view="topics"]`,
-    `TopicListView.tsx:424-440`). It renders only in a channel whose topics
+    `TopicListView.tsx:447-463`). It renders only in a channel whose topics
     policy is `allowed`, so `?policy=off` shows no tabs. The Topics tab
     carries the open-topic count in its accessible name when the count is
     positive (for example, **Topics 6** in the seeded room);
@@ -84,13 +91,13 @@ topics. The most-driven surface in the app and the cheapest one to prove.
   one: the personal doors come from `session.rightRailTabs?.(room)`
   (`ChannelToolbar.tsx:229`), which the fixture never stubs, so it resolves
   through the `INERT` proxy — and `INERT[Symbol.iterator]` is an empty
-  generator (`shell-fixture.tsx:2800`, the iterator at `:2802-2803`), so
+  generator (`shell-fixture.tsx:3011`, the iterator at `:3013-3014`), so
   spreading it yields nothing for every room. Four is the ceiling in this lane, not a seeding accident.
   `"Show or hide side panel"` no longer exists anywhere in `src/`, and the old
   in-panel `tablist` is not merely hidden: every live render site passes
   `showSlotTabs={false}`, so it is dead on every route.
 - The **topics primer** on a channel's topic list (`TopicPrimer`,
-  `TopicListView.tsx:214`; `div.topic-primer[data-topic-primer]`): "Topics keep
+  `TopicListView.tsx:230`; `div.topic-primer[data-topic-primer]`): "Topics keep
   a long conversation in its own lane, so the channel stays readable. Start one
   below, or from any message with **Turn into topic**." with **New topic** and
   **Dismiss the topics explainer**. Dismissing writes `topicsPrimerSeen` and
@@ -106,8 +113,8 @@ topics. The most-driven surface in the app and the cheapest one to prove.
 - **Add People to a private topic** (`TopicAddPeoplePopover.tsx`, mounted at `Shell.tsx:4623`): a popover named **Add people to <topic>** with a channel search and one **Add** row per channel member not already in the topic.
 - **Channel peek empty, unread and failed states** (`ChannelPeekPopover.tsx`): "No preview available." with an **Open # <channel>** door, "Nothing to preview here yet." with no door (`:161-171`), an unread door "4 unread · open # <channel>" (`:90-94`), and "Couldn't load this preview." with the door (`:134-140`).
 - **Focus is clear**: with Focus on and nothing needing you, the tree is replaced by "Focus is clear", "N channels, nothing needs you" and **Show all** (`Sidebar.tsx:1250-1264`), which turns Focus off (`:4694-4696`).
-- **A topic card's newest message from the topic list**: a topic whose rows the loaded window never held still previews its newest message and age from the list's `lastEntry` (`TopicListView.tsx:816-819`, `TopicActivityCard.tsx:116-117`).
-- **The OP chip** on the topic creator's own rows in the topic (`OpChip`, `MessageRow.tsx:601-611`), set only when the topic carries `createdByUserId` (`TopicListView.tsx:2453-2455`).
+- **A topic card's newest message from the topic list**: a topic whose rows the loaded window never held still previews its newest message and age from the list's `lastEntry` (`TopicListView.tsx:839-842`, `TopicActivityCard.tsx:116-117`).
+- **The OP chip** on the topic creator's own rows in the topic (`OpChip`, `MessageRow.tsx:601-611`), set only when the topic carries `createdByUserId` (`TopicListView.tsx:2525-2527`).
 
 ## How to get to it (user POV)
 
@@ -173,7 +180,7 @@ the navigation retargeted the *write* path, not only the read pane.
 
 ### Message deep link and New topic pane (added 2026-10-27)
 
-- **Deep link:** load `shell-fixture.html?alerts=quiet#/room/ops/msg/105` with the hash present **at load**; the fixture only seeds a hash when it is empty (`shell-fixture.tsx:2670`). Afterwards `document.documentElement.dataset.messageJump` is `"105"` and the hash is rewritten to `#/room/ops`. On `/chat/`, `messageJump` was also `"105"` but the hash came back empty. An unknown seq should toast "Message link: that message is gone" (`src/lib/routing.ts:655-657`); that was not driven. Push-tap delivery needs the daemon-served rig.
+- **Deep link:** load `shell-fixture.html?alerts=quiet#/room/ops/msg/105` with the hash present **at load**; the fixture only seeds a hash when it is empty (`shell-fixture.tsx:2881`). Afterwards `document.documentElement.dataset.messageJump` is `"105"` and the hash is rewritten to `#/room/ops`. On `/chat/`, `messageJump` was also `"105"` but the hash came back empty. An unknown seq should toast "Message link: that message is gone" (`src/lib/routing.ts:655-657`); that was not driven. Push-tap delivery needs the daemon-served rig.
 - **New topic pane:** `shell-fixture.html?view=room&alerts=quiet&panel=topic-draft` mounts an aside named **New topic**. Creating the topic was not driven.
   Since `09833498` and `c18cfa37` the intro a new topic posts from a message ("From … · om://msg/…" plus the quote) is defanged: user and role links become bare names, links in code stay as they are, and a copied provenance is read for links too (`lib/topic-create.ts`, `lib/mention-defang.ts`). The fixture's `submitTopicDraft` is inert, so this is unit-only (`packages/chat-ui/test/topic/draft-submit.test.ts`); live verification pending.
 
@@ -181,8 +188,8 @@ Verified 2026-10-27 at `6c15b0fb` (maintenance pass, fixture lane). Evidence: `h
 
 ### Topic inbox panel and Resolve (added 2026-10-28)
 
-- **Topic inbox:** `shell-fixture.html?view=room&topics=on&panel=inbox&alerts=quiet` mounts an `aside` named **Inbox** with `data-right-panel="inbox"` (`TopicInbox.tsx:376`, mounted from the `rightPanel === "inbox"` branch at `RightPanels.tsx:448`). It reads "Inbox 9", with a `#OPS` group, a stream row (4), **ETF flows, week of the 28th** (2) and **CPI print — Aug** (3). Its buttons are **Close inbox**, **Mark #ops read**, **Topic <name>, followed** and **Mark <name> read**, and its footer hints `⌘⇧U inbox`, `⌥⇧↓ next unread` and `Esc close`. `?inbox=open` only sets `session.inboxOpen` (`shell-fixture.tsx:3393-3395`), and the fixture's `toggleInbox` flips only that flag (`:3714`). So neither `?inbox=open` nor the **Inbox: 9 unread** button opens the panel here: use `panel=inbox`. `TopicCatchUp` is only the keyboard host for those chords and renders nothing. Driven on `/rooms/` and `/chat/`. The mark-read effects are fixture no-ops.
-- **Resolve a topic:** open a topic row's menu as described in Gotchas (Mark As Unread), then choose **Resolve <topic> (closes the conversation; the history stays)** (`TopicPill.tsx:146-149`). It opens a `dialog` named **Resolve <topic>**, for example **Resolve Funding flipped negative on Hyperliquid**. The dialog has an optional "What settled it?" note and **Resolve Topic** (`TopicResolvePopover.tsx:113-114`). The fixture implements `openTopicResolvePrompt` (`shell-fixture.tsx:3855`). **Resolve Topic** was pressed on 2026-10-31: the dialog closes with no toast and no row change, because the fixture's resolve is local. Driven on `/rooms/` and `/chat/`. **Add People...** needs three method stubs; see the next section.
+- **Topic inbox:** `shell-fixture.html?view=room&topics=on&panel=inbox&alerts=quiet` mounts an `aside` named **Inbox** with `data-right-panel="inbox"` (`TopicInbox.tsx:376`, mounted from the `rightPanel === "inbox"` branch at `RightPanels.tsx:448`). It reads "Inbox 9", with a `#OPS` group, a stream row (4), **ETF flows, week of the 28th** (2) and **CPI print — Aug** (3). Its buttons are **Close inbox**, **Mark #ops read**, **Topic <name>, followed** and **Mark <name> read**, and its footer hints `⌘⇧U inbox`, `⌥⇧↓ next unread` and `Esc close`. `?inbox=open` only sets `session.inboxOpen` (`shell-fixture.tsx:3604-3606`), and the fixture's `toggleInbox` flips only that flag (`:3925`). So neither `?inbox=open` nor the **Inbox: 9 unread** button opens the panel here: use `panel=inbox`. `TopicCatchUp` is only the keyboard host for those chords and renders nothing. Driven on `/rooms/` and `/chat/`. The mark-read effects are fixture no-ops.
+- **Resolve a topic:** open a topic row's menu as described in Gotchas (Mark As Unread), then choose **Resolve <topic> (closes the conversation; the history stays)** (`TopicPill.tsx:146-149`). It opens a `dialog` named **Resolve <topic>**, for example **Resolve Funding flipped negative on Hyperliquid**. The dialog has an optional "What settled it?" note and **Resolve Topic** (`TopicResolvePopover.tsx:113-114`). The fixture implements `openTopicResolvePrompt` (`shell-fixture.tsx:4072`). **Resolve Topic** was pressed on 2026-10-31: the dialog closes with no toast and no row change, because the fixture's resolve is local. Driven on `/rooms/` and `/chat/`. **Add People...** needs three method stubs; see the next section.
 
 Verified 2026-10-28 at `2dd7aad1` (nightly maintenance, fixture lane). Evidence: `http://127.0.0.1:8098/vomc-nightly-20261028/r1/` (frames 09, 36-37, 41, 43).
 
@@ -204,7 +211,7 @@ Verified 2026-10-28 at `2dd7aad1` (nightly maintenance, fixture lane). Evidence:
   <group>**). Muted, it reads **Muted** (title "Muted until <time>") and the
   flyout adds **Unmute conversation**; a group's flyout adds an **Only
   @mentions** checkbox. The `/rooms/` shell fixture keeps DM mutes in memory
-  (`tools/visual/shell-fixture.tsx:1746-1752`, `:4069-4080`), so there the mute
+  (`tools/visual/shell-fixture.tsx:1790-1796`, `:4291-4302`), so there the mute
   is driven end to end; `?dmmuted=1` starts every DM muted. The `/chat/`
   fixture's `setDmMuted` is a no-op (`apps/cloud/tools/visual/shell-fixture.tsx:2190`),
   so `/chat/` shows only the offer. Recipe in
@@ -214,9 +221,9 @@ Verified 2026-10-28 at `2dd7aad1` (nightly maintenance, fixture lane). Evidence:
   no state change and no toast, and `roomAttentionFor` / `roomMuteUntilFor`
   answer `null`. Since `4ca34c9a`, muting a room this socket never joined (an
   alert channel never opened this session) retries over REST after the relay's
-  `NOT_IN_ROOM` refusal (`lib/session.ts:33572`, `:33667`). That path is
+  `NOT_IN_ROOM` refusal (`lib/session.ts:33580`, `:33675`). That path is
   covered only by `packages/chat-ui/test/ui/mute-durations.test.ts`. The topic
-  pill's mute is stubbed (`tools/visual/shell-fixture.tsx:3228-3238`, writes
+  pill's mute is stubbed (`tools/visual/shell-fixture.tsx:3439-3449`, writes
   `data-fixture-topic-attention`), but it is a different code path.
 - **Topic chevron on hover (`357b2df5`):** a row's right-edge cluster (badge,
   hover actions, topic chevron) is `shrink-0` (`Sidebar.tsx:3055`), so when the
@@ -249,7 +256,7 @@ drag, peeks are off (`Sidebar.tsx:2127-2130`).
   (`ChannelPeekPopover.tsx`) with an **Open** head (title "Open the channel"),
   **You're caught up**, the three topic rows and the footer "Peeking never
   marks as read". That is on `/rooms/`, where `peekChannel` is stubbed
-  (`shell-fixture.tsx:3090`). The `/chat/` fixture has no `peekChannel`, so the
+  (`shell-fixture.tsx:3301`). The `/chat/` fixture has no `peekChannel`, so the
   same hover leaves the popover on its **Loading preview** skeleton.
 - **DM peek:** hover the rail face **Direct message with ana, 2 unread**. This
   mounts dialog **Conversation with ana** (`DmPeekPopover.tsx`) with the two
@@ -359,8 +366,8 @@ at `936f5b64`.
   **Create channel** with a **Private channel** switch.
 - **DM row**: see [direct-messages-and-home.md](direct-messages-and-home.md).
 - **Topics primer → New topic** (`[data-topic-primer-new]`,
-  `TopicListView.tsx:222`) opens the same create dialog, titled **Create Topic
-  in ##ops**: `TopicListView.tsx:1386` passes a `label` that already carries
+  `TopicListView.tsx:238`) opens the same create dialog, titled **Create Topic
+  in ##ops**: `TopicListView.tsx:1458` passes a `label` that already carries
   `#`, and the modal title prefixes another (`Create ${noun} in #${label}`).
   The sidebar path passes a bare `roomLabel` and reads **Create Topic in
   #signals**. A product nit, reported 2026-10-31.
@@ -371,9 +378,9 @@ both fixtures, so the offer is proved and the effect is pending. Three
 exceptions: a stubbed `setSpaceCategories` reaches the category writes (see
 below); since `ab3dfb08` the `/rooms/` fixture keeps category and channel
 attention in memory (`setSpaceAttention`, `spaceAttentionFor`,
-`roomMutedFor`, `tools/visual/shell-fixture.tsx:4035`), so **Mute Category**
+`roomMutedFor`, `tools/visual/shell-fixture.tsx:4257`), so **Mute Category**
 really dims the header there; and `/rooms/` records `reorderChannel` calls in
-`html[data-fixture-channel-reorder]` (`:3118`) without moving any row. Sidebar
+`html[data-fixture-channel-reorder]` (`:3329`) without moving any row. Sidebar
 drag-and-drop (`text/om-channel` at `Sidebar.tsx:2954`, `text/om-category` from
 the `draggable` header at `:4917`, `text/om-server`) is not driveable with
 synthetic `DragEvent`s.
@@ -445,7 +452,7 @@ agent-browser find role menuitem click --name "Until I turn it back on"
 - Reopened, the menu reads **Unmute Category** in place of **Mute Category**;
   pressing it removes `.muted` and the `, muted` suffix.
 - `?catmuted=Desk&chanlevel=signals:mentions` seeds the state
-  (`shell-fixture.tsx:1757-1767`): the header reads muted, `ops` and `macro`
+  (`shell-fixture.tsx:1801-1811`): the header reads muted, `ops` and `macro`
   are muted, and `signals` keeps its own level.
 - `/chat/` defines none of the attention functions. Through the shim, stub
   `spaceAttentionFor`, `spaceMuteUntilFor`, `roomMutedFor` and a
@@ -572,7 +579,7 @@ Clicking **Focus: only what needs you** (`Sidebar.tsx:4302-4305`) or pressing
 entry (`lib/keymap.ts:84-88`, "Toggle Focus"). The Shell handler is inline
 (`Shell.tsx:882-903`): it calls `session.setSidebarFocus(spaceId, …)` for the
 rendered server column, and does nothing at Home, where `spaceId` is null.
-`setSidebarFocus` (`lib/session.ts:13235`) is unstubbed in both fixtures, so it
+`setSidebarFocus` (`lib/session.ts:13243`) is unstubbed in both fixtures, so it
 resolves to `INERT` and writes no pref (driven 2026-11-15 on both hosts: the
 label, `aria-pressed="false"` and the treeitem count were unchanged after
 Meta+Shift+F, and `om.chat.sidebarFocus` stayed null). Clear the key before any
@@ -642,16 +649,16 @@ list, **Needs you** and the new-ticket form are implemented.
 (`shared/components/HomeHub.tsx:694`), the channel peek's header and door
 (`ChannelPeekPopover.tsx:94`, `:118`: **99+ new since you last read** and
 **99+ unread · open #<title>**) and the older-messages banner
-(`ChatPane.tsx:3280`, **You're viewing older messages · 99+ new below**). Above
+(`ChatPane.tsx:3292`, **You're viewing older messages · 99+ new below**). Above
 99 the peek's remainder is zero, so its **+N more unread** line becomes
 **More unread · open #<title>** (`:82-83`, `:91`). The topic part of the
 sidebar label (**N unread in topics**) and the **N mentions** part stay raw.
 
 Only the headline is reachable on the fixture lane: no channel or topic seed
 exceeds 99 (`BASE_CHANNELS` tops out at macro's 12, `channels=many` at 20,
-topics at 3; `shell-fixture.tsx:1812-1845`, `:1886`, `:2334`), and the
+topics at 3; `shell-fixture.tsx:1856-1889`, `:1930`, `:2381`), and the
 session store is not on `window`, so a count cannot be raised from
-`agent-browser eval`. `rail=counts` seeds one DM at 120 (`:2052`): its
+`agent-browser eval`. `rail=counts` seeds one DM at 120 (`:2096`): its
 `.rail-badge` reads **99+** while the DM treeitem keeps **120 unread** in its
 name. See [direct-messages-and-home.md](direct-messages-and-home.md) / The 99+
 headline for the headline proof. A `channel("firehose", 150, 0)` seed in
@@ -774,7 +781,7 @@ Cmd+Shift+O and Alt+C call unstubbed openers; Cmd+Shift+M and Cmd+Shift+D need
 The topic row menu lists **Add People...** for a private topic when the
 viewer may manage the room (`TopicPill.tsx:336`). It calls
 `session.openTopicAddPicker`, which neither fixture spells out, and the
-fixtures set `topicAddPicker: null` (`tools/visual/shell-fixture.tsx:3566`,
+fixtures set `topicAddPicker: null` (`tools/visual/shell-fixture.tsx:3777`,
 `apps/cloud/tools/visual/shell-fixture.tsx:1820`). Add an init script after
 the people stub. Inside it, `this` is the session proxy, so the assignment
 lands on the fixture state and `closeConfirm()` repaints:
@@ -809,8 +816,8 @@ On `/chat/` the topic list row reads **0 members** while the menu says
 
 Since `6e8fc705`, `8c286fa9` and `12f1ea24` (rooms-client 0.120.0), a server's
 categories have a stored order and an optional alert mark
-(`session.categoriesFor`, `setSpaceCategories`, `lib/session.ts:26202`,
-`:26215`). Categories render in the stored order, with unlisted names after
+(`session.categoriesFor`, `setSpaceCategories`, `lib/session.ts:26210`,
+`:26223`). Categories render in the stored order, with unlisted names after
 and empty pending categories last (`Sidebar.tsx:3412-3429`). Someone with
 manage-server rights can do three things:
 
@@ -835,7 +842,7 @@ Since `126e2426` the root shell fixture seeds this itself:
 stored categories, **Desk** (ops, signals), **Research** (macro) and
 **Testing** (equities, desk-admin; marked as an alert category), with
 `categoriesFor`, `setSpaceCategories` and `spaceActionAllowed: () => true`
-(`tools/visual/shell-fixture.tsx:1912-1924`, `:3098-3111`). A move rewrites
+(`tools/visual/shell-fixture.tsx:1956-1968`, `:3309-3322`). A move rewrites
 the stored order and the headers re-sort, with no init script. The cloud
 fixture has no such seed and only a **Desk** category. Neither fixture's
 other routes spell out `categoriesFor`, `spaceActionAllowed` or
@@ -999,7 +1006,7 @@ the same rows with no catch-up. It was not driven.
 
 When the tape is scrolled away from its bottom, a round **Scroll to latest
 messages** button mounts at the lower right of the conversation
-(`[data-scroll-to-latest]`, `ChatPane.tsx:2443`). It is not in the DOM while
+(`[data-scroll-to-latest]`, `ChatPane.tsx:2455`). It is not in the DOM while
 the tape sits at the bottom.
 
 ```bash
@@ -1019,7 +1026,7 @@ Driven 2026-11-20 at `7e3f0cde` on `/rooms/` (frame 17).
 
 When your last-read position is older than the oldest message loaded, a pill
 floats at the top of the conversation instead of the **NEW** divider
-(`ChatPane.tsx:3071-3109`; the rule is `unreadDividerState`,
+(`ChatPane.tsx:3083-3121`; the rule is `unreadDividerState`,
 `lib/unread-divider.ts:102-124`). The pill is a `role="button"` named **Jump to
 last read message** that reads "Unread messages", and it holds a second button,
 **Mark read** (title **Mark all as read**). Clicking the pill, or pressing Enter
@@ -1053,13 +1060,13 @@ the real read cursor need a store.
 **The same mark in a channel that allows topics draws no pill.** With the stub
 loaded, `?view=room&alerts=quiet` (the `TopicListView` stream) shows neither
 the pill nor a divider: that view computes the same state
-(`TopicListView.tsx:2381-2402`) and uses only its divider half. The 2026-11-21
+(`TopicListView.tsx:2453-2474`) and uses only its divider half. The 2026-11-21
 attempt failed for this reason. Whether a topics channel should offer the pill
 is a product question, recorded in the nightly report.
 
 **Mark Unread, the effect.** With `policy=off` and this stub, the message
 menu's **Mark Unread** moves the mark and the **NEW** divider
-(`.new-divider[data-oldest-unread]`, `ChatPane.tsx:3000`) appears above that
+(`.new-divider[data-oldest-unread]`, `ChatPane.tsx:3012`) appears above that
 message:
 
 ```bash
@@ -1090,9 +1097,9 @@ deleted when `topics.topicRefState(room, id)` is `"deleted"`
 
 Since `1656f694` this survives a reload. The store marks the birth row
 `topicCreated.deleted`; `topicBirthDeleted` (`lib/topic-lane.ts:152`) reads
-the mark, and `topicRefState` checks it first (`lib/topics.ts:817`, wired at
-`lib/session.ts:6132`). A topic deep link to it reads "This topic was deleted,
-along with its messages." (`TopicListView.tsx:2823`). The topic intro hides
+the mark, and `topicRefState` checks it first (`lib/topics.ts:818`, wired at
+`lib/session.ts:6133`). A topic deep link to it reads "This topic was deleted,
+along with its messages." (`TopicListView.tsx:2895`). The topic intro hides
 **Follow** for a deleted topic.
 
 The fixtures' `topics` is a plain stub, so the reload path cannot run there.
@@ -1182,15 +1189,15 @@ agent-browser eval '(()=>{const o=window.__om;const t=o.topics.inboxFor("ops").t
 
 Driven 2026-11-29 at `49bc8c00` on `/rooms/`, and 2026-11-30 on `/chat/` with
 the same seed and result. A newer loaded row winning over `lastEntry`, and a deleted `lastEntry` being
-skipped (`TopicListView.tsx:819`), were not driven.
+skipped (`TopicListView.tsx:842`), were not driven.
 
 ### A topic outside every list, named from its birth row (added 2026-11-30)
 
 When a topic is not in any loaded topic list (a store with more than 200
 topics, or one deleted), its name comes from the row that created it
 (`metadata.topicCreated.name`, `lib/topic-lane.ts:123` `topicBirthName`) and
-not `topic:<id>` (`lib/session.ts:24473` `topicName`, `6014975c`). The topic
-view reads that name through `session.topicName` (`TopicListView.tsx:347-349`).
+not `topic:<id>` (`lib/session.ts:24481` `topicName`, `6014975c`). The topic
+view reads that name through `session.topicName` (`TopicListView.tsx:363-365`).
 The fixture's `topicName` is the inert stand-in, so route it through the
 page's own helper with the session-capture shim.
 
@@ -1211,6 +1218,72 @@ Driven 2026-11-30 at `49bc8c00` on `/rooms/` in the block
 `topicName`. The session's own `topicName` was not run: a shim stood in for
 it, built on the same helper. Not driven: `/chat/`, the draft-context chip
 (it needs `agentDraftContext`), and a store with more than 200 topics.
+
+### The Resolved view and Load more (added 2026-12-01)
+
+The topic LIST is a separate route from the channel stream: open it with
+`?view=topics` (the fixture routes `{kind:"room", name:"ops", topicList:true}`,
+`tools/visual/shell-fixture.tsx:2855-2856`). `?view=room&topics=on` opens the
+stream and has no filter chips. `?shelf=mixed` (`:2405-2545`, `/rooms/` only)
+adds twelve resolved topics across November and October, some created by the
+viewer, and takes the pin right away so only the creator rule decides
+**Reopen** (`roomActionAllowed`, `:4069`).
+
+```bash
+agent-browser open "$(control-om-chat url 'tools/visual/shell-fixture.html?view=topics&shelf=mixed&alerts=quiet')"
+#   [data-topic-view-filter]: All (pressed), Unread 6, Following, Resolved; group "Filter topics"
+#   [data-topic-count]: "6 open · 13 resolved"; the All view's fold reads "Resolved (13)"
+agent-browser click '[data-topic-view-filter="resolved"]'
+#   13 [data-topic-shelf-row], month heads November / October / Earlier (.topic-shelf-month),
+#   no open cards, count "13 resolved"
+```
+
+- **Rows** (`TopicShelfRow`, `TopicCard.tsx:438`): the open button is named
+  "Closed topic <name>, …, resolved <date>"; `[data-topic-shelf-menu]` is
+  "Actions for closed topic <name>"; `[data-topic-shelf-reopen]` exists only
+  when the viewer may resolve the topic (`canResolveTopic`,
+  `lib/topic-resolve.ts:49`: creator, pin right, tagged user or role, or a
+  private-topic member) and is `visibility: hidden` until hover or focus.
+  Under `?shelf=mixed`, six rows offer **Reopen** and seven do not (including
+  the base "Bridge drain postmortem", which has no creator and no date).
+- **Date column** (`styles.css` `.topic-shelf-row` grid `minmax(0,1fr) 5rem
+  auto`, `.topic-shelf-date` `margin-left:auto`): the dates share one RIGHT
+  edge. Their left x varies with the text ("Nov 8" against "Nov 27"), so
+  compare right edges. Rows with and without **Reopen** stand the same height.
+- **Reopen** calls `session.topics.resolveTopic(room, id, false)`; the fixture
+  sets `html[data-fixture-topic-resolved="<id>:false"]`, the row leaves, the
+  count drops by one, and the view stays on **Resolved**.
+- **A–Z** or **Unread first** (`SELECT [data-topic-sort] name`) drops the month
+  heads. Search (`[data-topic-filter]`) stays inside the shelf: "dragonfly" →
+  one row, "1 matching"; no hit reads "No resolved topics match “…”."
+- **Load more** (`[data-topic-load-more]`, `TopicListView.tsx:1437-1450`)
+  shows only in the Resolved view while `pages.canLoadMore(room)` or
+  `pages.loading(room)`. With a truncated list the count reads "13 resolved
+  loaded" and the banner "Showing the 13 resolved topics loaded. There may be
+  more; load more at the end of the list. Search covers these; …". The real
+  `loadMore` re-reads the room's topics once with a limit of 500 instead of 200
+  (`lib/topic-pages.ts`), with no cursor, and the button never returns for that
+  room. The fixture hydrates `truncated:false` and has no `topics.pages`, so
+  seed both through the shim:
+
+```js
+(()=>{const o=window.__om;const ib=o.topics.inboxFor("ops");window.__lm=[];let busy=false;ib.truncated=true;
+ const rp=()=>{o.version=Number(o.version)+1;o.closeConfirm();};
+ o.topics.pages={canLoadMore:()=>ib.truncated===true,loading:()=>busy,
+   loadMore:async(r)=>{window.__lm.push(r);busy=true;rp();await new Promise(s=>setTimeout(s,900));busy=false;ib.truncated=false;rp();return true}};
+ rp();return "seeded"})()
+```
+
+  Pressing **Load more** shows "Loading..." (disabled) and records `["ops"]`;
+  when it lands, the button and banner go and the count reads "13 resolved".
+
+Driven 2026-12-01 on `/rooms/` (all of the above) and on `/chat/`, where the
+cloud fixture has no `shelf=` scene: **Resolved** lists one row, "Bridge drain
+postmortem", with **Reopen** (the cloud `roomActionAllowed` answers true) and
+no date. The real `loadMore` read is unit-tested in
+`packages/chat-ui/test/topic/store.test.ts`, and its failure toast ("Couldn't
+load more topics. Try again.") in `packages/chat-ui/test/topic/list-behavior.test.tsx`. The recipe is
+`run-artifacts/vomc-tools/steps-n1201.txt`.
 
 ### The OP chip (added 2026-11-29)
 
@@ -1366,7 +1439,7 @@ topic peek pane's chip (`TopicPeekPane.tsx:719-721`) was not driven.
 - "Search or jump to…" in the sidebar is **inert** in the fixture. Clicking it
   opens nothing — confirmed live. But that is a fact about the *control*, not
   about the surface: **`?switcher=open` mounts the quick-switcher**
-  (`shell-fixture.tsx:3311` seeds `palette`), and it comes up with real
+  (`shell-fixture.tsx:3522` seeds `palette`), and it comes up with real
   content — a `div.quick-switcher` carrying `role="combobox"`, an input
   placeheld `Search messages, or jump anywhere...`, and the empty state
   *"Nowhere recent yet. Type to search, or start with @, #, * or ."* with its
@@ -1389,7 +1462,7 @@ topic peek pane's chip (`TopicPeekPane.tsx:719-721`) was not driven.
   unread) does not. Load `?policy=off` to see it on channel rows and after
   `Mark as read` in `More channel actions`. **Mark as read** does not clear the
   seeded unread either: the fixture stubs `markRoomRead` and `markUnreadFrom`
-  as `noop` (`shell-fixture.tsx:3726`, `:3866`). Prove the offer and its gating
+  as `noop` (`shell-fixture.tsx:3937`, `:4083`). Prove the offer and its gating
   here, never the state change. That needs the daemon-pair lane.
   A synthetic `contextmenu` dispatched on the `treeitem` itself opens nothing;
   dispatch it on the row's `.channel-row-identity` span. A topic `treeitem` is a
@@ -1414,7 +1487,9 @@ topic peek pane's chip (`TopicPeekPane.tsx:719-721`) was not driven.
 
 ### Verification record
 
-**Last verified:** 2026-11-30 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-29 pass). **Scope:** new tonight: a topic outside every list named from its birth row (`/rooms/`), and a topic card's newest message on `/chat/`. Then the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-29 logs at the same tree: apart from timing samples and date drift, no step that passed then fails now. **Limitations:** the new sections rest on shim seeds and init-script stubs, never a store or daemon round trip; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261130/r1/`.
+**Last verified:** 2026-12-01 (nightly maintenance). **Product commit:** `84f91cfb` (GitLab origin/main; 13 commits past `49bc8c00`: custom server emojis, alert header Notes in both header kinds, the topic list's Resolved view, the Board article card). **Scope:** the scripted re-drive, plus new tonight: the Resolved view on `/rooms/` (`?view=topics&shelf=mixed`: chips, count, month groups, the date column, Reopen allowed and not, A–Z, search, Load more through a shim-seeded `topics.pages`) and its one-row base case on `/chat/`. The scroll-to-latest step flipped on this tree and on a `49bc8c00` baseline alike (step timing). **Limitations:** the real wide read is unit-tested only; `/chat/` has no `shelf=` scene. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261201/r1/`.
+
+**Previous record:** 2026-11-30 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-29 pass). **Scope:** new tonight: a topic outside every list named from its birth row (`/rooms/`), and a topic card's newest message on `/chat/`. Then the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-29 logs at the same tree: apart from timing samples and date drift, no step that passed then fails now. **Limitations:** the new sections rest on shim seeds and init-script stubs, never a store or daemon round trip; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261130/r1/`.
 
 **Previous record:** 2026-11-29 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-28 pass). **Scope:** new tonight: the channel peek's empty, unread and failed states and **Focus is clear** with **Show all** (both hosts, `?policy=off`), a topic's newest-message preview from `lastEntry` (`/rooms/`) and the **OP** chip (both hosts). Then the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-28 logs at the same tree: apart from timing samples, date drift and last night's fixed steps, every step gave the same result. **Limitations:** the new sections rest on shim seeds and init-script stubs, never a store or daemon round trip; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261129/r1/`.
 
