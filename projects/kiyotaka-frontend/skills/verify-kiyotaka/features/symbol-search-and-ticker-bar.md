@@ -4,6 +4,17 @@ The ticker bar is the chart's primary control strip: the symbol picker, a varian
 chip, quick-interval buttons, the interval chevron, the chart-type picker, and the
 layout picker. Changing any of them re-drives the whole data plane, so each proof
 must show the chart actually reloaded — not just that a menu opened. This entry
+was last DRIVEN on 2026-12-01 against product tree `336a641123` (`origin/main`,
+32 commits past `51a3af0e08`), lane `18113`, a no-session lane: Lighter's
+USDCAD perpetual reads its pair once, `USD` `CAD` (see `sym-pair-once`);
+`aapl iex` in the quick search pressed the IEX cell under AAPL and Enter
+charted `EQUITIES · TRADES AAPL` with the Tape's filter on IEX (see
+`sym-stock`); a Polymarket market names its venue in the quiet grey ink on
+the top bar and the pane header (see `sym-predict`). Not reached: the
+same word past a pinned favourite or recent (no pinned row resolved on
+this lane). Source, signed-in only: a coin's Options row now covers every
+crypto option exchange with an exchange strip in its pane (see
+`sym-kind-rows`). Before that, this entry
 was last DRIVEN on 2026-11-30 against product tree `51a3af0e08` (`origin/main`,
 40 commits past `ae816e402e`), lane `18112`, a no-session lane, with **no
 flag override**: since `91cf8934ea` the `search-kind-rows` flag is deleted and
@@ -333,12 +344,21 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
   series.
 - `sym-predict` the Predict tab lists Polymarket and Hyperliquid HIP-4
   prediction markets behind venue chips, and a pick charts the event.
+  Since `09f2b79523` the venue word (`POLYMARKET`) on the top bar and the
+  pane header uses the quiet venue ink of any exchange, no longer violet.
 - `sym-quick` hovering the symbol button opens a quick-search list, and a pick
   switches the symbol without the full dialog.
 - `sym-forex` a typed currency leads with its dollar pair in market order, and
   a typed metal or forex pair is listed at once.
+- `sym-pair-once` a currency pair on a venue that settles it in another
+  currency (Lighter's USDCAD perpetual, settled in USD) reads as the pair,
+  `USD/CAD`, not `USDCAD` plus `USD`, in search rows, the current-symbol
+  chip, quick list rows, the phone header and alert text (`9c3b8355aa`).
 - `sym-stock` a typed US stock lists one row, opens on its Trades feed across
   all US exchanges, reads as the bare ticker, and offers no seconds intervals.
+  A typed exchange word (`aapl iex`) opens its cells under the first live
+  US stock group and Enter opens that stock on that exchange, past a
+  pinned recent or favourite and any dimmed group (`3127d5f8c8`).
 - `sym-stock-link` a link with `?symbol=<a US stock>&feed=trades` opens that
   stock on its Trades feed.
 - `sym-index` a typed index, the dollar index or a Treasury yield (`DXY`,
@@ -521,7 +541,14 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
   holder of the real-time add-on and `Delayed 15 minutes` otherwise
   (`fed2376bd6`); and the Options row's pane shows a one-expiry chain as a
   snapshot read once a minute, shown at once when a copy under a minute
-  old is held (`190ea5d8e4`, `bb730fc88d`).
+  old is held (`190ea5d8e4`, `bb730fc88d`). Since `9c7cd90dc5` a coin's
+  Options row covers Deribit, Binance, OKX, Bybit, Bullish and Derive (its
+  caption `N venues` or the one exchange's name), so DOGE, BNB, ADA and MNT
+  get one too; with two or more, the pane shows an exchange strip
+  (`venue-panel-option-venues`, `role=tab` with `data-tab` `deribit`,
+  `binance-options`, `okx-options`, `bybit`, `bullish`, `derive`), and Full
+  chain, Enter and a row click open the picked exchange. Crypto options
+  need a session (`crypto-options-gate.util.ts`); source only.
 
 ## How to get to it (user POV)
 
@@ -1155,6 +1182,38 @@ Preconditions:
   `Real-time` words need a real-time holder. No Options row listed for
   AAPL on a no-session lane, so the quick view (`venue-panel-quick-view`,
   `venue-panel-options-full-chain`) is not driven.
+
+- **`sym-pair-once` (driven 2026-12-01 on `336a641123`, a no-session
+  lane).** `tb-symbol-info-btn`, then `symbol-selection-search-input` fill
+  `usdcad`. Before it settled the list held `symbol-row-LIGHTER|USDCAD-btn`
+  under `OTHER MATCHES` reading `USDCAD · Crypto`; settled, the `USD/CAD`
+  kind rows were Spot (`Tick volume, no order book · USD/CAD`), Perpetual
+  (`asset-row-kind:pair:USD/CAD:perpetual-btn`, `· LIGHTER.F`) and
+  Exchange spot (KRAKEN). A hover did not move the pane; `focus` the input
+  and `press ArrowDown` instead. The pane then read `Perpetual`, `USDCAD`,
+  `1 venue`, and its venue row `USD` `CAD` `LIGHTER.F` `PERP` (the pair
+  once, no settle-currency suffix). The chip and alert text were not
+  checked.
+- **`sym-stock` exchange word (driven 2026-12-01 on `336a641123`).** Move the
+  pointer off, `hover [data-testid=tb-symbol-info-btn]`, then `find testid
+  quick-search-input fill "aapl iex"` and wait 10 s. AAPL led the matches
+  with `quick-search-v2-stock-feed-<grp>-IEX-btn` carrying
+  `stock-feed-cell--pressed`; `press Enter` charted `EQUITIES · TRADES AAPL`
+  (252 bars) and stored `stockTape.venuePicks`
+  `{"guest-workspace/guest-workspace":"IEX"}`. **Not reached:** the
+  `3127d5f8c8` case, a pinned recent or favourite ahead of AAPL. Charting
+  HYPERLIQUID `@268` (`AAPL-USDC`) put it in `localStorage['recentTokens']`,
+  but after a reload `common.recentSymbolResults` held only the current
+  market, so no pinned AAPL row showed. A signed-in favourite is the way in.
+- **`sym-predict` venue ink (driven 2026-12-01 on `336a641123`).** In the
+  symbol dialog fill `bitcoin` and click `Predict` (`find role tab click
+  --name "Predict" --exact`; a testid click was covered by the dialog
+  overlay); Polymarket events list. `focus` the input and `press Enter`
+  charted `POLYMARKET What price will Bitcoin hit in 2026?` (250 bars).
+  `getComputedStyle` color read `rgb(112, 117, 129)` on
+  `.tb-symbol__exchange` and `rgb(102, 102, 102)` on
+  `.polymarket-exchange-name`, both grey, neither the old violet
+  `rgb(167, 139, 250)`.
 
 ## Gotchas
 

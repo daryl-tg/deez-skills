@@ -5,6 +5,15 @@ panels to the right of the chart: Orderbook, the Tape with its docked
 Liquidations, Alerts, Objects, the ETF screener, the heatmap switch and Options,
 among others. Some open for a guest and some stop at the sign-in wall, and a
 panel can open with no data when the backend has none. Created 2026-10-27; last
+DRIVEN on 2026-12-01 against product tree `336a641123` (`origin/main`, 32
+commits past `51a3af0e08`), lane `18113`, a no-session lane: on a
+Polymarket market the Tape's settings drawer carries the sound control,
+whose Buy and Sell lines now open the shared 44-sound picker (see
+`rp-tape-sound`). Source, signed-in only: the alert settings sheet's new
+Ring for, Get louder, Hover pop-up, Add-alert button and Thickness rows,
+the chart menu's Alert lines submenu, a ring that lasts with a Stop on the
+toast, and a per-alert sound (see `rp-alerts`); the stock tape's last
+prints read by the session table (see `rp-stock-tape`). Before that, last
 DRIVEN on 2026-11-30 against product tree `51a3af0e08` (`origin/main`, 40
 commits past `ae816e402e`), lane `18112`, a no-session lane: a search
 pick of one US exchange (the venue pane's `Trades by exchange` cell or a
@@ -310,6 +319,23 @@ panels, which a guest is not offered.
 
 - `rp-orderbook` the Orderbook panel opens with Book, Delta and DOM tabs.
 - `rp-alerts` the Alerts panel opens, and its create menu walls a guest.
+  Since `0dbfcddd80` and `b54ff724c6` (engine `1329.131`), signed in: the
+  settings sheet adds `Ring for` (Once, 10 s, 30 s, 1 min, Until stopped),
+  `Get louder` (off while Ring for is Once), `Hover pop-up`, `Add-alert
+  button` and line `Thickness` (1 to 3 px), all kept on this device
+  (`localStorage['alert-preferences:v1']`); its sound field opens the
+  shared sound picker. The chart's right-click menu gains an `Alert lines`
+  submenu (Line, Tag, Hidden, and `Alert lines settings`). A fired alert's
+  toast keeps ringing with a Stop button
+  (`notification-alert-stop-ringing-btn`), and an alert may carry its own
+  sound on this device (`alert-own-sound-field`). All source; a guest gets
+  the sign-in card before any of it.
+- `rp-tape-sound` a Tape's sound control (the prediction Tape's settings
+  drawer; the `Tape settings` menu that the crypto and stock Tapes share,
+  `StockTapeSettingsMenu` behind `stock-tape-view-btn`; the fallback
+  `CEXTradesStream`) opens the shared
+  `SoundPicker` for a line: 44 sounds in 7 group tabs, a 3x2 tile grid
+  with page dots, an extras footer, and a fixed size (`0dbfcddd80`).
 - `rp-objects` the Objects panel opens for a guest; a guest can put drawings
   in a folder, and a collapsed folder stays folded across a panel close, a
   tab switch and a reload.
@@ -342,7 +368,11 @@ panels, which a guest is not offered.
   crypto tape (`AAPL/USD`, `No trades for this market`) because the lookup
   failed with the backend down. `stock-tape-panel` and its
   `stock-tape-venue-selector-btn` did not mount: the filter on the stock
-  tape is live verification pending.
+  tape is live verification pending. Since `a00f9f8cd9` (source) the
+  closed-market stock Tape (last prints, the Heatmap session, Dark pool
+  Today and Yesterday) reads its days from the session table, so it skips
+  holidays and an early close ends at 17:00; with no print kept, the
+  exchange menu names the held pick and ticks it beside All venues.
 - `rp-heatmap-live-hole` a live book stream that goes silent while candles
   keep coming (60 s of bars or more past the last accounted bar) arms
   coverage recovery, so blank heatmap columns refill within minutes with no
@@ -499,7 +529,9 @@ an open panel.
   `alert-settings-line-style-dropdown-btn` with
   `alert-settings-line-style-{solid,dashed,dotted}-btn`; a ComboBox on the
   phone) saved by `alert-settings-save-btn`. An alert line keeps drawing
-  Solid until a person picks a style, and stays 1 px. The dash is only in
+  Solid until a person picks a style. It stayed 1 px until `0dbfcddd80`,
+  which adds a `Thickness` row (`alert-settings-thickness-row`, 1 to 3 px,
+  default 1, this device only). The dash is only in
   the pixels (signed-in, source; live verification pending).
   **The price box opens on the live price (driven 2026-11-16 on `6bfc742bc8`;
   `9674fb0847`, `e3687fbe7a`).** `Alt+A` on BINANCE.F ETHUSDT (pointer over
@@ -860,6 +892,29 @@ an open panel.
   unrouted on this seat).
 - **Proof.** The panel header, the store read showing no wall (or the walled
   id), and a screenshot. Close each panel before opening the next.
+
+- **`rp-tape-sound` (driven 2026-12-01 on `336a641123`, a no-session
+  lane).** On the crypto Tape the sound lines sit in the `Tape settings`
+  menu that `stock-tape-view-btn` opens (its `Sound` line), not in the
+  panel body, which is why earlier passes found no `tape-sound-*` in the
+  BTCUSDT panel; that menu was not driven tonight. The prediction Tape
+  shows them in its drawer. Open a Polymarket market: in the
+  symbol dialog fill `bitcoin`, click the `Predict` tab
+  (`search-v2-category-predictions-btn`, by `find role tab --name`), focus
+  the input and press `Enter` on the first event. The Tape shows `Waiting
+  for trades...`; its gear is `widget-toolbar-settings-btn`. The drawer
+  holds `tape-sound-settings` (`Sound OFF`); `tape-sound-toggle` turns it
+  on and shows `tape-sound-over-{all,10k,50k,100k,1m}-btn`,
+  `tape-sound-buy-select` (`Buy | Tick`), `tape-sound-sell-select` (`Sell
+  | Tock`) and `tape-sound-volume`. `tape-sound-buy-select` opens
+  `sound-picker` (401x299 on every tab): tabs `sound-picker-tab-<group>`
+  classic, horns, sirens, bells, fun, anime, calm with 6, 6, 5, 6, 6, 12
+  (two pages, `sound-picker-page-<n>`) and 3 tiles, 44 in all; extras
+  `sound-picker-extra-{tape-buy,tape-sell,off}`. A press on
+  `sound-picker-tile-train-horn.mp3` marked that tile and left the picker
+  open; `Escape` closed only the picker, and the Buy line read `Buy |
+  Train horn`. Sound itself is not checked (headless). The alert sheet,
+  alert dialog and indicator Sounds tab use the same picker (source).
 
 ## Gotchas
 

@@ -4,7 +4,14 @@ A user adds an indicator from the Indicators dialog; it mounts as an overlay wit
 an engine-drawn legend carrying a settings button, a visibility toggle, a close
 button, and a loading spinner. Overlays are either native (heatmap, volume, open
 interest) or script-backed (TypeScript Indicators; kScript rows are retired and
-leave the chart at restore). Driven 2026-11-30 on `51a3af0e08` (`origin/main`,
+leave the chart at restore). Driven 2026-12-01 on `336a641123` (`origin/main`,
+32 commits past `51a3af0e08`), lane `18113`, a no-session lane: after a
+typed search the first ArrowDown moves the highlight off the top row to
+the second (see `ind-dialog-arrow`). Source, not driven: kit `0.127.1`
+(`a4365b6c3f`) lets a published Indicator carry up to 128 inputs (was 32;
+an alert still reads at most 32), and `wrun-chart-host` `0.30.0`
+(`c2916641ba`) moves the Timeframe menu's refusals into the package for
+the phone, with no web change. Before that, driven 2026-11-30 on `51a3af0e08` (`origin/main`,
 40 commits past `ae816e402e`), lane `18112`, a no-session lane: VWAP's Plot
 settings hide its legend values (see `ind-legend-show`); a wrun dev
 fixture's folded settings section creates its rows at the first open (see
@@ -280,6 +287,9 @@ indicators were not driven.
 ## Sub-features
 
 - `ind-dialog` the Indicators dialog opens (the ticker-bar button or a bare `/`) and searches.
+- `ind-dialog-arrow` after a typed search the top row is drawn as picked, so
+  the first ArrowDown moves to the second row, not onto the top one
+  (`3b2f5d8b03`).
 - `ind-add` an indicator mounts as an overlay.
 - `ind-legend` the legend's settings / visibility / close controls work.
   Since `4113a74816` the legend fold folds the price pane's rows only; a
@@ -902,6 +912,16 @@ Preconditions:
 - **Proof.** Screenshot the pane with the legend visible, plus the engine-state
   read naming the overlay. Capture the settings dialog as its own frame if the
   claim is about settings.
+- **`ind-dialog-arrow` (driven 2026-12-01 on `336a641123`, COINBASE BTC-USD
+  1h, a no-session lane).** `find role button click --name "Indicators"
+  --exact`, then `find testid indicator-search-bar-input fill "rsi"`. The
+  highlighted row is the visible `.ir-row`, `.ishc-card` or `.iod-row`
+  whose class carries `--highlighted`. Settled, 23 rows: row 0 (`Relative
+  Strength Index (RSI)`) was highlighted. One `press ArrowDown` with the
+  input focused moved it to row 1 (`RSI Pro`). Close the dialog with
+  `Escape` twice: the first only leaves the field, and a dialog left open
+  covers the next drive's clicks (`covered by
+  <div.dialog-style.dialog-overlay>`).
 - **`ind-legend-show` (driven 2026-11-30 on `51a3af0e08`, BINANCE.F
   BTCUSDT 1h, a no-session lane).** `eval
   "window.tc[0].metadata.find(m=>m.settings?.ovType==='VWAP').legends.settingsBtn.click()"`,

@@ -4,7 +4,16 @@ The left toolbar holds the drawing tools: trend line, Fibonacci, patterns,
 positions, brush, shapes, arrows, text, emoji and the ruler. A user picks a tool,
 clicks the chart to place it, and gets a floating toolbar for colour, width,
 lock, settings and delete. A tool search (the `;` key or the magnifier at the
-top of the toolbar) finds a tool by name. Last DRIVEN 2026-11-30 on
+top of the toolbar) finds a tool by name. Source pass 2026-12-01 on
+`336a641123` (`origin/main`, 32 commits past `51a3af0e08`), nothing
+driven here: engine `1329.128` (`f11bf8d93d`) keeps an extended
+Rectangle's text on screen after a switch from a coarse to a fine
+timeframe (QA Q-0539), and engine `1329.130` (`cac547e818`) stores a
+drawing placed ahead of the last candle on a market that closes (US100,
+stocks, forex, futures) on the candle it was placed on, not minutes off,
+and stops squeezing an Ichimoku cloud drawn ahead. Both are canvas-only,
+with no testid; the perf-sentinel scenarios that pin them are
+`fb126-future-slot-keeps-candle` and the Q-0539 one. Last DRIVEN 2026-11-30 on
 `51a3af0e08` (`origin/main`, 40 commits past `ae816e402e`), lane `18112`,
 a no-session lane: a Long Position on FX OTC EUR/USD offers a `Pips`
 label chip, absent on COINBASE BTC-USD (see `dt-position-step`). Not

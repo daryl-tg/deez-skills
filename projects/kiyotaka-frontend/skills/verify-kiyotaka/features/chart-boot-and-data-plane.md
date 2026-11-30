@@ -3,7 +3,14 @@
 Opening `/chart/` mounts the chart engine, starts the Web Worker that owns every
 websocket, and draws candles for the last-used symbol. Every other proof in this
 map depends on this one working, so verify it first and never assume it. This
-entry was last DRIVEN on 2026-11-30 against product tree `51a3af0e08`
+entry was last DRIVEN on 2026-12-01 against product tree `336a641123`
+(`origin/main`, 32 commits past `51a3af0e08`), lane `18113`, a no-session
+lane (the tracked `doctor` failed on its catalog line again; PR #26's
+passed): boot drew 250 bars on COINBASE BTC-USD 1h with VWAP about 40 s
+after `open`, no signup modal. A desktop page left alone for 30 s now
+rests its endless decoration and wakes on the next input (see
+`boot-motion-rest`). The tab drifted hidden twice more (see Gotchas).
+Before that, this entry was last DRIVEN on 2026-11-30 against product tree `51a3af0e08`
 (`origin/main`, 40 commits past `ae816e402e`), lane `18112`, a no-session
 lane (the tracked `doctor` failed on its catalog line; PR #26's passed):
 boot drew 250 bars on COINBASE BTC-USD 1h with VWAP about 45 s after
@@ -350,6 +357,15 @@ s). NOT driven: the process-suspend lane and a real machine sleep.
 - `boot-pane-expanded` a double-clicked (expanded) price pane stays expanded
   across a tab switch, a reload and a market switch (`5b43233522`; source,
   not driven).
+- `boot-motion-rest` 30 s after the last input a desktop page enters motion
+  rest and holds its endless CSS animations, and any click, key or pointer
+  input ends it; agent runs, collab and voice control hold it awake
+  (`336a641123`). The same commit stills decoration for good: the footer
+  Streams bars, the Pulse mark's trace, the Black Friday mascot, the
+  live-mark dots of Events, Earnings, Objects Sources, the tape pace and the
+  Strategy Tester end point, and the ticker bar's price and day change
+  now write in place with no roll (the phone layout still rolls); the
+  watchlist price flash ends in one step (source for those).
 
 ## How to get to it (user POV)
 
@@ -743,6 +759,19 @@ damaged slot, and a `main-heal-commit` with `reason: interior-change`.
   (frame `10-closure-note-folded.png`). A second click unfolded it and
   removed the key. Not driven: the tooltip words (`Click to hide`, or the
   sentence when folded) and a reload keeping the fold.
+
+- **`boot-motion-rest` (driven 2026-12-01 on `336a641123`, COINBASE BTC-USD
+  1h, a no-session lane).** The handle is `window.__kiyoMotionRest` with
+  `state()`, `enter()` and `tune({quietMs, beatMs})`
+  (`src/utility/motion/motion-rest.util.ts`). Read
+  `JSON.stringify(window.__kiyoMotionRest.state())`: `installed:true`,
+  `on:true`, `resting:false`, `quietMs:30000`, `beatMs:250`. Leave the page
+  untouched for 45 s (an `eval` is not input): `resting:true`, `held:2`,
+  and `document.getAnimations()` listed two endless animations `paused`.
+  Then `mouse move 700 400`, `mouse down`, `mouse up`: `resting:false`,
+  `held:0`. Source, not driven: `localStorage['kiyo:motionRest.off']='1'`
+  keeps a page out of rest, and an element under `[data-motion-keep]`
+  keeps its loops.
 
 ## Gotchas
 
@@ -1328,6 +1357,8 @@ damaged slot, and a `main-heal-commit` with `reason: interior-change`.
 - **Two routes outside the chart, driven 2026-11-02.** `/chart/clip/<id>` is
   the only clip surface a guest reaches ([clip guest page](./clip-guest-page.md));
   without the `/chart/` base vite answers with its base-URL hint page instead
-  of the app. `/chart/board/clips` sends a guest back to `/chart/`. Either
+  of the app. `/chart/board/clips` sent a guest back to `/chart/`; since
+  `0654a60cb7` it is rewritten to `/chart/home/clips`, behind
+  `om-social-network` (source). Either
   `open` reloads the tab, so dismiss the overlays and re-front it before the
   next chart drive.

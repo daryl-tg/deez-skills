@@ -34,6 +34,11 @@ tab, browser scripts only) with the desktop palette command `Profile this
 script` (`featureCommands:profile-script`), and `log.info`, `log.warning`
 and `log.error` lines in the console; kit `0.127.0` (`9d8d66742e`) lets an
 Indicator declare up to 1,024 settings (was 128), with an error past it.
+Source, 2026-12-01 on `336a641123`: kit `0.127.1` (`a4365b6c3f`) raises
+the publish cap to 128 inputs (was 32). The browser build never counts
+inputs: the registry applies the cap at publish, a file declaring 128
+builds with every input on its sheet, and an alert still reads at most
+32 inputs.
 Source, walled (`KATA`): a Pine conversion that hears nothing for
 15 minutes ends with `The conversion stopped responding` and Try again
 (`319ce4e7a0`). Before that, re-driven 2026-11-26 against

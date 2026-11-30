@@ -82,7 +82,12 @@ Re-driven 2026-11-03 on
 and the `ClipGuest` route have no diff since `a4488341f6` (the clip commits in
 between changed the recorder and the Board's hand overlay only). A real public clip was not driven
 (no clip id is known to this map), nor the Board's own clip wall
-(`/chart/board/clips`), which redirected the guest to `/chart/`.
+(`/chart/board/clips` then), which redirected the guest to `/chart/`.
+Since `0654a60cb7` (source, 2026-12-01 on `336a641123`) the wall is
+`/chart/home/clips` and an old `/chart/board/...` address is rewritten to
+`/home/...` (`homePathOfOldBoardPath`, `src/router/home-address.ts`); the
+`/home` routes are behind `om-social-network`, so a guest without the
+override still lands on the chart home.
 
 ## Sub-features
 
@@ -132,7 +137,11 @@ boot is needed; the page is its own route.
   (`AcademyClip`, `clips/:id`); that is where a guest stops. A signed-in
   visitor is sent straight to that Board path. `clip-guest-take-over-btn` no
   longer exists (0 source matches on `87a325f4ab`). Source only.
-- **The Board is not a guest door.** `/chart/board/clips` (and `clips/:id`,
+- **The Board is not a guest door.** Since `0654a60cb7` the wall is
+  `/chart/home/clips` (and `clips/:id`, `setup/:key` under `/home`), behind
+  `om-social-network` AND `chart-clips` (`isChartClipsOn()`; the `om-board`
+  flag is retired), and `/chart/board/...` is rewritten to `/home/...`
+  (source). Before that, `/chart/board/clips` (and `clips/:id`,
   `setup/:key`, `c/:slug` under the Board) carry `meta.authorized: true` plus
   the `om-board` and `chart-clips` flags; a guest open of `/chart/board/clips`
   landed on `/chart/` (driven 2026-11-02).
@@ -144,7 +153,8 @@ boot is needed; the page is its own route.
 - **The route is `authorized: false` by design (source, `routes.ts`,
   `ClipGuest`).** It is the only clip surface a guest reaches; the Super Search
   row `academy:open-clips` (`clips`, `reels`, `videos`) is listed only while
-  `isChartClipsOn()` (`om-board` and `chart-clips`), so a guest's `clips`
+  `isChartClipsOn()` (`om-social-network` and `chart-clips` since
+  `0654a60cb7`; `om-board` and `chart-clips` before), so a guest's `clips`
   query lists nothing (driven 2026-11-02).
 - **Opening the route reloads the lane's page**, so a later chart drive in the
   same tab starts from a fresh boot: dismiss the overlays and wait for candles

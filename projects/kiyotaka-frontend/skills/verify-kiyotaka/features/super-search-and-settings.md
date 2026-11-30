@@ -7,6 +7,12 @@ keyboard shortcuts, performance, language and release notes, and a guest can
 open all four.
 Every guest-walled control raises the same sign-in dialog, and this entry is
 where that shared wall is described. Created 2026-10-27; last DRIVEN on
+2026-12-01 against product tree `336a641123` (`origin/main`, 32 commits past
+`51a3af0e08`), lane `18113`, a no-session lane, under the
+`om-social-network` override: `board` lists the new `Clans` and `Articles`
+rows and no `My vibes`, and Board settings has seven pages with no Vibes
+(see `ss-social`). Source, not driven: the signed-in Alert lines look rows
+(see `ss-alert-look`). Before that, last DRIVEN on
 2026-11-30 against product tree `51a3af0e08` (`origin/main`, 40 commits past
 `ae816e402e`), lane `18112`, a no-session lane: Appearance's Chart fold
 gained `Crosshair Style` and `Crosshair Width` (see `set-crosshair`);
@@ -279,10 +285,17 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
   release's pane starts with the row's title (`2987c6990e`).
 - `ss-social` behind the `om-social-network` flag (`e5425d5a72`; off for
   everyone unless minted), Super Search lists the OM social network's rows:
-  the Board panel and page, Messages, Notifications, Saved oms, My vibes,
-  Board settings, Write an om, Write an article, New feed and a Board tile
-  under the layout picker. Board settings is a dialog of grouped rows with
-  folded push notification groups (`eae248b745`).
+  the Board panel and page, Messages, Notifications, Saved oms, Clans
+  (`8ada088371`), Articles (`3ba685cc84`), Board settings, Write an om,
+  Write an article, New feed and a Board tile under the layout picker.
+  `My vibes` is gone since `ffc0e633ed`. Board settings is a dialog of
+  grouped rows with folded push notification groups (`eae248b745`). Since
+  `0654a60cb7` this flag is the Board's only flag (`om-board` is retired)
+  and the pages live under `/chart/home` (see `ss-social`).
+- `ss-alert-look` signed in, the Alert lines rows `Line`, `Tag` and
+  `Hidden` (`alerts:look:*`) set how alert lines draw, the same choice as
+  the chart menu's Alert lines submenu (`0dbfcddd80`; source, a guest gets
+  none).
 - `ss-ask-commands` a query lists app commands as palette rows (hide candles,
   swap candle colours, and the rest) and a click runs them.
 - `guest-wall` a walled control raises the sign-in dialog and names its feature.
@@ -575,6 +588,44 @@ DS="document.querySelector('#tc-container-0').__vueParentComponent.setupState"
   backend down, a push click marking the Board row (`b3befadb13`, signed in
   only), and the social routes (`SocialOm` `om/:id`, `SocialMessages`,
   `SocialProfile` `u/:handle`, ...).
+  **Re-driven 2026-12-01 on `336a641123` (a no-session lane, the same
+  override).** `board` listed `panels:Board`, `featureCommands:academy`
+  (`Open OM Board`), `social:notifications`, `socialArticles:place`
+  (`Articles`), `social:board-tile`, `social:settings`,
+  `academy:open-academy` (`OM Board`), `social:messages`, `social:saved`
+  and `social:clans` (`Clans`); `clans` lists `social:clans`, and `vibes`
+  lists no social row (`ffc0e633ed`). `write` lists `social:write` (`Write
+  an om`), `social:write-article` and the `commands:socialNewOm` and
+  `commands:socialNewArticle` palette rows. `socialArticles:*` is gated on
+  `!jwt.isGuest`, which a no-session lane reads `false`, so a real guest
+  should not see `Articles` (source). The settings nav is seven pages:
+  profile, privacy (`Privacy and safety`), notifications, feed, messages,
+  trades (`Verified trades`) and blocked (`Blocked and muted`). The push
+  groups now read Conversations `3 of 4 on` (Replies, Mentions, Messages,
+  and the new `Links to your articles`), Reactions `2 of 3 on` (Omifies,
+  Likes `In app only`, Replies marked Helped, My cards `Kept, forked,
+  collaboration`), People `Off`, From OpenMarket `2 of 4 on` (Calls
+  graded, Verified trade stamps, Moderator and staff notices, Weekly
+  digest). The routes moved to `/chart/home` (`1175653aff`,
+  `0654a60cb7`); each `browser open` below then 12 s, reading
+  `$router.currentRoute.value.name`: `/chart/board/saved` became
+  `/chart/home/bookmarks` (`SocialSaved`, `social-page-saved-feed-failed`);
+  `/chart/home?lens=clans` (`Academy`) selected the `Clans` tab and held
+  `social-clans-home-loading`; `/chart/home/articles` (`SocialArticles`)
+  showed `articles-place-failed`; `/chart/clan/test` (`AcademyCommunity`)
+  showed `social-clans-page-failed` (`This did not load`, `Try again`).
+  Each page's right column showed `social-suggested-failed`. The left rail
+  reads Home, Notifications, Messages, Clans, Articles, Saved, Settings
+  and `New om`. **The Clans tab's skeleton never clears on a no-session
+  lane:** `loadMine()` returns at once without a viewer
+  (`src/store/social/clans.ts`), so `social-clans` keeps `mineLoaded` and
+  `mineFailed` both `false` and the column stays `loading` (still so after
+  45 s); a signed-in read that fails shows the feed instead
+  (`clansColumnView`). Not driven: the root addresses (`root-addresses`
+  flag, `/home` and `/@handle` at the host root), `/@handle` and
+  `/@handle/article/<id>` (`boardPublicPageGuard` replaces the page for a
+  guest), the clan sheets, articles editor and clan chat (signed in, the
+  backend).
   **Driven 2026-11-26 on `1d1a3e1410` (a guest JWT)** from Super Search
   (`release notes`, `Enter`): 84 rows led by `4.61.0 Latest` (`Custom
   intervals, free on every plan.`, November 25, 2026), then `4.59.0`,
@@ -1335,8 +1386,8 @@ DS="document.querySelector('#tc-container-0').__vueParentComponent.setupState"
   `9ffb5345bf`, `eb1f3b83be`, `89adcfc7d5`), so a word such as `pepe` lists
   no memecoin row (driven), and `symbols.ts` keeps `isBlkExchange` tokenized
   pools out of the exact-ticker row. `academy.ts` adds `academy:open-clips`
-  (`clips`, `reels`, `videos`) behind `isChartClipsOn()` (`om-board` and
-  `chart-clips`), so a guest sees no clips row (driven: `clips` lists
+  (`clips`, `reels`, `videos`) behind `isChartClipsOn()` (`om-social-network`
+  and `chart-clips` since `0654a60cb7`; `om-board` before), so a guest sees no clips row (driven: `clips` lists
   nothing). `settings.ts` holds the four `Ask before sending` rows,
   `trade:confirm-order` (`New orders`), `trade:confirm-change` (`Changes`),
   `trade:confirm-cancel` (`Cancels`) and `trade:confirm-position` (`Flatten,
