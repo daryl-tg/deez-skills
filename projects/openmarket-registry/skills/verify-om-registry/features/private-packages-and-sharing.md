@@ -6,18 +6,18 @@ straight in, or mint an access key for a bot that manages the list. People with 
 install the package; everyone else gets nothing. The owner also edits the listing's name and
 description, and reads how many people saw the Indicator.
 
-Last verified 2026-12-01 on openmarket-registry `27c78ff` (fresh detached worktree, Bun 1.3.14, lane
-18140, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide, watch
-packs, the key door, admin, reach, the service keys and the connector fixtures at once). Scope:
+Last verified 2026-12-02 on openmarket-registry `afb1b7c4` (fresh detached worktree, Bun 1.3.14,
+lane 18150, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide,
+watch packs, the key door, admin, reach, the service keys and the connector fixtures at once). Scope:
 private visibility for anonymous and a non-entitled bearer; the grants door and the tarball under a
-grant; the page's Access panel and its Revoke; the Access API; a package access key; an invite link
-in ask mode with a request and its approval, in join mode, and rotated; `/v1/me/sharing`; listing
-edits through the API; seen marks and the reach reads; the run-access verdict for the owner, another
-account, a public row and a missing one. Limitations: `/v1/me/sharing/people` and `…/activity` were
-driven 2026-11-30 on `3fa2581` and not again; groups, personal links (`access/links/*`),
-`/v1/me/access-keys`, `/access/batch`, "ignore" on a request, plans (`PUT …/plan` needs a priced
-manifest) and the Access panel's "Grant access" form were not driven; a non-zero reach count is not
-reachable on a lane younger than a UTC day.
+grant; the page's Access panel, its Revoke and its "Grant access" form; the Access API; a package
+access key; an invite link in ask mode with a request and its approval, in join mode, and rotated;
+`/v1/me/sharing`, `/v1/me/sharing/people` and `/v1/me/sharing/activity`; listing edits through the
+API; seen marks and the reach reads; the run-access verdict for the owner, another account, no
+bearer, a public row and a missing one. Limitations: groups, personal links (`access/links/*`),
+`/v1/me/access-keys`, `/access/batch`, "ignore" on a request and plans (`PUT …/plan` needs a priced
+manifest) were not driven; a non-zero reach count is not reachable on a lane younger than a UTC
+day.
 
 ## Sub-features
 
@@ -27,7 +27,9 @@ reachable on a lane younger than a UTC day.
 - `private-page-owner`: signed in as the owner, the page header gains "private", and an "ACCESS"
   section reads "Accounts with a grant can discover and install this private package." with a
   table of grants (account, rights, until) and a "Revoke" button each, then the textbox "Account
-  id" and "Grant access". With no grants it reads "No grants yet; only you can see it."
+  id" and "Grant access". With no grants it reads "No grants yet; only you can see it.". "Grant
+  access" with an account id adds its row ("acct-other discover, install never") and the account
+  then reads the package.
 - `grants-door`: `POST …/grants` with `{"account_id":"…"}` answers `{"grant":{…,"rights":["discover","install"],"source":"invite"}}`;
   the grantee then reads the summary and the tarball (200) and sees it in
   `GET /v1/me/shared-packages`. `GET …/grants` and `GET /v1/me/package-grants` list it.
@@ -48,7 +50,9 @@ reachable on a lane younger than a UTC day.
   `{"rotate":true}` mints a new code. The old code answers 404 only to a reader without access: a
   reader who still has access gets the card whatever the code (`inviteCard` checks access first).
 - `sharing-reads`: `GET /v1/me/sharing` (people, a 7-day delta, a spark, connectors and
-  Indicators), `/v1/me/sharing/people` and `/v1/me/sharing/activity` (an `add` event per join).
+  Indicators), `/v1/me/sharing/people` (`{"people","total","ending_soon","not_joined"}`) and
+  `/v1/me/sharing/activity` (an event per change, newest first: `add` for a join, `revoke` for a
+  removal).
 - `listing-edit`: `PATCH …/listing` with `{"display_name","description"}` answers
   `{"package","listing":{…},"resolved":{…}}`; the summary, the page and search then carry the new
   text. Another account answers 403 `forbidden`; `keywords` on an Indicator answers 422
@@ -63,7 +67,7 @@ reachable on a lane younger than a UTC day.
   `{"error":{"code":"not_entitled",…},"verdict":"not_entitled"}` to another account; an unknown
   package answers 404 with `"verdict":"not_found"`. With only seed tokens, no bearer on a private
   row answers 503 `verifier_not_configured` (source: 401).
-- Groups, personal links, plans and the panel's grant form: live verification pending.
+- Groups, personal links and plans: live verification pending.
 
 ## How to get to it (user POV)
 
@@ -87,7 +91,9 @@ Preconditions:
   and `/tarballs/acme/vol-bands/1.0.0.tgz` with `$X` read 200.
 - **Panel.** `$CR browser open $O/@acme/vol-bands`; the snapshot shows "ACCESS", the cell
   "acct-other" and "Revoke". Save the pair. Click "Revoke"; the panel reads "No grants yet; only
-  you can see it." Second view: the summary with `$X` reads 403.
+  you can see it." Second view: the summary with `$X` reads 403. Fill "Account id" with
+  `acct-other` by its ref and click "Grant access": the row is back and the summary with `$X`
+  reads 200. Revoke it again.
 - **Access API and keys.** `PUT $P/access/id:acct-other` with `{}`, read the summary with `$X`
   (200), `DELETE` it (204), read again (403). `POST $P/access/keys` with `{"label":"bot"}`, use the
   key on `$P/access` (200) and `$P/summary` (403), delete it, use it again (401).

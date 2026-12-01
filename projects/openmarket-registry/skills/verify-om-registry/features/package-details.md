@@ -5,18 +5,19 @@ price and install command, the details and author cards, and Readme, Versions an
 Indicator's page adds its outputs, params and inputs. An agent-plugin is hidden from the public
 while the community is off.
 
-Last verified 2026-12-01 on openmarket-registry `27c78ff` (fresh detached worktree, Bun 1.3.14, lane
-18140, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide, watch
-packs, the key door, admin, reach, the service keys and the connector fixtures at once, and lane
-18142 with `OM_REGISTRY_COMMUNITY=1 OM_REGISTRY_KEY_LOGIN=1 OM_REGISTRY_ADMIN_ACCOUNTS=acct-dev
-REGISTRY_WRUN_KINDS=on` and both seed tokens for the bundle-engine agent). Scope: an ontology-pack's
-page, its Versions tab, the author link, the share card and preview tag, an Indicator's page reached
-from the scope page, a wrun-7 Indicator's Strategy table with its opt-in rows, an agent-plugin
-behind the internal-only gate (anonymous and bearer), the same agent public with the community on,
-and a bundle-engine agent's Engine facts. Limitations: the private variant for the owner's session
-was driven 2026-11-30 on `3fa2581` and not again; no managed package was driven; "Open in
-OpenMarket" and Copy were not pressed; the internal reader (SSO session, chart web token or a
-platform-internal bearer) was not driven. Watch packs have their own guide: [Watch pack page and
+Last verified 2026-12-02 on openmarket-registry `afb1b7c4` (fresh detached worktree, Bun 1.3.14,
+lane 18150, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide,
+watch packs, the key door, admin, reach, the service keys and the connector fixtures at once, and
+lane 18152 with `OM_REGISTRY_COMMUNITY=1 OM_REGISTRY_KEY_LOGIN=1 OM_REGISTRY_ADMIN_ACCOUNTS=acct-dev
+REGISTRY_WRUN_KINDS=on OM_REGISTRY_ENGINE_BUNDLE=on OM_REGISTRY_SCOPE_REVIEW=on` and both seed
+tokens for the bundle-engine agent). Scope: an ontology-pack's page, its Versions tab, the author
+link, the share card and preview tag, an Indicator's page reached from the scope page, a wrun-7
+Indicator's Strategy table with its opt-in rows, an agent-plugin behind the internal-only gate
+(anonymous and bearer), the same agent public with the community on, a bundle-engine agent's Engine
+facts and Permissions row, and the private page with its Access panel for the owner's session.
+Limitations: no managed package was driven; "Open in OpenMarket" and Copy were not pressed; the
+internal reader (SSO session, chart web token or a platform-internal bearer) was not driven. The
+"Under review" banner of a held package is in [Scope review](./scope-review.md). Watch packs have their own guide: [Watch pack page and
 trading record](./watch-pack-and-trading-record.md).
 
 ## Sub-features
@@ -40,10 +41,16 @@ trading record](./watch-pack-and-trading-record.md).
   `commission_per_contract`, `commission_per_order`, `allow_entry_in`, `max_drawdown_percent`). A
   param link reads "param <name>". A key left at its default has no row. Then the NAME, KIND,
   MEANING table of `strategy.order`, `strategy.fill`, `strategy.position` and `strategy.equity`.
-- `agent-engine`: an agent-plugin whose manifest `engine` ships the one JavaScript bundle shows the
-  Engine facts "Protocol tool-engine-1", "Every platform, runs on om's runtime" and "Needs om 1.4.0
-  or later". From source, not driven: a sheet stored from an older per-platform engine still lists
-  its platforms (`engineValue` in `src/agents/present.ts`).
+- `agent-engine`: an agent-plugin whose manifest `engine` ships the one JavaScript bundle (it
+  publishes only with `OM_REGISTRY_ENGINE_BUNDLE=on`) shows the Engine facts "Protocol
+  tool-engine-1", "Every platform, runs on om's runtime" and "Needs om 1.4.0 or later". From
+  source, not driven: a sheet stored from an older per-platform engine still lists its platforms
+  (`engineValue` in `src/agents/present.ts`).
+- `permissions-row`: the Details card's "Permissions" row reads "Runs JavaScript on om's runtime
+  as you" for a bundle engine and "none: pure data, nothing executes" for an Indicator
+  (`permissionsLine` in `src/pages.ts`; from source, an engine with declared permissions reads
+  "Runs its engine's code as you; <declared>"). The row is in the page's HTML but not in
+  `get text main`; read it with `curl -s $O/@scope/name | grep -o '<dt>Permissions</dt><dd>[^<]*'`.
 - `package-card`: `GET /v1/packages/:scope/:name/card.jpg` returns a JPEG share card, and the page's
   `og:image` names it with a `?v=` hash. The card exists only once an anonymous visitor has
   rendered the page; before that it answers 404.
@@ -89,9 +96,9 @@ Preconditions:
   "commission_per_contract param risk", "commission_per_order 50", "allow_entry_in long" and
   "max_drawdown_percent 5", and no `process_orders_on_close` row (the fixture sets it to its
   default, `false`). The Provenance table reads "ABI wrun-7".
-- **Engine row.** On a lane with `OM_REGISTRY_COMMUNITY=1` publish the bundle-engine agent from
-  [Publish a package](./publish-a-package.md) (`@acme/sweep`). `get text main` on `/@acme/sweep`
-  shows "Engine" with the three facts above.
+- **Engine row.** On a lane with `OM_REGISTRY_COMMUNITY=1 OM_REGISTRY_ENGINE_BUNDLE=on` publish
+  the bundle-engine agent from [Publish a package](./publish-a-package.md) (`@acme/sweep`).
+  `get text main` on `/@acme/sweep` shows "Engine" with the three facts above.
 - **Internal-only gate.** Publish the agent-plugin from [Publish a package](./publish-a-package.md).
   Anonymous: `curl -s -o /dev/null -w '%{http_code}' $O/@acme/desk-tutor` reads 404, and
   `diff <(curl -s $O/v1/packages/acme/desk-tutor) <(curl -s $O/v1/packages/acme/no-such)` is

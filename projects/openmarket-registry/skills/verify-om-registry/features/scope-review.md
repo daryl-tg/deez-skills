@@ -1,0 +1,113 @@
+# Scope review
+
+A package that declares a permission scope of tier 4 or higher (it trades money, spends the
+wallet, runs scripts, installs or publishes packages, or reads a stored credential) is held for
+the registry's review when it is published. While it is held, only its owner and the registry
+admins can see or install it: everyone else gets a refusal that names the scope, or the page a
+missing package gets. An admin approves it, which lists it, or denies it with a sentence for
+installers, which takes it down. Approved scopes stay approved; a later version that adds a new
+one is held again.
+
+Last verified 2026-12-02 on openmarket-registry `afb1b7c4` (fresh detached worktree, Bun 1.3.14,
+lane 18152 with `OM_REGISTRY_COMMUNITY=1 OM_REGISTRY_KEY_LOGIN=1 OM_REGISTRY_ADMIN_ACCOUNTS=acct-dev
+REGISTRY_WRUN_KINDS=on OM_REGISTRY_ENGINE_BUNDLE=on OM_REGISTRY_SCOPE_REVIEW=on` and both seed
+tokens). Scope: two bundle-engine agents whose tool may add `money:trade`, held on publish; the
+anonymous, other-account and owner reads of the package, its version and its tarball; search; the
+anonymous page and another account's signed-in page; the owner's "Under review" banner; the admin
+queue's "Held for review" section; "Approve" with its record and the package then public; "Deny and
+take down" with its record and the package then suspended; a 1.0.1 with the approved scope (not
+held) and a 1.0.2 that adds `wallet:execute` (held again); an approve for a package that is not
+held (409). Limitations: a held package's entitlement verdict, a plain agent-plugin whose
+`plugin.json` declares the scope without an engine, a `secret:<name>` scope, the Mongo store and the
+switch turned off over a stored hold were not driven.
+
+## Sub-features
+
+- `review-switch`: `OM_REGISTRY_SCOPE_REVIEW` is a strict word (`on`, `off` or unset; any other
+  value stops the boot). On, the boot log prints `registry: scope review ENABLED
+  (OM_REGISTRY_SCOPE_REVIEW=on)`. From source, not driven: off, no new hold is set, a stored hold
+  still withholds its package, and the admin actions answer as unknown (400 `bad_action`); the
+  chart's `scopeReview` value sets it on the internal face only.
+- `review-scopes`: the reviewed scopes are the tier-4-or-higher ids in
+  `@openmarket/contracts/package-scopes`: `packages:install`, `packages:publish`, `scripts:run`
+  (tier 4), `watches:arm`, `money:arm`, `money:trade`, `wallet:execute` (tier 5), and
+  `secret:<name>`. They count from the manifest's declared scopes (required or optional) and from
+  every engine tool's `scopes.base` and `scopes.mayAdd` (`reviewScopesOf` in
+  `src/agents/review-hold.ts`). A wildcard such as `watches:*` never counts.
+- `held-reads`: a held package leaves search, for its owner's bearer too. Anonymous and
+  other-account reads of `/v1/packages/:scope/:name`, `…/:version` and the tarball answer 403
+  `under_review`: "@scope/name is held for registry review: it places, changes and cancels orders
+  on your accounts (money:trade)" and "the registry team reviews this reach before anyone but the
+  publisher can install it", with `scopes` and `held_at`. The owner's bearer reads all three (200).
+- `held-page`: the package page answers an anonymous visitor and another signed-in account the
+  same 404 an unknown package gets, byte for byte. The owner sees the page under a status banner
+  (from source, an admin who does not own it sees it too): "Under review: this package places, changes and cancels orders on your accounts
+  (money:trade). It is not listed or installable by others until the registry approves it."
+- `held-queue`: `/admin/reports` opens with h2 "Held for review N" ("Packages that declare a tier-4
+  or higher permission scope no admin approved. …") and a PACKAGE, SCOPES, HELD table. Each row
+  has a scope pill, the textbox "note for the record", "Approve", and a "Deny…" disclosure with the
+  textbox "sentence installers read" and "Deny and take down". The note belongs to both buttons.
+- `review-approve`: "Approve" lands on `/admin/reports?done=review_approve` with "Recorded:
+  review_approve.". The package is then public: anonymous reads and the page answer 200 and search
+  names it. `/admin/audit` records "review_approve @scope/name <note>; scopes: money:trade".
+- `review-deny`: "Deny and take down" lands on `?done=review_deny` with "Recorded: review_deny."
+  and "suspended N" counts it. Anonymous reads and the page then answer 403 `suspended` ("… is
+  suspended by moderation: <sentence>"), the owner still reads it, and the record reads
+  "review_deny @scope/name <note>; scopes: money:trade Installers told: “<sentence>”".
+- `re-hold`: after an approval, a new version with the same scopes publishes unheld. A version
+  that adds a scope no admin approved is held again, and the refusal and the queue name only the
+  new scope ("it spends from your om wallet (wallet:execute)").
+- `not-held`: an approve or deny for a package that is not held answers 409 with the HTML page
+  "Action refused" (from source, the JSON code is `not_held`).
+
+## How to get to it (user POV)
+
+- A publisher runs `om publish` for a package whose tools or manifest reach for a high-tier scope;
+  the publish succeeds, and the package page shows them the "Under review" banner.
+- An admin opens `/admin/reports` and works the "Held for review" section.
+
+## Driving it with control-om-registry
+
+Preconditions:
+
+- A lane with `OM_REGISTRY_SCOPE_REVIEW=on OM_REGISTRY_ENGINE_BUNDLE=on OM_REGISTRY_KEY_LOGIN=1
+  OM_REGISTRY_ADMIN_ACCOUNTS=acct-dev` and both seed tokens; add `OM_REGISTRY_COMMUNITY=1` so the
+  agents are public once approved. `$CR doctor` passes.
+- A held fixture: `withEngineTools(engineAgentFolder("@acme/sweep-trader"), [{name:"sweep_params",
+  scopes:{base:["market:read"], mayAdd:["money:trade"]}}])` from `test/agent-fixtures.ts`,
+  published with `agentFolderTarball(folder)` and `dev-token` (200). A second one under another
+  name for the deny. `TRADER` in `test/scope-review.test.ts` is the model; `mayAdd:["research:run"]`
+  is a tier-3 tool that publishes unheld.
+
+- **Reads.** `curl -sS $O/v1/packages/acme/sweep-trader` (403 `under_review`), the same with
+  `-H 'authorization: Bearer other-token'` (403) and `dev-token` (200); repeat for `…/1.0.0` and
+  `/tarballs/acme/sweep-trader/1.0.0.tgz`. `GET /v1/search?kind=agent-plugin` leaves it out.
+  `diff <(curl -s $O/@acme/sweep-trader) <(curl -s $O/@acme/no-such)` is empty.
+- **Banner.** Sign in as `dev-token` with `next=/@acme/sweep-trader`; `snapshot -c` shows the
+  status text "Under review: …". Save the pair. Signed in as `other-token`, the page is the JSON
+  404.
+- **Queue and approve.** `$CR browser open $O/admin/reports`, save the pair, fill the first row's
+  "note for the record" by its ref and click its "Approve". Second view: the anonymous read
+  answers 200, search names it, and `/admin/audit` lists `review_approve`.
+- **Deny.** On the other row click the "Deny…" text, fill that row's "note for the record" and
+  "sentence installers read" by their refs, click "Deny and take down". Second view: the anonymous
+  read answers 403 `suspended` with the sentence, and `?status=suspended` lists it.
+- **Re-hold.** Publish 1.0.1 of the approved package with the same tool (anonymous read 200), then
+  1.0.2 whose `mayAdd` adds `wallet:execute` (403 `under_review` naming `wallet:execute`, and the
+  queue shows "Held for review 1").
+- **Not held.** From the signed-in admin page, an `eval` that posts the form fields (`csrf` from
+  the page, `package` of an unheld package, `note`, `action=review_approve`) to `/admin/moderate`
+  reads 409.
+
+## Gotchas
+
+- "Deny and take down" sits in the same form as "Approve", and the form's "note for the record"
+  is required. A deny with only the sentence filled is stopped by the browser and nothing is
+  recorded; fill both.
+- The held package's page 404 is the same JSON body an unknown package gets, not an HTML page.
+- From source (`reviewHoldAfter` in `src/server.ts`), a hold is per package, not per version: a
+  standing hold keeps its scopes and adds each new version's unapproved ones.
+- Engine fixtures need `OM_REGISTRY_ENGINE_BUNDLE=on` ([Publish a package](./publish-a-package.md)
+  `agent-engine`); without it the publish is refused before any hold.
+- Every `/admin` page answers 404 to anyone outside `OM_REGISTRY_ADMIN_ACCOUNTS`
+  ([Admin moderation](./admin-moderation.md)).

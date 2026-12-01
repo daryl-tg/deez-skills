@@ -4,19 +4,21 @@ A publisher sends a package to the registry with `POST /v1/publish`: a manifest 
 `om-package.json` matches it, under a bearer the registry's verifier accepts. The answer names the
 package's page, and the version is then readable through the API and downloadable as a tarball.
 
-Last verified 2026-12-01 on openmarket-registry `27c78ff` (fresh detached worktree, Bun 1.3.14, lane
-18140, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide, watch
-packs, the key door, admin, reach, the service keys and the connector fixtures at once, and lane
-18142 with `OM_REGISTRY_COMMUNITY=1 OM_REGISTRY_KEY_LOGIN=1 OM_REGISTRY_ADMIN_ACCOUNTS=acct-dev
-REGISTRY_WRUN_KINDS=on` and both seed tokens). Scope: an ontology-pack publish, the refusals without
-a valid bearer, the package, summary, version and source reads, the tarball download and the metrics
-count; wrun-indicator publishes with 256 and 257 settings; a wrun-7 strategy sheet; an agent-plugin
-and a bundle-engine agent; a watch pack. Limitations: the refused strategy sheets, the inputs and
-settings caps (128/129 inputs, 1,024/1,025 settings), the refused per-platform engine, the metadata
-`POST`, the alias miss and the new-name limit were driven 2026-11-30 on `3fa2581` and not again
-(both lanes here set `OM_REGISTRY_NEW_NAME_BURST=20`); paid packages and tarball custody rules were
-not driven; the owner routes (validate, yank, visibility, delete) are in [Owner account and package
-lifecycle](./owner-lifecycle.md).
+Last verified 2026-12-02 on openmarket-registry `afb1b7c4` (fresh detached worktree, Bun 1.3.14,
+lane 18150, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide, watch
+packs, the key door, admin, reach, the service keys and the connector fixtures at once with bundle
+engines off, and lane 18152 with `OM_REGISTRY_COMMUNITY=1 OM_REGISTRY_KEY_LOGIN=1
+OM_REGISTRY_ADMIN_ACCOUNTS=acct-dev REGISTRY_WRUN_KINDS=on OM_REGISTRY_ENGINE_BUNDLE=on
+OM_REGISTRY_SCOPE_REVIEW=on` and both seed tokens; both set `OM_REGISTRY_NEW_NAME_BURST=20`).
+Scope: an ontology-pack publish, the refusals without a valid bearer, the package, summary, version
+and source reads, the metadata `POST`, the alias miss, the tarball download and the metrics count;
+wrun-indicator publishes with 2, 256, 257 and 1,024 settings and 128 inputs, and the refused 1,025
+settings and 129 inputs; a wrun-7 strategy sheet and its three refusals; an agent-plugin; a
+bundle-engine agent refused with the switch off and published with it on, and the per-platform
+engine refused with it on; a watch pack; the new-name limit (20 names, then 429). Limitations: paid
+packages and tarball custody rules were not driven; the owner routes (validate, yank, visibility,
+delete) are in [Owner account and package lifecycle](./owner-lifecycle.md), and the hold on a
+package that declares a tier-4 or higher scope is in [Scope review](./scope-review.md).
 
 ## Sub-features
 
@@ -34,10 +36,17 @@ lifecycle](./owner-lifecycle.md).
   1,024 settings publish (stored whole) and 1,025 answer `params cap is 1024`. A sheet past 256
   settings publishes but reads `unsupported` on the Enterprise catalog
   ([Service doors](./service-doors.md) `catalog-support`).
-- `agent-engine`: an agent-plugin whose `engine` carries `bundle: {sha256, bytes}` and ships
-  `artifacts/bundle.js` publishes. An `engine` with per-platform `artifacts` answers 422
-  `invalid_manifest` with the issues `engine.bundle: Invalid input: expected object, received undefined`
-  and `engine: Unrecognized key: "artifacts"`.
+- `agent-engine`: engine packages need `OM_REGISTRY_ENGINE_BUNDLE=on` (a strict word: `on`, `off`
+  or unset; any other value stops the boot). With it off, any manifest with an `engine` block
+  answers 422 `engine_bundle_disabled` ("this registry does not take engine packages
+  (engine.bundle)" / "publish to the registry that takes engine packages"), on the publish and on
+  `/v1/publish/validate` alike. With it on, an agent-plugin whose `engine` carries
+  `bundle: {sha256, bytes}` and ships `artifacts/bundle.js` publishes, and an `engine` with
+  per-platform `artifacts` answers 422 `invalid_manifest` with the issues `engine.bundle: Invalid
+  input: expected object, received undefined` and `engine: Unrecognized key: "artifacts"`. The
+  boot log prints `registry: bundle engines ENABLED (OM_REGISTRY_ENGINE_BUNDLE=on)`. From source,
+  not driven: with the switch on, malformed `scopes` or `scope_details` in `plugin.json` answer
+  422 `invalid_agent_scopes`.
 - `new-name-limit`: each account publishes five new names at once, then one every ten minutes; the
   next new name answers 429 `new_name_limit` with `next_at` (from source, also a `retry-after`
   header). The message adds "Existing packages take new versions now."
@@ -93,19 +102,25 @@ Preconditions:
   `agents/<name>/AGENT.md`) publish with 200 on any lane. The guides use
   `{ ...SOCRATIC_TUTOR, name: "@acme/desk-tutor" }`.
 - **A bundle-engine agent.** `engineAgentFolder("@acme/sweep")` from `test/agent-fixtures.ts`
-  returns `{manifest, files}`; publish `manifest` with the bytes of `agentFolderTarball(folder)`
-  (200). For the refusal, replace the manifest's `engine.bundle` with
-  `artifacts: {"darwin-arm64": …, "linux-x64": …}` and ship those two files instead of
-  `artifacts/bundle.js`: 422 `invalid_manifest`.
+  returns `{manifest, files}`; publish `manifest` with the bytes of `agentFolderTarball(folder)`.
+  On a lane without `OM_REGISTRY_ENGINE_BUNDLE=on` it answers 422 `engine_bundle_disabled`; on a
+  lane with it, 200. For the per-platform refusal (switch on), replace the manifest's
+  `engine.bundle` with `artifacts: {"darwin-arm64": …, "linux-x64": …}` and ship those two files
+  instead of `artifacts/bundle.js`: 422 `invalid_manifest`. A tool in `tools.json` whose
+  `scopes.mayAdd` names a tier-4 or higher scope (`withEngineTools`) holds the package on a lane
+  with scope review on ([Scope review](./scope-review.md)).
 - **A wrun-7 strategy sheet.** With `makeWrunMetadata` and `makeWrunPackageTarGz(manifest, {metadata})`
   from `test/wrun-helpers.ts`, publish `@acme/bracket-bot` with the sheet
   `makeWrunMetadata({abi_version:"wrun-7", params:[{name:"capital",default:5000,min:100},{name:"risk",default:25,min:1,max:100}], outputs:[{index:0,name:"sig",plot:"line",panel:"overlay"},{index:1,name:"at",plot:""}], handles:{line:{}}, strategy:{brackets_on_entry_bar:true, commission_per_order:50, allow_entry_in:"long", max_drawdown_percent:5, commission_per_contract:{param:"risk"}, process_orders_on_close:false}})`.
   The default module needs no strategy import. Swap the strategy for
   `{max_drawdown_percent:150}` or `{calc_on_every_tick:true}`, or set `abi_version:"wrun-8"`, for
   the refusals.
-- **Caps.** Override `inputs` (with one `inputSources` entry each, `{source:"ohlcv",field:"close"}`)
-  or `params` (`{name:"p<i>",default:1}`) in `makeWrunMetadata` to 128 and 129 inputs, and 256,
-  257, 1,024 and 1,025 settings. The version read of the 1,024 sheet lists every param.
+- **Caps.** Override `inputs` and `inputSources` together in `makeWrunMetadata`: each input is
+  `{index:<i>, name:"i<i>"}`, and `inputSources` is an object keyed by those names, each
+  `{source:"ohlcv",field:"close"}`. An input without `index` answers 422 "every input needs a
+  non-negative integer index and a string name" before the cap is read. Override `params`
+  (`{name:"p<i>",default:1}`) for 256, 257, 1,024 and 1,025 settings. The version read of the
+  1,024 sheet lists every param.
 
 ## Gotchas
 

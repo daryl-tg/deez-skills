@@ -5,15 +5,15 @@ reaches what they own: their packages, the cover editor for a package's artwork,
 editor for an agent. Signing out ends the browser session and shows a signed-out page. On a box
 without SSO, the key door at `/login` is the only way in.
 
-Last verified 2026-12-01 on openmarket-registry `27c78ff` (fresh detached worktree, Bun 1.3.14,
-lane 18140 with `OM_REGISTRY_KEY_LOGIN=1`, `REGISTRY_WRUN_KINDS=on`, watch packs and both seed
-tokens; sign-out from the community header's menu on lane 18142). Scope: the anonymous redirect,
+Last verified 2026-12-02 on openmarket-registry `afb1b7c4` (fresh detached worktree, Bun 1.3.14,
+lane 18150 with `OM_REGISTRY_KEY_LOGIN=1`, `REGISTRY_WRUN_KINDS=on`, watch packs and both seed
+tokens; sign-out from the community header's menu on lane 18152). Scope: the anonymous redirect,
 the key form in Chromium, the CSRF, origin and wrong-key refusals and the `next` redirect by
-`curl`, the account page with its "My watches" and "My agents" regions, the cover editor's library
-pick and save, the agent listing editor's save, sign-out and `/signed-out` on both lanes.
-Limitations: SSO sign-in (`OM_REGISTRY_SSO`) needs the chart app and orange and was not driven;
-the cover editor's Upload mode and Shuffle were not pressed; the watch listing editor
-(`/me/watches/…/edit`) and the "My watches" search, Visibility and Sort controls were not used.
+`curl`, the account page with its "My watches" and "My agents" regions, a "My watches" search, the
+watch listing editor's save, the cover editor's library pick and save, the agent listing editor's
+save, sign-out and `/signed-out`. Limitations: SSO sign-in (`OM_REGISTRY_SSO`) needs the chart app
+and orange and was not driven; the cover editor's Upload mode and Shuffle were not pressed; the "My
+watches" Visibility and Sort comboboxes were left at their defaults.
 
 ## Sub-features
 
@@ -38,10 +38,17 @@ the cover editor's Upload mode and Shuffle were not pressed; the watch listing e
 - `agent-listing-editor`: `/me/agents/@scope/name/edit` shows h1 "Edit listing" with "Name",
   "Tagline", "Tags", "What it does", "Save changes" and a "How the card looks now" preview. Saving
   returns to `/me`.
+- `watch-listing-editor`: a watch's "Edit" in "My watches" opens
+  `/me/watches/<scope>/<name>/edit?return_to=%2Fme`: h1 "Edit listing", a link to the package, the
+  textboxes "Title" and "Description", "Edit cover", "Cancel" and "Save changes". Saving returns to
+  `/me`, and the package summary carries the new description.
+- `my-watches-search`: "Search watches" and "Apply" land on
+  `/me?watch_q=<term>&watch_visibility=all&watch_sort=newest`, list only the matching packs, and
+  add a "Clear" link.
 - `sign-out`: "Sign out" posts `/logout` with the session's CSRF and lands on `/signed-out`: h1
   "Signed out", "Your registry session on this browser has ended.", links "Sign in again" and
   "Browse packages". `/me` then answers with the sign-in page again.
-- SSO sign-in and the watch listing editor: live verification pending.
+- SSO sign-in: live verification pending.
 
 ## How to get to it (user POV)
 
@@ -77,6 +84,12 @@ Preconditions:
 - **Agent listing.** Open `/me/agents/@acme/desk-tutor/edit`, fill "Name" with "Desk Tutor", click
   "Save changes". Second view: the owner's `GET …/desk-tutor/summary` reads
   `"display_name":"Desk Tutor"`.
+- **Watch listing.** With a watch pack published (the guide's `@dboon333/weather-kit` or
+  [Watch pack page](./watch-pack-and-trading-record.md)'s `@acme/desk`), click its "Edit" in "My
+  watches", fill "Description" by its ref, click "Save changes"; the URL is `/me`. Second view:
+  `GET /v1/packages/<scope>/<name>/summary` carries the new description.
+- **Search my watches.** Fill "Search watches" with `desk`, click "Apply"; the region lists only
+  `@acme/desk`.
 - **Sign out.** `$CR browser find role button click --name "Sign out" --exact`; the URL is
   `/signed-out`. Save the pair.
 

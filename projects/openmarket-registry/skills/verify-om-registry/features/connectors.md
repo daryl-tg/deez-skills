@@ -5,15 +5,15 @@ Each sync grants access to the members who hold a mapped role and have linked th
 account, and takes it away when they lose the role or the server is disconnected. Whop connects
 through a company API key instead. On a lane, fixture files stand in for both vendors.
 
-Last verified 2026-12-01 on openmarket-registry `27c78ff` (fresh detached worktree, Bun 1.3.14, lane
-18140, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide, watch
-packs, the key door, admin, reach, the service keys and the connector fixtures at once). Scope: a
-Discord install through the fixture callback, its one-use state, the ticket confirm, the connection
-list, a role mapped to a private Indicator, a sync that granted the linked member
-(`"via":"discord"`), the disconnect that took the access away, and the Whop start refusal.
-Limitations: the empty list, the account check on confirm and the connection read were driven
-2026-11-30 on `3fa2581`, and the package's sources count 2026-11-29 on `c263de6`, and not again; the
-Whop company key, member and webhook routes, the sharing pages in the chart app,
+Last verified 2026-12-02 on openmarket-registry `afb1b7c4` (fresh detached worktree, Bun 1.3.14,
+lane 18150, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide,
+watch packs, the key door, admin, reach, the service keys and the connector fixtures at once). Scope: the
+empty list, a Discord install through the fixture callback, its one-use state, the ticket confirm,
+the connection list and read, a role mapped to a private Indicator, a sync that granted the linked
+member (`"via":"discord"`, `"removable":false`), the package's sources count, the disconnect that
+took the access away, the account check on confirm (403, then the spent ticket's 410) and the Whop
+start refusal. Limitations: the Whop company key, member and webhook routes, the sharing pages in
+the chart app,
 `…/connections/claim`, a broken or down server and the nightly reconcile were not driven.
 
 ## Sub-features
@@ -39,7 +39,10 @@ Whop company key, member and webhook routes, the sharing pages in the chart app,
   list is empty.
 - `whop-start`: `POST /v1/me/connections/whop/start` answers 400 `whop_uses_company_key` ("Whop
   connects with a company API key: POST /v1/me/connectors/whop/company").
-- Whop company keys, members and webhooks: live verification pending.
+- Whop company keys, members and webhooks: live verification pending. From source
+  (`src/connectors/whop/oauth.ts`), the member sign-in URL now carries a random `nonce`, which
+  Whop requires, and a refused callback logs `registry: whop member sign-in refused: <error>
+  (<description>)` while the member still lands on `error=whop_link_failed`.
 
 ## How to get to it (user POV)
 

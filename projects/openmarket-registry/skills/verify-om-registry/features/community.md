@@ -5,16 +5,18 @@ Saved shelf and a "Surprise me" door. Every listed package, agents included, is 
 person can comment on a package and vote on comments, write a review once they have installed it,
 save packages for later, and report a comment or a review for moderation.
 
-Last verified 2026-12-01 on openmarket-registry `27c78ff` (fresh detached worktree, Bun 1.3.14, lane
-18142 with `OM_REGISTRY_COMMUNITY=1 OM_REGISTRY_KEY_LOGIN=1 OM_REGISTRY_ADMIN_ACCOUNTS=acct-dev
-REGISTRY_WRUN_KINDS=on` and both seed tokens). Scope: the anonymous Discover home, its Filters
-drawer with the Agent filter applied, `/agents`, `/surprise`, an agent public in search and at its
-URL, a comment from a second account, an upvote, a 4-star review after an install receipt, save and
-unsave with the Saved shelf, sign-out from the header's menu, a comment report, and a bundle-engine
-agent's Engine facts. Limitations: Following and people follow (`OM_REGISTRY_PEOPLE_URL` unset),
-comment images, replies, edits and deletes, "Helpful" votes, hide, review reports, the Free and Paid
-filters, the drawer's narrow-screen layout and the discover feed's preferences were not driven;
-search v2 and the search judge were off.
+Last verified 2026-12-02 on openmarket-registry `afb1b7c4` (fresh detached worktree, Bun 1.3.14,
+lane 18152 with `OM_REGISTRY_COMMUNITY=1 OM_REGISTRY_KEY_LOGIN=1 OM_REGISTRY_ADMIN_ACCOUNTS=acct-dev
+REGISTRY_WRUN_KINDS=on OM_REGISTRY_ENGINE_BUNDLE=on OM_REGISTRY_SCOPE_REVIEW=on` and both seed
+tokens). Scope: the anonymous Discover home, its Filters drawer with the Free and Agent filters
+applied, a `price=paid` view with no rows, `/agents`, `/surprise`, an agent public in search and at
+its URL, a comment from a second account, an upvote, a 4-star review after an install receipt, save
+and unsave from a package page's Related card with the Saved shelf, the anonymous `/saved`
+redirect, sign-out from the header's menu, a comment report, and a bundle-engine agent's Engine
+facts. Limitations: Following and people follow (`OM_REGISTRY_PEOPLE_URL` unset), comment images,
+replies, edits and deletes, "Helpful" votes, hide, review reports, a paid row, the drawer's
+narrow-screen layout and the discover feed's preferences were not driven; search v2 and the search
+judge were off.
 
 ## Sub-features
 
@@ -28,7 +30,9 @@ search v2 and the search judge were off.
   count ("Agent 2", "Indicator 1"), radios "All", "Free" and "Paid", and the button "Show N
   packages", whose count follows the checked boxes. While it is open the page's root has
   `overflow: hidden`. "Show N packages" closes it, puts back the root's overflow and lands on
-  `/?catalog=1&kind=<kind>` with "Showing N of N packages" and only that kind's cards.
+  `/?catalog=1&kind=<kind>` with "Showing N of N packages" and only that kind's cards; with "Free"
+  picked too the URL adds `&price=free`. `/?catalog=1&price=paid` on a lane with no priced rows
+  reads "NO PACKAGES FOUND".
 - `agents-public`: an agent-plugin is listed, searchable and readable at its URL by anyone; the
   internal-only gate in [Package details](./package-details.md) applies only while the community is
   off.
@@ -46,7 +50,8 @@ search v2 and the search judge were off.
   line", "What worked? What could be better?", "Post review") appears only for an account with
   proof of use (see Gotchas). A posted review shows "Installed", the stars, the title, the body,
   "Helpful (0)" and "Delete your review"; the page header reads "4.0 (1 review)".
-- `saved`: a package card's "Save @scope/name" turns to "Unsave @scope/name". `/saved` shows "YOUR
+- `saved`: a package page's Related card carries "Save @scope/name" for the other packages (the
+  Discover cards do not); it turns to "Unsave @scope/name". `/saved` shows "YOUR
   SAVED FINDS" with the saved card, or "Your next good find belongs here." when empty; anonymous,
   it answers 303 to `/login?next=%2Fsaved`.
 - `community-report`: "Report comment by @…" opens the dialog "Report this comment" with radios
@@ -76,9 +81,9 @@ Preconditions:
   the URL is `/agents`. `curl -s -o /dev/null -w '%{http_code} %{redirect_url}' $O/surprise` reads
   303 and a package URL. `GET /v1/search?q=tutor` names the agent.
 - **Filters.** On `/`, `$CR browser find text "Filters" click`; `snapshot -i -c` lists the
-  dialog's controls. Check "Agent 2" by its ref, then
-  `$CR browser find role button click --name "Show 2 packages" --exact`: the URL is
-  `/?catalog=1&kind=agent-plugin` and the cards are the two agents. Read the drawer's state with
+  dialog's controls. Check "Agent N" by its ref, wait about a second for the count, then click the
+  "Show N packages" button by its ref: the URL is `/?catalog=1&kind=agent-plugin` and the cards
+  are the agents. Read the drawer's state with
   `$CR browser eval 'JSON.stringify({open:document.querySelector("[data-catalog-drawer]")?.open,role:document.querySelector("[data-catalog-drawer-panel]")?.getAttribute("role"),overflow:document.documentElement.style.overflow})'`
   while it is open and after it closes.
 - **Comment.** Sign in as `other-token`. On `/@acme/desk-tutor`, fill "Write a comment" by its ref,
@@ -87,8 +92,8 @@ Preconditions:
 - **Review.** `POST /v1/packages/@acme/desk-tutor/1.0.0/install-receipt` with `other-token`. Open
   `?tab=reviews`, click "Write a review", check "4 stars" by its ref, fill the two textboxes, click
   "Post review". Second view: the anonymous reviews tab contains the title, "1 review" and "4.0".
-- **Save.** On a page whose Related card shows "Save @acme/desk-tutor", click it; it reads "Unsave
-  @acme/desk-tutor", and `/saved` shows the card. Unsave it again.
+- **Save.** On `/@acme/vol-bands`, whose Related card shows "Save @acme/desk-tutor", click it; it
+  reads "Unsave @acme/desk-tutor", and `/saved` shows the card. Unsave it again.
 - **Report.** Sign in as `dev-token` (sign out first). Click "Upvote comment by @acct-other": the
   button's `aria-pressed` is `true`. Open `/@acme/desk-tutor?report=<comment id>#report`, keep
   "Spam or manipulation", click "Send report". The page shows "Thanks. A moderator will take a
@@ -109,3 +114,8 @@ Preconditions:
   [Sign-in and the account page](./sign-in-and-account.md).
 - The comment's controls depend on who reads it: its author sees Edit and Delete, everyone else
   sees votes and Report.
+- The "Show N packages" count follows a checkbox after a short delay; a snapshot taken straight
+  after the check still shows the old count.
+- The bundle-engine agent publishes only with `OM_REGISTRY_ENGINE_BUNDLE=on`, and a held package
+  ([Scope review](./scope-review.md)) is missing from search until an admin approves it (driven),
+  and from source from every listing (`isListingEligible` in `src/server/listing-predicate.ts`).

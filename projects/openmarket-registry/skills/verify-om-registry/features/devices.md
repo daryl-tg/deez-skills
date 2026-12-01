@@ -5,12 +5,12 @@ the person opens it signed in, sees which machine and key will publish as their 
 approves or denies. Their Devices page then lists every machine, where each one can be renamed or
 removed. om reads the same list over the API, and anyone can read a device's public key record.
 
-Last verified 2026-12-01 on openmarket-registry `27c78ff` (fresh detached worktree, Bun 1.3.14, lane
-18140, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide, watch
-packs, the key door, admin, reach, the service keys and the connector fixtures at once). Scope: an
-enrollment through the API, the approval page and "Approve", the list read, the Devices page, rename
-and remove on the device's page, and the list's `revoked_at`. Limitations: the enrollment refusals
-and the public device read were driven 2026-11-30 on `3fa2581` and not again; "Deny", key rotation
+Last verified 2026-12-02 on openmarket-registry `afb1b7c4` (fresh detached worktree, Bun 1.3.14,
+lane 18150, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide,
+watch packs, the key door, admin, reach, the service keys and the connector fixtures at once).
+Scope: an enrollment through the API and its two refusals, the approval page and "Approve", the list
+read, the Devices page, rename and remove on the device's page, the list's and the public read's
+`revoked_at`, and a second enrollment denied from its approval page. Limitations: key rotation
 (`key_history`) and `OM_REGISTRY_DEVICES_AUTO_APPROVE` were not driven; an expired enrollment was
 not waited for.
 
@@ -34,7 +34,10 @@ not waited for.
   "Device name" with "Rename", and "Remove device…". Rename lands on `?renamed=1` with "Renamed.".
   "Remove device…" opens `#remove-device` with the button "Remove device"; removing lands on
   `/devices?removed=<id>` with "<label> removed.", and the API then shows `revoked_at` set.
-- "Deny" and key rotation: live verification pending.
+- `deny`: "Deny" on the approval page shows "Not added" and "<label> was not added. Run om init on
+  that machine to ask again."; the enrollment read answers `{"state":"denied","device":null}` and
+  the device never joins `GET /v1/devices`.
+- Key rotation: live verification pending.
 
 ## How to get to it (user POV)
 
@@ -62,6 +65,8 @@ Preconditions:
   `GET /v1/devices` carries the new label.
 - **Remove.** Click "Remove device…", then the button "Remove device". The URL is
   `/devices?removed=$DEV`. Second view: `GET /v1/devices` and the public read show `revoked_at`.
+- **Deny.** Enroll another device id (`0b1b2c3d4e5f`), open its `approve_url` and click "Deny" by
+  its name. Second view: the enrollment read answers `"state":"denied"`.
 
 ## Gotchas
 

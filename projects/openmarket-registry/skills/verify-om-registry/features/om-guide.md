@@ -7,17 +7,19 @@ cookbook at `/guide/cookbook` with one page per recipe: steps to copy, screensho
 links to real watches built the same way. The guide exists only where `OM_REGISTRY_GUIDE` is on;
 elsewhere every `/guide` path answers 404 and the header has no Guide link.
 
-Last verified 2026-12-01 on openmarket-registry `27c78ff` (fresh detached worktree, Bun 1.3.14, lane
-18140 with `OM_REGISTRY_GUIDE=1`, and lane 18142 without it). Scope: the off state, the header
-link, the index with its cookbook section, all eight page slugs, the cookbook index and all 16
-recipe slugs, the 404s, the CSP, every `/guide/media` file the pages reference (65) plus a font,
-the featured recipe "Watch ships through the Strait of Hormuz" with "Copy the prompt", the connect
-recipe's "In each app" copy buttons, a "Keep going" link to a seeded `@dboon333/weather-kit`,
-chapter 1 with its video playing and "Recipes from this chapter", the pager to chapter 2, the
-"Copy the guide for your agent" link, the light theme, the media route's ranged and unsatisfiable
-answers, and the request metrics. Limitations: the clipboard's contents were not read (the harness
-browser refuses `navigator.clipboard.readText()`); the index's per-AI copy buttons were driven
-2026-11-30 on `3fa2581` and not again; only one of the 16 recipes' "Copy the prompt" was pressed.
+Last verified 2026-12-02 on openmarket-registry `afb1b7c4` (fresh detached worktree, Bun 1.3.14,
+lane 18150 with `OM_REGISTRY_GUIDE=1`, and lane 18152 without it). Scope: the off state, the header
+link, the index's hero with "Discover the cookbook" and the agent stack, the index's "Copy the
+prompt" and "Copy for Codex", all eight page slugs, the cookbook index and all 16 recipe slugs, the
+404s, the CSP, every `/guide/media` file the pages reference (66, the hero's SVG icon included)
+plus a font, the featured recipe "Watch ships through the Strait of Hormuz" with "Copy the prompt",
+the connect recipe's "Copy for Claude Code", a "Keep going" link to a seeded
+`@dboon333/weather-kit`, chapter 1 with its video playing and "Recipes from this chapter", the pager
+to chapter 2, the "Copy the guide for your agent" link, the light theme, the media route's ranged,
+unsatisfiable and unlisted answers, and the request metrics. Limitations: the clipboard's contents
+were not read (the harness browser refuses `navigator.clipboard.readText()`); only one of the 16
+recipes' "Copy the prompt" was pressed; the "+3" circle's hover title was read from the DOM, not
+seen as a tooltip.
 
 ## Sub-features
 
@@ -28,9 +30,15 @@ browser refuses `navigator.clipboard.readText()`); the index's per-AI copy butto
   `registry: the om guide ENABLED (OM_REGISTRY_GUIDE=1)`.
 - `guide-index`: `/guide` answers 200 HTML with `cache-control: no-store`, and its CSP ends
   `media-src 'self'; font-src 'self'` (the guide's Inter and JetBrains Mono load from
-  `/guide/media/fonts/`). It shows h1 "Watches that keep going when you don't.", the link "Start
-  with chapter 1 · 1:28", the link "Copy the guide for your agent", the list "What om does, step by
-  step", then h2 "What do you want om to do?" ("Pick a recipe. Each one has the steps to copy and
+  `/guide/media/fonts/`). It shows h1 "Watches that keep going when you don't.", then three hero
+  links in order: "Start with chapter 1 · 1:28" (to `/guide/01-what-om-is`), "Discover the
+  cookbook" (to `/guide/cookbook`, with the om mascot in a chef's hat,
+  `/guide/media/icons/om-chef.svg`, as a decorative image) and the agent link (to
+  `/guide/for-your-agent`). The agent link leads with four overlapping circles: the Claude, OpenAI
+  and Grok Bot marks, and a "+3" circle (`aria-hidden`, title "Also Claude Code, Codex and
+  Cursor"). The marks' names join the link's accessible name, which reads "Claude OpenAI Grok Bot
+  Copy the guide for your agent". Then the list "What om does, step by step", then h2 "What do you
+  want om to do?" ("Pick a recipe. Each one has the steps to copy and
   the real result it gave.") with h3 groups FEATURED BUILDS, WATCH THINGS, YOUR OWN NUMBERS, LET AI
   ACT, TRADE ON PAPER, WORK WITH YOUR AI and SHARE, each recipe a link named by its title and setup
   time ("Bet on who holds the top AI model 5 min"), and the link "Every recipe, with its result";
@@ -75,13 +83,16 @@ browser refuses `navigator.clipboard.readText()`); the index's per-AI copy butto
   `/guide/02-bring-your-own-data`.
 - `guide-copy`: a click on "Copy the prompt" turns the button's text to "Copied" and adds the class
   `is-done`; the accessible name stays "Copy the prompt". Each "Copy for <AI>" button does the
-  same. "Copy the guide for your agent" (a link to `/guide/for-your-agent`) copies instead of
-  navigating: the URL stays `/guide` and its label reads "Copied, paste it to your agent".
+  same. The agent link (to `/guide/for-your-agent`) copies instead of navigating: the URL stays
+  `/guide` and its label reads "Copied, paste it to your agent" (the link's `textContent` reads
+  "+3Copied, paste it to your agent", the "+3" circle first).
 - `guide-theme`: the header's "Theme: auto. Switch to light" turns to "Theme: light. Switch to
   dark", sets `data-theme="light"` on the root and stores `om-theme` in `localStorage`.
 - `guide-media`: `/guide/media/<file>` and `/guide/media/<folder>/<file>` serve only the listed
   files: the chapter videos (`video/mp4`) and posters (`image/jpeg`), and the folders `fonts`
-  (`font/woff2`), `logos` (`image/png`), `recipes` and `steps` (`image/jpeg`).
+  (`font/woff2`), `icons` (`image/svg+xml`), `logos` (`image/png`), `recipes` and `steps`
+  (`image/jpeg`).
+  `/guide/media/icons/om-chef.svg` answers `image/svg+xml`.
   `/guide/media/om-v1-what-om-is.mp4` answers `accept-ranges: bytes`, a quoted `etag` and
   `cache-control: public, max-age=86400, must-revalidate`; a `Range: bytes=0-99` answers 206 with
   `content-range: bytes 0-99/<size>`; a range past the end answers 416. A name outside the list,
@@ -110,6 +121,10 @@ Preconditions:
   and `curl -s $O/ | grep -c /guide` reads 0.
 - **Header link.** `$CR browser open $O/`, then `$CR browser find role link click --name "Guide" --exact`;
   `$CR browser get url` reads `/guide`. Save `snapshot -c` and a screenshot.
+- **Hero.** Read the hero with
+  `$CR browser eval 'JSON.stringify({hero:[...document.querySelectorAll(".guide-action")].map(a=>[a.textContent.trim(),a.getAttribute("href")]),more:document.querySelector(".guide-agent-more")?.title})'`,
+  then `$CR browser find role link click --name "Discover the cookbook" --exact`; the URL is
+  `/guide/cookbook`.
 - **Pages.** Loop the eight slugs with `curl -s -o /dev/null -w '%{http_code}' $O/guide/<slug>`,
   then `/guide/cookbook` and `/guide/cookbook/<recipe>` for the 16 recipes (200 each), then
   `/guide/nope`, `/guide/cookbook/nope` and `/guide/cookbook/a/b` (404). Check the CSP with
@@ -127,7 +142,8 @@ Preconditions:
   link that starts "Weather kit @dboon333/weather-kit"; the URL is `/@dboon333/weather-kit`.
 - **Media files.** Collect every `/guide/media/…` reference from the index, the cookbook, the 16
   recipes and a chapter with `grep -oE '/guide/media/[^"'"'"' )]+'`, then fetch each: 200 with
-  `video/mp4`, `image/jpeg` or `image/png`. Fetch `/guide/media/fonts/inter-latin.woff2` too
+  `video/mp4`, `image/jpeg`, `image/png` or `image/svg+xml` (66 files on `afb1b7c4`). Fetch
+  `/guide/media/fonts/inter-latin.woff2` too
   (`font/woff2`); the fonts are named only in the stylesheet.
 - **Chapter and video.** `$CR browser open $O/guide/01-what-om-is`, snapshot and screenshot. Read
   the navigations and the video with
@@ -139,8 +155,9 @@ Preconditions:
 - **Copy.** On `/guide`, `$CR browser find role button click --name "Copy the prompt" --exact`, then
   read `document.querySelector('button[aria-label="Copy the prompt"]').textContent` within 1.6 s:
   "Copied". Repeat with "Copy for Codex". Then
-  `$CR browser find role link click --name "Copy the guide for your agent" --exact` and read the
-  `.is-done` link's text: "Copied, paste it to your agent".
+  `$CR browser find role link click --name "Copy the guide for your agent"` (without `--exact`:
+  the name starts with the marks' names) and read the `.is-done` link's text: "+3Copied, paste it
+  to your agent".
 - **Light theme.** `$CR browser find role button click --name "Theme: auto. Switch to light" --exact`,
   then read `document.documentElement.dataset.theme` ("light") and save a screenshot.
 - **Media.** `curl -sS -D - -o /dev/null -H 'Range: bytes=0-99' $O/guide/media/om-v1-what-om-is.mp4`

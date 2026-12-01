@@ -2,22 +2,23 @@
 
 A watch pack's page shows its watches: the market rules it watches, the steps each one runs, and
 for a watch whose steps trade, a "Trading record" section. The creator's om pushes the record, and
-the page draws it as an account curve with runs, open positions, closed trades with their profit or
-loss, and the signals behind them. The catalog lists watch packs under their own "Watch packs" card,
+the page draws it as an account curve with a performance panel per range, then scrolling lists of
+open positions, closed trades with their profit or loss, the signals behind them and the fills. The catalog lists watch packs under their own "Watch packs" card,
 with a badge naming the account a trading pack uses.
 
-Last verified 2026-12-01 on openmarket-registry `27c78ff` (fresh detached worktree, Bun 1.3.14,
-lane 18140 with seed tokens `dev-token` and `other-token`, watch-pack kinds on with a dummy topics
-service and an https share origin). Scope: a recipe-only watch pack with a paper `book` step
-published through the real route, its page before and after a paper record with a win, a loss and
-two signals, the "$" view and the 1D range, a "Thesis" disclosure, the record door's refusals
-including the stale-snapshot conflict, the record's delete, a v1.0.1 that turns the step into a
-Hyperliquid order, the catalog card and row, install and follow receipts, and the follow and
-wanted refusals. Limitations: no followable or shared pack (that needs a device proof, the topics
+Last verified 2026-12-02 on openmarket-registry `afb1b7c4` (fresh detached worktree, Bun 1.3.14,
+lane 18150 with seed tokens `dev-token` and `other-token`, watch-pack kinds on with a dummy topics
+service, an https share origin and `OM_REGISTRY_CHART_APP_URL`). Scope: a recipe-only watch pack
+with a paper `book` step published through the real route, its page before and after a paper
+record with a win, a loss, two signals and a `markets` entry with a chart, the performance panel,
+the "Trades" and "Signals" list tabs, the market links to the chart app, the "$" view and the 1D
+range, a "Thesis" disclosure, the record door's refusals including the stale-snapshot conflict, the
+record's delete, a v1.0.1 that turns the step into a Hyperliquid order, the catalog card and row,
+install and follow receipts, and the follow and wanted refusals. Limitations: no followable or shared pack (that needs a device proof, the topics
 service and the relay), no real-money record (that needs a signed wallet proof and venue access),
 no Polymarket record and no record with two or more runs, so the "Record received, its wallet
-isn't proven yet." and "Fills" states, the runs table, the Polymarket outcome chips and market
-links were not seen; "No record of this step's current kind yet." was not reachable (see
+isn't proven yet." states, the "Positions" and "Fills" tabs, the runs table, the Polymarket icons,
+outcome chips and market links were not seen; "No record of this step's current kind yet." was not reachable (see
 Gotchas); "Open on charts" was not pressed.
 
 ## Sub-features
@@ -35,17 +36,27 @@ Gotchas); "Open on charts" was not pressed.
 - `record-shown`: after a record lands, the panel leads with a headline: "Return since <Mon D>",
   plus ", as of <Mon D> <hh:mm> UTC" when the record is more than ten minutes old, then the signed
   money ("-$10.00", red with a down arrow for a loss) and the percent in brackets without a sign
-  ("(0.10%)", only when the run sent `starting_value`). A one-run record then reads "Max drawdown
-  -0.20%", "Trades 2" and "Win rate 50%" (no runs table; that table, with Run, "Started, UTC",
-  Return, the drawdown, Trades and "Win rate", shows only for two or more runs). Then radios "%"
-  and "$" and "1D", "1W", "1M", "All", a curve group named "Paper account curve, N points. …", the
-  caption "Curve: paper account value, marked to market, from each run's start", h3 "Open
-  positions" ("None open." or a table), "Trades" (Closed, UTC / Side / Entry → exit / PnL /
-  Result; a loss reads "long 110.00 → 90.00 -$20.00 -18.18%") and "Signals" (Time, UTC / Outcome /
-  Reason; "Closed Stop hit", "Opened Dip bought") when the record carries `decisions`. Column
-  heads are mixed case. Each trade and signal row has a "Thesis" disclosure; a trade's reads "Open
-  <reason>" (from source, a signal's reads "Signal …" and a trade adds "Close …" when its closing
-  fill has a reason).
+  ("(0.10%)", only when the run sent `starting_value`). Then the group "Performance", one
+  definition list per range with Return ("-$10.00 (0.10%)"), "Max drawdown" ("-0.20%"; from
+  source "Account drawdown" on some records), "Win rate" ("50%") and Trades ("2"); the range
+  radios switch which list shows, and a range with no data reads "–" in every cell. (The runs
+  table, with Run, "Started, UTC", Return, the drawdown, Trades and "Win rate", shows only for two
+  or more runs.) Then the radiogroups "Show" ("%", "$") and "Range" ("1D", "1W", "1M", "All"), a
+  curve group named "Paper account curve, N points. …", the caption "Curve: paper account value,
+  marked to market, from each run's start", and "No open positions." when nothing is open.
+- `record-lists`: the radiogroup "Lists" holds a tab per list that has rows, each named by the
+  list and its count: "Positions N", "Trades N", "Signals N" (when the record carries
+  `decisions`) and "Fills N". The first open tab is Positions when one is open, else Trades. Each
+  list is a region of the same name ("Trades", "Signals") holding a list of records that scrolls in
+  its own box; there are no column heads. A trade record reads the market's monogram icon ("B"),
+  the market with a "Long" or "Short" chip ("BTC Long"), "Closed 2026-12-01 16:01 UTC", "110.00 to
+  90.00", then "-$20.00" over "-18.18%". A signal record reads the market, its time, the outcome
+  word ("Closed", "Opened") and the reason words ("Stop hit") under it. Each record has a "Thesis"
+  disclosure: a trade's reads "Open <reason>" and "Close <reason>" when the fills carry reasons; a
+  signal's reads "Signal <signal>". A market name links to `<chart app>/new?symbol=EXCHANGE:SYMBOL`
+  when the record's `markets` entry carries `chart`, and is plain text otherwise. From source, a
+  position reads "2.00 at 50.00, now 45.00", and a delayed paper record adds "Shown N minutes
+  late." after "No open positions."
 - `record-door`: `PUT` and `DELETE /v1/packages/:scope/:name/trading-record/:watch/:step` under
   the scope owner's bearer. PUT answers `{"package","watch","step","checks":{"matches","not_found",
   "unchecked"}}`; DELETE answers `{"package","watch","step","deleted":true}`, or `false` when no
@@ -104,18 +115,26 @@ Preconditions:
   `basis:"paper"`, `venue:"market_data"`, `currency:"USD"`, `delay_s:0`, `marks:[]`, `as_of` two
   hours in the past, one run with `equity` points and four fills: a buy and a sell at a profit, then
   a buy and a sell at a loss with a negative `realized_pnl`). `paperSnapshot` in
-  `test/trading-record-door.test.ts` is the model. For the Signals table add `decisions`, newest
+  `test/trading-record-door.test.ts` is the model. For the Signals list add `decisions`, newest
   first, each `{at, run:0, market:"BTC", outcome:"opened"|"closed"|…, reason:{code, words},
-  signal}` with `at` at or before `as_of`.
+  signal}` with `at` at or before `as_of`. For linked market names add
+  `markets:[{market:"BTC", ref:{venue:"hyperliquid", coin:"BTC"}, chart:{exchange:"HYPERLIQUID_FUTURES", symbol:"BTC"}}]`;
+  every `markets` entry needs `ref` (`{venue:"polymarket",condition_id}`,
+  `{venue:"hyperliquid",coin}` or `{venue:"market_data",exchange,symbol}`), or the PUT answers 422
+  `invalid_trading_record`. The links need `OM_REGISTRY_CHART_APP_URL` on the lane.
   `curl -sS -X PUT $O/v1/packages/@acme/desk/trading-record/btc-dip/book -H 'authorization: Bearer dev-token' -H 'content-type: application/json' --data-binary @snapshot.json`
   answers 200.
 - **Refusals.** The same PUT with no bearer (503), with a second seed token for another account
   (403 `forbidden`), with `-d x` (400), with `as_of` eleven minutes ahead (422) and with
   `step_id:"judge"` (422).
 - **Page with the record.** Reopen the page; `get text main` shows "Return since <Mon D>, as of
-  …", "-$10.00", "(0.10%)", "Max drawdown", "Trades 2", "Win rate 50%", the two trades and the
-  Signals table. Save the pair. Open a row's "Thesis" with `$CR browser find text 'Thesis' click`
-  and read it with `eval` over `#trading-record details`. Pick "$" with
+  …", "-$10.00", "(0.10%)", the Performance cells, "No open positions.", "Trades 2", "Signals 2"
+  and the two trade records. Save the pair. `snapshot -c` names the group "Performance", the
+  radiogroups "Show", "Range" and "Lists", and the region "Trades". Open the Signals tab with
+  `$CR browser click 'label[for="tr-0-signals"]'`, and confirm with an `eval` that the region
+  "Signals" is visible and "Trades" hidden. Open a record's "Thesis" with
+  `$CR browser find text 'Thesis' click` and read it with `eval` over `#trading-record details`.
+  Read the market links with an `eval` over `#trading-record a`. Pick "$" with
   `$CR browser find text '$' click --exact` and "1D" the same way, and confirm with
   `$CR browser eval 'JSON.stringify([...document.querySelectorAll("#trading-record input[type=radio]")].map(r=>[r.labels?.[0]?.textContent.trim(),r.checked]))'`.
 - **Receipts.** `curl -sS -X POST $O/v1/packages/@acme/desk/1.0.0/install-receipt -H 'authorization: Bearer other-token'`
@@ -141,6 +160,11 @@ Preconditions:
 - A PUT with no bearer answers 503 `verifier_not_configured` on a seed-token lane.
 - The "%", "$" and range radios sit under their labels, so `check @eN` is refused as covered.
   Click the label text with `find text '<label>' click --exact`.
+- A list tab's label splits its name and count ("Signals" and a `span` "2"), so `find text
+  "Signals 2"` and `find text "Signals" --exact` both find nothing. Click the label by its `for`:
+  `label[for="tr-0-signals"]` (`tr-<watch index>-<list>`).
+- The ranges cut the same record: on a record younger than a day, "1D" and "All" read the same
+  Performance cells.
 - "No record of this step's current kind yet." is hard to reach: a publish that changes a step's
   kind runs `dropStaleTradingRecords` (`src/server.ts`), and the door refuses a record that does
   not fit the latest step. Only a record stored before the drop runs shows it.

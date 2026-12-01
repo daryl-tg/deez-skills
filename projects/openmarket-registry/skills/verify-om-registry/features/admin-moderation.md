@@ -6,17 +6,19 @@ ships, and the admin dismisses, suspends, or suspends and bans, with a note for 
 community queue does the same for reported reviews and comments. Every decision lands in a
 record that is never edited. Clients read the package reports as JSON with an admin bearer.
 
-Last verified 2026-12-01 on openmarket-registry `27c78ff` (fresh detached worktree, Bun 1.3.14, lane
-18140, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide, watch
-packs, the key door, admin, reach, the service keys and the connector fixtures at once for the
-package queue, and lane 18142 with `OM_REGISTRY_COMMUNITY=1 OM_REGISTRY_KEY_LOGIN=1
-OM_REGISTRY_ADMIN_ACCOUNTS=acct-dev REGISTRY_WRUN_KINDS=on` and both seed tokens for the community
-queue). Scope: a package report reaching the queue, the JSON door for an admin and a non-admin, an
-anonymous `/admin/reports` (404), the case page and "Dismiss" with a note, `?status=new` and
-`?status=closed`, the audit record, a comment report reaching the community queue, its "Dismiss"
-(open 0, closed 1) and the community record. Limitations: "Suspend package", "Suspend + ban
-publisher" and the community "Remove" were not pressed; account pages (`/admin/accounts/:id`) and
-listing cases were not opened.
+Last verified 2026-12-02 on openmarket-registry `afb1b7c4` (fresh detached worktree, Bun 1.3.14,
+lane 18150, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide,
+watch packs, the key door, admin, reach, the service keys and the connector fixtures at once for
+the package queue, and lane 18152 with `OM_REGISTRY_COMMUNITY=1 OM_REGISTRY_KEY_LOGIN=1
+OM_REGISTRY_ADMIN_ACCOUNTS=acct-dev REGISTRY_WRUN_KINDS=on OM_REGISTRY_ENGINE_BUNDLE=on
+OM_REGISTRY_SCOPE_REVIEW=on` and both seed tokens for the community queue). Scope: a package report
+reaching the queue, the JSON door for an admin and a non-admin, an anonymous `/admin/reports` (404),
+the case page and "Dismiss" with a note, `?status=new` and `?status=closed`, the audit record,
+"Suspend package" on a second reported package with what installers then meet, a comment report
+reaching the community queue, its "Dismiss" (open 0, closed 1) and the community record.
+Limitations: "Suspend + ban publisher" and the community "Remove" were not pressed; account pages
+(`/admin/accounts/:id`) and listing cases were not opened. The "Held for review" section is in
+[Scope review](./scope-review.md).
 
 ## Sub-features
 
@@ -25,7 +27,8 @@ listing cases were not opened.
   "kind" with "Filter", and a table PACKAGE, REPORTS, PUBLISHER, REACH, LATEST REPORT with an
   "open" link per row.
 - `package-case`: `/admin/reports/@scope/name` shows h1 "@scope/name <kind> open · N report",
-  FACTS, REPORTS, "WHAT IT SHIPS (<version>, IMMUTABLE)", BANDS and DECIDE: the textboxes "Note
+  FACTS, REPORTS, "WHAT IT SHIPS (<version>, IMMUTABLE)", DECIDE and "HISTORY ON THIS PACKAGE"
+  (the section labels are uppercase on screen). DECIDE holds the textboxes "Note
   (required, for the record)" and "Sentence shown to installers (required for suspend and ban;
   the author reads it too)", and the buttons "Dismiss", "Suspend package" and "Suspend + ban
   publisher". Dismiss lands on `?done=dismiss` with "Recorded: dismiss." and "no open reports".
@@ -38,7 +41,14 @@ listing cases were not opened.
   "package queue" and "the record", and a CONTENT, ACCOUNT, REPORTS, REPORTED, STATE table with
   "Reason to remove", "Remove" and "Dismiss" per row. Dismiss lands on `?status=open&done=dismiss`
   with "Recorded: dismiss.". `/admin/community/audit` shows h1 "The community record".
-- Suspend, ban and remove: live verification pending.
+- `suspend`: "Suspend package" with a note and the installers' sentence lands on `?done=suspend`
+  with "Recorded: suspend." and the h1 state "suspended"; the queue's "suspended N" counts it.
+  Anonymous `/v1` reads, the tarball and the page then answer 403 `suspended` ("@scope/name is
+  suspended by moderation: <sentence>", with `reason` and `suspended_at`), search drops the
+  package, and its owner's bearer still reads it (200).
+- `held-for-review`: with `OM_REGISTRY_SCOPE_REVIEW=on`, the queue opens with "Held for review N":
+  see [Scope review](./scope-review.md).
+- Ban and remove: live verification pending.
 
 ## How to get to it (user POV)
 
@@ -65,6 +75,9 @@ Preconditions:
 - **Case and dismiss.** Click the row's "open" link, fill "Note (required, for the record)", click
   "Dismiss". Second view: `?status=new` answers `{"reports":[]}`, `?status=closed` lists the
   report, and `/admin/audit` shows the dismiss with the note. The package page still answers 200.
+- **Suspend.** Report a package nothing else uses, open its case, fill the note and the sentence,
+  click "Suspend package". Second view: an anonymous `GET /v1/packages/<scope>/<name>` answers 403
+  `suspended` with the sentence.
 - **Community.** `$CR browser open $O/admin/community`, click "Dismiss" on the comment's row.
   Second view: "open 0", "closed 1", and `/admin/community/audit` lists the dismiss. The comment
   still shows on the package page.

@@ -5,14 +5,14 @@ catalog, the commerce service reads a seller's terms state and activates grants 
 ledger posts package stats, and the paint checker posts verdicts. Each door admits only the
 services on its own roster, and an Enterprise read carries the tenant it is for.
 
-Last verified 2026-12-01 on openmarket-registry `27c78ff` (fresh detached worktree, Bun 1.3.14, lane
-18140, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide, watch
-packs, the key door, admin, reach, the service keys and the connector fixtures at once). Scope: the
+Last verified 2026-12-02 on openmarket-registry `afb1b7c4` (fresh detached worktree, Bun 1.3.14,
+lane 18150, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide,
+watch packs, the key door, admin, reach, the service keys and the connector fixtures at once). Scope: the
 Enterprise catalog read and its refusals (no key, another roster's key, an account header beside the
-context, a foreign group), the support envelope at 256 and 257 settings, the entitlement verdict on
-a public and a private row, the commerce terms read, and the stats, paint-verdict and mirror doors'
-answers to no key and to the commerce key. Limitations: the envelope at 2 and 1,024 settings, the
-one-package read and each door's own key were driven 2026-11-30 on `3fa2581` and not again; no door
+context, a foreign group), the support envelope at 2, 256, 257 and 1,024 settings, the one-package
+read, the entitlement verdict on a public and a private row and with no key, the commerce terms read
+with and without a key, and the stats, paint-verdict and mirror doors' answers to no key, to the
+commerce key and to their own key. Limitations: no door
 wrote anything: package grants and sales, managed activation, stats, verdicts, mirror publishes, the
 Enterprise package and distribution routes, `/v1/internal/tiers/rename` and
 `/v1/internal/sellers/:seller/status` were not driven with real bodies.
@@ -21,8 +21,9 @@ Enterprise package and distribution routes, `/v1/internal/tiers/rename` and
 
 - `enterprise-catalog`: `GET /v1/internal/enterprise/wrun/catalog` with `x-om-service-key` of a
   catalog service and `x-om-enterprise-context: {"kind":"enterprise","clientId","site","groups":["<site>:<clientId>:all"]}`
-  answers `{"results":[…]}`: each public Indicator's version, kind, `displayName`, visibility,
-  `sha256`, `wasmSha256` and `wrunMetadata`. No key answers 401 `service_key_invalid`; a key off the
+  answers `{"results":[…]}`: each public Indicator's `package`, version, kind, `displayName`,
+  visibility, `sha256`, `wasmSha256` and `wrunMetadata`, with `access`, `support`, `eligibility`,
+  `downloads`, `publisher` and `updatedAt`. No key answers 401 `service_key_invalid`; a key off the
   catalog roster answers 403 `service_scope`; an account header beside the context answers 400
   ("account and Enterprise contexts are mutually exclusive"); a group outside the tenant answers
   400 "invalid Enterprise context".
