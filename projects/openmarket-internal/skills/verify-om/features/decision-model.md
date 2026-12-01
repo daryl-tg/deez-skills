@@ -1,0 +1,27 @@
+# Decision model: who answers an ai step
+
+*Verified: 2026-12-01, branch `daryl/decision-model-setting` at tree `bbc69dfdc9` plus the change (merged as #2836, `85e6abd08a`), source lane on 18130 through `control-om` (public entry), every OpenMarket origin dead, a fake openai-compatible model on 18131 stored through `model/connect`, a loopback webhook sink on 18132, the owner's TypeSafe key passed as `TYPESAFE_API_KEY` only. Driven: the CLI verb for every value, the `/setup` decision row, picker and pick, the arm card's `Decides` row, the seal on the errand file, and `decided_by` in `watch history` and `watch show` for `jev`, a pick and `auto`. Not driven: a verdict Jev settles (TypeSafe answered 402 Payment Required on every question), the ai-step backtest (a bare lane has no bars). Evidence: `http://127.0.0.1:8098/decision-model-202612011830/r1/`.*
+
+`agent.decision_model` names who answers an ai step that names no model: `auto` (default, the chat model, today's behaviour), `jev` (Jev answers a no-tools word or verdict step first when sure, the sealed model answers the rest), or one `provider/model` (that model, and Jev is never asked). The choice is sealed with the chain at arm, so a change reaches new arms only.
+
+## Sub-features
+
+- **`om setup decision-model [value]`.** No value prints `Decision: auto (the chat model decides)`. `jev` prints `Decision: jev (Jev decides first, else the chat model)`. A pick prints `Decision: openai-compatible/fake`. `typesafe/jev-1.13.0` exits 2 with `Not a decision model` and the three spellings. The value lands in the `settings` row `agent.decision_model` of `accounts/guest/om.sqlite`.
+- **`/setup` row.** MODELS reads chat, review, writing, `decision`, image. Under `jev` the row reads `decision   jev   Jev decides first, else the chat model`. Enter opens `Decision model (answers an ai step that names no model):` with `auto`, `jev`, each connected model and `custom`. A pick is probed (`openai-compatible/fake answers.`), then `Press Enter to return to the panel.`; back on the panel the row reads the pick, the provider's SIGN-INS roles column ends `decision`, and the status reads `Decision: <pick>.`
+- **Arm card.** `om watch arm <watch> <step>` under `jev` prints `Decides   Jev, else <model>` between `Sends to` and `Cost`. After yes, `schedules/<watch>--<step>.json` holds `payload.model` and `payload.decider: "jev"`. A pick seals `decider: "model"`; `auto` seals no decider.
+- **Who decided.** `om watch history <watch>` titles the step row `Errand · decided by <provider/model>`; the JSON row carries `decided_by`. `om watch show <watch>` prints `last run decided by <provider/model>` under the step. `auto` prints neither.
+- **Fallback.** Under `jev`, a Jev fault, an unsure answer, no key, tools or text output go to the sealed model. A 402 from TypeSafe is a fault: `agent.log` gets one `jev_call` line with `status: 402` and the row names the sealed model.
+
+## Recipe
+
+1. Boot a bare lane with a fake model and `--env TYPESAFE_API_KEY=…` (read the key from the owner's vault into a 0600 scratch file; copy nothing else). Set the same env on every CLI call.
+2. `curl -X POST /rpc/v1/model/connect {"baseUrl":"http://127.0.0.1:<fake>/v1","model":"fake"}`, then `model/set {connection}`: `/setup` shows MODELS only for a stored connection.
+3. A step needs a destination: `om setup webhook --webhook-url http://127.0.0.1:<sink>/hook --allow-private-network --name sink --default` against a loopback sink that answers 200 (setup probes the URL).
+4. `om watch create <w> --inbound`, `om watch edit <w> --classifier-mode accept_all`, `om watch action add <w> --action '{"kind":"ai","id":"decide","payload":{"prompt":"…","output":{"type":"verdict"},"tools":[],"definitions":{…}}}'`. The CLI arms a non-money step on add with no card; to see the card, `om watch pause <w>` then `om watch arm <w> decide` in tmux.
+5. `om event push <w> --text "… [<run-id>]"`, then read `om watch history <w>` and count `jev_call` lines in `agent.log` before and after.
+
+## Gotchas
+
+- `om watch arm <w>` with no step after `pause` says `no chain … waits for your OK`; name the step.
+- `/setup`'s picker leaves `Press Enter to return to the panel.` below the old frame; the row looks stale until that Enter.
+- `/setup` shows Jev as `not checked` for an env key and `reads_ok` for a stored key whose free read passes, even while every paid question returns 402. Read `agent.log` `jev_call` lines, not the panel.
