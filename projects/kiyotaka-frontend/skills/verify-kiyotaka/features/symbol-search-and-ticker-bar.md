@@ -4,7 +4,12 @@ The ticker bar is the chart's primary control strip: the symbol picker, a varian
 chip, quick-interval buttons, the interval chevron, the chart-type picker, and the
 layout picker. Changing any of them re-drives the whole data plane, so each proof
 must show the chart actually reloaded — not just that a menu opened. This entry
-was last DRIVEN on 2026-12-01 against product tree `336a641123` (`origin/main`,
+was last DRIVEN on 2026-12-02 against product tree `2c7f921bfc` (`origin/main`,
+101 commits past `336a641123`), lane `18121`, a no-session lane: a Polymarket
+market's 24h volume reads in shares (see `sym-predict`), and in Light the
+Views rail and the exchange filter draw readable venue logos (see
+`sym-light-logos`). Before that, it was last DRIVEN on 2026-12-01 against
+product tree `336a641123` (`origin/main`,
 32 commits past `51a3af0e08`), lane `18113`, a no-session lane: Lighter's
 USDCAD perpetual reads its pair once, `USD` `CAD` (see `sym-pair-once`);
 `aapl iex` in the quick search pressed the IEX cell under AAPL and Enter
@@ -346,6 +351,10 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
   prediction markets behind venue chips, and a pick charts the event.
   Since `09f2b79523` the venue word (`POLYMARKET`) on the top bar and the
   pane header uses the quiet venue ink of any exchange, no longer violet.
+  Since `05874cb8c7` its 24h volume reads in shares (`231.0K shares`), not
+  dollars, on the ticker bar, the phone stats page, the Sources tab and
+  the phone order book ticker; a CME market reads `contracts`, and an order
+  book ticker mixing units shows no 24h volume (`76a6a99fd7`).
 - `sym-quick` hovering the symbol button opens a quick-search list, and a pick
   switches the symbol without the full dialog.
 - `sym-forex` a typed currency leads with its dollar pair in market order, and
@@ -549,6 +558,10 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
   `binance-options`, `okx-options`, `bybit`, `bullish`, `derive`), and Full
   chain, Enter and a row click open the picked exchange. Crypto options
   need a session (`crypto-options-gate.util.ts`); source only.
+- `sym-light-logos` in Light, the symbol dialog's Views rail and exchange
+  scope filter draw coloured files for Gate.io Futures, BitMEX, Binance
+  Delivery and Binance Options, and Bybit draws its flat mark in both
+  themes (`5aff40ff00`).
 
 ## How to get to it (user POV)
 
@@ -1214,6 +1227,24 @@ Preconditions:
   `.tb-symbol__exchange` and `rgb(102, 102, 102)` on
   `.polymarket-exchange-name`, both grey, neither the old violet
   `rgb(167, 139, 250)`.
+- **`sym-predict` 24h volume (driven 2026-12-02 on `2c7f921bfc`).** Chart
+  a Polymarket market as above (it charted `POLYMARKET What price will
+  Bitcoin hit in 2026?`, 250 bars). At 1440 px the ticker bar folds the
+  stat cells: the `Market stats` button (`tb-ms-price-trigger`) opens the
+  popover, which read `24h Change -21.0` and `24h Volume 231.0K shares`.
+  A crypto market keeps dollars (COINBASE BTC-USD `24H VOLUME $723.06M`).
+  The popover's title showed the raw `0x752fa61c...` outcome id, not the
+  market's name. Not driven: a CME market's `contracts` and the phone
+  order book ticker.
+- **`sym-light-logos` (driven 2026-12-02 on `2c7f921bfc`, Light, the lane's
+  default: `body--light`).** Open the symbol dialog from the symbol button
+  and read `.views-rail__view-logo` `src`s: Bybit
+  (`search-v2-rail-exchange-bybit-btn`) drew `bybit_mark.png`. Then click
+  the visible `search-v2-refine-exchange-btn` and read each
+  `search-v2-refine-exchange-<family>-btn` image: `gate` `gate_io.png`,
+  `bitmex` `bitmex_coloured.png`, `bybit` `bybit_mark.png`, all visibly
+  coloured. Binance Delivery and Options were not listed in either that
+  night; Dark was not re-driven.
 
 ## Gotchas
 

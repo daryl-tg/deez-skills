@@ -5,7 +5,15 @@ panels to the right of the chart: Orderbook, the Tape with its docked
 Liquidations, Alerts, Objects, the ETF screener, the heatmap switch and Options,
 among others. Some open for a guest and some stop at the sign-in wall, and a
 panel can open with no data when the backend has none. Created 2026-10-27; last
-DRIVEN on 2026-12-01 against product tree `336a641123` (`origin/main`, 32
+DRIVEN on 2026-12-02 against product tree `2c7f921bfc` (`origin/main`, 101
+commits past `336a641123`), lane `18121`, a no-session lane: the
+Orderbook's Book, Delta and DOM as a pill switch with a 14 px gear (see
+`rp-orderbook`), and the Tape's docked Liquidations listing the day's rows on
+BINANCE.F BTCUSDT now that they read from `/v3` (see `rp-tape-liq-v3`).
+Source, not driven: the connected ladder's rows sized by their price edges on
+a log axis (`5b85e628ae`) and the redrawn order book glyph (`be69be84f3`).
+Before that, DRIVEN on 2026-12-01 against product tree `336a641123`
+(`origin/main`, 32
 commits past `51a3af0e08`), lane `18113`, a no-session lane: on a
 Polymarket market the Tape's settings drawer carries the sound control,
 whose Buy and Sell lines now open the shared 44-sound picker (see
@@ -317,7 +325,10 @@ panels, which a guest is not offered.
 
 ## Sub-features
 
-- `rp-orderbook` the Orderbook panel opens with Book, Delta and DOM tabs.
+- `rp-orderbook` the Orderbook panel opens with Book, Delta and DOM tabs,
+  shown since `72ec6f6682` as a pill switch (a 24 px track, 18 px buttons
+  that keep weight 500 on or off) beside a 14 px settings gear
+  (`43500825ed`).
 - `rp-alerts` the Alerts panel opens, and its create menu walls a guest.
   Since `0dbfcddd80` and `b54ff724c6` (engine `1329.131`), signed in: the
   settings sheet adds `Ring for` (Once, 10 s, 30 s, 1 min, Until stopped),
@@ -383,6 +394,9 @@ panels, which a guest is not offered.
 - `rp-journal` the Journal panel opens.
 - `rp-walled` the Scanner, Footprint, Chat, News, Watchlist, Editor and Replay
   rows wall a guest with their own feature id.
+- `rp-tape-liq-v3` the Tape's docked Liquidations read their newest rows
+  from `/v3` (`0a945b08de`); a spot market reads `No liquidation feed for
+  these markets` (`tape-liquidations-unavailable`).
 
 ## How to get to it (user POV)
 
@@ -915,6 +929,25 @@ an open panel.
   open; `Escape` closed only the picker, and the Buy line read `Buy |
   Train horn`. Sound itself is not checked (headless). The alert sheet,
   alert dialog and indicator Sounds tab use the same picker (source).
+- **`rp-orderbook` pill switch (driven 2026-12-02 on `2c7f921bfc`, a
+  no-session lane).** `Panels`, then `tb-panels-row-orderbook` on COINBASE
+  BTC-USD, on a VISIBLE tab: `orderbook-canvas` and a live ladder with its
+  imbalance line. `getComputedStyle` read `.orderbook-panel__views` height
+  `24px`, padding `3px`, radius `12px`; each `segmented-{book,delta,dom}-btn`
+  height `18px` and font weight `500`, the active one with
+  `segmented-control__button--active`; the
+  `ob-sidebar-toggle-settings-btn` svg `14px` square. `segmented-delta-btn`
+  moved the active class and the white thumb to Delta. On a Polymarket
+  market the same panel shows the Yes book in cents with `MID`.
+- **`rp-tape-liq-v3` (driven 2026-12-02 on `2c7f921bfc`, a no-session
+  lane).** Chart BINANCE.F BTCUSDT (symbol dialog: fill `BTCUSDT`, click
+  the visible `asset-row-grp_...` BTC row, which charted
+  `BINANCE_FUTURES BTCUSDT`; a `?symbol=BINANCE.F:BTCUSDT` link was
+  stripped and left COINBASE BTC-USD), then `tb-panels-row-tape`. Within
+  5 s `tape-liquidations` read `Liquidations Today Prints Levels` over
+  rows (`20:24 60,638.6 $364`, `20:24 60,618.0 $14.2K`, ...). On COINBASE
+  BTC-USD it reads `No liquidation feed for these markets`. The `/v3`
+  frames themselves were not captured.
 
 ## Gotchas
 

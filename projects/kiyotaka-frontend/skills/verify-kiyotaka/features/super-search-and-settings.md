@@ -7,7 +7,16 @@ keyboard shortcuts, performance, language and release notes, and a guest can
 open all four.
 Every guest-walled control raises the same sign-in dialog, and this entry is
 where that shared wall is described. Created 2026-10-27; last DRIVEN on
-2026-12-01 against product tree `336a641123` (`origin/main`, 32 commits past
+2026-12-02 against product tree `2c7f921bfc` (`origin/main`, 101 commits past
+`336a641123`), lane `18121`, a no-session lane: under the `om-social-network`
+override Board settings' Notifications page has no `Trading focus` row
+(`5c2b30d0a9`, see `ss-social`); Super Search gained
+`featureCommands:svp-mode-levels-only` (see `ind-svp-levels-only`), and
+`attached exits` lists no row for a guest (`trade:futures-exits-follow`
+needs futures trading, `7865db4491`). Source, not driven: the Black Friday
+chart strip now runs to 2026-12-03 08:00 UTC and speaks to Free members only
+(`6b8e878562`). Before that, last DRIVEN on 2026-12-01 against product tree
+`336a641123` (`origin/main`, 32 commits past
 `51a3af0e08`), lane `18113`, a no-session lane, under the
 `om-social-network` override: `board` lists the new `Clans` and `Articles`
 rows and no `My vibes`, and Board settings has seven pages with no Vibes
@@ -579,7 +588,8 @@ DS="document.querySelector('#tc-container-0').__vueParentComponent.setupState"
   `social-settings-nav-<id>` for profile, privacy, notifications, feed,
   messages, vibes, trades (`Verified trades`) and blocked. Notifications
   (`social-settings-page-notifications`) shows From, Trading focus and a
-  replies switch, then four folded push groups,
+  replies switch (`Trading focus` is gone since `5c2b30d0a9`; see the
+  2026-12-02 note below), then four folded push groups,
   `social-settings-notify-group-<id>` with `-count` and `-toggle`:
   Conversations `All on`, Reactions `3 of 4 on`, People `Off`, From
   OpenMarket `2 of 5 on`. The Reactions toggle opened Vibes, Omifies,
@@ -1161,6 +1171,22 @@ DS="document.querySelector('#tc-container-0').__vueParentComponent.setupState"
   a guest's list still starts at `release-notes-version-4.53.0-btn` (`4.53.0
   Latest Spotlight The US tape.`) with no `4.55.0` row.
 
+- **`ss-social` Notifications (re-driven 2026-12-02 on `2c7f921bfc`, a
+  no-session lane, the same override).** `board settings` in Super Search,
+  `super-search-result-social:settings-btn`, then
+  `social-settings-nav-notifications`: the page read `From` (`Mixed`),
+  `Push notifications` and the four groups (Conversations `3 of 4 on`,
+  Reactions `2 of 3 on`, People `Off`, From OpenMarket `2 of 4 on`) and
+  `Reset to defaults`; `document.body.innerText` held no `Trading focus`
+  and the page no separate replies switch. The feed digest card and the
+  focus capsule went with it (source). Remove `kiyo.flag-overrides` after.
+- **Palette rows (driven 2026-12-02 on `2c7f921bfc`).** `svp levels only`
+  lists `super-search-result-featureCommands:svp-mode-levels-only-btn`
+  only while a Session VP is mounted. `attached exits` listed nothing for
+  a guest: `trade:futures-exits-follow` (`Attached exits follow the
+  position`, opening the Hub Preferences row
+  `trading-hub-preferences-futures-exits-follow-row`) sits behind
+  `isFuturesTradingOn()`, a signed-in kill switch.
 
 ## Gotchas
 

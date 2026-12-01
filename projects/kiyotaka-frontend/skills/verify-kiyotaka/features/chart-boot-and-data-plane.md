@@ -3,7 +3,15 @@
 Opening `/chart/` mounts the chart engine, starts the Web Worker that owns every
 websocket, and draws candles for the last-used symbol. Every other proof in this
 map depends on this one working, so verify it first and never assume it. This
-entry was last DRIVEN on 2026-12-01 against product tree `336a641123`
+entry was last DRIVEN on 2026-12-02 against product tree `2c7f921bfc`
+(`origin/main`, 101 commits past `336a641123`), lane `18121`, a no-session
+lane (the gateway name NXDOMAIN on both resolvers, the browser mapped to
+`10.1.1.10`; the tracked `doctor` failed on its catalog line, PR #26's
+passed): boot drew 250 bars on COINBASE BTC-USD 1h with VWAP in about 40 s;
+a plain left drag up the body now pins the price scale `manual` (see
+`boot-scale-held`); `/chart/handoff` with a bogus code shows `Signing you
+in` and leaves for its target (see `boot-handoff`). Before that, it was
+DRIVEN on 2026-12-01 against product tree `336a641123`
 (`origin/main`, 32 commits past `51a3af0e08`), lane `18113`, a no-session
 lane (the tracked `doctor` failed on its catalog line again; PR #26's
 passed): boot drew 250 bars on COINBASE BTC-USD 1h with VWAP about 40 s
@@ -319,7 +327,15 @@ s). NOT driven: the process-suspend lane and a real machine sleep.
   400 ms after its first candles shows a thin load line along the top of the
   plot until they have drawn; the plot greys only while the pane is held.
 - `boot-scale-held` a zoom gesture pauses the price scale's auto fit, the `A`
-  says so, and one click fits the axis again.
+  says so, and one click fits the axis again. Since `42d124e9aa` a body drag
+  (vertical or right-button) pins the scale `manual` instead.
+- `boot-handoff` the phone app's sign-in link,
+  `/chart/handoff#c=<code>&to=<target>`, shows `Signing you in`, strips the
+  fragment from the address bar and `history.state`, redeems the code with
+  auth-service (retrying a 404 within a 4 s deadline) unless an account is
+  already signed in, and always leaves with `location.replace` to the
+  target; a target that is not a same-site path or the registry host falls
+  back to `/chart` (`432323b6c3`).
 - `boot-intent-warm` REMOVED by `a8935a39a2`: a market loads only when it
   is opened. Resting the pointer on a market row (the symbol dialog, Super
   Search, a watchlist row) no longer loads its candles ahead of the click
@@ -536,9 +552,31 @@ Preconditions:
   450`, `mouse down right`, four moves up and right, `mouse up right`) set
   it to `held`, `aria-pressed` `false`, class
   `price-scale-corner__toggle--held`; a plain left drag up the body left it
-  `auto`. One click on the `A` returned `auto` and `aria-pressed` `true`; it
-  never pins `manual`. Press `Escape` after the right-button drag in case a
+  `auto`. One click on the `A` returned `auto` and `aria-pressed` `true`.
+  **Re-driven 2026-12-02 on `2c7f921bfc` (`42d124e9aa`):** a plain left
+  drag up the body (`mouse move 600 450`, `mouse down left`, four moves up,
+  `mouse up left`) set `manual`, `aria-pressed` `false`, with no `--held`
+  or `--lit` class; the right-button recipe above also set `manual`, not
+  `held`. A click on the `A` from `manual` returned `auto`; a click from
+  `auto` sets `manual`. The `held` state was not seen that night.
+  Press `Escape` after the right-button drag in case a
   context menu opened.
+
+- **`boot-handoff` (driven 2026-12-02 on `2c7f921bfc`, a no-session lane,
+  so the redeem can only fail).** `browser open
+  "<lane>/chart/handoff#c=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA&to=%2Fchart%2F%3Fsymbol%3DBINANCE.F%3ASOLUSDT"`
+  (any 43 base64url characters), then poll `location.href` and
+  `[data-testid=handoff-title]`. Once the page mounted the title read
+  `Signing you in`, `location.href` was `/chart/handoff` with no fragment
+  and `history.state` held no `#c=`; about 2 s later (warm) the page
+  replaced itself with `/chart/?symbol=BINANCE.F:SOLUSDT`. With
+  `to=%2F%2Fevil.example` it left for `/chart`. No `localStorage` token key
+  and no cookie were written. On a cold lane the fragment stayed in the
+  address bar about 10 s, until vite compiled the lazy page. **Lane limit:**
+  the fallback is `/chart` with no trailing slash, which the dev lane
+  answers with vite's `public base URL of /chart/` page instead of the
+  app; open `<lane>/chart/` to go on. A real redeem needs auth-service and
+  a code from the phone app: live verification pending.
 
 ### Driving the wake heal
 

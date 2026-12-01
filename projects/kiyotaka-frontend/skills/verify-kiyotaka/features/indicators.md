@@ -4,7 +4,18 @@ A user adds an indicator from the Indicators dialog; it mounts as an overlay wit
 an engine-drawn legend carrying a settings button, a visibility toggle, a close
 button, and a loading spinner. Overlays are either native (heatmap, volume, open
 interest) or script-backed (TypeScript Indicators; kScript rows are retired and
-leave the chart at restore). Driven 2026-12-01 on `336a641123` (`origin/main`,
+leave the chart at restore). Driven 2026-12-02 on `2c7f921bfc` (`origin/main`,
+101 commits past `336a641123`), lane `18121`, a no-session lane: the Session
+Volume Profile's `Levels only` display mode from its settings card and from
+Super Search (see `ind-svp-levels-only`). Source, not driven: kit `0.128.0`
+(`4894a345f3`) refuses a colour setting cast to an integer in any spelling;
+TPO hides its volume controls on a market without volume (`2ed72daac8`); a
+legend card reads `This data is not available for your account.` when the
+gateway answers `DATA_NOT_ENTITLED` (`385ba79985`); a wrun failure names its
+gateway, network or access cause instead of `Run failed` (`3012bc5379`), an
+add refused for a missing token offers no Buy or Request (`f4e35b1c7b`), and
+a dead sandbox worker fails only the Indicator that killed it (`3132412cf1`).
+Before that, driven 2026-12-01 on `336a641123` (`origin/main`,
 32 commits past `51a3af0e08`), lane `18113`, a no-session lane: after a
 typed search the first ArrowDown moves the highlight off the top row to
 the second (see `ind-dialog-arrow`). Source, not driven: kit `0.127.1`
@@ -449,6 +460,11 @@ indicators were not driven.
 - `ind-wrun-panels` one wrun script may draw a dashboard in one cell: a
   `panel_layout` grid with wrapped cells and filled tiles (`448b829081`,
   kit `0.126` or later; source only, no fixture carries one).
+- `ind-svp-levels-only` the Session Volume Profile (and its Aggregated twin)
+  offers a fifth Display mode, `Levels only` (`Only the POC, VAH and VAL
+  lines, no bars`): no bars, the POC drawn as a line, and the `Behind
+  candles` and `Hollow bars` rows hidden; Super Search's `Session VP:
+  levels only mode` sets every mounted one (`ef04c4bd61`).
 
 ## How to get to it (user POV)
 
@@ -966,6 +982,26 @@ Preconditions:
   `page {drawer:"2d", source:"gpuClass"}`, `force "gl"`. SwiftShader is
   not a hardware GPU class, so the GL drawer needs the real-GPU lane:
   live verification pending. Remove the key after.
+- **`ind-svp-levels-only` (driven 2026-12-02 on `2c7f921bfc`, a no-session
+  lane).** On COINBASE BTC-USD 1h add the profile from the store (the
+  dialog's Add walls a guest): `await
+  chartStore.addIndicator('SESSION_VOLUME_PROFILE',{},0)` returned its id,
+  and the overlay read `displayMode` `stacked-bar`, `showDelta` `false`,
+  `barWidth` `0.7`, `stickToLeft` `true`. The legend row's three icon
+  buttons carry no name until hovered: the first is `Hide` (it hides the
+  overlay), the second opens the settings card
+  (`indicator-session-volume-profile-settings`). Its `Display mode`
+  combobox (`Total`) lists `Total`, `Split`, `Delta`, `Outline` and `Levels
+  only`, each with its hint. `Levels only` wrote `displayMode`
+  `levels-only` with `showDelta` `false`, `barWidth` and `stickToLeft`
+  unchanged; the card dropped `Behind candles` and `Hollow bars` and kept
+  `Background` and `Bar width`; the chart drew one set of level lines per
+  day and no bars. In Super Search, `svp total` lists
+  `super-search-result-featureCommands:svp-mode-total-btn` (`Session VP:
+  total mode`, back to `stacked-bar`) and `svp levels only` lists
+  `...:svp-mode-levels-only-btn` (back to `levels-only`). Not driven: the
+  D and W period letters on the level labels (canvas), the Aggregated
+  twin, and a reopened card reading the saved mode.
 
 ## Gotchas
 

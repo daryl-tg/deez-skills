@@ -4,7 +4,13 @@ The left toolbar holds the drawing tools: trend line, Fibonacci, patterns,
 positions, brush, shapes, arrows, text, emoji and the ruler. A user picks a tool,
 clicks the chart to place it, and gets a floating toolbar for colour, width,
 lock, settings and delete. A tool search (the `;` key or the magnifier at the
-top of the toolbar) finds a tool by name. Source pass 2026-12-01 on
+top of the toolbar) finds a tool by name. Driven 2026-12-02 on `2c7f921bfc`
+(`origin/main`, 101 commits past `336a641123`), lane `18121`, a no-session
+lane: a Trend Angle's stats box switches off with its last stat chip and
+back on with any chip (see `dt-trend-angle-stats`, engine `1329.136`).
+Source, not driven: since `1329.136` drawings keep their real bars through a
+history trim (`useDataRetention.ts`), and the favourite tools bar shows the
+selected tool in every theme (`e84843bb4f`). Source pass 2026-12-01 on
 `336a641123` (`origin/main`, 32 commits past `51a3af0e08`), nothing
 driven here: engine `1329.128` (`f11bf8d93d`) keeps an extended
 Rectangle's text on screen after a switch from a coarse to a fine
@@ -272,6 +278,11 @@ the cancelled creation, the right-click menu and the magnet.
   Auto, Up, Down or a picked colour, on the floating bar and in the settings
   card, with `Color each level` and the built-in `Classic` template for the
   old per-level look (`8ebbd28367`, `694c096f0c`).
+- `dt-trend-angle-stats` a Trend Angle's settings card has a Stats chip
+  row whose chips are the stats box switch: the last chip off hides the box
+  and dims Position and Always show under `Stats are hidden: turn on a stat
+  above to show them`; any chip on shows it again (`a0a973d0ea`, engine
+  `1329.136`).
 
 ## How to get to it (user POV)
 
@@ -580,6 +591,21 @@ the top overlay cleared.
   2026-11-20).** A trend line's card read `tool-props-lineWidth-stepper`
   (`Width`, `2`) and `tool-props-fontSize-stepper` (`Size`, `14`), each a
   bordered field with its glyph. The Highlighter's wider card was not opened.
+- **`dt-trend-angle-stats` (driven 2026-12-02 on `2c7f921bfc`, a no-session
+  lane).** Fill `trend angle` in Super Search, click
+  `super-search-result-tools:TrendAngle:Tool-btn`, then click the chart
+  twice (`300 500`, `700 350`). `tc[0].canvasChartController.tools[0]` read
+  `TrendAngle`, `showStats` `true`, `stats` `[priceRange, percentChange,
+  pips, barsRange]`. `tqb-settings-btn` opened the `TREND ANGLE` card with
+  `tool-stats-section`: chips `tool-stats-chip-{priceRange, percentChange,
+  barsRange, dateTimeRange, angle, distance, pips}`, four `aria-pressed`.
+  Turning `priceRange`, `percentChange` and `barsRange` off kept
+  `showStats` `true`; `pips` last set `showStats` `false`, `stats` `[]` and
+  raised `tool-stats-off-hint`. `tool-stats-chip-angle` then set
+  `showStats` `true`, `stats` `[angle]`. A focused chip keeps a ring that
+  reads like a pressed one in a frame; trust `aria-pressed`. Not driven:
+  Reset and a template clearing the box, and a saved Trend Angle without
+  the key restoring with its box.
 
 ## Gotchas
 
