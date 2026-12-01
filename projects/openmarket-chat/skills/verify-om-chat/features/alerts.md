@@ -7,7 +7,8 @@ in [settings-and-appearance.md](settings-and-appearance.md).
 ## Sub-features
 
 - **Alert strip** (`packages/chat-ui/src/components/AlertStrip.tsx`): an app-wide
-  bar above the content card. It renders `name · actionLine` with a timestamp and
+  bar above the content card. It renders the feed's name alone (no `·
+  actionLine` since `6945438c`) with a timestamp and
   the buttons **I'm on it** and **Open**, and an icon button named **Dismiss
   this strip** (read 2026-11-22; not pressed).
 - **No channel-header beacon since `dc6a9a47`** (2026-10-01). `ChatPane.tsx`
@@ -58,28 +59,22 @@ in [settings-and-appearance.md](settings-and-appearance.md).
   `lib/alerts-card.ts:169`). It is rebuilt by `prometheusGraphLink`
   (`lib/alerts-source-link.ts:156`): one Graph panel per rule condition, the
   fired pod first, each with its threshold line, centred on the fire time.
-- **Feed chips and Notes in the channel header** (`5dcb1a7d`, `5acbd605`): an
-  alert channel's header holds a group named **Alert feeds**, one chip per feed
-  named like "store-5xx, 3 firing: open the Alerts tab"
-  (`AlertStrip.tsx:198-206`, mounted at `ChatPane.tsx:1320`). When a feed in the
-  room has notes, the header also reads **Notes:** and the text, with the full
-  text in the title (`[data-channel-header-notes]`, `ChannelHeaderNotes`,
-  `ChatPane.tsx:485-498`). Since `6f20dd3a` the line shows in both header kinds:
-  a channel drawn by `ChatPane` (`:1067`) and a topic channel's list header in
-  `TopicListView` (`TopicListView.tsx:435`; not inside an open topic). Which
-  notes show (`notesForRoom`, `lib/alerts.ts:1031-1037`): while a Ring feed in
-  the room is firing, only that feed's notes; otherwise the room's non-archived
-  feeds that have notes, Ring before Log, then the most recent trigger
-  (`fe5e227a`). A room the truncated board left out reads its notes with
-  `loadRoomNotes` (`:1046-1066`), which waits out the read gate. A feed edit
-  (rename, Ring/Log switch, Mark all fixed) keeps the line (`adoptFeed`,
-  `:1429-1435`).
-- **Notes box** (`5acbd605`): the create form and the convert form have one
-  **Notes** box ("Tell people what to do when this alert fires. Shown in the
-  channel header.") in place of the action chips (`AlertNotesField`,
-  `AlertCreateDialog.tsx:144`). Source only; see Gotchas.
+- **Feed chips in the channel header** (`5dcb1a7d`): an alert channel's header
+  holds a group named **Alert feeds**, one chip per feed named like
+  "store-5xx, 3 firing: open the Alerts tab" (`AlertStrip.tsx:181-194`, mounted
+  at `ChatPane.tsx:1372`).
+- **No Notes since `6945438c`.** The header Notes line, the create and convert
+  forms' **Notes** box (`AlertNotesField`), `notesForSave`, and the store's
+  `notesForRoom` and `loadRoomNotes` are all gone. A Ring feed saves the
+  constant action line "investigate" (`RING_ACTION_LINE`,
+  `lib/alerts-vocabulary.ts:60`; used at `AlertCreateDialog.tsx:253` and
+  `settings/ConvertChannelHost.tsx:137`). The line under a channel's name is
+  now the channel's own topic, for every channel: see
+  [channel-and-topic-navigation.md](channel-and-topic-navigation.md), "Channel
+  topic in the header".
 - **Feed sub-row and alert categories** (since `335c4304`): a feed channel
-  keeps its own category and shows a `store-5xx · check pods` sub-row. A
+  keeps its own category and shows a `store-5xx` sub-row (the `· check pods`
+  action line is gone since `6945438c`). A
   category marked as an alert category shows a mark and **N ringing** while
   expanded. The derived **Alerts** group is retired.
 - **Ring/Log from channel settings** (`68b52c02`, `9547c3aa`): on a
@@ -111,12 +106,12 @@ agent-browser open "$(control-om-chat url 'tools/visual/fixture.html?surface=ale
 
 | Route | State |
 |---|---|
-| `shell-fixture.html?view=room` | Strip firing: `.alert-strip` text `store-5xx · check pods` |
-| `shell-fixture.html?view=room&alerts=board` | The board dialog open and pinned (`shell-fixture.tsx:1560-1568`) |
-| `shell-fixture.html?view=room&alerts=amber` | A second strip state (`tools/visual/shell-fixture.tsx:1572-1573`) |
+| `shell-fixture.html?view=room` | Strip firing: `.alert-strip-text` reads `store-5xx` (it read `store-5xx · check pods` until `6945438c`) |
+| `shell-fixture.html?view=room&alerts=board` | The board dialog open and pinned (`shell-fixture.tsx:1652-1660`) |
+| `shell-fixture.html?view=room&alerts=amber` | A second strip state (`tools/visual/shell-fixture.tsx:1664-1665`) |
 | `shell-fixture.html?view=room&alerts=quiet` | No strip: use this for every non-alert proof |
 | `fixture.html?surface=alert-card` | The alert card gallery: an open Firing card with **I'm on it**, **Silence**, **More actions** and **Graph in Prometheus**; Logged and grouped cards with only **More actions**. Since `5d5a936e` a card's fields sit on one line (see "Card fields on one line") |
-| `shell-fixture.html?policy=off&alerts=board` | `ChatPane`'s own tape, with the header feed chips. On `/chat/` it needs the `notesForRoom` init script (see Gotchas); on `/rooms/` it mounts without it since `84f91cfb` |
+| `shell-fixture.html?policy=off&alerts=board` | `ChatPane`'s own tape, with the header feed chips. Both hosts mount it with no init script since `6945438c` (checked 2026-12-02) |
 
 On the board, the feed buttons are named with their state, for example
 `Ring store-5xx 3 open, nobody on it #ops78d ago` and `Log relay-latency#ops`.
@@ -128,12 +123,12 @@ plain `generic` there.
 The virtual **Alerts** group is gone. `om.chat.alertsGroupAuto` and
 `[data-alerts-group]` no longer exist. A channel with a live feed now stays in
 the category it is filed in. It carries its feed as a sub-row under the channel
-(`alertsRowForRoom`, `lib/alerts-group.ts:84`, rendered at
+(`alertsRowForRoom`, `lib/alerts-group.ts:83`, rendered at
 `packages/chat-ui/src/components/Sidebar.tsx:4722-4730`).
 
 To check the sub-row, open `shell-fixture.html?view=room&alerts=board`. On
 **both** hosts, `#ops` under **category Desk, 5 channels** carries
-`.channel-alert-row.ringing` with the text **store-5xx · check pods**
+`.channel-alert-row.ringing` with the text **store-5xx** (no `· check pods` since `6945438c`; re-driven 2026-12-02)
 (`data-row-key="alert:ops"`). Collapse the category (`button.category-separator`):
 the header reads **DESK** and **1 ringing**. Since `fbd77281` the count never wraps or shrinks: `.category-separator-count` computes `white-space: nowrap` and `flex-shrink: 0`, and is one 13 px line (measured 2026-11-20 on `/rooms/`; the fixture has no category name long enough to squeeze it). The old `/chat/` gap, where
 `lastRefreshedAt` was missing, no longer applies, because the sidebar row needs
@@ -152,7 +147,7 @@ and **1 ringing** while expanded. Driven 2026-11-19.
 
 ### The board's feed peek (added 2026-11-16)
 
-Both fixtures stub `seriesFor: () => null` (`tools/visual/shell-fixture.tsx:1595`,
+Both fixtures stub `seriesFor: () => null` (`tools/visual/shell-fixture.tsx:1687`,
 `apps/cloud/tools/visual/shell-fixture.tsx:563`), so the bare board shows the
 chart-less peek. `alertsStub` is a plain object, so the session-capture shim
 from [message-actions.md](message-actions.md) can replace the method:
@@ -195,38 +190,16 @@ Driven 2026-11-27 at `5acbd605` on `/rooms/`. The gallery has no silenced card,
 so **Unsilence** and the silenced face are pending. **Mark fixed**, **Release
 task** and a silence choice change nothing here.
 
-### Feed chips and Notes in the header (added 2026-11-27)
-
-Both headers call `session.alerts.notesForRoom`. The `/rooms/` fixture's
-`alertsStub` answers `null` since `84f91cfb`; the `/chat/` one still lacks it, so
-on `/chat/` load the `notesForRoom` init script from Gotchas first. Seed the
-notes through the session-capture shim on both hosts (the stub's own property
-now shadows the init script's `window.__notesSeed`, so that seed is dead on
-`/rooms/`):
+### Feed chips in the header (added 2026-11-27; Notes removed 2026-12-02)
 
 ```bash
 agent-browser open "$(control-om-chat url 'tools/visual/shell-fixture.html?policy=off&alerts=board')"
 #   [data-alert-feed-chip]: "store-5xx, 3 firing: open the Alerts tab", "relay-latency: open the Alerts tab"
-agent-browser eval '(()=>{const o=window.__om;o.alerts.notesForRoom=r=>r==="ops"?"Collects every pod restart. No action needed.":null;o.version=Number(o.version)+1;o.closeConfirm();return 1})()'
-#   [data-channel-header-notes]: "Notes: Collects every pod restart. No action needed.", title the bare text
-#   set notesForRoom back to ()=>null, bump, wait ~600 ms: the line is gone
 ```
 
-The same seed on `?view=room&alerts=quiet` (drawn by `TopicListView`) puts
-**Notes: …** in the topic channel's list header. Ring before Log is store logic
-the stub cannot show: import the real store (`await
-import("/rooms/packages/chat-ui/src/lib/alerts.ts")`), build `new
-m.AlertsStore({config:()=>({baseUrl:"http://127.0.0.1:0",token:"x"}),emit:()=>{}})`,
-fill `store.feeds` with a newer Log feed and an older Ring feed that both carry
-an `actionLine`, and point `o.alerts.notesForRoom` at it: the header reads the
-Ring notes, and the Log notes once the Ring feed is archived.
-
-Driven 2026-12-01: both header kinds on both hosts, Ring before Log on
-`/rooms/`. Rooms past a truncated board (`loadRoomNotes`, the read gate) and a
-feed edit keeping the line need the real store and network; they are
-unit-tested in `packages/chat-ui/test/alerts/beacon-strip.test.tsx`. Pressing a
-chip opens the Alerts tab, which blanks the shell (see Gotchas), so it was not
-pressed.
+There is no `[data-channel-header-notes]` any more (checked 2026-12-02 on both
+hosts and both header kinds). Pressing a chip opens the Alerts tab, which
+blanks the shell (see Gotchas), so it is not pressed.
 
 ### Convert to alerts is hidden on an alert channel (added 2026-11-26)
 
@@ -241,7 +214,7 @@ again. The hosted session has no alerts store, so the entry never shows there
 in the product.
 
 Neither fixture's `alertsStub` defines `hasLiveFeedFor`
-(`tools/visual/shell-fixture.tsx:1554`; cloud
+(`tools/visual/shell-fixture.tsx:1647`; cloud
 `apps/cloud/tools/visual/shell-fixture.tsx:535`), so by default the fixtures
 offer **Convert to alerts...** everywhere, `#ops` included. Seed the live feed
 through the session-capture shim ([README.md](README.md), "Seed spelled-out keys with the session-capture shim"):
@@ -265,21 +238,21 @@ shell (see Gotchas).
 
 The dialog (`settings/ConvertChannelHost.tsx`) changed in the same commit:
 - The title `Convert to alerts · #<channel>` sits on one line with an ellipsis
-  (`span.convert-channel-title`, `:103`).
+  (`span.convert-channel-title`, `:102`).
 - The create state is 480 px wide.
 - The "Name the feed" line is gone while the name is empty.
 - If the dialog opens on an alert channel it shows only a refusal
-  (`p[data-convert-already-alerts]`, `:172`): "#ch is already an alert
+  (`p[data-convert-already-alerts]`, `:171`): "#ch is already an alert
   channel. Add alerts from its Alerts tab, or bind more webhooks on the
   channel's Webhooks page."
 
 Since `01c87d33` the form stays whole until the live step replaces it: no
-section disappears during the webhook binding call. Since `5acbd605` it starts
-with an empty **Notes** box and saves it with `notesForSave`
-(`ConvertChannelHost.tsx:138`).
+section disappears during the webhook binding call. Since `6945438c` it has no
+**Notes** box; a Ring feed saves `RING_ACTION_LINE` ("investigate",
+`ConvertChannelHost.tsx:137`).
 
 Since `4bbad0f7` the result step opens on where posts show up:
-`p[data-convert-created]` (`role=status`, `:210-213`) reads "Posts show up as
+`p[data-convert-created]` (`role=status`, `:209-212`) reads "Posts show up as
 Ring cards in this channel and on the Alerts home." (Log for a Log feed).
 The posting URL and its curl example follow, then **Done**. The "<name> is
 live." headline and the "Repeats stack onto one card…" footnote are gone.
@@ -307,28 +280,10 @@ fields to wrap, so the wrap itself is pending. `/chat/` has no card gallery.
 
 ## Gotchas
 
-- **On `/chat/`, every channel header crashes blank without the `notesForRoom`
-  init script.** `ChannelHeaderNotes` (`ChatPane.tsx:493`) calls
-  `alerts.notesForRoom(...)`, and the cloud `alertsStub`
-  (`apps/cloud/tools/visual/shell-fixture.tsx:535`) is a plain object without
-  it. Since `6f20dd3a` `TopicListView` mounts the same line, so on `/chat/` both
-  `?policy=off` and `?view=room` show `TypeError: alerts.notesForRoom is not a
-  function` in `.control-om-chat/cloud-lane-<port>.log` and an empty `#root`
-  (checked 2026-12-01 with no init script). DMs are unaffected. The `/rooms/`
-  stub has `notesForRoom: () => null` since `84f91cfb`
-  (`tools/visual/shell-fixture.tsx:1555`), and both routes mount there with no
-  init script (21 and 16 rows, 2026-12-01). The shim cannot patch the cloud
-  crash, because the throw comes on first render. Start `/chat/` sessions with
-  this init script, a non-enumerable prototype fallback that a real method
-  overrides:
-
-  ```js
-  Object.defineProperty(Object.prototype, "notesForRoom", { configurable: true, writable: true, enumerable: false,
-    value: function (room) { return (window.__notesSeed && window.__notesSeed[room]) || null; } });
-  ```
-
-  This is a fixture gap in the product repo: the cloud stub still needs
-  `notesForRoom: () => null`.
+- **The `notesForRoom` crash is gone on both hosts.** Since `6945438c` nothing
+  calls `notesForRoom`, so the `/chat/` `alertsStub` lacking it no longer
+  blanks `?policy=off` or `?view=room` (2026-12-02, no init script: 21 and 16
+  rows). The step runner's `init/alerts-notes.js` is no longer needed.
 - **`surface=alert-card` mounts late.** Wait about 3.5 s, then for **I'm on
   it**, before asserting the rest. **Discuss** is behind `⋯` since
   `158ea9dd`, so it is no longer a mount signal.
@@ -350,7 +305,7 @@ fields to wrap, so the wrap itself is pending. `/chat/` has no card gallery.
 - **`?panel=alerts` blanks the whole shell on both hosts.** It is the
   channel's Alerts tab (`AlertsPanel.tsx`, mounted at `RightPanels.tsx:452-462`
   and opened in the product by `session.openAlertsTab`). The fixture's
-  plain-object `alertsStub` (`shell-fixture.tsx:1554`) lacks members the
+  plain-object `alertsStub` (`shell-fixture.tsx:1647`) lacks members the
   panel reads, among them `feedViewClaimed`, `selectedFeedId`,
   `setSelectedFeed`, `tapeFeedFilter` and `setTapeFeedFilter`. Which one throws
   first was not isolated. No error boundary wraps the panel, so `#root`
@@ -359,7 +314,7 @@ fields to wrap, so the wrap itself is pending. `/chat/` has no card gallery.
   The Alerts tab is live verification pending. Since `158ea9dd` and
   `5dcb1a7d` the tab is lazy (`lazy-surfaces.tsx`) and grouped:
   - **Needs someone**, **Being handled** and **Fixed, waiting to clear**
-    (`AlertsPanel.tsx:59-62`);
+    (`AlertsPanel.tsx:58-61`);
   - a collapsed **Cleared this week**;
   - a gear menu with **Silence everything here until it clears**, **Mark all
     fixed (N)** (with a confirm), **Show only this feed in the chat**, mute,
@@ -372,7 +327,9 @@ fields to wrap, so the wrap itself is pending. `/chat/` has no card gallery.
 
 ### Verification record
 
-**Last verified:** 2026-12-01 (nightly maintenance). **Product commit:** `84f91cfb` (GitLab origin/main; 13 commits past `49bc8c00`: custom server emojis, alert header Notes in both header kinds, the topic list's Resolved view, the Board article card). **Scope:** the scripted re-drive, plus new tonight on both hosts: header Notes on a `ChatPane` channel and a `TopicListView` channel through a shim-seeded `notesForRoom`, and on `/rooms/` Ring before Log through the real `AlertsStore` and the Log card resolution line on the card gallery. `?policy=off` and `?view=room` mount on `/rooms/` with no init script; both blank on `/chat/` without it. **Limitations:** rooms past a truncated board, the read gate and edit survival are unit-tested only; an auto-cleared Log card has no gallery seed. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261201/r1/`.
+**Last verified:** 2026-12-02 (nightly maintenance). **Product commit:** `f72bacbc` (GitLab origin/main; 34 commits past `84f91cfb`: the channel topic in the header replacing alert Notes, custom emoji pictures, origin card, drawing in the box, compress and convert, Manage Emojis, DM message links, the stale lazy-surface copy). **Scope:** New tonight: the header Notes line is gone on both hosts and both header kinds, and `?policy=off`/`?view=room` mount on `/chat/` with no init script; the strip and the sidebar sub-row read `store-5xx` without `· check pods`; the Webhooks Ring dialog has no Notes box and saves "investigate" (re-drive, both hosts). The rest by the re-drive. **Limitations:** create and convert dialogs unreachable on the fixtures. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261202/r1/`.
+
+**Previous record:** 2026-12-01 (nightly maintenance). **Product commit:** `84f91cfb` (GitLab origin/main; 13 commits past `49bc8c00`: custom server emojis, alert header Notes in both header kinds, the topic list's Resolved view, the Board article card). **Scope:** the scripted re-drive, plus new tonight on both hosts: header Notes on a `ChatPane` channel and a `TopicListView` channel through a shim-seeded `notesForRoom`, and on `/rooms/` Ring before Log through the real `AlertsStore` and the Log card resolution line on the card gallery. `?policy=off` and `?view=room` mount on `/rooms/` with no init script; both blank on `/chat/` without it. **Limitations:** rooms past a truncated board, the read gate and edit survival are unit-tested only; an auto-cleared Log card has no gallery seed. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261201/r1/`.
 
 **Previous record:** 2026-11-30 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-29 pass). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-29 logs at the same tree: apart from timing samples and date drift, no step that passed then fails now. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261130/r1/`.
 

@@ -19,7 +19,7 @@ interaction end to end.
 
   **Eighteen is fixture truth, not app truth.** The Agents group gains an
   **OM Settings** row (id `om`) only when the caller supplies `omPage`.
-  `Shell.tsx:4591` always does, so the **running app shows nineteen**;
+  `Shell.tsx:4592` always does, so the **running app shows nineteen**;
   `settings-fixture.tsx` does not, so this lane shows eighteen. Both were
   counted on 2026-11-22: 18 buttons in `nav` **Settings navigation** on
   `settings-fixture.html?host=user&page=account`, and 19 in the dialog opened
@@ -53,28 +53,37 @@ interaction end to end.
   explicit high-contrast switch (`packages/chat-ui/src/components/settings/appearance.ts`, `prefers-contrast: more` at `:311`).
 - Server settings: Overview, Roles, Members, Moderation, Invites, Emojis,
   Integrations, Work Ledger, Projects, Library, Recovery, Import Vault, Danger.
-  **Emojis** (`4b6a4124`) shows only with `manage-server`; see
-  [custom-emojis.md](custom-emojis.md). There is **no Access
+  **Emojis** (`4b6a4124`) shows with `manage-server`, or since `b34c9e8e` with
+  `manage-emojis` on a store at permissions version 8 or higher
+  (`mayManageEmojis`, `lib/space-actions.ts:163-171`); see
+  [custom-emojis.md](custom-emojis.md). The Roles editor lists **Manage
+  Emojis** right after **Manage Server** ("Add, rename and delete this
+  server's emojis"), and hides it below version 8 (`RolesEditor.tsx:475`). There is **no Access
   page on the server host** — Access is a channel page.
 - Channel settings: Overview, Access, Webhooks, Moderation, Danger — gated by
-  the viewer's role (`ChannelSettings.tsx:729-743`). Overview has no to-do
+  the viewer's role (`ChannelSettings.tsx:730-744`). Overview has no to-do
   control: `83b02ee4` retired the channel's "To-do widgets" dial and the
   per-viewer override with the legacy board (driven 2026-11-15 on both hosts:
   `host=channel&page=overview&perms=owner` shows **Overview**, **Topics** and
-  **Channel index**, and no to-do text).
+  **Channel index**, and no to-do text). Overview's **Channel Topic** box holds
+  1000 characters since `7f94e6af` (`ChannelSettings.tsx:828`; it was 256).
+  It seeds from the channel's topic (`session.channelTopic`, `:148`) and a save
+  sends `topic` only when it changed (`overviewPatch`, `9f5d15d9`; unit-tested).
+  The topic shows under the channel's name in the header: see
+  [channel-and-topic-navigation.md](channel-and-topic-navigation.md).
   Webhooks also offers **Convert webhooks to alerts**. Its review step lets the
   owner select legacy webhooks; URLs and senders stay while deliveries become
-  alert cards in that channel's tape (`WebhooksPage.tsx:748`,
-  `ConvertWebhooksStepper.tsx:335,419`). Since `a4fc84cb` each webhook row
+  alert cards in that channel's tape (`WebhooksPage.tsx:730`,
+  `ConvertWebhooksStepper.tsx:316,419`). Since `a4fc84cb` each webhook row
   holds one truncated line each for the name, the route chip
   (`[data-webhook-binding]`, now under the name) and the meta line
   (`[data-webhook-meta]`, the whole text in its title). The meta reads
   "<room> chat · by <name> · <date> · never used", and drops "by" when the
   creator names no one: the raw id, the `om-<last 6>` placeholder or the
-  unknown label (`settings/creator-name.ts`, `WebhooksPage.tsx:793-813`).
+  unknown label (`settings/creator-name.ts`, `WebhooksPage.tsx:775-795`).
   Since `68b52c02` and `9547c3aa` a row bound to an alert feed carries a
   compact text action on the route chip's line
-  (`[data-webhook-route-line]`, `:842-891`; `.webhook-class-switch`,
+  (`[data-webhook-route-line]`, `:824-872`; `.webhook-class-switch`,
   `shared/alerts.css:513`). A Ring feed shows **Switch to Log**; a Log feed
   shows **Switch to Ring...** (`:866`, `:877`). The chip shrinks first, and
   the action group on the right holds only **Copy URL** and **Details**.
@@ -84,12 +93,12 @@ interaction end to end.
   Ring...** also needs the alarm gate (mass-mention or manage-room). **Switch
   to Log** acts at once (`switchToLog`, `:239`): it toasts "<feed> now logs:
   it posts cards and pages nobody". **Switch to Ring...** opens a dialog
-  (`[data-webhook-ring-dialog]`, `:1248`). The dialog reads "Ring pages every
+  (`[data-webhook-ring-dialog]`, `:1223`). The dialog reads "Ring pages every
   member of <room> each time it fires. Log only posts cards. Switching clears
-  the feed's noisy and ignored flags.", has an optional **Notes** box prefilled
-  from the feed's action line, and offers **Cancel** and **Switch to Ring**.
-  A switch to Ring toasts "<feed> now rings <room> when it fires"
-  (`switchToRing`, `:254`); a failure shows inline in the dialog. Refusals
+  the feed's noisy and ignored flags." and offers **Cancel** and **Switch to
+  Ring**; the **Notes** box is gone since `6945438c`. A switch to Ring patches
+  the constant action line "investigate" and toasts "<feed> now rings <room>
+  when it fires" (`switchToRing`, `:243-252`); a failure shows inline in the dialog. Refusals
   read through `classSwitchRefusal` (`:105`): permission, archived feed, or a
   conflict ("The feed changed at the same time. Try again."). A switched row
   repaints at once, and a feed list GET still in flight is replaced, so it
@@ -127,10 +136,10 @@ interaction end to end.
   working immediately." (`:345`).
 - **Drag to reorder roles**: each role rail row `[data-role-row=<roleId>]` is
   draggable unless it is `@everyone`, out of your reach, or the rail is
-  filtered (`settings/RolesEditor.tsx:561-574`). Dragging over a row marks
-  `drop-above` or `drop-below` by the row's midpoint (`:610-619`). The drop
+  filtered (`settings/RolesEditor.tsx:564-577`). Dragging over a row marks
+  `drop-above` or `drop-below` by the row's midpoint (`:613-622`). The drop
   permutes the existing positions and calls `updateRole(spaceId, roleId,
-  {position})` for each role that moved (`:322-349`, `:623-636`).
+  {position})` for each role that moved (`:324-351`, `:626-639`).
 
 ## How to get to it (user POV)
 
@@ -218,7 +227,7 @@ agent-browser find role tab      click --name "Direct message"   # preview toggl
 ### Shortcuts modal, Log Out confirm, invite link (added 2026-10-27)
 
 - **Shortcuts modal:** on any shell route, press `Meta+/` (mod is Meta on macOS). It opens dialog **Grammar & shortcuts**, which **Close shortcuts** dismisses. Both `/rooms/` and `/chat/` were driven. `Control+/` did not open it on `/chat/`, so use Meta.
-- **Log Out:** `shell-fixture.html?view=settings&alerts=quiet` → button **Log Out** (`--exact`) opens alertdialog **Log Out**, reading "Are you sure you want to log out?", over the **Settings** dialog. Driven on both hosts. Confirming is a no-op (`onLogout={() => {}}`, `shell-fixture.tsx:5207`), so real logout stays pending.
+- **Log Out:** `shell-fixture.html?view=settings&alerts=quiet` → button **Log Out** (`--exact`) opens alertdialog **Log Out**, reading "Are you sure you want to log out?", over the **Settings** dialog. Driven on both hosts. Confirming is a no-op (`onLogout={() => {}}`, `shell-fixture.tsx:5422`), so real logout stays pending.
 - **Invite link:** `shell-fixture.html?view=server-settings&settingsPage=invites&alerts=quiet` → **Create invite link** opens dialog **Invite link settings**, with expiry and max-uses controls. Creating a link is INERT. The inbound `InviteLanding` has no harness (it is mounted only by `src/App.tsx:738`).
 
 Verified 2026-10-27 at `6c15b0fb` (maintenance pass, fixture lane). Evidence: `http://127.0.0.1:8098/verify-om-chat-maint-20261027/r1/` (frames 22-23, 31, 40-41).
@@ -281,7 +290,7 @@ Driven on `/rooms/` at `eae9681d` (2026-11-10). Evidence:
 Open `shell-fixture.html?view=settings&alerts=quiet` (user) or
 `?view=server-settings&alerts=quiet` (server, space "Macro Lab"), then click the
 page's nav button. `?settingsPage=<id>` lands on a page directly
-(`shell-fixture.tsx:2912-2917`; the `/chat/` fixture reads the same param). Ids:
+(`shell-fixture.tsx:3127-3132`; the `/chat/` fixture reads the same param). Ids:
 `privacy`, `secrets`, `notifications`, `audio`, `accessibility`, `docs`,
 `draft-recovery`, `agent-guide`, `library-guide`, `apps-guide`,
 `slash-commands`, `moderation-guide`; server `overview`, `roles`, `members`,
@@ -320,7 +329,7 @@ What each body opens with, identical on `/rooms/` and `/chat/`:
 | Danger | **Danger** — TRANSFER OWNERSHIP |
 
 In the role editor the colour row is a `role=group` named **Role Color**
-(`settings/ColorSwatches.tsx`, used at `settings/RolesEditor.tsx:738`): 21
+(`settings/ColorSwatches.tsx`, used at `settings/RolesEditor.tsx:741`): 21
 `.color-swatch` buttons, the first **Default (no color)**, the rest **Role
 color #xxxxxx**, each with `aria-pressed`. Driven 2026-11-07 on both hosts at
 `?host=server&page=roles&perms=owner`: **Role color #e67e22** starts pressed,
@@ -329,13 +338,13 @@ class was `.role-swatch` at `ea399e62`.
 
 A **Projects** server page (keywords "labels tickets"; ticket labels) joins
 the server nav when the space runs to-dos in records mode and the viewer can
-manage the server or ticket labels (`settings/ServerSettings.tsx:208-211`,
-`:276-278`). Its gate is `session.todos?.recordsOn(spaceId) === true`, which
+manage the server or ticket labels (`settings/ServerSettings.tsx:236-239`,
+`:304-306`). Its gate is `session.todos?.recordsOn(spaceId) === true`, which
 `INERT` never satisfies, so neither settings fixture shows it: live
 verification pending.
 
 There is no server **Access** page. Access is a channel page
-(`ChannelSettings.tsx:735`), reached only through
+(`ChannelSettings.tsx:736`), reached only through
 `settings-fixture.html?host=channel&perms=owner`. Toggles and saves on these
 pages call unstubbed session methods, so only the bodies are proved, not their
 effects. Since `4b377801` the Access page's card (the Private switch, roles
@@ -350,7 +359,7 @@ Verified 2026-10-29 at `cdfb1b0f` (scheduled maintenance, both hosts). Evidence:
 
 Since `4b377801` (rooms-client 0.126.0) a channel's **Access** page says
 whether the channel follows its category's access list
-(`ChannelSettings.tsx:547`, `:1007-1042`). The line shows only when the
+(`ChannelSettings.tsx:548`, `:1009-1044`). The line shows only when the
 channel sits in a category, its access is `"space"`, and the store sends a
 boolean `accessSynced`. A store that leaves `accessSynced` out shows no line.
 
@@ -358,14 +367,14 @@ boolean `accessSynced`. A store that leaves `accessSynced` out shows no line.
   permissions apply here. Changing this channel's own list stops the sync."
 - Not synced: "Not synced with category X", then "This channel keeps its own
   list. Syncing replaces it with the category's.", and a **Sync with
-  category** button (`[data-category-sync-button]`, `:1034`). It is disabled
+  category** button (`[data-category-sync-button]`, `:1036`). It is disabled
   without manage-room, and while the page is busy, saving or has unsaved
   access edits.
 - **Sync with category** asks first: **Sync with X?**, "This channel's own
   access list is replaced by the X category's list, and it follows later
   changes to that list. If the category has no list, the channel opens to
   every member of this server.", confirmed by **Sync with category**
-  (`:575-580`). The sync calls `syncChannelToCategory`
+  (`:576-581`). The sync calls `syncChannelToCategory`
   (`lib/category-access.ts:69`), re-reads the channel's access and toasts
   **Synced with X**.
 
@@ -432,10 +441,9 @@ Driven 2026-11-28 on both hosts:
   Ring...** with no reload.
 - **Switch to Ring...** opens the dialog: "Ring pages every member of bitcoin
   each time it fires. Log only posts cards. Switching clears the feed's noisy
-  and ignored flags.", **Notes** (optional, "Tell people what to do when this
-  alert fires. Shown in the channel header."), **Cancel** and **Switch to
-  Ring**. Submitting patches `{"class":"alarm","actionLine":"Check the
-  dashboard"}`, closes the dialog and toasts "Sentry now rings bitcoin when it
+  and ignored flags.", **Cancel** and **Switch to Ring** (no **Notes** box
+  since `6945438c`). Submitting patches
+  `{"class":"alarm","actionLine":"investigate"}`, closes the dialog and toasts "Sentry now rings bitcoin when it
   fires".
 
 Still pending: the switch hidden from a non-owner without manage-room, **Switch
@@ -661,8 +669,8 @@ Two surfaces come from it, and both are gated on the store's
   of `mute-members` with no channel rights still gets the page, without
   **Member actions**, **Active timed mutes** and **Channel bans**.
 - **Roles** gains a **Mute Members** row with the hint "Mute a member in every
-  channel and in Projects until a set time" (`lib/space-actions.ts:83`), hidden
-  below version 7 (`RolesEditor.tsx:472`).
+  channel and in Projects until a set time" (`lib/space-actions.ts:102`), hidden
+  below version 7 (`RolesEditor.tsx:474`).
 
 No fixture stubs the version or the grant, so add to the init script from
 [README.md](README.md) / Stub the people directory first:
@@ -672,7 +680,11 @@ read **Moderation**, **Member actions**, **Server mutes**, **Active timed mutes*
 and **Channel bans**, with the empty line above (driven 2026-11-09 on `/rooms/`).
 On `settings-fixture.html?host=server&page=roles&perms=owner` open **Permissions**
 and find **Mute Members** with its hint (driven 2026-11-09 on both hosts). With
-the version stub the tab lists 26 rows, Manage Server through Administrator,
+the version stub the tab lists 26 rows, Manage Server through Administrator
+(27 on `/rooms/` since `b34c9e8e`, whose settings fixture defaults to
+`permsVersion=8`: **Manage Emojis** sits second; `&permsVersion=7` drops it,
+driven 2026-12-02; the `/chat/` settings fixture lists 24 and no **Manage
+Emojis**),
 and no **Nudge People**: `6aeb4bbc` dropped that row, because nothing in the app
 sends the channel `!nudge` page any more. A role that already holds `nudge`
 keeps it, since the editor saves the whole grant list (driven 2026-11-15 on
@@ -683,7 +695,7 @@ and the row **Remove** are still `live verification pending`.
 
 On `/chat/`, `settings-fixture.html?host=server&page=moderation` renders blank
 because the cloud settings fixture has no `spaceModerationState`. The root
-fixture spells it out (`tools/visual/settings-fixture.tsx:631`); on `/chat/` it
+fixture spells it out (`tools/visual/settings-fixture.tsx:641`); on `/chat/` it
 answers `INERT`, and the page throws "session.spaceModerationState(...).then is
 not a function". Add one more init script after the people stub:
 
@@ -707,7 +719,7 @@ Since `f0c5d67a` the page is built from sections that follow
 `UserSettings.tsx:136`). The data comes from a module adapter, not the session:
 `src/lib/secrets.ts` fetches `daemonUrl("/secrets/<path>")` and unwraps
 `{ok:true,data}`, and any network failure becomes "unavailable"
-(`src/lib/secrets.ts:107-150`). The cloud adapter `apps/cloud/src/lib/secrets.ts`
+(`src/lib/secrets.ts:108-151`). The cloud adapter `apps/cloud/src/lib/secrets.ts`
 always throws, so `/chat/` only ever shows **Sealed messages are managed by the
 OM app on the device that holds your keys. Open OM Chat there to view or save
 your recovery code.** The fixtures have no daemon, so `/rooms/` shows the same
@@ -962,7 +974,7 @@ can only reorder roles below your highest role." refusal, and `drop-below`.
 - **Notifications crashes the shell fixture's whole User settings surface.**
   `ChannelStripRow` calls `alerts.stripEnabled()` (`NotificationSettings.tsx:607`),
   and neither fixture's plain-object `alertsStub` has it
-  (`shell-fixture.tsx:1554`, `apps/cloud/tools/visual/shell-fixture.tsx:535`).
+  (`shell-fixture.tsx:1647`, `apps/cloud/tools/visual/shell-fixture.tsx:535`).
   `LazySurfaceGate` then swaps the entire dialog, nav included, for **User
   settings could not load** / **Try again**. Any further page click finds no
   button, and **Try again** returns to My Account. Reload before driving the
@@ -973,7 +985,7 @@ can only reorder roles below your highest role." refusal, and `drop-below`.
   stub.
 - **`settings-fixture.html` talks to production for some pages.** Its
   `socialConfig` points at `https://api.openmarket.xyz` with key `k-fixture`
-  (`settings-fixture.tsx:567`). Notifications and Integrations there can send
+  (`settings-fixture.tsx:572`). Notifications and Integrations there can send
   real requests. This pass opened Notifications there once per host and saw no
   such request in the network log. Prefer the shell fixture, and do not drive
   Integrations in `settings-fixture.html`.
@@ -1005,7 +1017,7 @@ can only reorder roles below your highest role." refusal, and `drop-below`.
   `dataset.accent` is always undefined and an assertion on it always fails.
 - Changing the theme mid-run changes every later screenshot. Capture the frames
   that need dark **before** you flip, or reopen with `?theme=` and start clean.
-- **Two Appearance extras exist only in the shell.** `Shell.tsx:4589` passes
+- **Two Appearance extras exist only in the shell.** `Shell.tsx:4590` passes
   `appearanceExtras` only when `session.mode === "home"`, and today that is the
   **"Open World chat"** group with a **"Chat pane font size"** range, 12–24px
   (`WorldChatPreferences.tsx`, `#world-chat-font-size`). `settings-fixture.tsx`
@@ -1036,7 +1048,9 @@ can only reorder roles below your highest role." refusal, and `drop-below`.
 
 ### Verification record
 
-**Last verified:** 2026-12-01 (nightly maintenance). **Product commit:** `84f91cfb` (GitLab origin/main; 13 commits past `49bc8c00`: custom server emojis, alert header Notes in both header kinds, the topic list's Resolved view, the Board article card). **Scope:** the scripted re-drive; the server page list now names **Emojis** and **Projects** (the Emojis page itself is proved in custom-emojis.md). **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261201/r1/`.
+**Last verified:** 2026-12-02 (nightly maintenance). **Product commit:** `f72bacbc` (GitLab origin/main; 34 commits past `84f91cfb`: the channel topic in the header replacing alert Notes, custom emoji pictures, origin card, drawing in the box, compress and convert, Manage Emojis, DM message links, the stale lazy-surface copy). **Scope:** New tonight: the Overview **Channel Topic** box at 1000 on both hosts; the Roles editor's **Manage Emojis** row (27 rows, 26 at version 7) on `/rooms/`; the Webhooks Ring dialog without Notes (re-drive, both hosts). The rest by the re-drive. **Limitations:** saving the topic was not driven; the `/chat/` settings fixture has no version-8 store. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261202/r1/`.
+
+**Previous record:** 2026-12-01 (nightly maintenance). **Product commit:** `84f91cfb` (GitLab origin/main; 13 commits past `49bc8c00`: custom server emojis, alert header Notes in both header kinds, the topic list's Resolved view, the Board article card). **Scope:** the scripted re-drive; the server page list now names **Emojis** and **Projects** (the Emojis page itself is proved in custom-emojis.md). **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261201/r1/`.
 
 **Previous record:** 2026-11-30 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-29 pass). **Scope:** new tonight: role drag reorder on `/chat/`. Then the scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-29 logs at the same tree: apart from timing samples and date drift, no step that passed then fails now. **Limitations:** the new sections rest on shim seeds and init-script stubs, never a store or daemon round trip; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261130/r1/`.
 

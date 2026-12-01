@@ -31,7 +31,7 @@ Read the gotchas for where the line now falls.
   send it, the image one portaled under `document.body` so composer overflow
   cannot clip it.
 - **A sealed send is refused while plaintext files are staged**
-  (`Composer.tsx:3961-3971`). With the sealed lock on and a staged file, a
+  (`Composer.tsx:3964-3974`). With the sealed lock on and a staged file, a
   doc import, a canvas chip or an unfinished upload, Enter toasts "Remove
   plaintext attachments to send a sealed message" (warn), sends nothing and
   keeps the draft. Driven 2026-11-29 on both hosts; see Driving it.
@@ -54,15 +54,15 @@ Read the gotchas for where the line now falls.
   (tab **Agents N**, `section: "agents"`) with `<owner> | <name>` rows, dimmed
   not-ready rows (`aria-disabled="true"`, the refusal reason in place of the
   detail) that cannot be committed, and an `om` router row
-  (`lib/composer-complete.ts:664-711`, `ComposerAutocomplete.tsx:284-337`).
+  (`lib/composer-complete.ts:667-714`, `ComposerAutocomplete.tsx:284-337`).
   A member flagged `isAgent` also sorts into AGENTS with an AGENT chip
-  (`lib/composer-complete.ts:618`).
+  (`lib/composer-complete.ts:621`).
   Since `6395fe4b` an agent refused only for `no_grant` is no longer dimmed:
   its detail reads "<name> can't post here yet · Enter allows it"
-  (`lib/composer-complete.ts:687-689`), and Enter or a click grants the room,
-  rereads the roster and inserts `@name ` (`Composer.tsx:3476-3508`); a refused
+  (`lib/composer-complete.ts:690-692`), and Enter or a click grants the room,
+  rereads the roster and inserts `@name ` (`Composer.tsx:3483-3515`); a refused
   grant puts the refusal text in the row's detail. The row needs the
-  `instances.grant` capability (`Composer.tsx:1783`).
+  `instances.grant` capability (`Composer.tsx:1786`).
   Only your own agents are offered: a member agent is kept only when it posts
   from your account (agent handles are bare names, so ownership is the
   `userId`), and another member's agent is left out even for a typed
@@ -81,7 +81,7 @@ Read the gotchas for where the line now falls.
   Driven 2026-11-18 on both hosts: `=1` shows **Agents 1** (`argue`) and `@sco`
   lists nothing; `=offline` dims `argue` (and on `/rooms/` the `om` row,
   **Agents 2**), and Enter or Tab on `@arg` leaves the box reading `@arg`.
-  The message edit box offers the same list (`InlineMessageEditor.tsx:209-222`,
+  The message edit box offers the same list (`InlineMessageEditor.tsx:214-227`,
   `d08eb47d`): with `roleEdit=1&agentPicker=offline` on `/rooms/`, `@arg` in
   **Edit message** shows `argue` dimmed and Tab inserts nothing; with
   `agentPicker=1` Tab inserts `@argue `. The shared roster store
@@ -93,22 +93,22 @@ Read the gotchas for where the line now falls.
 - A bare `@` lists the whole server (`5e38077c`): every member in roster order,
   then every role, in a scrolling `listbox` named **MEMBERS & ROLES** (or
   **MEMBERS** with no role rows). `mentionCandidates` now defaults to no limit
-  (`lib/composer-complete.ts:575`); a caller that passes a budget still keeps
-  part of it for roles (`:654-657`). The composer and the inline editor pass no budget; only the
+  (`lib/composer-complete.ts:578`); a caller that passes a budget still keeps
+  part of it for roles (`:657-660`). The composer and the inline editor pass no budget; only the
   OpenScape chat still passes 20 (`world/WorldChatPane.tsx:181`). On the
   `/rooms/` shell fixture's `#ops`, the list has 14 options: 5 members (ana,
   dax, kyle, mira, rho) and 9 roles (admin, Devops, everyone, Full Stack, here,
   member, mod, owner, traders). **Devops** came with the `roleEdit` seed's role
-  list (`f8baae2a`, `tools/visual/shell-fixture.tsx:3726`) and is listed whether
+  list (`f8baae2a`, `tools/visual/shell-fixture.tsx:3941`) and is listed whether
   or not `roleEdit=1` is set. The `/chat/` fixture has no Devops role and lists
   13. The old budget would have shown 10: 5 members plus 5 roles.
 - The `@` list is a sectioned picker (`022af9cd`). Its head is a
   `div.composer-autocomplete-tabs[role=group]` named like the listbox, holding
   one `button.composer-autocomplete-tab` per non-empty section: **Members N**,
-  **Roles N**, **Agents N** (`Composer.tsx:378-382`,
+  **Roles N**, **Agents N** (`Composer.tsx:382-386`,
   `ComposerAutocomplete.tsx:50-59`, `:240`). Rows always run members, then
-  roles, then agents, with or without a query (`lib/composer-complete.ts:465`,
-  `:660`, `:711`), under `div.composer-autocomplete-group[data-group]` eyebrows
+  roles, then agents, with or without a query (`lib/composer-complete.ts:468`,
+  `:663`, `:714`), under `div.composer-autocomplete-group[data-group]` eyebrows
   MEMBERS / ROLES / AGENTS (`ComposerAutocomplete.tsx:284`). A tab click scrolls
   its eyebrow to the top and selects that section's first row; nothing is
   hidden (`:202-211`). The active tab (`.is-active`, `aria-current="true"`)
@@ -117,17 +117,17 @@ Read the gotchas for where the line now falls.
   re-counts the tabs and drops an empty section's tab.
 - Server-wide `@` search (`82390825`, `e56940c9`). In a server channel on the
   public plane, a typed `@query` also asks the server's member search, app
-  accounts included (`Composer.tsx:2760-2767`; 150 ms after typing stops,
+  accounts included (`Composer.tsx:2763-2770`; 150 ms after typing stops,
   `lib/people.ts:87`). Hits pass the channel and private-topic walls, judged by
   each hit's own `roleIds`, with owners and admins passing both
   (`lib/composer-scope.ts:404-429`). Since `022af9cd` they join the **Members**
   section, ahead of roles and agents, by a full re-sort (`withFoundMembers`,
-  `lib/composer-complete.ts:756-763`). The `@` menu has no "Searching" row: that
+  `lib/composer-complete.ts:759-766`). The `@` menu has no "Searching" row: that
   copy belongs to the `MenuSelect` people pickers. The fixture never fires the
   search by itself; see the recipe below.
 - A member muted across a server loses the composer there (`591b1e11`). On the
   public plane, in any channel of that server, the whole composer is replaced by
-  `div[role=status][data-testid=space-muted-notice]` (`Composer.tsx:5083-5093`).
+  `div[role=status][data-testid=space-muted-notice]` (`Composer.tsx:5086-5096`).
   It reads "You're muted in this server until 3:40 PM.", "…until Nov 9, 3:40 PM."
   on another day, or "You're muted in this server." when a refusal named no time
   (`lib/space-mutes.ts:29-31`). DMs and group DMs are unaffected.
@@ -164,9 +164,9 @@ Read the gotchas for where the line now falls.
 - Delivery states: sending, delivered, *"Delivery could not be confirmed"*
   recovery, and the cross-tab draft lease.
 - Send disabled while empty; Enter-to-send versus newline. The **Send message**
-  button renders when `isMobile || showSendButton` (`Composer.tsx:7372`). The
+  button renders when `isMobile || showSendButton` (`Composer.tsx:7381`). The
   ordinary room and DM composer is therefore phone-width only, and desktop
-  sends with Enter. Panes that pass `onSubmitText` (`ChatPane.tsx:443`) and the
+  sends with Enter. Panes that pass `onSubmitText` (`ChatPane.tsx:446`) and the
   remote-control pane (`RemoteControlPane.tsx:384`) also show it on desktop,
   with an `sr-only` "Send" label.
 - Sent text must not come back as a draft after a reload or a revisit
@@ -194,7 +194,7 @@ Read the gotchas for where the line now falls.
   its unit tests; the recipe below drives a subset of them.
   The mode badge is
   `<span class="composer-vim-mode" data-vim-mode="normal|insert|visual|visual-line">`
-  (`VimModeLine.tsx`, mounted at `Composer.tsx:7463`) reading NORMAL / INSERT / VISUAL / VISUAL LINE, with
+  (`VimModeLine.tsx`, mounted at `Composer.tsx:7472`) reading NORMAL / INSERT / VISUAL / VISUAL LINE, with
   a pending operator in `.composer-vim-pending`. Enter sends only in insert
   mode. Escape belongs to Vim, so it no longer cancels a reply. Outside insert
   mode a block cursor `span.vim-block-cursor[aria-hidden]` sits on the caret
@@ -221,9 +221,9 @@ Read the gotchas for where the line now falls.
   used to land after the sent text, and the box kept both. Now the sent prefix
   is dropped and the rest is kept with its leading whitespace trimmed; a box
   rewritten some other way is left alone, and a refused send keeps everything
-  (`Composer.tsx:4420-4431`). The fixture cannot open that window: both
+  (`Composer.tsx:4423-4434`). The fixture cannot open that window: both
   fixtures' `sendToActiveDurably` resolve at once
-  (`tools/visual/shell-fixture.tsx:4152`, `apps/cloud/tools/visual/shell-fixture.tsx:2097`),
+  (`tools/visual/shell-fixture.tsx:4367`, `apps/cloud/tools/visual/shell-fixture.tsx:2097`),
   so the proof is the unit test `packages/chat-ui/test/composer/dm-send-clears-while-typing.test.tsx`.
 - **Esc steps back out** and **image preview zoom and pan** (each in its own section below; `/rooms/` only).
 - **User links and base roles in message text** (`6577416f`, `a5354f9d`,
@@ -231,7 +231,7 @@ Read the gotchas for where the line now falls.
   lowercase hex digits or `guest_<hex>` (rooms-client 0.119.0). The reader
   draws it as `.mention-pill[role=link][data-handle=<handle>]` reading
   `@<nickname, else display name, else handle>`, titled `@<handle>`
-  (`Markdown.tsx:558`, the `mentionlink` extension at `:2168`). An id no member
+  (`Markdown.tsx:561`, the `mentionlink` extension at `:2171`). An id no member
   row names reads `.mention-pill.no-target` **@unknown member**. The base roles
   `om://role/owner|admin|mod|member` read `.mention-pill.role-mention.no-target`
   **@admin** and so on. A link inside a code span stays literal text. A link to
@@ -244,12 +244,12 @@ Read the gotchas for where the line now falls.
   `om://user/<id>` (`bindPickedPerson`, `lib/composer-pills.ts:782`; only a
   24-hex or `guest_<hex>` id is linkable, so the fixture's `u-ana` stays a plain
   `@ana`). A picked role shows `@<name> ` and sends `om://role/<id>` through
-  `session.bindMentionLinksFor` (`Composer.tsx:3565-3581`). Since `c4028edb`
+  `session.bindMentionLinksFor` (`Composer.tsx:3572-3588`). Since `c4028edb`
   and `ed73acae` a person picked in a DM binds the same link. Parked drafts and
   the message edit box keep the same bindings. The `/chat/` shell fixture does
   not define `bindMentionLinksFor`, so there a role pick deletes the typed
   `@Dev` and inserts nothing. Since `84f91cfb` the `/rooms/` fixture spells it
-  out as a stub that binds nothing (`tools/visual/shell-fixture.tsx:3992`), so
+  out as a stub that binds nothing (`tools/visual/shell-fixture.tsx:4207`), so
   there a pick inserts the raw `om://role/<id> ` and the box draws it as a pill
   reading `@role:<id>`, not `@<name>` (seen 2026-12-01 with the Twins seed;
   the baseline `49bc8c00` inserted nothing). On both hosts the shim stub in the
@@ -266,19 +266,27 @@ Read the gotchas for where the line now falls.
   `/rooms/`).
 - **Pill lines keep their layout** (`85a71071`, `3baeaabc`). A role link on its
   own line renders inside the body's first paragraph, where it was typed
-  (the `mentionlink` extension, `Markdown.tsx:552`). A message whose first line
+  (the `mentionlink` extension, `Markdown.tsx:555`). A message whose first line
   is a topic link lays out through `refFlowRuns` (`lib/ref-flow.ts:51`): the
   pill's line stays inline, and the lines after it form one block body whose
   blank lines keep their height (`.message-ref-flow`, `.message-ref-block`).
 - **Emoji size** (`c8585a98`). Message text draws emoji at 1.375× through the
   `OM Inline Emoji` face at the head of `--font-message` (`shared/tokens.css:647`).
   A message of 1 to 27 emoji and nothing else gets `.jumbo-emoji` at 48 px
-  (`--text-jumbo: 3rem`, `tokens.css:892`; `lib/jumbo-emoji.ts:7`;
-  `MessageRow.tsx:2483`). Graphemes count once, so a flag or a ZWJ family is
-  one. A 28th emoji drops the whole message back to inline size.
+  (`--text-jumbo: 3rem`, `tokens.css:892`; `lib/jumbo-emoji.ts:7`). Graphemes
+  count once, so a flag or a ZWJ family is one. A 28th emoji drops the whole
+  message back to inline size. The class comes from `messageTextEmoji`
+  (`lib/jumbo-emoji.ts:51-54`), used by the channel row (`MessageRow.tsx:2483`)
+  and the DM tape (`ChatPane.tsx:3846`, `:4399`): every message body wears
+  `.msg-emoji-text` (the 1.375 ratio, `styles.css:3627`), plus `.jumbo-emoji`
+  (`:3634`) when emoji-only. So since `c21a22f6` and `46a36074` an emoji-only DM
+  line draws at 48 px (its row gets `dm-jumbo`) and emoji beside text in a DM
+  draw at the same 1.375 ratio as a channel (DM text is 14 px, channel 15 px);
+  `f1b152fc` dropped the DM-only emoji margin, so wrapped DM lines overlap no
+  more than in a channel (see [direct-messages-and-home.md](direct-messages-and-home.md)).
   A custom server emoji link counts as one emoji (`lib/jumbo-emoji.ts:31`,
   `:37`); see [custom-emojis.md](custom-emojis.md) for drawing them, the `:`
-  list's custom rows and the pill a pick leaves.
+  list's custom rows and the emoji a pick draws in the box.
 - **Board article card** (`c4544300`). A message line that is exactly
   `om://article/<24 lowercase hex>` draws a card (`ArticleRefCard.tsx`,
   `lib/article-card.ts`; lifted in `MessageText.tsx` after the chart lift). At
@@ -289,7 +297,7 @@ Read the gotchas for where the line now falls.
   in a message becomes a drawn `span.letter-tile` (`tileLoneLetters`,
   `lib/letter-tile.ts:79-104`; called from `Markdown.tsx`), at
   `--letter-tile-scale` 1.375 inline and 1 inside `.jumbo-emoji`
-  (`styles.css:3628`, `:3634`). A pair such as 🇺🇸 stays a native flag, and
+  (`styles.css:3629`, `:3635`). A pair such as 🇺🇸 stays a native flag, and
   code spans and blocks are skipped. The `:` autocomplete offers it too:
   `:regional_indicator_l` lists **🇱 :regional_indicator_l:** with the tile in
   `.composer-autocomplete-glyph`, and Enter inserts `🇱 `.
@@ -377,7 +385,7 @@ agent-browser open ".../shell-fixture.html?view=room&draft=seeded%20draft%20text
 
 Related handles that do resolve. In the composer row itself:
 `"Summon your om here"` (on a private om lane the same button is `"Back to the room"`,
-`Composer.tsx:6494-6495`), `"Add attachment or action"`,
+`Composer.tsx:6497-6498`), `"Add attachment or action"`,
 `"Choose emoji or GIF"`, `"Toggle sealed mode"`, `"Toggle om approval mode"`.
 On a message or the recovery banner: `"Add reaction"`,
 `"Resend exact message"`, `"Discard & edit as new"`, `"Retry"`, `"Delete"`.
@@ -432,12 +440,12 @@ path-based: `/chat/room/ops`).
 
 ### GIF picker (added 2026-10-27)
 
-In any room, click **Choose emoji or GIF**, which opens the **Choose an emoji** dialog. Then click the **GIFs** button. It is a `button`, not a `tab`, so `find role tab` fails. The dialog becomes **Choose a GIF**, with textbox **Search KLIPY** and a TRENDING section that stays empty offline: `klipyTrending` is not stubbed and calls the network. Driven on `/rooms/` and `/chat/`. `?view=gif` bypasses the Shell and renders h1 **GIF sizing stability** with **Reopen GIF** (`shell-fixture.tsx:5151-5169`). Sending a GIF is pending. Verified 2026-10-27 at `6c15b0fb` (maintenance pass, fixture lane). Evidence: `http://127.0.0.1:8098/verify-om-chat-maint-20261027/r1/` (frame 24).
+In any room, click **Choose emoji or GIF**, which opens the **Choose an emoji** dialog. Then click the **GIFs** button. It is a `button`, not a `tab`, so `find role tab` fails. The dialog becomes **Choose a GIF**, with textbox **Search KLIPY** and a TRENDING section that stays empty offline: `klipyTrending` is not stubbed and calls the network. Driven on `/rooms/` and `/chat/`. `?view=gif` bypasses the Shell and renders h1 **GIF sizing stability** with **Reopen GIF** (`shell-fixture.tsx:5366-5384`). Sending a GIF is pending. Verified 2026-10-27 at `6c15b0fb` (maintenance pass, fixture lane). Evidence: `http://127.0.0.1:8098/verify-om-chat-maint-20261027/r1/` (frame 24).
 
 ### Chart card and cashtag pill (added 2026-10-28)
 
 - **Chart card:** send a message that is only a chart URI, such as `om://chart/BTC?i=15m`. The grammar is `CHART_URI_RE` (`lib/message-preview.ts:20`). The sent row renders a chart card reading **BTC**, **15m** and **Copy link**. Since `ad70e464` the card says **LIVE** only while candles are on its tape. On the fixtures no candle answer has rows, so the card reads **no chart data right now** in `[data-empty-box]` (420 × 120 px on `/rooms/`), with no `.cc-live` (both hosts, 2026-11-21). To see **LIVE** on `/rooms/`, answer `POST /rpc/v1/market/candles` with `{ok:true,data:{rows:[[ts,open,high,low,close,volume],…]}}` through the `window.fetch` getter/setter stub in [settings-and-appearance.md](settings-and-appearance.md) (Sealed Messages): with 40 rows the card read **BTC | 15m | LIVE** and drew its price axis. `/chat/` asks for no candles without a market token, so **LIVE** is not reachable there. An old daemon still reads "market data needs a newer daemon" (`ChartCard.tsx:209`; source only).
-- **Cashtag pill:** send `$BTC looks strong`. The row renders a `.cashtag-pill` reading `$BTC`. Clicking the pill opens a peek in the product (`MessageRow.tsx:2488-2492`), but the fixture hard-codes `cashtagPeek: null` (`shell-fixture.tsx:3559`), so the peek cannot be proved here.
+- **Cashtag pill:** send `$BTC looks strong`. The row renders a `.cashtag-pill` reading `$BTC`. Clicking the pill opens a peek in the product (`MessageRow.tsx:2488-2492`), but the fixture hard-codes `cashtagPeek: null` (`shell-fixture.tsx:3774`), so the peek cannot be proved here.
 - **How to send:** on `/rooms/`, seed the draft with `?draft=om%3A%2F%2Fchart%2FBTC%3Fi%3D15m` or `?draft=%24BTC%20looks%20strong`, focus `textarea[data-composer-input]` and press Enter. The `/chat/` fixture parses `?draft=` (`apps/cloud/tools/visual/shell-fixture.tsx:1247-1250`), but its composer still loads empty on a room or a DM (re-measured 2026-10-30), so use `agent-browser fill 'textarea[data-composer-input]' '<text>'` and press Enter there.
 - **Not seeded:** `UnfurlCard` (no fixture seeds `entry.unfurls`, and a send never adds one). `WebhookEmbedBlock` has no seed either (the gallery's webhook rows carry no embeds, `tools/visual/fixture.tsx:1302-1362`), but the shim can append one: copy seq 104 as seq 999 with `userId:"webhook:w9"`, `metadata:{webhook:{id:"w9",name:"alertmanager"},embeds}`, and `text` equal to `flattenEmbeds(embeds)` byte for byte, or the card is skipped. Since `2e836f98` embed text has no indented code blocks: `embedMarkdownText` (`lib/webhook-embed.ts`) trims leading whitespace outside fences and keeps list indent. An embed description with four-space-indented `**Environment:** prod` and `[Source](…)` lines rendered no `<pre>`, a bold **Environment:**, the link and two list items (driven 2026-11-27 on both hosts).
 
@@ -500,20 +508,20 @@ shared converter in `@openmarket/rooms-client/shared/handle-mentions`).
   roles load (`spaceRolesLoaded` false), no role name converts (`a6586d87`).
 - **In the box.** A name that will convert draws `composer-token
   composer-token-role` with the typed text, for example `@devops`
-  (`lib/composer-pills.ts:579-592`). It gains `composer-token-role-colored`
-  only when `session.roleByRefId(id).color` is set (`Composer.tsx:6561-6576`);
+  (`lib/composer-pills.ts:574-587`). It gains `composer-token-role-colored`
+  only when `session.roleByRefId(id).color` is set (`Composer.tsx:6564-6579`);
   both fixtures answer `color: null` for every role, so no tint shows there.
   `@everyone` and `@here` still paint `composer-token-role`.
 - **On the wire and the tape.** `toWireText` rewrites the draft
-  (`Composer.tsx:4886-4890`), and the row draws `.mention-pill.role-mention`
+  (`Composer.tsx:4889-4893`), and the row draws `.mention-pill.role-mention`
   from the link. A name that does not convert is plain text on the tape
-  (`Markdown.tsx:2062-2104`).
+  (`Markdown.tsx:2065-2107`).
 - **The brake** reads the sent text, so a converted name is braked as its role
   link would be (`lib/mention-brake.ts:16`; source only).
 
 The fixture roles: `/rooms/` has `traders` (`r-traders`), **Full Stack**
 (`01j8x4kq7m2v9p3r6t0w5y8z1a`) and **Devops** (`r-devops`)
-(`tools/visual/shell-fixture.tsx:3718-3728`). `/chat/` has `traders` and
+(`tools/visual/shell-fixture.tsx:3933-3943`). `/chat/` has `traders` and
 **Full Stack** only. No shim is needed for a plain conversion. Stub
 `spaceRolesFor`, `spaceRolesLoaded` or `spaceMembersFor` on the shim's
 `window.__om` and bump `__om.version` for the other cases.
@@ -576,7 +584,7 @@ Since `7fbe9218` nothing inside code is live, in a message, in any composer
 and in the doc editor. `a1af61c7`, `1caf3e7b` and `de98f3b4` settle the edges.
 
 - **Composer lists stay shut in code** (`writingCode`,
-  `lib/composer-complete.ts:170`). The `@`, `#`, `:`, `$`, `[[` and `!` lists
+  `lib/composer-complete.ts:172`). The `@`, `#`, `:`, `$`, `[[` and `!` lists
   do not open when the sigil sits in an inline code span, after a fence that is
   still open, or after a backtick run that is still open. The `@`, `#` and `:`
   lists were driven on 2026-11-20. The `$` and `[[` lists were driven on
@@ -588,12 +596,12 @@ and in the doc editor. `a1af61c7`, `1caf3e7b` and `de98f3b4` settle the edges.
   ``see ``const x = `foo`; @an`` the double backtick never closes, so the `@`
   list stays shut. A backtick inside earlier, closed code opens nothing
   (`a1af61c7`).
-- **No chip is drawn in code** (`lib/composer-pills.ts:296`, `:327`, `:615`):
+- **No chip is drawn in code** (`lib/composer-pills.ts:291`, `:322`, `:610`):
   no mention, mass word, channel, link or picked chip. A picked chip later
   wrapped in code is sent as the words it shows (source and unit tests).
 - **A sent message keeps code literal.** A mention, a role link, and a topic,
   doc, folder or tag link inside code stay code text. Cards and pills are
-  lifted from the message's prose only (`literalAt`, `Markdown.tsx:2856`), so
+  lifted from the message's prose only (`literalAt`, `Markdown.tsx:2863`), so
   a link on a line inside a multi-line code span no longer splits the span.
 - The doc editor's `@`, ticket and `[[` lists skip code the same way
   (`editor/mentions.ts`, `editor/ticket-refs.ts`,
@@ -647,7 +655,7 @@ matters where a name converts: with a 24-hex member `nova`, `@everyone and
 @nova.` chipped both names, sent `@everyone and om://user/<id>.` and drew
 `.mention-pill.no-target` and `.mention-pill[data-handle="nova"]` with the
 full stop after it (`/rooms/`, 2026-11-21). The tape tokenizer itself now
-trims only for `everyone`, `here` and agents (`Markdown.tsx:2076-2085`).
+trims only for `everyone`, `here` and agents (`Markdown.tsx:2079-2088`).
 
 ### Slash commands (added 2026-10-30)
 
@@ -657,8 +665,8 @@ Typing `/` in the composer opens the command list from `SLASH_COMMANDS`
 `/follow`. Typing `/shr` narrows it to `/shrug` ("Appends ¯\_(ツ)_/¯ …").
 Settings → **Slash Commands** (`settings-fixture.html?host=user&page=slash-commands`)
 renders the guide page **Slash commands**. Running a command is pending: the
-real handler is `ChatSession.handleSlash` (`lib/session.ts:41069`, called at
-`:13600`, `:13818`, `:14145` and `:14211`), and the fixture's send only appends the text, so `/nick`,
+real handler is `ChatSession.handleSlash` (`lib/session.ts:41097`, called at
+`:13608`, `:13826`, `:14153` and `:14219`), and the fixture's send only appends the text, so `/nick`,
 `/status`, `/mute` and the daemon-bound verbs (`/chart`, `/capture`,
 `/summarize`, `/brief`, `/agent`, `/reset`, `/arm`, `/disarm`) need an
 authenticated or daemon rig. Driven 2026-10-30 on `/rooms/` (frame 51).
@@ -668,7 +676,7 @@ authenticated or daemon rig. Driven 2026-10-30 on `/rooms/` (frame 51).
 An app installed in the server publishes commands (`session.appCommandsFor(spaceId)`).
 They join the `/` list as rows with an **APP** chip, a hint `@<handle>`, and
 argument placeholders `<@name>` for a member and `[name]` for an optional
-text argument (`lib/composer-complete.ts:1875`). Since `3adfdf02`, `69a9ed43`,
+text argument (`lib/composer-complete.ts:1878`). Since `3adfdf02`, `69a9ed43`,
 `47f618d6` and `e20e9166` the picked command is drawn inside the input,
 Discord-style:
 - The textarea holds `/<command>`, not `@<handle> /<command>`. A required
@@ -682,18 +690,18 @@ Discord-style:
   filled gets `is-active`. Option chips sit an en space apart
   (`APP_OPTION_GAP`, `:49`).
 - The app's icon sits in the field's gutter (`.composer-app-avatar`,
-  `Composer.tsx:6540`), not in a chip.
+  `Composer.tsx:6543`), not in a chip.
 - A header bar above the box (`[data-testid=app-command-header]`,
-  `Composer.tsx:6313`) names the argument being filled and its description,
-  else the command. Its **Close /<command>** button (`:6331`) clears the draft.
+  `Composer.tsx:6316`) names the argument being filled and its description,
+  else the command. Its **Close /<command>** button (`:6334`) clears the draft.
 - Unfilled arguments show as a grey ghost after the text
-  (`.composer-app-ghost`, `:6649`). Optional ones collapse to `+N more`
-  (`[data-app-command-more]`, `:6664`), which opens an **Options** list.
+  (`.composer-app-ghost`, `:6658`). Optional ones collapse to `+N more`
+  (`[data-app-command-more]`, `:6673`), which opens an **Options** list.
 - A parked draft in wire form (`@app /cmd args`) is rewritten to the short
-  form once the app's commands load (`Composer.tsx:2427-2441`,
-  `bindAppCommandDraft`, `lib/composer-pills.ts:1431`).
+  form once the app's commands load (`Composer.tsx:2430-2444`,
+  `bindAppCommandDraft`, `lib/composer-pills.ts:1437`).
 - Sending with a required argument missing is still blocked. A warn toast
-  reads `/<command> needs <args>` (`Composer.tsx:4280`) and the draft stays.
+  reads `/<command> needs <args>` (`Composer.tsx:4283`) and the draft stays.
 - In the tape, a post that parses as an invocation of an app in that room's
   server reads as typed (`8e54db16`): a `/<command>` chip
   (`.app-command-chip`, `[data-testid=app-command-use]`) at the message's own
@@ -710,7 +718,7 @@ The chip strip above the box (`[data-testid=app-command-slots]`) from
 
 The cloud shell fixture answers `appCommandsFor: () => []`
 (`apps/cloud/tools/visual/shell-fixture.tsx:2251`). The root one answers
-`APP_COMMAND_FIXTURE` (`tools/visual/shell-fixture.tsx:4462`), which holds
+`APP_COMMAND_FIXTURE` (`tools/visual/shell-fixture.tsx:4677`), which holds
 `pushover` (`/page <user> [message]`) and `shipit` (`/release-list`) only
 under `?tape=apps`, and nothing otherwise. Stub an app through
 the session-capture shim ([README.md](README.md), "Seed spelled-out keys with the session-capture shim"):
@@ -735,7 +743,7 @@ the member pick, the sent invocation and the app's reply are pending; the
 first needs a filled member, the others a store with an installed app.
 
 **App command posts in the tape** (`8e54db16`). The root fixture's
-`?tape=apps` (`tools/visual/shell-fixture.tsx:1379-1398`) adds, to `#ops`:
+`?tape=apps` (`tools/visual/shell-fixture.tsx:1472-1491`) adds, to `#ops`:
 dax "what went out today?"; ana `@shipit /release-list` as a header row;
 ana "one sec, checking"; ana `@shipit /release-list` as a continuation; and
 two mira `/page` posts with a picked member `bryan` (a 24-hex id, so the
@@ -780,7 +788,7 @@ Driven 2026-11-27 on `/rooms/`. The harness does not stub
 
 ### Paste: a link over a selection, an image into the composer (added 2026-11-01)
 
-Both paths are pure client code behind `Composer.tsx:6834-6944`, so a
+Both paths are pure client code behind `Composer.tsx:6840-6952`, so a
 synthetic `ClipboardEvent` drives them on either host (driven 2026-11-01 on
 `/rooms/` and `/chat/` at `936f5b64`):
 
@@ -807,7 +815,7 @@ agent-browser eval '(()=>{const t=document.querySelector("textarea[data-composer
 #   "probe.png", and the region named "Message attachments" reads "probe.png Ready · 1 KB"
 ```
 
-That staged card is the fixture's `acceptFile` stub (`shell-fixture.tsx:4727-4747`)
+That staged card is the fixture's `acceptFile` stub (`shell-fixture.tsx:4942-4962`)
 pushing a pending attachment and stamping `data-fixture-attachment`; no upload
 or scan runs. OS drops onto the tape, the topic list or the library
 (`useFileDropZone.tsx`) still need a real file through `setInputFiles` or a CDP
@@ -815,9 +823,9 @@ drop, and stay pending.
 
 **A pasted link lands as the name it reads as** (share links since
 `eae9681d`; user, role and topic links since `82414b0d`). The paste handler
-calls `boundPasteInto` (`lib/composer-pills.ts:1496`). It gates on
-`draftNeedsBinding` (`:256`): `om://` text, or a share link that the private
-`hasRecognizedShareLink` (`:252`, `lib/share-links.ts:123`) accepts. Share links
+calls `boundPasteInto` (`lib/composer-pills.ts:1502`). It gates on
+`draftNeedsBinding` (`:251`): `om://` text, or a share link that the private
+`hasRecognizedShareLink` (`:247`, `lib/share-links.ts:129`) accepts. Share links
 are `https://openmarket.xyz/chat/…` and `https://chat.openmarket.sh/…` links to
 a doc, topic, message or room, with no query or hash. A pasted
 `om://user/<24 hex>` or `om://role/<id>` now lands as `@name`, bound to the
@@ -836,7 +844,7 @@ agent-browser eval '(()=>{const t=document.querySelector("#root textarea");t.foc
 The share-link readout above is from 2026-11-10 and was not re-driven tonight.
 
 Both fixtures now spell out `bindComposerUrisFor`
-(`tools/visual/shell-fixture.tsx:3994`; cloud
+(`tools/visual/shell-fixture.tsx:4209`; cloud
 `apps/cloud/tools/visual/shell-fixture.tsx:1776`). They resolve roles
 (`r-devops` → Devops on `/rooms/`; `r-traders` → traders and the Full Stack id
 on `/chat/`), but neither passes a user resolver, so a pasted user link stays
@@ -861,14 +869,14 @@ was not measured.
 
 ### The older-messages banner past 99 (added 2026-11-02)
 
-`ChatPane.tsx:3292` prints **You're viewing older messages · 99+ new below**
+`ChatPane.tsx:3344` prints **You're viewing older messages · 99+ new below**
 once the count behind the banner passes 99 (`formatUnreadCount`,
 `lib/animated-count-parts.ts:35-42`, since `4cd3434f`). No fixture seed raises
 a room's new-below count that high (`bulk=120` pads the tape but the reader
 sits at the bottom), so this is source-only. The banner itself mounts on
 `shell-fixture.html?view=room&history=detached&alerts=quiet` and reads **You're
 viewing older messages** with **Jump to present**, with no count, because the
-fixture room's `unread` is a constant 0 (`shell-fixture.tsx:1693-1698`; driven
+fixture room's `unread` is a constant 0 (`shell-fixture.tsx:1785-1790`; driven
 2026-11-03 on `/rooms/`). See
 [channel-and-topic-navigation.md](channel-and-topic-navigation.md) / Unread
 labels past 99.
@@ -955,16 +963,16 @@ with the value `a`. Typing `/` in `#ops` lists 28 commands: /dm, /help, /topic,
 /status, /chart, /me, /shrug, /spoiler, /tableflip, /unflip, /note, /template,
 /todo, /agent, /arm, /brief, /capture, /disarm, /reset and /summarize (driven
 2026-11-15 on both hosts). `/nudge` is hidden in a channel that is not on
-Projects (`Composer.tsx:1551`, `:3011`). The bare fixture's `#ops` is such a
+Projects (`Composer.tsx:1554`, `:3014`). The bare fixture's `#ops` is such a
 channel now that `f6a1c31b` reads an unstubbed Projects mode as off, so the
 29th entry is gone. `/draw` (`lib/slash-commands.ts:199`) is not listed in the
 fixture.
 
 **The legacy to-do grammar is text off Projects.** In a channel that is not on
 a Projects server, `/todo`, `/nudge`, `/assign` and `/unassign` post exactly as
-typed (`CHANNEL_TODO_FORMS`, `lib/session.ts:1919`, used at `:41082`). The one
+typed (`CHANNEL_TODO_FORMS`, `lib/session.ts:1920`, used at `:41110`). The one
 exception is `/todo <text> → me|here`, which still files to an Inbox. Typing `!`
-offers no verb list there either (`lib/composer-complete.ts:1668-1725`): a 1:1
+offers no verb list there either (`lib/composer-complete.ts:1671-1728`): a 1:1
 DM offers only `!nudge`, and a Projects channel offers the ticket verbs. Both
 were driven 2026-11-15 on both hosts. `/todo buy milk` + Enter appends a row
 reading "/todo buy milk" (rows 16 → 17) and clears the box, and a bare `!`
@@ -1151,15 +1159,15 @@ link").
   `47997903`). A name two people hold, or nobody holds, stays as typed.
 - **What the box shows.** A name that will convert paints
   `composer-token-mention`; any other typed name paints nothing
-  (`lib/composer-pills.ts:579-592`). The match ignores case.
+  (`lib/composer-pills.ts:574-587`). The match ignores case.
 - **What stays as typed** (`typed-mentions.ts:115-131`): text in code, a slash
   line, a whole `!assign`, `!unassign`, `!todo` or `!edit` marker
   (`1f4b7273`), an app's name or `@app /command` invocation (`430a7faf`), a
   name that wakes an agent, `@everyone` and `@here`, and a turn to an agent.
 - **Only the box converts** (`314a2f67`): `toWireText` rewrites the draft
-  (`Composer.tsx:4886-4890`) and the session posts what it is handed.
+  (`Composer.tsx:4889-4893`) and the session posts what it is handed.
 - **The non-member gate reads the link** (`lib/mention-audit.ts:44`,
-  `Composer.tsx:4378`). A converted name whose holder is on the server but not
+  `Composer.tsx:4381`). A converted name whose holder is on the server but not
   in the channel roster opens **Not in this channel** with **Back** and **Send
   Anyway** (`MentionWarnDialog.tsx:38`). A typed name that did not convert
   never warns.
@@ -1236,7 +1244,7 @@ The step block is `n1129-mention-warn` in
 ### Blocked and click-to-load inline images (added 2026-11-21)
 
 A Markdown image in a message never loads on its own unless its host is
-allowlisted (`Markdown.tsx:94-100`, `:2448-2458`). Send
+allowlisted (`Markdown.tsx:95-101`, `:2455-2465`). Send
 `![cross-origin plain](http://example.com/a.png) and ![secure](https://example.com/b.png) and ![data](javascript:alert(1))`:
 
 - The `http:` image on another origin and the non-http scheme each draw
@@ -1273,7 +1281,7 @@ several-files wording and the hand-off to the delivery state were not driven.
 ### Jumbo and inline emoji (added 2026-11-17)
 
 `/rooms/` has a seed: `shell-fixture.html?view=room&alerts=quiet&tape=emoji`
-(`tools/visual/shell-fixture.tsx:1326`) appends ana `😭`, dax `test 😭`, mira
+(`tools/visual/shell-fixture.tsx:1331`) appends ana `😭`, dax `test 😭`, mira
 `😭😭😭` and kyle 28 × `😭`. Read `.jumbo-emoji` and its computed `font-size`
 on each of the last four rows: 48px, none, 48px, none. dax's `<p>` has
 `font-family` starting `"OM Inline Emoji"` at 15px. `/chat/` has no `tape=`
@@ -1300,10 +1308,10 @@ needed (the fixtures echo sends):
 ### Long drafts scroll in a wrapper (changed 2026-11-26)
 
 Since `4bef5710` the textarea no longer scrolls itself.
-- `div.composer-field-scroll` (`Composer.tsx:6514`, `styles.css:6854`) wraps the
+- `div.composer-field-scroll` (`Composer.tsx:6517`, `styles.css:6876`) wraps the
   textarea and its `.composer-backdrop` in one grid cell. It is capped at
   `max-height: 320px` (295 px on a phone) and owns the scrollbar.
-- `applyComposerAutogrow` (`Composer.tsx:1035`) sets the textarea to its full
+- `applyComposerAutogrow` (`Composer.tsx:1039`) sets the textarea to its full
   `scrollHeight` with `overflow: hidden` and `scrollTop` 0.
 - `.composer-backdrop` is `position: relative`.
 - The user-visible fix: a selection's highlight stays on its text while a long
@@ -1353,7 +1361,7 @@ also proves the screen-reader line: the tape's polite live region reads "4 new
 messages" for the four rows.
 
 **The cashtag teach chip.** The first time a cashtag is on screen, a chip sits
-above the composer (`[data-cashtag-teach]`, `ChatPane.tsx:5319-5340`): "$BTC is
+above the composer (`[data-cashtag-teach]`, `ChatPane.tsx:5400-5421`): "$BTC is
 live market data. Click it for the chart. Type $ to add your own." with a
 **Dismiss** button. It belongs to `ChatPane`'s own tape, so open
 `?view=room&alerts=quiet&policy=off`, send `$BTC looks strong` and read the
@@ -1362,7 +1370,7 @@ chip.
 
 **Potentially dangerous download.** Before a risky file or link downloads, an
 alert dialog asks first (`DangerousDownloadDialog.tsx`, mounted at
-`Shell.tsx:4811`). Seed the request the session would set:
+`Shell.tsx:4812`). Seed the request the session would set:
 
 ```bash
 agent-browser eval '(()=>{const o=window.__om;window.__dl=[];o.closeDangerousDownload=()=>{o.dangerousDownload=null;o.closeConfirm()};o.dangerousDownload={kind:"link",name:"setup.exe",domain:"files.example.com",url:"https://files.example.com/setup.exe",onProceed:()=>window.__dl.push("proceed")};o.closeConfirm();return 1})()'
@@ -1381,7 +1389,7 @@ harmful."
 All four driven 2026-11-22 at `4b6f42b4`: the agent card, the preview card and
 the download dialog on both hosts, the teach chip on `/rooms/`. Limits: the
 rows and the request are seeded, so the agent's real card post, the relay's
-unfurl, the click that raises the dialog (`MessageText.tsx:746`,
+unfurl, the click that raises the dialog (`MessageText.tsx:747`,
 `lib/dangerous-files.ts`) and a real download were not driven. The chip's
 **Dismiss** and its retirement by a pill click were not pressed.
 
@@ -1414,7 +1422,7 @@ imports, canvas chips, uploads in flight).
 ## Gotchas
 
 - **The connection strip waits out a grace delay.** `?connection=reconnecting`
-  (`shell-fixture.tsx:3191`) renders **Reconnecting...** in the
+  (`shell-fixture.tsx:3406`) renders **Reconnecting...** in the
   `.ui-connection-strip` (`role=status`, `shared/ui/ConnectionStrip.tsx:93`),
   but only after `CONNECTION_GRACE_MS`: a read 2 s after load finds an empty
   `.ui-connection-strip-slot`, a read at 8 s finds the text (2026-10-31,
@@ -1429,7 +1437,7 @@ imports, canvas chips, uploads in flight).
   another tab"* and *"Delivery could not be confirmed"* sat above it. `#777`
   stubbed them — `composerDeliveryRecovery: () => null` and
   `composerLaneOwnedElsewhere: () => false`
-  (`tools/visual/shell-fixture.tsx:4134-4135`), with a comment naming the lock
+  (`tools/visual/shell-fixture.tsx:4349-4350`), with a comment naming the lock
   it was removing. Measured again on `9902d149`:
   `readOnly` is `false` in room, topic and DM, and neither banner renders.
 
@@ -1459,12 +1467,12 @@ imports, canvas chips, uploads in flight).
   only by `session.acceptFile` behind the real file input. The maintained
   `tools/visual/mobile-conversation.visual.ts:667` path drives the hidden input
   with `setInputFiles`, and the shell fixture accepts the file at
-  `tools/visual/shell-fixture.tsx:4727`. Preview/lightbox behavior still needs
+  `tools/visual/shell-fixture.tsx:4942`. Preview/lightbox behavior still needs
   preview-ready attachment metadata and is not established by that fixture
   path.
 - **The seeded room video is a stub and only proves the fallback ladder.** The
   default `#ops` tape carries dax's "recording of the retest, plus the notes"
-  (`msg-ops-110`, a 15.9 MB `.mov` plus a PDF; `shell-fixture.tsx:1138-1162`).
+  (`msg-ops-110`, a 15.9 MB `.mov` plus a PDF; `shell-fixture.tsx:1143-1167`).
   Its URL is a truncated `data:video/mp4` stub, so it never decodes. Driven at
   `6c15b0fb`: a fresh load shows the poster tile and `Play Screen Recording …
   .mov`. Play switches to the player with the Buffering chip at `readyState` 0,
@@ -1520,7 +1528,7 @@ imports, canvas chips, uploads in flight).
 
 - **`?sealed=1` does not survive the mount.** The composer's sealed-context
   effect calls `session.setComposerSealed(false)` on mount
-  (`Composer.tsx:2256-2260`). With `?sealed=1` alone, `__om.composerSealed`
+  (`Composer.tsx:2259-2263`). With `?sealed=1` alone, `__om.composerSealed`
   read `false` and Enter sent "sealed hello" as plaintext on both hosts
   (2026-11-29). Call `__om.setComposerSealed(true)` after load instead.
 
@@ -1531,7 +1539,9 @@ imports, canvas chips, uploads in flight).
 
 ### Verification record
 
-**Last verified:** 2026-12-01 (nightly maintenance). **Product commit:** `84f91cfb` (GitLab origin/main; 13 commits past `49bc8c00`: custom server emojis, alert header Notes in both header kinds, the topic list's Resolved view, the Board article card). **Scope:** the scripted re-drive, plus new tonight on both hosts: the Board article card's ready, gone, failed and loading states and **Retry** through shim-appended rows and a `fetch` stub. The `/rooms/` role pick without the shim binder now inserts the raw `om://role/<id>` drawn as `@role:<id>` (the fixture's new `bindMentionLinksFor` stub; the `49bc8c00` baseline inserted nothing); the guide now says so. **Limitations:** the real `openmarket.xyz` card fetch and the Electron allowance were not driven. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261201/r1/`.
+**Last verified:** 2026-12-02 (nightly maintenance). **Product commit:** `f72bacbc` (GitLab origin/main; 34 commits past `84f91cfb`: the channel topic in the header replacing alert Notes, custom emoji pictures, origin card, drawing in the box, compress and convert, Manage Emojis, DM message links, the stale lazy-surface copy). **Scope:** New tonight: the emoji-size paragraph now covers the shared `messageTextEmoji` class and DMs (proved in direct-messages-and-home.md). The rest by the re-drive. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261202/r1/`.
+
+**Previous record:** 2026-12-01 (nightly maintenance). **Product commit:** `84f91cfb` (GitLab origin/main; 13 commits past `49bc8c00`: custom server emojis, alert header Notes in both header kinds, the topic list's Resolved view, the Board article card). **Scope:** the scripted re-drive, plus new tonight on both hosts: the Board article card's ready, gone, failed and loading states and **Retry** through shim-appended rows and a `fetch` stub. The `/rooms/` role pick without the shim binder now inserts the raw `om://role/<id>` drawn as `@role:<id>` (the fixture's new `bindMentionLinksFor` stub; the `49bc8c00` baseline inserted nothing); the guide now says so. **Limitations:** the real `openmarket.xyz` card fetch and the Electron allowance were not driven. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261201/r1/`.
 
 **Previous record:** 2026-11-30 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-29 pass). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-29 logs at the same tree: apart from timing samples and date drift, no step that passed then fails now. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261130/r1/`.
 

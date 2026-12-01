@@ -4,8 +4,8 @@ The app-level notices that are not about a message: the "a newer build is
 ready" toast, the one-time ceremony that asks you to save your sealed
 recovery code, and the desktop toasts shown while OM Chat cannot reach its
 local service. The update toast is `UpdateNotice.tsx`, mounted at
-`packages/chat-ui/src/components/Shell.tsx:4362`. The ceremony is
-`RecoveryCeremonyDialog.tsx`, mounted at `Shell.tsx:4796-4810`. The connection
+`packages/chat-ui/src/components/Shell.tsx:4363`. The ceremony is
+`RecoveryCeremonyDialog.tsx`, mounted at `Shell.tsx:4797-4811`. The connection
 toasts come from `recoverConnection` in `Shell.tsx:2755-2795`.
 
 ## Sub-features
@@ -13,7 +13,21 @@ toasts come from `recoverConnection` in `Shell.tsx:2755-2795`.
 - **New version available** (`UpdateNotice.tsx:58-60`): a newer stamped
   bundle sits behind this origin. **Reload** reloads the page. Shell seeds the
   stamp from `staleBundleStamp` and subscribes to `subscribeToBundleStale`
-  (`Shell.tsx:2834-2835`).
+  (`Shell.tsx:2834-2835`). Since `ed82906a` a failed lazy `import()`
+  (`vite:preloadError`, `Shell.tsx:2850`) or a surface that throws
+  (`LazySurface.tsx:248`) asks the origin at once through
+  `checkForNewerBundle` (`src/lib/update-check.ts:109`,
+  `apps/cloud/src/lib/update-check.ts:100`), so the toast can rise with no
+  failure screen at all.
+- **A surface a deploy broke** (`ed82906a`, `LazySurfaceError`,
+  `LazySurface.tsx:515-593`): the block failure reads "<name> could not load",
+  then "Your conversation is still connected. This surface can be loaded
+  again." with **Try again** as the primary button and **Reload OM Chat** as
+  the secondary. Once a newer build is known (`markBundleStale`) the same
+  block switches in place to "OM Chat was updated. Reload to open it.", and
+  the weights swap: **Reload OM Chat** primary, **Try again** secondary, same
+  order. The anchored shape (a dialog's failed surface) always offers **Reload
+  OM Chat** and appends the updated sentence when stale; no fixture seeds it.
 - **Update ready** (`UpdateNotice.tsx:42-44`): a service worker is waiting.
   **Restart** posts `{type:"SKIP_WAITING"}` to it (`src/lib/pwa.ts:59`). This
   toast wins when both are present. Shell subscribes at `Shell.tsx:1484`.
@@ -26,11 +40,11 @@ toasts come from `recoverConnection` in `Shell.tsx:2755-2795`.
   in `[data-recovery-code]` and offers **Remind me later**, **Copy** and **I
   saved it**. Focus starts on **Copy** (`initialFocusRef`, `:42`), and a held
   Enter is swallowed (`:24-31`). **Copy** toasts "Recovery code copied"
-  (`Shell.tsx:4802`). **I saved it** resolves `"saved"`; **Remind me later**
+  (`Shell.tsx:4803`). **I saved it** resolves `"saved"`; **Remind me later**
   resolves `"later"`, which raises the reminder with **Save it now** and
-  **Dismiss recovery reminder** (`Shell.tsx:4319-4358`).
+  **Dismiss recovery reminder** (`Shell.tsx:4320-4359`).
 - **What starts the ceremony**: `session.noteSealedActivity({justSent:true})`
-  (`session.ts:8735`) reads the secrets status, mints a code when none is
+  (`session.ts:8739`) reads the secrets status, mints a code when none is
   saved, then sets `recoveryCodePending` and `recoveryCeremony`.
 - **Desktop connection toasts** (desktop shell only, through
   `window.omShell`):
@@ -57,9 +71,8 @@ what OM Chat is doing about it.
 Every block runs on `tools/visual/shell-fixture.html?view=room&alerts=quiet`
 at 1440×900 with `vomc-tools/init/people.js` (the people directory stub) and
 `vomc-tools/init/shim.js` (the session-capture shim that exposes
-`window.__om`). The step runner adds `vomc-tools/init/alerts-notes.js` to
-every session; only the `/chat/` fixture still needs it (see
-[alerts.md](alerts.md), Gotchas). Repaint after a seed with
+`window.__om`). No `alerts-notes.js` is needed on either host since
+`6945438c`. Repaint after a seed with
 `o.version = Number(o.version) + 1; o.closeConfirm()`. The blocks are in
 `run-artifacts/vomc-tools/steps-n1129.txt`.
 
@@ -90,6 +103,22 @@ A correct product shows, on both hosts:
 
 Not proved: the real stamp check against a served bundle and its 5 s / 20 s /
 60 s ladder, and a real worker's `controllerchange` reload.
+
+### A surface a deploy broke (`n1202-lazy-stale-copy`, added 2026-12-02)
+
+`shell-fixture.html?view=friends&tab=blocked` (shim INIT) mounts the People
+surface's failure block, `[data-lazy-surface-error="People"]`. A correct
+product shows, on both hosts:
+
+- Before: "People could not load", "Your conversation is still connected.
+  This surface can be loaded again.", buttons `Try again` (`btn`) then
+  `Reload OM Chat` (`btn secondary`).
+- After `markBundleStale("b2b2b2b2")` (imported as above), with no reload:
+  "People could not load", "OM Chat was updated. Reload to open it.", and
+  the classes swap (`Try again` `btn secondary`, `Reload OM Chat` `btn`).
+
+Driven 2026-12-02 at `f72bacbc`. Not proved: a real `vite:preloadError` and
+the origin answering a newer stamp, and the anchored shape.
 
 ### Recovery-code ceremony (`n1129-recovery-ceremony`)
 
@@ -166,7 +195,9 @@ repair and the `ready` path that reloads the session need the desktop shell.
 
 ### Verification record
 
-**Last verified:** 2026-12-01 (nightly maintenance). **Product commit:** `84f91cfb` (GitLab origin/main; 13 commits past `49bc8c00`: custom server emojis, alert header Notes in both header kinds, the topic list's Resolved view, the Board article card). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-30 logs: apart from timing samples, date drift and flaky steps that also flip on a `49bc8c00` baseline, no step that passed then fails now. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261201/r1/`.
+**Last verified:** 2026-12-02 (nightly maintenance). **Product commit:** `f72bacbc` (GitLab origin/main; 34 commits past `84f91cfb`: the channel topic in the header replacing alert Notes, custom emoji pictures, origin card, drawing in the box, compress and convert, Manage Emojis, DM message links, the stale lazy-surface copy). **Scope:** New tonight: the People failure block's stale copy and button weights before and after `markBundleStale`, on both hosts. The rest by the re-drive. **Limitations:** a real `vite:preloadError`, a served stamp and the anchored shape. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261202/r1/`.
+
+**Previous record:** 2026-12-01 (nightly maintenance). **Product commit:** `84f91cfb` (GitLab origin/main; 13 commits past `49bc8c00`: custom server emojis, alert header Notes in both header kinds, the topic list's Resolved view, the Board article card). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-30 logs: apart from timing samples, date drift and flaky steps that also flip on a `49bc8c00` baseline, no step that passed then fails now. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261201/r1/`.
 
 **Previous record:** 2026-11-30 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-29 pass). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-29 logs at the same tree: apart from timing samples and date drift, no step that passed then fails now. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261130/r1/`.
 

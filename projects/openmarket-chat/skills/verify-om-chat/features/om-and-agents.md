@@ -68,7 +68,7 @@ main. Driven on main at `47cb13bf` (2026-10-30).
   `AgentCenterPane.tsx:353`). The fixture has no `proposals/review` route, so
   on the bare fixture the click does nothing visible; the recipe below stubs it.
 - **Agent page.** `#/agents/a/<id>` on `/rooms`, `/chat/agents/a/<id>` on cloud.
-  Old `#/agents/badge/<id>` addresses rewrite there (`src/lib/routing.ts:304-307`).
+  Old `#/agents/badge/<id>` addresses rewrite there (`src/lib/routing.ts:309-312`).
   Top bar: **Back to agents**, h1 `<name>`, a `switch` **Run <name>** and a
   **More actions for <name>** menu (**Review replies first**, **Check
   routing**, **Review what it learned**). Its `tablist` holds **Overview,
@@ -187,7 +187,7 @@ card, **+ Wire an agent** and "server apps live in server settings →".
   **"Agents, needs your om running"**. An armed count does not mask away: the
   desktop label states both, **"Agents, N armed, your om is not running"**,
   and only a connected, armed om reads the bare **"Agents, N armed"**
-  (`Shell.tsx:3120-3135`; mobile segments `Shell.tsx:3663-3708`). So an
+  (`Shell.tsx:3121-3136`; mobile segments `Shell.tsx:3664-3709`). So an
   `--exact` match on the bare name misses several different ways, and matching
   the mobile string on desktop misses too. Away is a whole-app state, a
   different thing from the daemon not running.
@@ -195,19 +195,19 @@ card, **+ Wire an agent** and "server apps live in server settings →".
   On desktop there is a **third** state neither of those covers:
   `#829` made the rail label its destinations during a reconnect, so both
   doors carry a `railUnsettled` spelling — **"Your om, reconnecting"**
-  (`Shell.tsx:3840`) and, crossing armed × away × reconnecting,
+  (`Shell.tsx:3841`) and, crossing armed × away × reconnecting,
   **"Agents, N armed, reconnecting"** / **"Agents, reconnecting"**
-  (`Shell.tsx:3126`, `:3131`). Two states is the old shape; matching on it
+  (`Shell.tsx:3127`, `:3132`). Two states is the old shape; matching on it
   during a flaky connect misses silently.
 
   **Away has a remote-control spelling too.** When the session is away and a
   remote device answers over the relay, the doors read
   **"Your om, connected remotely"** and **"Agents, connected remotely"**, or
   **"…, remote control off"** when a device is reachable but none is selected
-  (`Shell.tsx:1561`; accessible names at `:3133`, `:3675`, `:3700`,
-  `:3802`). The tooltips spell it with a colon instead, "Agents: connected
-  remotely" (`:3084`, `:3784`), so match the name, not the tooltip. The shell fixture cannot show it: its session stub
-  answers `remoteControl: () => null` (`shell-fixture.tsx:4763`). The pane
+  (`Shell.tsx:1561`; accessible names at `:3134`, `:3676`, `:3701`,
+  `:3803`). The tooltips spell it with a colon instead, "Agents: connected
+  remotely" (`:3085`, `:3785`), so match the name, not the tooltip. The shell fixture cannot show it: its session stub
+  answers `remoteControl: () => null` (`shell-fixture.tsx:4978`). The pane
   those labels point at is driven standalone; see **Remote control** below.
 
   `#846` made rail zone 1 customizable, which raises an obvious question about
@@ -237,8 +237,8 @@ card, **+ Wire an agent** and "server apps live in server settings →".
   persists device-locally while the server keeps the flattened order. Markers
   are `data-rail-group-id`, `data-rail-group-collapsed` (present only while
   collapsed) and `.rail-group-open` on the expanded container
-  (`Shell.tsx:4082-4135` for spaces; the zone-1 feature folders use the same
-  markers at `Shell.tsx:3902-3940`).
+  (`Shell.tsx:4083-4136` for spaces; the zone-1 feature folders use the same
+  markers at `Shell.tsx:3903-3941`).
 
   **It takes two steps to reach, and neither is a query parameter.** The
   fixture seeds one space, so there is nothing to group, and the layout is
@@ -257,7 +257,7 @@ card, **+ Wire an agent** and "server apps live in server settings →".
   ```
 
   The key is `om.chat.railLayout.device.<userId>` and the fixture's Kyle is
-  **`u1`** (`shell-fixture.tsx:1044` maps the `kyle` handle to `u1`; every
+  **`u1`** (`shell-fixture.tsx:1049` maps the `kyle` handle to `u1`; every
   other handle becomes `u-<handle>`). Write it under the wrong id and nothing
   happens, silently. Proven end to end on lane 18118: after the reload one
   `[data-rail-group-id="g1"]` renders collapsed and labelled *"Work"*, and
@@ -270,7 +270,7 @@ card, **+ Wire an agent** and "server apps live in server settings →".
 - Your om: the running conversation, and its *not-running* empty state.
 - The running om's **three** sub-surfaces, held in one local `surface` state:
   **conversation** (the chat), **compose** (the new-session landing), and
-  **watches** (`ChatPane.tsx:508`). Settings used to be the fourth and is not
+  **watches** (`ChatPane.tsx:560`). Settings used to be the fourth and is not
   any more: `c40dbc5d` moved it to the global Settings dialog, and
   `38d0c72d`'s F18 then **removed the OM settings and Persona rows from the om
   home rail entirely** as duplicates. `ChatPane` no longer calls
@@ -356,7 +356,7 @@ card, **+ Wire an agent** and "server apps live in server settings →".
 - **OM Settings, through Settings.** `c40dbc5d` added **OM Settings** and
   **Persona** rows to the Agents group of user settings; `#978` then **retired
   the Persona row** ("now that Agents is its home"), so only **OM Settings**
-  remains (`UserSettings.tsx:255`), supplied by `Shell.tsx:4591`. That is
+  remains (`UserSettings.tsx:255`), supplied by `Shell.tsx:4592`. That is
   why the shell's settings nav is **twenty** entries while the settings
   fixture shows nineteen — the settings fixture does not pass `omPage`. Open
   it through the shell instead:
@@ -371,7 +371,7 @@ card, **+ Wire an agent** and "server apps live in server settings →".
   watch RPC), the shared tool-activity presentation, and a composer with an
   **"Add context"** button that opens `OmComposerContextPopover` for picking
   a doc, channel or topic reference. That button renders only on a private om
-  composer with no lane toggle and no target (`Composer.tsx:6244-6245`),
+  composer with no lane toggle and no target (`Composer.tsx:6247-6248`),
   so the shell fixture's not-running om never shows it.
 
   Relay-history tool rows now prefer non-empty `personText` (the result phrased
@@ -380,24 +380,24 @@ card, **+ Wire an agent** and "server apps live in server settings →".
   the shared presentation (`tool-result-text.ts:4`, `remote-control.ts:1961,
   1914`). That seed does not provide a `personText` comparison.
 - **Agent access consent card** (`AgentConsentCard.tsx:613-860`, one per
-  pending request at `Shell.tsx:4370`). The shell polls the daemon's pending
+  pending request at `Shell.tsx:4371`). The shell polls the daemon's pending
   asks (`useAgentGrants`, `Shell.tsx:1564`). The card reads "Agent asks for
   access" when a post capability is asked, otherwise "Agent asks to read"
   (`:627`). It shows the badge and session, the reason, one checkbox per
   resource, the **Grant expiry** radiogroup (`:796`; 1 hour, 8 hours, 7 days,
   Never), **Deny**, and **Approve**, or **Approve N of M** when a box is
   unticked (`:843-853`). Resolving toasts "Agent access approved" or "Agent
-  access denied" (`Shell.tsx:4383-4385`). `/rooms/` only:
+  access denied" (`Shell.tsx:4384-4386`). `/rooms/` only:
   `apps/cloud/src/lib/om-daemon.ts:317-319` returns null for
   `fetchPendingGrantRequests`.
 - **Agent auto-send toggle** (`AgentAutosendToggle.tsx:122-170`) in the head
-  of the agent draft dock (`Composer.tsx:5291`, `:5374`). A switch named
+  of the agent draft dock (`Composer.tsx:5294`, `:5377`). A switch named
   **Auto-send for <badge> in <room>**. Turning it on asks first ("Let <badge>
   send here on its own?", **Allow auto-send**, **Cancel**), then adds a post
   grant. Toasts: "Auto-send on: <badge> may post in <room> on its own",
   "Auto-send off for <badge> in <room>", and, when the read grant is gone,
   "<badge>'s access to <room> has expired; renew it in Agent Center first"
-  (`:74-84`). `/rooms/` only: the cloud grant calls are stubs
+  (`:76-86`). `/rooms/` only: the cloud grant calls are stubs
   (`apps/cloud/src/lib/om-daemon.ts:353`, `:625`).
 - **Keep a channel or server out of Away coverage.** **More channel actions**
   holds one Away entry (`ChannelHeaderMenus.tsx:382-393`): **Exclude from Away
@@ -805,7 +805,7 @@ agent-browser eval 'window.__awayEnd=true'
 ```
 
 The persona scene's toast writes `data-fixture-restore-toast`
-(`tools/visual/shell-fixture.tsx:4879`), so read it there. The step block is
+(`tools/visual/shell-fixture.tsx:5094`), so read it there. The step block is
 `n1129-away-ended-toast`. Driven 2026-11-29 on `/rooms/` (18186), frame
 `33-away-ended-rooms.png`. `/chat/` is not proved: it was not driven, and the
 cloud fixture has no away stub.
@@ -815,7 +815,7 @@ cloud fixture has no away stub.
 - **No query parameter bypasses the running-om gate; a route stub does.** `?view=agent` renders the empty
   state — `h1` *"om isn't running"*, *"No recent daemon snapshot is available on
   this device"* on this lane. The gate is `presence.running === false`
-  (`ChatPane.tsx:548`), fed by `fetchOmHealth()` (`lib/om-health.ts`), which
+  (`ChatPane.tsx:600`), fed by `fetchOmHealth()` (`lib/om-health.ts`), which
   reads any 4xx except 429, or a non-JSON 200, as down. The fixture has two
   session modes: `omSessions=drafts` seeds Research A/B locally, and
   `omSessions=daemon` wires real session-list/history operations. Neither fakes
@@ -825,14 +825,14 @@ cloud fixture has no away stub.
   `/healthz?lite=1` poll, which otherwise 404s and drops the gate about 30 s in.
   Proved on 2026-10-27 (maintenance re-drive). The single nightly session that
   passed without a stub was the `running === null` window, before the first
-  poll answer or while the tab is hidden (`ChatPane.tsx:278`). Do not plan a
+  poll answer or while the tab is hidden (`ChatPane.tsx:281`). Do not plan a
   proof on that window. The stub answers health only, so Watches still need
   daemon watch RPCs and QA watch data, and unread still needs daemon events.
 - **On `/rooms/`, persona is unreachable from a `view=agents` page load — by any control,
   not just the old query.** (On `/chat/` the same Voice click reaches the hosted
   page and reads the desk-offline copy; see
   [persona-setup-and-editing.md](persona-setup-and-editing.md).) The fixture decides whether to mock persona
-  **once, at page load** (`shell-fixture.tsx:194-206`): it mocks when the query
+  **once, at page load** (`shell-fixture.tsx:199-211`): it mocks when the query
   is `view=agent&panel=voice|away|activity` *or* the hash is already
   `#/agents/voice|away|activity`. Anything that only *arrives* at those hashes
   after load finds the real, un-mocked client and reads *"Your voice could not
@@ -959,8 +959,8 @@ for example when two owners each run a `debugger`, the line reads just
 button named "<name>, <owner>'s agent. View full profile" (`:116`,
 `[data-profile-door]`) that opens the agent's profile panel.
 
-`/rooms/` seeds both cases (`tools/visual/shell-fixture.tsx:1462-1482`; card
-handlers `openProfileCard` and `openMentionCard` at `:3890-3905`). The `/chat/`
+`/rooms/` seeds both cases (`tools/visual/shell-fixture.tsx:1555-1575`; card
+handlers `openProfileCard` and `openMentionCard` at `:4105-4120`). The `/chat/`
 fixture has neither the seed nor the handlers, so the card is `/rooms/` only.
 
 ```bash
@@ -975,7 +975,9 @@ agent-browser open "$(control-om-chat url 'tools/visual/shell-fixture.html?view=
 # click the LAST .agent-mention[data-handle=debugger]: the card reads "debugger AGENT agent", no door
 ```
 
-**Last verified:** 2026-12-01 (nightly maintenance). **Product commit:** `84f91cfb` (GitLab origin/main; 13 commits past `49bc8c00`: custom server emojis, alert header Notes in both header kinds, the topic list's Resolved view, the Board article card). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-30 logs: apart from timing samples, date drift and flaky steps that also flip on a `49bc8c00` baseline, no step that passed then fails now. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261201/r1/`.
+**Last verified:** 2026-12-02 (nightly maintenance). **Product commit:** `f72bacbc` (GitLab origin/main; 34 commits past `84f91cfb`: the channel topic in the header replacing alert Notes, custom emoji pictures, origin card, drawing in the box, compress and convert, Manage Emojis, DM message links, the stale lazy-surface copy). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-12-01 logs: apart from timing samples, ids and numbers, and steps known to flip on both trees, nothing changed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261202/r1/`.
+
+**Previous record:** 2026-12-01 (nightly maintenance). **Product commit:** `84f91cfb` (GitLab origin/main; 13 commits past `49bc8c00`: custom server emojis, alert header Notes in both header kinds, the topic list's Resolved view, the Board article card). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-30 logs: apart from timing samples, date drift and flaky steps that also flip on a `49bc8c00` baseline, no step that passed then fails now. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261201/r1/`.
 
 **Previous record:** 2026-11-30 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-29 pass). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-29 logs at the same tree: apart from timing samples and date drift, no step that passed then fails now. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261130/r1/`.
 

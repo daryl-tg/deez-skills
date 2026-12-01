@@ -3,7 +3,7 @@
 The **News** view: stories the operator's news watches have fired, plus filing
 one into a room so it rides the next message. Source:
 `packages/chat-ui/src/components/NewsHomePane.tsx`, mounted by
-`ChatPane.tsx:835-841` when `session.active.kind === "news"`; the composer chip
+`ChatPane.tsx:887-893` when `session.active.kind === "news"`; the composer chip
 is `NewsStagedChip` in `NewsCard.tsx`.
 
 ## Sub-features
@@ -27,7 +27,7 @@ is `NewsStagedChip` in `NewsCard.tsx`.
   first read after an idle moment. If it threw and news is still not
   supported, one retry runs `NEWS_BOOT_RETRY_MS` (30 s) later
   (`packages/chat-ui/src/lib/news.ts:232`, `:351-364`). Until then the rail
-  icon (`Shell.tsx:3025`, `:3177-3190`) and the Home **Today** module
+  icon (`Shell.tsx:3026`, `:3178-3191`) and the Home **Today** module
   (`NewsTodayModule`, `NewsHomePane.tsx:1044-1053`) stay hidden.
 
 ## How to get to it (user POV)
@@ -43,7 +43,7 @@ later.
 Neither fixture can reach the view on its own. `#/news` calls
 `session.openNews()`, which neither fixture defines, and the fixture `news`
 store is an inert plain object with `supported: false`
-(`tools/visual/shell-fixture.tsx:3280-3294`). There is no `?view=news`. With the
+(`tools/visual/shell-fixture.tsx:3495-3509`). There is no `?view=news`. With the
 people stub and the session-capture shim from
 [message-actions.md](message-actions.md), replace the `news` store and point
 `active` at the view. Keep the original `active` descriptor so you can return
@@ -88,8 +88,7 @@ agent-browser eval '(()=>{const o=window.__om;Object.defineProperty(o,"active",w
 ### The stalled-first-read retry (added 2026-11-29)
 
 `/rooms/` only. This drives the real `NewsStore`, not a seeded object. Load
-`vomc-tools/init/people.js` and `vomc-tools/init/shim.js` (the step runner
-also adds `init/alerts-notes.js`, which only the `/chat/` fixture still needs), open
+`vomc-tools/init/people.js` and `vomc-tools/init/shim.js` (no `alerts-notes.js` is needed since `6945438c`), open
 `shell-fixture.html?view=home&alerts=quiet`, and in one eval:
 
 - import `NewsStore` and `NEWS_BOOT_RETRY_MS` from
@@ -118,7 +117,7 @@ Not proved: the rail **News** icon and its badge after the retry (see
 Gotchas); the daemon door's deadline that turns a stall into a throw, which
 needs a daemon-served rig. `/chat/` cannot show news at all: the hosted
 session answers every news read with `null`
-(`packages/chat-ui/src/lib/session.ts:4094-4101`).
+(`packages/chat-ui/src/lib/session.ts:4095-4102`).
 
 ## Gotchas
 
@@ -144,7 +143,9 @@ session answers every news read with `null`
 
 ### Verification record
 
-**Last verified:** 2026-12-01 (nightly maintenance). **Product commit:** `84f91cfb` (GitLab origin/main; 13 commits past `49bc8c00`: custom server emojis, alert header Notes in both header kinds, the topic list's Resolved view, the Board article card). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-30 logs: apart from timing samples, date drift and flaky steps that also flip on a `49bc8c00` baseline, no step that passed then fails now. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261201/r1/`.
+**Last verified:** 2026-12-02 (nightly maintenance). **Product commit:** `f72bacbc` (GitLab origin/main; 34 commits past `84f91cfb`: the channel topic in the header replacing alert Notes, custom emoji pictures, origin card, drawing in the box, compress and convert, Manage Emojis, DM message links, the stale lazy-surface copy). **Scope:** The re-drive, now without `alerts-notes.js`. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261202/r1/`.
+
+**Previous record:** 2026-12-01 (nightly maintenance). **Product commit:** `84f91cfb` (GitLab origin/main; 13 commits past `49bc8c00`: custom server emojis, alert header Notes in both header kinds, the topic list's Resolved view, the Board article card). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-30 logs: apart from timing samples, date drift and flaky steps that also flip on a `49bc8c00` baseline, no step that passed then fails now. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261201/r1/`.
 
 **Previous record:** 2026-11-30 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-29 pass). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-29 logs at the same tree: apart from timing samples and date drift, no step that passed then fails now. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261130/r1/`.
 

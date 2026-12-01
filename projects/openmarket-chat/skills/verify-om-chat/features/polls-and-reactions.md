@@ -18,7 +18,9 @@ who reacted.
   refetch the voter roster.
 - **Reaction row** (`ReactionRow.tsx`): buttons named `<emoji> <count>, you
   reacted|not reacted` (a custom server emoji is named by its `:name:`, see
-  [custom-emojis.md](custom-emojis.md)), plus **Add a reaction** and **See who reacted**. Since
+  [custom-emojis.md](custom-emojis.md); a server emoji draws at
+  `--reaction-picture`, 20 px in a 24 px chip, and its hover is the reactors
+  card alone), plus **Add a reaction** and **See who reacted**. Since
   `01bf4481` the row renders those two tools itself, only when it has chips and
   its caller passes `tools`. **See who reacted** carries `aria-haspopup="dialog"`
   and `aria-expanded`, and both take an `is-open` class while open.
@@ -30,7 +32,9 @@ who reacted.
   lazy surfaces. While one loads, a `role=status` anchor with
   `data-lazy-surface-anchor` reads **Loading Choose emoji** (and so on). A
   failed load shows `[role=alert][data-lazy-surface-error]` "`<name>` could not
-  load." with **Try again** (`LazySurface.tsx:512-530`).
+  load." with **Try again** and **Reload OM Chat** (`LazySurface.tsx:515-593`);
+  since `ed82906a` it says "OM Chat was updated. Reload to open it." once a
+  newer build is known (see [update-and-recovery-notices.md](update-and-recovery-notices.md)).
 - **Emoji picker**: **Add a reaction** opens a dialog named **Choose an emoji**,
   with a `Search emoji (:fire:)` field and, once the table loads, 1,896 Unicode
   emoji buttons (a server with custom emojis adds its own section after
@@ -51,7 +55,7 @@ who reacted.
   `span.letter-tile[data-letter=L][role=img]` named **regional indicator L**,
   blue (`rgb(59, 136, 195)`, `--letter-tile-bg`), with the real 🇱 kept as its
   text so copy still yields the character (`lib/letter-tile.ts:39-51`,
-  `styles.css:9669-9690`). It renders in the picker cell, the reaction chip
+  `styles.css:9691-9712`). It renders in the picker cell, the reaction chip
   (`.chip-glyph`), the reactors header, the `:` autocomplete row and message
   text (see [composer-and-sending.md](composer-and-sending.md)).
 - **Reaction scenes** (`afabb11c`). When a visible chip's count rises, a scene
@@ -204,8 +208,9 @@ session.
 - **Prove the reactors dialog on `fixture.html?surface=reaction-polish`, not the
   shell.** The gallery supplies `fetchReactors`; the shell fixture leaves it to
   the INERT proxy, so a Reactions dialog there would show every emoji as
-  unavailable. The exception is `tape=custom-emoji`, which supplies its own
-  `fetchReactors` (ana, dax, mira; see [custom-emojis.md](custom-emojis.md)).
+  unavailable. The exceptions are `tape=custom-emoji` and `tape=emoji-reactions`
+  (`shell-fixture.tsx:4565`), which supply their own `fetchReactors` (ana, dax,
+  mira; see [custom-emojis.md](custom-emojis.md)).
 
 ### A letter tile as a reaction (added 2026-11-25)
 
@@ -229,7 +234,9 @@ them tiles; `regional_indicator_q` → Q first.
 
 ### Verification record
 
-**Last verified:** 2026-12-01 (nightly maintenance). **Product commit:** `84f91cfb` (GitLab origin/main; 13 commits past `49bc8c00`: custom server emojis, alert header Notes in both header kinds, the topic list's Resolved view, the Board article card). **Scope:** the scripted re-drive; chip names, the picker count and the shell reactors note now account for custom server emojis (proved in custom-emojis.md). **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261201/r1/`.
+**Last verified:** 2026-12-02 (nightly maintenance). **Product commit:** `f72bacbc` (GitLab origin/main; 34 commits past `84f91cfb`: the channel topic in the header replacing alert Notes, custom emoji pictures, origin card, drawing in the box, compress and convert, Manage Emojis, DM message links, the stale lazy-surface copy). **Scope:** New tonight on `/rooms/`: a server emoji chip's 20 px picture in a 24 px chip and its hover showing only the reactors popover; the lazy failure copy is proved in update-and-recovery-notices.md. The rest by the re-drive. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261202/r1/`.
+
+**Previous record:** 2026-12-01 (nightly maintenance). **Product commit:** `84f91cfb` (GitLab origin/main; 13 commits past `49bc8c00`: custom server emojis, alert header Notes in both header kinds, the topic list's Resolved view, the Board article card). **Scope:** the scripted re-drive; chip names, the picker count and the shell reactors note now account for custom server emojis (proved in custom-emojis.md). **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261201/r1/`.
 
 **Previous record:** 2026-11-30 (nightly maintenance). **Product commit:** `49bc8c00` (GitLab origin/main; rooms-client 0.126.0; no commits past the 2026-11-29 pass). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion blocks one session at a time, compared step by step with the 2026-11-29 logs at the same tree: apart from timing samples and date drift, no step that passed then fails now. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261130/r1/`.
 

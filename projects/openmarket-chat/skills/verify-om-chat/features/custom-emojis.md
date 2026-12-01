@@ -3,7 +3,11 @@
 A server's own emojis. Owners and admins add, rename and delete them in Server
 Settings. Everyone draws them in messages and reactions, picks them in the emoji
 picker and types them with `:` in the composer and the edit box. Landed in
-`cfe624b6`, `4b6a4124`, `c635bf10`, `ebd25624` and `84f91cfb`. Since `84f91cfb`
+`cfe624b6`, `4b6a4124`, `c635bf10`, `ebd25624` and `84f91cfb`; extended by
+`b9c02fc3` (where an emoji is from), `bc1b21f8`, `d957b125` and `8ef86e6b` (drawn
+in the message box, copy and paste), `b34c9e8e` (Manage Emojis), `6cc50b22`,
+`f72bacbc` (reaction size and hover), and `68ab788f`, `f854440d` (compress and
+convert). Since `84f91cfb`
 both gates are on (`CUSTOM_EMOJI_REACTIONS`, `CUSTOM_EMOJI_COMPOSER`,
 `packages/chat-ui/src/lib/custom-emoji/gates.ts:7`, `:12`), so nothing is hidden
 behind a flag. Drawing them in messages and reactions was never gated.
@@ -12,26 +16,48 @@ behind a flag. Drawing them in messages and reactions was never gated.
 
 - **The Emojis page** (`components/settings/EmojisPage.tsx`). It is a Server
   Settings nav item between Invites and Integrations
-  (`settings/ServerSettings.tsx:273`). It shows only with `manage-server`
-  (`:196`), so owners and admins see it and members do not.
+  (`settings/ServerSettings.tsx:301`, page gate `:1114`). It shows to a holder
+  of `manage-server`, or of the **Manage Emojis** permission (`manage-emojis`,
+  `b34c9e8e`) on a store at permissions version 8 or higher (`mayManageEmojis`,
+  `lib/space-actions.ts:163-171`; `ServerSettings.tsx:224`). Owners and admins
+  have it; a member granted only Manage Emojis sees **Emojis** beside the
+  member pages and no **Integrations**; at version 7 the grant does nothing.
+  The settings read grants from the roles last read, so a page opened through
+  a role survives the 60 s refresh (`ServerSettings.tsx:84-102`).
   - The subtitle reads "Emojis everyone in <server> shares. They are usable in
     messages and reactions." (`lib/custom-emoji/use-copy.ts:4-10` builds the
     second sentence from the gates).
   - **Add emojis**: a **Choose pictures** button over a hidden
     `input[aria-label="Choose emoji pictures"]`, and the note "PNG, GIF or WebP,
-    up to 512 KB, each side 16 to 512 pixels. Animations are kept."
+    up to 512 KB, each side 16 to 512 pixels. Larger ones can be compressed,
+    and JPG, AVIF, BMP, ICO and SVG are converted. Animations are kept." The
+    input accepts `image/png,image/gif,image/webp,image/jpeg,image/avif,image/bmp,image/svg+xml,.ico`
+    (`EmojisPage.tsx:62-63`). HEIC is read (`lib/custom-emoji/foreign.ts`) but
+    left out of the picker, so an iPhone hands over a JPG.
   - The list is titled "Emojis (N of 100)". It is a `ul[aria-label=Emojis]` of
     `li[data-emoji-row=<id>]`, sorted by name. Each row has `:name:`, an
     **Animated** mark when animated, "Added by …", and **Rename :name:** and
     **Delete :name:**.
-- **Upload.** Each picked file becomes a draft, `li[data-emoji-draft=ready|uploading|refused]`.
+- **Upload.** Each picked file becomes a draft, `li[data-emoji-draft=ready|making|uploading|refused]`.
   A draft has a name field prefilled from the file name, an "In a message like
-  this" preview and "W × H, N KB". The send button reads **Upload emoji** or
+  this" preview and "N KB, W × H" (size first since `68ab788f`, `sizeNote`, `EmojisPage.tsx:134`). The send button reads **Upload emoji** or
   **Upload N emojis**. Name and file checks live in `lib/custom-emoji/limits.ts`
   ("Use at least 2 characters", "This picture is W × H. Each side must be at
-  least 16 pixels.", the 512 KB cap, PNG/GIF/WebP only). At 100 emojis the
-  button is disabled with "This server already has 100 emojis. Delete one to
-  add another." Store refusals are worded in `lib/custom-emoji/manage.ts:142-165`.
+  least 16 pixels.", "This file is N KB. Emojis can be up to 512 KB.", "This
+  picture is W × H. Each side can be up to 512 pixels.", more than 300 frames).
+  A JPG, AVIF, BMP, ICO or SVG converts as soon as it is picked ("Converting
+  N%", then "Converted from ICO, 2 KB, 144 × 144"; `EmojisPage.tsx:202-207`).
+  A file over a size limit is a refused draft with **Compress** (`aria-label
+  "Compress <file>"`, `:466-478`) and **Dismiss**; **Compress** shows
+  "Compressing N%" with a cancel, then a ready draft whose note reads "<old>
+  KB to <new> KB, W × H" (`:262-304`). It steps the long side down from 144 to
+  48 px and gives up with "It can't be made small enough: it is still over 512
+  KB at 48 pixels." (`lib/custom-emoji/compress.ts:41-44`, `:551`); input is
+  capped at 20 MB. Animated pictures keep their frames and timing
+  (`animation.ts`, `animation-write.ts`). At 100 emojis the button is disabled
+  with "This server already has 100 emojis. Delete one to add another." Store
+  refusals are worded in `lib/custom-emoji/manage.ts:138-170`; the permission
+  one reads "You don't have permission to change this server's emojis."
   The upload is an `XMLHttpRequest` POST of a `FormData` (`name`, `file`) to
   `/spaces/<id>/emojis`, so it can report progress (`manage.ts:38-93`).
 - **Rename** opens a dialog titled **Rename emoji** with a **Name** field, the
@@ -45,16 +71,35 @@ behind a flag. Drawing them in messages and reactions was never gated.
   list read 404s (`lib/custom-emoji/sync.ts:147`); "The emojis didn't load."
   with **Retry** for any other failure; a skeleton while reading.
 - **Drawing.** A markdown link `[:name:](om://emoji/<24 hex>)` draws as
-  `<om-emoji data-emoji=<id>>` with `role=img`, and its `aria-label` and
-  `title` set to the emoji's current name (`Markdown.tsx`,
-  `lib/custom-emoji/element.ts:77-91`). An id the list does not hold is labelled
+  `<om-emoji data-emoji=<id>>` with its `aria-label` set to the emoji's
+  current name (`Markdown.tsx`, `lib/custom-emoji/element.ts`). In a message's
+  own text it is `role=button`, `aria-haspopup=dialog`, `tabindex=-1`, with no
+  `title` (`element.ts:96`); in chips and pickers it is `role=img` and quiet
+  (`data-quiet`, `EmojiGlyph.tsx:18-26`). An id the list does not hold is labelled
   `:emoji:`. A picture that fails to load shows the label as text and sets
   `data-failed`. Reduced motion shows the first frame. A bare token and a code
   span stay text. A link counts as one emoji for jumbo
   (`lib/jumbo-emoji.ts:31`, `:37`).
+- **Where an emoji is from** (`b9c02fc3`; `lib/custom-emoji/inspect.ts`,
+  `components/CustomEmojiCard.tsx`). Resting on a message's custom emoji for
+  500 ms shows a tooltip with the picture and `:name:`. A click, Enter or Space
+  opens a popover, `.custom-emoji-card` (label "Emoji"), with the server's icon
+  and name, or a lock and "Private server", then the picture and `:name:`.
+  Other states: "This emoji no longer exists.", "Couldn't load where this emoji
+  is from." with **Try again**, and "This emoji was deleted." The answer is
+  `GET /users/emojis/lookup?ids=…` (`lib/custom-emoji/source.ts:142-149`), kept
+  60 s; an emoji of one of your own servers answers from your list. Only
+  emojis in a row's own text answer, not chips, pickers or the composer. The
+  emoji is no tab stop: the focused row lends one to its first emoji, and Left
+  and Right walk the rest. The Who-reacted dialog shows the same line
+  (`CustomEmojiOrigin.tsx`, `ReactorsDialog.tsx:123`).
 - **Reactions** are the token `om://emoji/<id>`. A chip is named
   ":name: N, you reacted" or ":name: N, not reacted" (`ReactionRow.tsx`), and
-  the reactors card reads ":name: N reactions" with the people. Custom
+  the reactors card reads ":name: N reactions" with the people. Hovering a
+  custom chip shows that card alone, with no `:name:` title tooltip
+  (`6cc50b22`). A server emoji draws bigger in a chip, at `--reaction-picture`
+  (`max(20px, 1.15em)`; 16 px on your own chip; `styles.css:5362`, `:19270`,
+  `f72bacbc`). Custom
   reactions play no scene (`lib/reaction-scenes.ts:286-287`).
 - **Picker** (`EmojiPicker.tsx`, `CustomEmojiSections.tsx`). Each server with
   emojis gets a section, `div[data-emoji-server=<spaceId>]`, headed by its icon
@@ -66,10 +111,20 @@ behind a flag. Drawing them in messages and reactions was never gated.
   strip (`RecentEmojiStrip.tsx`) drops a custom recent once its server loses it.
 - **Composer and edit box.** Typing `:` and a query lists customs after an
   exact Unicode match, each with its server name as a hint
-  (`lib/emoji-search.ts:139-160`, `lib/composer-complete.ts`). A pick binds a
-  pill that shows `:name:` and sends the link. A typed closed `:name:` binds
-  only when no Unicode shortcode has that name, so `:fire:` is always 🔥. The
-  edit box uses the same candidates (`InlineMessageEditor.tsx`).
+  (`lib/emoji-search.ts:139-160`, `lib/composer-complete.ts`). A pick is drawn
+  in the box, not spelled (`bc1b21f8`): the textarea holds one private-use
+  stand-in character (U+10F000 and up, `lib/custom-emoji/draft.ts`) with a
+  blank font of the picture's width (`draft-font.ts`), and
+  `om-emoji[data-draft]` paints the picture over it (`DraftEmoji.tsx`), with an
+  sr-only span naming it. A picture that fails to load shows `:name:` at the
+  name's width. Send, save and park write the link back, and no door lets the
+  stand-in out: sends, edits, parked drafts, sealed text and socket frames are
+  all wrapped (`outbound.ts`, `8ef86e6b`). A typed closed `:name:` binds only
+  when no Unicode shortcode has that name, so `:fire:` is always 🔥. Copying
+  from the box puts `:name:` in `text/plain` and the links in
+  `application/x-openmarket-draft`; pasting that payload binds the emojis again
+  (`lib/custom-emoji/copy.ts`, `lib/composer-clipboard.ts:10`; `d957b125`). The
+  edit box uses the same candidates and drawing (`InlineMessageEditor.tsx:807`).
 - The list is read after connect: `GET /users/emojis` (`sync.ts:144`), started
   from `lib/session.ts` through `bindCustomEmojis`.
 
@@ -94,13 +149,13 @@ agent-browser open "$(control-om-chat url 'tools/visual/settings-fixture.html?ho
 ```
 
 `?emojis` binds the real sync and a working confirm and toast
-(`tools/visual/settings-fixture.tsx:676-705`), but it passes `/users/emojis`
-and `/spaces/<id>/emojis…` to the real network (`:505-506`), so the page needs
+(`tools/visual/settings-fixture.tsx:686-715`), but it passes `/users/emojis`
+and `/spaces/<id>/emojis…` to the real network (`:510-511`), so the page needs
 an answer. `agent-browser network route --body` does not work here: the API is
 `https://api.openmarket.xyz`, cross-origin, and the routed answer has no CORS
 header, so the page reads "The emojis didn't load." Use this init script
 (kept as `run-artifacts/vomc-tools/init/custom-emoji-api.js`) instead. It replaces
-`window.fetch` before the fixture captures it (`realFetch`, `:483`), answers
+`window.fetch` before the fixture captures it (`realFetch`, `:488`), answers
 the list with `party-blob` (animated) and `wave`, answers `PATCH` and `DELETE`
 with `{}`, and fakes the upload `XMLHttpRequest`. It records every call in
 `window.__emojiCalls`.
@@ -167,7 +222,8 @@ Driven 2026-12-01:
   (1 of 100)" and records `DELETE …a2`.
 - **Upload**: `agent-browser upload 'input[aria-label="Choose emoji pictures"]' <png>`
   with a 192 × 192 PNG (`public/icons/icon-192.png`, copied out of the tree)
-  gives a ready draft named after the file, "192 × 192, 1 KB" and **Upload
+  gives a ready draft named after the file, "2 KB, 192 × 192" (it read "192 ×
+  192, 1 KB" before `68ab788f`; the 1138-byte file is unchanged) and **Upload
   emoji**. Pressing it records `POST upload desk-logo image/png:1138`, clears
   the draft and lists `:desk-logo:` with "Emojis (3 of 100)".
 - **Members**: `page=roles&perms=member&emojis` lists only Overview, Roles,
@@ -179,13 +235,28 @@ Driven 2026-12-01:
 agent-browser open "$(control-om-chat url 'tools/visual/shell-fixture.html?view=room&alerts=quiet&tape=custom-emoji&serverEmojis=4')"
 ```
 
-`tape=custom-emoji` (`tools/visual/shell-fixture.tsx:1342-1378`) seeds rows that
+`tape=custom-emoji` (`tools/visual/shell-fixture.tsx:1353`) seeds rows that
 mix custom emojis, Unicode, an unknown id, a raw token, a code span and a
-spoiler, plus four reaction chips. `serverEmojis=<n>` (`:2659`) fills the
+spoiler, plus four reaction chips. `serverEmojis=<n>` (`:2853`) fills the
 directory with ids `aaaaaaaaaaaaaaaaaaaaaaa1`… named `party-blob`, `wave`,
 `smile-blob`, `fire`, then `emoji-N`. Ids 5 and 6 are deliberately not in the
-list. With `tape=custom-emoji` the fixture also answers `fetchReactors`. The
-fixture comment at `:2661` still says the gates ship off; they are on.
+list. With `tape=custom-emoji` the fixture also answers `fetchReactors`. Since
+`f72bacbc` more seeds exist, all `/rooms/` only: `tape=emoji-text` (`:1402`,
+emoji beside text in the channel and every DM), `tape=emoji-reactions`
+(`:1459`, server emoji chips beside Unicode; needs `serverEmojis=16`),
+`tape=dm-emoji` (`:2233`, emoji-only DM rows), and `emojiRelay` (`:2907`), which
+binds the real `bindCustomEmojis` against `${origin}/emoji-relay`.
+
+**Pictures and the origin card** need `emojiRelay` plus the init script
+`run-artifacts/vomc-tools/init/custom-emoji-relay.js`, which answers
+`/emoji-relay/users/emojis` with an `imageUrl` on the lane's own origin
+(`/rooms/icons/icon-192.png?e={id}`) and `/users/emojis/lookup` with a server
+source, or a private one for ids ending in 2:
+
+```bash
+agent-browser --init-script vomc-tools/init/custom-emoji-relay.js open about:blank
+agent-browser open "$(control-om-chat url 'tools/visual/shell-fixture.html?view=room&alerts=quiet&tape=custom-emoji&serverEmojis=16&emojiRelay')"
+```
 
 Driven 2026-12-01 with the session-capture shim:
 
@@ -202,8 +273,8 @@ Driven 2026-12-01 with the session-capture shim:
   `:wave:`, then `:ocean:`. Result cells carry `title`, not `aria-label`.
 - **`:` list**: typing `:party` in `textarea.composer-field` lists
   ":party-blob: Thanefield Capital" first, then 🥳 and the other Unicode
-  matches. Tab picks it, and the box reads `:party-blob: ` with no raw link (a
-  pill).
+  matches. Type `:party-b` so Tab cannot pick 🥳 (with `emojiRelay` the
+  order changed and `:party` + Tab inserted 🥳).
 - **React**: the "ship it" row's `button[title='Add reaction']`, then
   `button[aria-label=":smile-blob:"]` in **Choose an emoji**, sets
   `html[data-fixture-reaction="ops:116:om://emoji/aaaaaaaaaaaaaaaaaaaaaaa3"]`.
@@ -211,24 +282,68 @@ Driven 2026-12-01 with the session-capture shim:
 - **Reactors**: hovering the `:party-blob:` chip opens the reactors card,
   ":party-blob: 3 reactions ana (ops), dax, mira".
 
+Driven 2026-12-02 (step blocks `n1202-emoji-*`):
+
+- **Pictures**: with `emojiRelay` and the relay script, 11 `om-emoji` draw a
+  `<canvas>` and none is `data-failed`; without them all 11 fall back to their
+  labels.
+- **Origin card**: a message's `:smile-blob:` is `role=button`,
+  `aria-haspopup=dialog`, no `title`. Clicking it opens `.custom-emoji-card`
+  reading "TC Thanefield Capital :smile-blob:" with `aria-expanded=true` on the
+  emoji; Escape closes it. Resting on `:wave:` shows the tooltip `:wave:`. The
+  id ending in 2 reads "Private server :wave:".
+- **Chip hover**: a custom chip's `om-emoji` has `data-quiet`, no `title`, no
+  `aria-haspopup`; hovering the `:party-blob:` chip shows only the reactors
+  popover, ":party-blob: 3 reactions ana (ops), dax, mira".
+- **Chip size**: on `tape=emoji-reactions` every chip is 24 px tall and a
+  server emoji's picture is 20 px, beside 24 px Unicode-only chips.
+- **Drawn in the box**: `:party-b`, Tab: the box holds `U+10FC2E` and a space,
+  no `:party-blob:` and no `om://emoji`; one `om-emoji[data-draft]` labelled
+  `:party-blob:` and an sr-only name. A copy event gives `text/plain`
+  ":party-blob: " and `application/x-openmarket-draft`
+  "[:party-blob:](om://emoji/aaaaaaaaaaaaaaaaaaaaaaa1) " (default prevented).
+  Typing " hello" and Enter echoes a row with one `om-emoji` `:party-blob:` and
+  "hello"; no private-use character anywhere on the page, and the box empties.
+- **Typed name**: `hi :smile-blob: and :fire:` holds one stand-in (painted
+  `:smile-blob:`) and 🔥.
+- **Paste**: pasting `text/plain` ":wave:" with the draft payload
+  "[:wave:](om://emoji/…a2)" into the box adds a stand-in and paints it.
+- **Convert and compress**: `desktop/build-resources/icon.ico` becomes a ready
+  draft, "Converted from ICO, 2 KB, 144 × 144". A 1441 × 8911, 792 KB PNG is
+  refused, "This file is 792 KB. Emojis can be up to 512 KB.", with
+  **Compress** and **Dismiss**; **Compress** gives "792 KB to 5 KB, 23 × 144".
+- **Manage Emojis**: `settings-fixture.html?host=server&page=roles&perms=member&grants=manage-emojis&emojis`
+  (default `permsVersion=8`) lists Overview, Roles, Members, Invites and
+  **Emojis**, no **Integrations**; the Emojis page opens with 2 rows and the
+  picker. `&permsVersion=7`, or `grants=create-invite`, shows no **Emojis**;
+  `grants=manage-server&permsVersion=7` shows **Emojis** and **Integrations**.
+  The Roles editor's **Permissions** tab lists **Manage Emojis** after **Manage
+  Server** with its hint (27 rows), and 26 rows without it at version 7.
+
 The recipes are `run-artifacts/vomc-tools/steps-n1201.txt` (the
-`custom-emoji-*` blocks) and `init/custom-emoji-api.js`.
+`custom-emoji-*` blocks), `steps-n1202.txt` (the `n1202-emoji-*` blocks),
+`init/custom-emoji-api.js` and `init/custom-emoji-relay.js`.
 
 ## Gotchas
 
-- **Pictures never load on the lane.** Picture URLs point at
-  `https://assets.openmarket.xyz/space-emoji/<id>.webp`, and the fixture ids do
-  not exist there, so every `om-emoji` falls back to its label with
-  `data-failed`. Names, labels, chips and the list are provable; the drawn
-  picture, the animated frame and the reduced-motion still are not.
+- **Pictures load only through the relay.** `serverEmojis` alone points at
+  `https://assets.openmarket.xyz/space-emoji/<id>.webp`, where the fixture ids
+  do not exist, so every `om-emoji` falls back to its label with `data-failed`.
+  The lane's own `/emoji-relay/...` answers vite's HTML, which the sync treats
+  as a failed read; `init/custom-emoji-relay.js` answers it instead. The
+  animated frame and the reduced-motion still are still not proved.
 - The settings page is not proved with a route stub (see above); use the init
   script.
 - The `:party` list and the picker both list Unicode matches too; assert the
   custom row by its `om-emoji` child or its server hint, not by position alone.
-- Not driven: the refusal states (a bad file, a taken name, the 100 cap),
-  **Cancel uploading**, the "doesn't support custom emojis yet" page, the edit
-  box's `:` list, the quick-reaction strip's custom recents, the **Who reacted
-  with :name:** dialog tabs, spoilered emojis and a custom emoji in a reply
+- Not driven: the name and cap refusals (a taken name, the 100 cap),
+  **Cancel uploading** and cancelling a compress, the give-up sentence, JPG,
+  AVIF, BMP, SVG and animated input (no small sample file on disk), the "doesn't
+  support custom emojis yet" page, the edit box's `:` list and drawn emoji,
+  the quick-reaction strip's custom recents, the **Who reacted with :name:**
+  dialog and its origin line (the fixture's hover card has no **more** door),
+  the origin card's deleted and failed states, keyboard walking between
+  emojis, a real OS clipboard, spoilered emojis and a custom emoji in a reply
   preview. These are unit-tested in `packages/chat-ui/test/settings/custom-emojis-page.test.tsx`,
   `test/message/custom-emoji*.test.ts(x)` and
   `test/composer/custom-emoji-typed.test.tsx`.
@@ -236,4 +351,6 @@ The recipes are `run-artifacts/vomc-tools/steps-n1201.txt` (the
 
 ### Verification record
 
-**Last verified:** 2026-12-01 (nightly maintenance). **Product commit:** `84f91cfb` (GitLab origin/main; 13 commits past `49bc8c00`). **Scope:** new guide. `/rooms/` (18186): the settings fixture's Emojis page through `init/custom-emoji-api.js` (list, rename, delete, upload, member nav without Emojis), and the shell fixture's `tape=custom-emoji&serverEmojis=4` (drawing, chips, picker section and search, the `:` list and its pill, a custom reaction, the reactors card), driven by the kept step runner. **Limitations:** `/rooms/` only, because `/chat/` has no seeds. No picture loads. Refusal states, cancel, the edit box and the reactors dialog tabs are not driven. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261201/r1/`.
+**Last verified:** 2026-12-02 (nightly maintenance). **Product commit:** `f72bacbc` (GitLab origin/main; 34 commits past `84f91cfb`: the channel topic in the header replacing alert Notes, custom emoji pictures, origin card, drawing in the box, compress and convert, Manage Emojis, DM message links, the stale lazy-surface copy). **Scope:** New tonight on `/rooms/`: pictures through `emojiRelay` and `init/custom-emoji-relay.js`, the origin card (server and private), the quiet chip hover and chip size, the emoji drawn in the composer, its copy payload, send and a pasted payload, a typed closed name, ICO conversion, the over-size refusal and **Compress**, and the Manage Emojis nav gate at versions 8 and 7. The rest by the re-drive. **Limitations:** `/chat/` has no seeds; the Who-reacted dialog's origin line, the edit box, JPG/AVIF/BMP/SVG/animated input and the cancel and give-up paths were not driven. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261202/r1/`.
+
+**Previous record:** 2026-12-01 (nightly maintenance). **Product commit:** `84f91cfb` (GitLab origin/main; 13 commits past `49bc8c00`). **Scope:** new guide. `/rooms/` (18186): the settings fixture's Emojis page through `init/custom-emoji-api.js` (list, rename, delete, upload, member nav without Emojis), and the shell fixture's `tape=custom-emoji&serverEmojis=4` (drawing, chips, picker section and search, the `:` list and its pill, a custom reaction, the reactors card), driven by the kept step runner. **Limitations:** `/rooms/` only, because `/chat/` has no seeds. No picture loads. Refusal states, cancel, the edit box and the reactors dialog tabs are not driven. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261201/r1/`.
