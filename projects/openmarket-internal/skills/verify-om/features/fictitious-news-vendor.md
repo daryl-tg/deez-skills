@@ -1,5 +1,7 @@
 # Fictitious news: generated test posts on a dev home
 
+*Re-driven 2026-12-02 (nightly), tree `3d72c81c6f` (origin/main, v0.501.0+internal; #2826), guest lane on 18152 through `bootstrap.internal.ts` with `OM_DEV=1`. First live proofs over MCP stdio: `news_add` (created, then `exists` with `not_applied`, then `not_found` naming the streams), `news_packages` empty, `news_package_streams` `not_found`, `news_catalog` with `feed` and `fires`, and the overview's status line without the config path. Refused for a guest: `news_preview` over MCP, and `om news add` and `om news preview` on the CLI. Re-observed: the `a absolute path` refusal. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261202/r1/` (`cli/16*`, `cli/170-*`, `cli/171-*`).*
+
 *Verified: 2026-12-01 (nightly), tree `0cdd5aa108` (origin/main, v0.501.0+internal; #2803, #2812, #2814, #2795, #2800), guest lane on 18150 through `bootstrap.internal.ts`, restarted with `OM_DEV=1` and `OM_FEED_ALLOW_LOOPBACK=1`. Driven: the four settings and their refusals; the CLI's guest refusal on `om news catalog --provider synoptic`; over MCP `news_catalog` listing the generated stream; a watch on `synoptic://stream/vom-daily` backfilled with 12 marked posts; a paper `book` step accepted on that watch and a live `order` step refused `watching_dev_gated_money`. Not driven: `timing` (`leads`, `lags`, `min_move_pct`, `miss_share`, #2814), `direction`, `stamp_delay`, `news.history.vendors fictitious` in a backfill, the refusal on a home without `OM_DEV=1`. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261201/r1/` (`cli/fc*`, `cli/sb*`, `cli/cat*`, `cli/mcp-fict*`, `cli/wfic*`, `cli/wbf.txt`, `cli/ejl.txt`, `cli/book1.txt`, `cli/ord4.txt` to `cli/ord6.txt`).*
 
 A developer can point a home's Synoptic streams at generated posts instead of
@@ -33,9 +35,18 @@ reads it, but a paper book step does.
 - `fictitious-catalog` (live over MCP): `news_catalog {provider: "synoptic"}`
   lists each stream as `{id, label: <name>, description: "Fictitious test posts:
   <name>."}`. `watching_overview` reads `news synoptic: ready, fictitious: 1
-  generated streams from <path>`. The CLI `om news` group refuses a guest
+  generated streams` (since #2826 it no longer names the config file; a
+  catalog entry still reads `Fictitious test posts: <name>.` and names no
+  timing or source series). `news_catalog {"provider":"synoptic","feed":"<id>","fires":3}`
+  adds `detail` `{entry, owned: null, held: false, entitled: false, fires: null}`
+  on a guest: no recent posts there, although #2826's note says a stream's
+  detail lists them (README, Known product gaps). `news_packages {}` answers
+  `entries: []`, and `news_package_streams {"package":"x"}` `not_found`
+  `Synoptic stream package not found: x`. `news_preview {"feed":"<id>"}`
+  refuses a guest over MCP too: `guest_not_allowed`. The CLI `om news` group refuses a guest
   first, whatever the backend: `om news catalog --provider synoptic` exits 2
   `guest_not_allowed`, on a dev home too.
+- `news-add` (#2826, live over MCP 2026-12-02): `news_add {"feed":"vom-daily","classifier":"accept_all"}` follows the stream, records it as a feed and creates the watch that delivers it: `feed {kind: "managed"}`, `stream_ref {adapter: "synoptic", channel: "posts", extra: {stream_id}}`, `watch {status: "created", watch_slug: "news-synoptic-vom-daily-<date>", classifier_mode: "accept_all", brief_auto_scheduled: true, brief_time_label: "08:00"}`. A second call with `goal` answers `status: "exists"` and `not_applied: ["goal"]` (the watch keeps its own). An unknown stream is `not_found` `fictitious stream not found: nope-stream`, hint `Streams: vom-daily.` It works for a guest over MCP; the CLI `om news add <feed> [--goal] [--classifier accept_all|llm_every_event]` is refused by the group's guest gate. On the real API a paid stream is `purchase_required` and nothing is added (source).
 - `fictitious-watch` (live): a watch on a stream is a listener source
   `{"adapter":"synoptic","channel":"posts","extra":{"stream_id":"<id>"}}`.
   `open` emits nothing, so a backfill is the read. `om watch backfill --watch

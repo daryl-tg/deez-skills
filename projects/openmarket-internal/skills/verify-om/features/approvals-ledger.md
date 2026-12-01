@@ -1,5 +1,7 @@
 # The approval ledger from the CLI
 
+*Re-driven 2026-12-02 (nightly), tree `3d72c81c6f` (origin/main, v0.501.0+internal), guest lane on 18152 through `bootstrap.internal.ts`. First live proof of the `scope` kind (#2828 follow-ups): an engine start filed `scope_ask_<id>`, listed as `scope` with `1 pending: 1 scope`; `deny` resolved it, a second `deny` was refused, `approve` was refused by the harness guard. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261202/r1/` (`cli/51-*`, `cli/53-*`, `cli/56-*` to `cli/62-*`).*
+
 *Re-driven 2026-12-01 (nightly), tree `0cdd5aa108` (origin/main, v0.501.0+internal), guest lane on 18150 through `bootstrap.internal.ts`. `approvals list --format json` `[]`; first live proof of #2404's multi-id `deny`, which stops at the first unknown id (JSON and text). Source only: the draft row's staged time and agent. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261201/r1/` (`cli/approvals.txt`, `cli/deny2.txt`, `cli/deny2t.txt`).*
 
 *Re-checked 2026-11-22 (nightly), tree `01482928a5` (origin/main, v0.496.0+internal), guest lane on 18188 through `bootstrap.internal.ts`. `approvals list --format json` answered `[]` on a lane with no pending row. Nothing else re-driven. (`cli/33-approvals.out`.) Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261122/r1/`*
@@ -45,6 +47,7 @@ card, and a chain request only at an interactive terminal.
   2026-12-01: `deny apr_nope1 apr_nope2` exits 2 with only `apr_nope1 is not
   an approval id`, hint ``Run `om approvals list` to see pending ids.``).
   `om approve` still takes one.
+- `scope-ask` (live 2026-12-02): an engine agent's start files one ask per package and optional scope before it runs (see [agents-cli-and-tui.md](agents-cli-and-tui.md) `package-scopes`). `approvals list` prints `scope_ask_<id>  scope  -  vom-engine asks for watches:write` and `1 pending: 1 scope`; JSON `{kind:"scope", id, summary, createdAt, expiresAt:null, package, scope}`. `om deny <id>` prints `denied <id>`; a second answer is exit 2 `<id> is not a pending scope ask.` The next start files a fresh ask. `om approve <id>` grants the scope (`approved <id>: granted <scope> to <pkg> <ver>`, source) and is atomic: a lost race is `scope_ask_not_pending` (source).
 - `draft-stager` (#2404, source only): `approvals list` prints a draft row as
   `<id>  draft  <when it was staged>  <agent>  <summary>`
   (`cmd/approvals.ts:108-112`); other kinds keep their expiry. Staging a draft

@@ -1,5 +1,7 @@
 # Market data reads
 
+*Re-driven 2026-12-02 (nightly), tree `3d72c81c6f` (origin/main, v0.501.0+internal; contracts 5.81.0), guest lane on 18152 through `bootstrap.internal.ts`, no guest 429. First live proof of #2820: `enum --domain exchange_id` `total: 147` (`--query KALSHI` finds it, `--query FTX` nothing); `exchanges` 45 with no `unselectable` field; `points` on `FTX` `venue_no_data`, on `POLYGON_INDICES` `venue_not_served`, on `KALSHI` and `NOPE` the Data API's own `Bad Request`. Also `coins`. Not re-driven: `markets`, MCP, `tenors`, `metric screen`, the v3 transport. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261202/r1/` (`cli/02-*`, `cli/11-*`, `cli/14[0-8]-*`).*
+
 *Re-driven 2026-12-01 (nightly), tree `0cdd5aa108` (origin/main, v0.501.0+internal; contracts 5.79.0), guest lane on 18150 through `bootstrap.internal.ts`, no guest 429. First live proof of #2576: `enum --domain exchange_id` 49 values with the eleven new venues; `exchanges` 45 with 13 unselectable and none of the new ones; `points` on `LIGHTER`; `markets --exchange LIGHTER` and `KRAKEN` on the CLI and over MCP `markets`; `points --exchange POLYGON_INDICES` `venue_not_served`. Not re-driven: `tenors`, `metric screen` (#2794's `universe` paging fields, #2805), options IV and skew on `BULLISH` and `DERIVE`, the v3 transport. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261201/r1/` (`cli/exchanges.txt`, `cli/enumx.txt`, `cli/lighter.txt`, `cli/mk*.txt`, `cli/poly.txt`, `cli/mcp-markets.txt`).*
 
 *Verified 2026-11-27 (nightly), tree `68d49523c` (origin/main, v0.498.1+internal), guest lane on 18184 through `bootstrap.internal.ts`, booted with no guest 429. The new `data-transport` sub-feature, live: the four settings' defaults and refusals, a guest's candle read served on `data.transport v3`, `transport_fallback_off` on a `TPO_AGG` read under `data.fallback off`, `data.port off` still answering, and the daemon's `Points:`, `Shadow v3:` and `Mismatch:` rows from a condition watch's reads. Not driven: a sign-in's v3 default (#2728), the v2 stream, the `(points, v2 stream)` error suffix and the GUI's requests on the port (#2645). Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261127/r1/` (`cli/data-*.txt`, `cli/status-*.txt`).*
@@ -284,8 +286,21 @@ Reset every setting you changed: they are the lane home's, and the daemon reads 
   --interval HOUR --lookback 3h --flatten --block-size 100` exits
   `tier_forbidden` (`403 Forbidden: type not permitted`) on `v3` and on `auto`,
   so #2513's flattened v3 read needs a paid key.
-- **The `exchange_id` domain now covers every venue `om exchanges` serves**
-  (#2576, live 2026-12-01). `enum --domain exchange_id` holds 49 values, adding
+- **Every venue the market data's proto names is an `exchange_id`** (#2820,
+  contracts 5.80.0, live 2026-12-02). om reads its ids off
+  `@openmarket/market-data-proto`: `enum --domain exchange_id` holds 147 (the
+  US listing venues, central banks and macro publishers, DEXes, `KALSHI`,
+  `OPRA`, `CRYPTOCAP`); `FTX`, `FTX_US` and `POLYGON_INDICES` are left out of
+  authoring and still parse on a read. `exchanges` still lists 45 and no
+  longer carries `unselectable` (the field is present only when a listed venue
+  is outside the ids). `points --exchange FTX --type TRADE_SIDE_AGNOSTIC_AGG
+  --raw-symbol BTC-PERP --lookback 3h` exits 2 `venue_no_data` `The market data
+  has no TRADE_SIDE_AGNOSTIC_AGG data for FTX.`, hint ``` `exchanges` with type
+  TRADE_SIDE_AGNOSTIC_AGG lists the venues that serve it. ```. `--exchange
+  KALSHI` passes om and the Data API refuses it: exit 2 `Bad Request` `parsing
+  list "exchange": "KALSHI" is not a valid value` (README, Known product
+  gaps); an unknown id such as `NOPE` gets the same raw answer.
+- **Earlier, #2576 (live 2026-12-01).** `enum --domain exchange_id` holds 49 values, adding
   `LIGHTER`, `VARIATIONAL`, `VARIATIONAL_SWAP`, `KRAKEN`, `CRYPTOFACILITIES`,
   `GEMINI`, `BULLISH`, `DERIVE`, `HYPERLIQUID_HIP4`, `BINANCE_OPTIONS` and
   `OKEX_OPTIONS`; `POLYGON_INDICES` stays in the domain. `exchanges` lists 45
