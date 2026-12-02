@@ -1,25 +1,26 @@
 # Scope review
 
-A package that declares a permission scope of tier 4 or higher (it trades money, spends the
-wallet, runs scripts, installs or publishes packages, or reads a stored credential) is held for
-the registry's review when it is published. While it is held, only its owner and the registry
-admins can see or install it: everyone else gets a refusal that names the scope, or the page a
-missing package gets. An admin approves it, which lists it, or denies it with a sentence for
-installers, which takes it down. Approved scopes stay approved; a later version that adds a new
-one is held again.
+A package that declares a permission scope of the `money` or `arming` tier (it trades money, spends
+the wallet, runs scripts, installs or publishes packages, or reads a stored credential) is held for
+the registry's review when it is published. While it is held, only its owner and the registry admins
+can see or install it: everyone else gets a refusal that names the scope, or the page a missing
+package gets. An admin approves it, which lists it, or denies it with a sentence for installers,
+which takes it down. Approved scopes stay approved; a later version that adds a new one is held
+again.
 
-Last verified 2026-12-02 on openmarket-registry `afb1b7c4` (fresh detached worktree, Bun 1.3.14,
+Last verified 2026-12-03 on openmarket-registry `83624184` (fresh detached worktree, Bun 1.3.14,
 lane 18152 with `OM_REGISTRY_COMMUNITY=1 OM_REGISTRY_KEY_LOGIN=1 OM_REGISTRY_ADMIN_ACCOUNTS=acct-dev
 REGISTRY_WRUN_KINDS=on OM_REGISTRY_ENGINE_BUNDLE=on OM_REGISTRY_SCOPE_REVIEW=on` and both seed
-tokens). Scope: two bundle-engine agents whose tool may add `money:trade`, held on publish; the
-anonymous, other-account and owner reads of the package, its version and its tarball; search; the
-anonymous page and another account's signed-in page; the owner's "Under review" banner; the admin
-queue's "Held for review" section; "Approve" with its record and the package then public; "Deny and
-take down" with its record and the package then suspended; a 1.0.1 with the approved scope (not
-held) and a 1.0.2 that adds `wallet:execute` (held again); an approve for a package that is not
-held (409). Limitations: a held package's entitlement verdict, a plain agent-plugin whose
-`plugin.json` declares the scope without an engine, a `secret:<name>` scope, the Mongo store and the
-switch turned off over a stored hold were not driven.
+tokens). Scope: two bundle-engine agents whose tool may add `money:trade`, held on publish (the
+contracts 5.81.0 tier fix), and a `research:run` one that is not; the anonymous, other-account and
+owner reads of the package, its version and its tarball; search; the anonymous page; the owner's
+"Under review" banner; the admin queue's "Held for review 2"; "Approve" with its record and the
+package then public and searchable; "Deny and take down" with the package then suspended and listed
+under `/admin/reports?status=suspended`; a 1.0.1 with the approved scope (not held) and a 1.0.2 that
+adds `wallet:execute` (held again); an approve for a package that is not held (409). Limitations: a
+held package's entitlement verdict, another account's signed-in page, a plain agent-plugin whose
+`plugin.json` declares the scope without an engine, `secrets:read` and `secret:<name>` scopes, the
+Mongo store and the switch turned off over a stored hold were not driven.
 
 ## Sub-features
 
@@ -28,10 +29,12 @@ switch turned off over a stored hold were not driven.
   (OM_REGISTRY_SCOPE_REVIEW=on)`. From source, not driven: off, no new hold is set, a stored hold
   still withholds its package, and the admin actions answer as unknown (400 `bad_action`); the
   chart's `scopeReview` value sets it on the internal face only.
-- `review-scopes`: the reviewed scopes are the tier-4-or-higher ids in
-  `@openmarket/contracts/package-scopes`: `packages:install`, `packages:publish`, `scripts:run`
-  (tier 4), `watches:arm`, `money:arm`, `money:trade`, `wallet:execute` (tier 5), and
-  `secret:<name>`. They count from the manifest's declared scopes (required or optional) and from
+- `review-scopes`: the reviewed scopes are the ids whose tier floor is `money` or above in
+  `@openmarket/contracts/package-scopes`, compared with contracts' `atLeast` (`REVIEW_TIER_FLOOR`):
+  `packages:install`, `packages:publish`, `scripts:run`, `secrets:read` (`money`), `watches:arm`,
+  `money:arm`, `money:trade`, `wallet:execute` (`arming`), and `secret:<name>`. Contracts 5.81.0
+  names the tiers where it gave numbers; the registry before `27ab72ec` compared a name with 4 and
+  held nothing. They count from the manifest's declared scopes (required or optional) and from
   every engine tool's `scopes.base` and `scopes.mayAdd` (`reviewScopesOf` in
   `src/agents/review-hold.ts`). A wildcard such as `watches:*` never counts.
 - `held-reads`: a held package leaves search, for its owner's bearer too. Anonymous and
@@ -91,7 +94,7 @@ Preconditions:
   answers 200, search names it, and `/admin/audit` lists `review_approve`.
 - **Deny.** On the other row click the "Deny…" text, fill that row's "note for the record" and
   "sentence installers read" by their refs, click "Deny and take down". Second view: the anonymous
-  read answers 403 `suspended` with the sentence, and `?status=suspended` lists it.
+  read answers 403 `suspended` with the sentence, and `/admin/reports?status=suspended` lists it.
 - **Re-hold.** Publish 1.0.1 of the approved package with the same tool (anonymous read 200), then
   1.0.2 whose `mayAdd` adds `wallet:execute` (403 `under_review` naming `wallet:execute`, and the
   queue shows "Held for review 1").
@@ -100,6 +103,10 @@ Preconditions:
   reads 409.
 
 ## Gotchas
+
+- The JSON door takes only `status=new` or `closed`: `GET /v1/admin/reports?status=suspended`
+  answers 400 `bad_request` ("'status' must be new or closed"). Read suspended packages on the
+  admin page.
 
 - "Deny and take down" sits in the same form as "Approve", and the form's "note for the record"
   is required. A deny with only the sentence filled is stopped by the browser and nothing is

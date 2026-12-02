@@ -1,0 +1,81 @@
+# Feeds
+
+A feed is a package of kind `live-series`: a series of readings that lives on the relay, with the
+registry holding its listing. Its page shows a FEED table that says how far to trust the numbers
+(when the provider last checked in, the date of the newest reading and the relay's state word), the
+cadence, units and value columns, the provider's check-in record, and a RECORD table with uptime and
+lag. Publishing one asks the relay whether the publisher owns the feed.
+
+Last verified 2026-12-03 on openmarket-registry `83624184` (fresh detached worktree, Bun 1.3.14,
+lane 18150 with seed tokens, `FEEDS_PUBLISH_ENABLED=on` and `FEEDS_RELAY_ORIGIN` at a local relay
+stub on 18154 that answered the lookup, the head, the record and the bars from a JSON file). Scope:
+the publish with the relay's owner check, the page with a `source_lagging` head, the Provider and
+Text changes rows, the RECORD table, the same page after the head turned `provider_silent`, and the
+`live-series` search row. Limitations: only a stub relay, never the real one; the publish refusal
+`feed_missing`, a dormant feed, "no readings yet" and "state unknown" were not driven; the stub's
+one bar drew no chart on the feed page.
+
+## Sub-features
+
+- `feed-publish`: `POST /v1/publish` with a `live-series` manifest answers 200 when the relay's
+  `GET /api/v2/feeds/{scope}/{name}` answers 200 with `{"owner":"<publisher account>"}`; the
+  registry sends `x-om-service-key` (the `ALERT_TOPICS_SERVICE_KEY`) and `x-om-account-id`. From
+  source, another owner or a non-200 answer is 422 `feed_missing`.
+- `feed-state`: the FEED table's State row reads `checked 2 hours ago · data as of 29 Nov · source
+  lagging` from the head's `received_at`, `last_ts` and `clock_state`; `provider_silent` reads
+  `checked 20 days ago · … · provider silent` (`feedTrustWords` in `src/pages.ts`). From source,
+  a head without `clock_state` prints its `state`, a dormant feed prints `dormant`, a feed with no
+  reading `no readings yet`, and an unread head `state unknown`.
+- `feed-provider`: with a `provider` record in the head, "Provider" reads `28 check-ins in the last
+  30 weeks · 2 late · longest silence 9 days` and "Text changes" `station: 2 changes`
+  (`providerRecordRows`). The wire names are `appends`, `late_appends`, `longest_silence_s`,
+  `window_s` and `text_changes`.
+- `feed-facts`: Cadence ("every 15 m"), Grain and Exact interval ("not available" when nothing
+  states them), Units, Values (`value (AQI): last`, `station: last`) and Reach.
+- `feed-record`: RECORD reads "Uptime 30 d 97%", "Median lag 0 s", "Installs 0" and "Read by 0
+  indicators" from the relay's `…/record`.
+- `feed-search`: `GET /v1/search?kind=live-series` lists the feed.
+
+## How to get to it (user POV)
+
+- Open `/@scope/name` for a feed, or follow it from search.
+- A publisher runs `om publish` for a feed their om already streams to the relay.
+
+## Driving it with control-om-registry
+
+Preconditions:
+
+- A relay stub on a free agent port that answers, for each `@scope/name` it holds,
+  `GET /api/v2/feeds/{scope}/{name}` (`{"owner":"acct-dev"}`), `…/head`, `…/record` and
+  `…/bars`.
+  A head: `{"state":"lagging","clock_state":"source_lagging","received_at":<now-7200>,"last_ts":<now-3 days>,"first_ts":…,"cadence_s":900,"units":"AQI","values":[{"key":"value","unit":"AQI"},{"key":"station"}],"provider":{"window_s":18144000,"appends":28,"late_appends":2,"longest_silence_s":777600,"text_changes":{"station":2}}}`
+  (epoch seconds). A record: `{"uptime_30d":0.97,"median_lag_s":0.4}`. Bars:
+  `{"interval_s":900,"bars":[[ts,o,h,l,c,vol,value],…]}`. A small Bun server that re-reads a JSON
+  file on every request lets you change the head between loads; `test/series-fixture.ts` is the
+  model.
+- A lane started with `FEEDS_PUBLISH_ENABLED=on FEEDS_RELAY_ORIGIN=http://127.0.0.1:<stub port>`
+  and the seed tokens. The boot log prints `live-series feed packages ENABLED (relay …)`. Add
+  `ALERT_TOPICS_SERVICE_KEY` to have the key sent. `$CR doctor` passes.
+
+- **Publish.** Manifest
+  `{"spec_version":"1.3","name":"@acme/kl-aqi","version":"1.0.0","kind":"live-series","title":"KL air quality","cadence_s":900,"units":"AQI","markets":[],"states":[],"visibility":"public","description":"Kuala Lumpur US AQI, every 15 minutes","permissions":[]}`
+  in a tarball holding only `om-package.json`; the publish `curl` from
+  [Publish a package](./publish-a-package.md) answers 200, and the stub logs the lookup.
+- **Page.** `$CR browser open $O/@acme/kl-aqi`; `get text main` shows FEED with the State,
+  Provider and Text changes rows and RECORD. Save `snapshot -c` and a `screenshot --full`.
+- **The other clock.** Set the head's `clock_state` to `provider_silent` and `received_at` twenty
+  days back, wait more than ten seconds, reload: State reads `checked 20 days ago · … · provider
+  silent`.
+- **Search.** `curl -sS "$O/v1/search?kind=live-series"` names `@acme/kl-aqi`.
+
+## Gotchas
+
+- The registry caches a head for 10 seconds, a record and bars for 60, so a changed stub shows
+  only after that.
+- A page read waits 1.5 seconds for the relay (`FEED_READ_BUDGET_MS`); a slower stub leaves the
+  page at "state unknown" and caches that failure for 5 seconds.
+- The stub owner must be the publishing account, or the publish answers 422 `feed_missing`.
+- From source, not driven: without `FEEDS_PUBLISH_ENABLED` a `live-series` publish is refused,
+  and with it but no `FEEDS_RELAY_ORIGIN` the lane refuses to boot (`feedsDepsFromEnv` in
+  `src/feeds/config.ts`).
+- The Median lag cell rounds: a stub `median_lag_s` of 0.4 reads "0 s".

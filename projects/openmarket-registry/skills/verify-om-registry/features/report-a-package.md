@@ -4,13 +4,14 @@ Anyone, signed in or not, can report a package from its page: pick a reason, add
 The page confirms the report and the package is queued for review. Clients send the same report as
 JSON, and each reporter gets a small budget of reports per minute.
 
-Last verified 2026-12-02 on openmarket-registry `afb1b7c4` (fresh detached worktree, Bun 1.3.14,
+Last verified 2026-12-03 on openmarket-registry `83624184` (fresh detached worktree, Bun 1.3.14,
 lane 18150, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide,
-watch packs, the key door, admin, reach, the service keys and the connector fixtures at once).
-Scope: an anonymous report through the form, the confirmation page, its `putReport` count, the JSON
-door with its update and rate limit (201, four 200s, 429 with `retry-after: 60`), the
-`upsertOpenReport` count and the JSON door's 415, 400 and 404 refusals. Limitations: a signed-in
-reporter was not driven. The report reaching the admin queue is proved in [Admin moderation](./admin-moderation.md).
+watch packs, live-series feeds against a relay stub, the key door, admin, reach, the service keys
+and the connector fixtures at once). Scope: an anonymous report through the form, the confirmation
+page, its `putReport` count, the JSON door with its update and rate limit (201, four 200s, 429) and
+the `upsertOpenReport` count. Limitations: the JSON door's 415, 400 and 404 refusals were last
+driven 2026-12-02; a signed-in reporter was not driven. The report reaching the admin queue is
+proved in [Admin moderation](./admin-moderation.md).
 
 ## Sub-features
 

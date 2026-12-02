@@ -5,18 +5,19 @@ Saved shelf and a "Surprise me" door. Every listed package, agents included, is 
 person can comment on a package and vote on comments, write a review once they have installed it,
 save packages for later, and report a comment or a review for moderation.
 
-Last verified 2026-12-02 on openmarket-registry `afb1b7c4` (fresh detached worktree, Bun 1.3.14,
+Last verified 2026-12-03 on openmarket-registry `83624184` (fresh detached worktree, Bun 1.3.14,
 lane 18152 with `OM_REGISTRY_COMMUNITY=1 OM_REGISTRY_KEY_LOGIN=1 OM_REGISTRY_ADMIN_ACCOUNTS=acct-dev
 REGISTRY_WRUN_KINDS=on OM_REGISTRY_ENGINE_BUNDLE=on OM_REGISTRY_SCOPE_REVIEW=on` and both seed
-tokens). Scope: the anonymous Discover home, its Filters drawer with the Free and Agent filters
-applied, a `price=paid` view with no rows, `/agents`, `/surprise`, an agent public in search and at
-its URL, a comment from a second account, an upvote, a 4-star review after an install receipt, save
-and unsave from a package page's Related card with the Saved shelf, the anonymous `/saved`
-redirect, sign-out from the header's menu, a comment report, and a bundle-engine agent's Engine
-facts. Limitations: Following and people follow (`OM_REGISTRY_PEOPLE_URL` unset), comment images,
-replies, edits and deletes, "Helpful" votes, hide, review reports, a paid row, the drawer's
-narrow-screen layout and the discover feed's preferences were not driven; search v2 and the search
-judge were off.
+tokens; a second community lane with watch packs for the agent chip). Scope: the anonymous Discover
+home, `/agents`, `/surprise`, an agent public in search, the Filters drawer with the Agent filter
+applied and its open and closed state, a comment from a second account, a 4-star review after an
+install receipt, save and unsave from a package page's Related card with the Saved shelf, sign-out
+from "Account details" on `/me`, an upvote and a comment report from the owner, the community
+queue's dismiss, a bundle-engine agent's Engine facts, and the "Needs om with agents" chip on a
+watch pack's card. Limitations: Following and people follow (`OM_REGISTRY_PEOPLE_URL` unset), the
+Free filter and `price=paid` (last driven 2026-12-02), comment images, replies, edits and deletes,
+"Helpful" votes, hide, review reports, a paid row, the drawer's narrow-screen layout and the
+discover feed's preferences were not driven; search v2 and the search judge were off.
 
 ## Sub-features
 
@@ -87,7 +88,7 @@ Preconditions:
   `$CR browser eval 'JSON.stringify({open:document.querySelector("[data-catalog-drawer]")?.open,role:document.querySelector("[data-catalog-drawer-panel]")?.getAttribute("role"),overflow:document.documentElement.style.overflow})'`
   while it is open and after it closes.
 - **Comment.** Sign in as `other-token`. On `/@acme/desk-tutor`, fill "Write a comment" by its ref,
-  click "Comment". The URL gains `#comment-<id>` and "The conversation 1". Second view: an
+  click "Comment". The URL gains `?sort=new#comment-<id>` and "The conversation 1". Second view: an
   anonymous `curl` of the page contains the comment's text.
 - **Review.** `POST /v1/packages/@acme/desk-tutor/1.0.0/install-receipt` with `other-token`. Open
   `?tab=reviews`, click "Write a review", check "4 stars" by its ref, fill the two textboxes, click
@@ -110,8 +111,13 @@ Preconditions:
   watch pack.
 - `find role link click --name "Report comment by @…"` changes only the hash; the dialog appears
   when the page is opened at `?report=<comment id>#report`.
-- "Sign out" is inside the header's closed account menu; see
-  [Sign-in and the account page](./sign-in-and-account.md).
+- "Sign out" is inside the header's closed account menu (see
+  [Sign-in and the account page](./sign-in-and-account.md)), and inside the closed "Account
+  details" on `/me`: `find text "Account details" click`, then `find role button click --name
+  "Sign out" --exact`. A snapshot of `/me` with both closed has no "Sign out" button.
+- A watch pack whose `parts` pin an agent carries the chip "Needs om with agents"
+  (`span.cm-needs`) on its Discover card ([Watch pack page](./watch-pack-and-trading-record.md)
+  `watch-parts`).
 - The comment's controls depend on who reads it: its author sees Edit and Delete, everyone else
   sees votes and Report.
 - The "Show N packages" count follows a checkbox after a short delay; a snapshot taken straight

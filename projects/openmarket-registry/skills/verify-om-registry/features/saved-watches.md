@@ -5,15 +5,15 @@ up. Each saved watch is a versioned record: a create, then updates that name the
 change, then a delete that leaves a tombstone. Each account also has one stable salt that its om
 clients share. Both are the account's own: no other account can read them.
 
-Last verified 2026-12-02 on openmarket-registry `afb1b7c4` (fresh detached worktree, Bun 1.3.14,
+Last verified 2026-12-03 on openmarket-registry `83624184` (fresh detached worktree, Bun 1.3.14,
 lane 18150, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide,
-watch packs, the key door, admin, reach, the service keys and the connector fixtures at once). Scope: the
-salt read twice and from a second account, a create, a second create's conflict, the owner's record
-and list reads, the second account's reads, an update with the right and the wrong revision, an
-envelope without `editor_label`, a body whose id is not the path's, a stale delete (409) and the
-delete with its tombstone. Limitations: the credential scan
-(`saved_watch_holds_a_secret`) was not triggered, and `…/runs-on`, the 413 size limits and the
-list's `since` paging were not driven.
+watch packs, live-series feeds against a relay stub, the key door, admin, reach, the service keys
+and the connector fixtures at once). Scope: the salt read twice and from a second account, a create,
+a second create's conflict, the owner's record and list reads, the second account's reads, an update
+with the right and the wrong revision, and the delete with its tombstone. Limitations: an envelope
+without `editor_label`, a body whose id is not the path's and a stale delete were last driven
+2026-12-02; the credential scan (`saved_watch_holds_a_secret`) was not triggered, and `…/runs-on`,
+the 413 size limits and the list's `since` paging were not driven.
 
 ## Sub-features
 

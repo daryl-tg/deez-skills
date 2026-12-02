@@ -6,18 +6,19 @@ straight in, or mint an access key for a bot that manages the list. People with 
 install the package; everyone else gets nothing. The owner also edits the listing's name and
 description, and reads how many people saw the Indicator.
 
-Last verified 2026-12-02 on openmarket-registry `afb1b7c4` (fresh detached worktree, Bun 1.3.14,
+Last verified 2026-12-03 on openmarket-registry `83624184` (fresh detached worktree, Bun 1.3.14,
 lane 18150, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide,
-watch packs, the key door, admin, reach, the service keys and the connector fixtures at once). Scope:
-private visibility for anonymous and a non-entitled bearer; the grants door and the tarball under a
-grant; the page's Access panel, its Revoke and its "Grant access" form; the Access API; a package
-access key; an invite link in ask mode with a request and its approval, in join mode, and rotated;
+watch packs, live-series feeds against a relay stub, the key door, admin, reach, the service keys
+and the connector fixtures at once). Scope: private visibility for anonymous and a non-entitled
+bearer; the grants door and the tarball under a grant; the page's Access panel, its Revoke and its
+"Grant access" form; the Access API; a package access key; an invite link in ask mode with a request
+and its approval, in join mode, and rotated, with the old code's 404 once access is gone;
 `/v1/me/sharing`, `/v1/me/sharing/people` and `/v1/me/sharing/activity`; listing edits through the
-API; seen marks and the reach reads; the run-access verdict for the owner, another account, no
-bearer, a public row and a missing one. Limitations: groups, personal links (`access/links/*`),
-`/v1/me/access-keys`, `/access/batch`, "ignore" on a request and plans (`PUT …/plan` needs a priced
-manifest) were not driven; a non-zero reach count is not reachable on a lane younger than a UTC
-day.
+API with their two refusals; seen marks and the reach reads; the run-access verdict for the owner,
+another account, no bearer and a missing row. Limitations: groups, personal links
+(`access/links/*`), `/v1/me/access-keys`, `/access/batch`, "ignore" on a request and plans (`PUT
+…/plan` needs a priced manifest) were not driven; a non-zero reach count is not reachable on a lane
+younger than a UTC day.
 
 ## Sub-features
 

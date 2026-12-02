@@ -5,17 +5,18 @@ catalog, the commerce service reads a seller's terms state and activates grants 
 ledger posts package stats, and the paint checker posts verdicts. Each door admits only the
 services on its own roster, and an Enterprise read carries the tenant it is for.
 
-Last verified 2026-12-02 on openmarket-registry `afb1b7c4` (fresh detached worktree, Bun 1.3.14,
-lane 18150, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide,
-watch packs, the key door, admin, reach, the service keys and the connector fixtures at once). Scope: the
-Enterprise catalog read and its refusals (no key, another roster's key, an account header beside the
-context, a foreign group), the support envelope at 2, 256, 257 and 1,024 settings, the one-package
-read, the entitlement verdict on a public and a private row and with no key, the commerce terms read
-with and without a key, and the stats, paint-verdict and mirror doors' answers to no key, to the
-commerce key and to their own key. Limitations: no door
-wrote anything: package grants and sales, managed activation, stats, verdicts, mirror publishes, the
-Enterprise package and distribution routes, `/v1/internal/tiers/rename` and
-`/v1/internal/sellers/:seller/status` were not driven with real bodies.
+Last verified 2026-12-03 on openmarket-registry `83624184` (fresh detached worktree, Bun 1.3.14,
+lane 18150 with the seed tokens, Indicators, watch packs, the key door and the four service keys;
+lane 18152 with the community on, watch packs and the `orange` key). Scope: the Enterprise catalog
+read and its refusals (no key, an account header beside the context, a foreign group), the support
+envelope at 2, 256, 257 and 1,024 settings, the entitlement verdict on a public row, on a private
+agent for another account and for its owner, the commerce terms read, the stats, paint-verdict and
+mirror doors' answers to no key, to the commerce key and to their own key, and the package-grants
+door's activate and refund for a pack that pins a private agent, read from the owner's grants and
+from the buyer's tarball read. Limitations: sales, managed activation, stats, verdicts and mirror
+writes, the Enterprise package and distribution routes, `/v1/internal/tiers/rename` and
+`/v1/internal/sellers/:seller/status` were not driven with real bodies; a grant on a pack with no
+agent pin was not driven on its own.
 
 ## Sub-features
 
@@ -47,7 +48,19 @@ Enterprise package and distribution routes, `/v1/internal/tiers/rename` and
   with their own key and `x-om-account-id`. `POST /v1/internal/mirror/publish` answers 503 with no
   key (the bearer path's `verifier_not_configured`), 403 with another key, and 400 "expected
   multipart/form-data …" with its own.
-- Writes through any door: live verification pending.
+
+- `pinned-agent-grant`: `POST /v1/commerce/package-grants/activate` with the commerce key and
+  `{"package":"@acme/combo-paid","account_id":"acct-other","source":"purchase","expires_at":null,"txn_ref":"ord_n1","idempotency_key":"evt_n1"}`
+  answers 200 with the pack's grant (`"action":"created"`). When the pack's latest version pins a
+  private `agent-plugin` of the same owner, the agent gains a row for the buyer:
+  `"rights":["discover","install"]`, `"granted_by":"package:@acme/combo-paid"`,
+  `"provenance":"@acme/combo-paid@1.0.0 pins @acme/dip-thesis@1.0.0"`, in the owner's
+  `GET /v1/packages/acme/dip-thesis/grants` and as an `add` in `…/grants/events`
+  (`mirrorAgentGrants` in `src/server/routes/package-grants-door.ts`). With the community on, the
+  buyer's tarball read of the agent turns 403 to 200, and the pack page links the agent for them.
+  `…/deactivate` with `"reason":"refund"` ends the agent's row too (it gains `expires_at`), and the
+  buyer reads 403 again.
+- Sales, managed activation and the other doors' writes: live verification pending.
 
 ## How to get to it (user POV)
 
@@ -80,6 +93,14 @@ Preconditions:
   `-H 'x-om-account-id: acct-dev'`, then with the door's key, the same account header and
   `-H 'content-type: application/json' -d '{}'`.
 
+- **Pinned agent grant.** Publish the composite pack from
+  [Watch pack page](./watch-pack-and-trading-record.md) with a price, under its own watch slug
+  (`@acme/combo-paid`). Activate a grant for `acct-other` as above, read the agent's grants as the
+  owner, then deactivate with
+  `{"package":"@acme/combo-paid","account_id":"acct-other","source":"purchase","reason":"refund","txn_ref":"ord_n1","idempotency_key":"evt_n2"}`.
+  For the buyer's side, run it on a lane with `OM_REGISTRY_COMMUNITY=1` and read
+  `/tarballs/acme/dip-thesis/1.0.0.tgz` with `other-token` before, between and after.
+
 ## Gotchas
 
 - The paint-verdict roster name is fixed (`paint-verdict`); there is no env for it.
@@ -96,3 +117,7 @@ Preconditions:
   "expected multipart/form-data" answer.
 - From source, the mirror door refuses under `NODE_ENV=production`.
 - A key is `name:secret` in `OM_REGISTRY_SERVICE_KEYS`; callers send only the secret.
+- With the community off, an agent stays internal-only, so the buyer's tarball read answers 404
+  even with the mirrored grant; read the owner's grants instead, or turn the community on.
+- The Enterprise catalog refuses an `x-om-account-id` beside the Enterprise context: 400 "account
+  and Enterprise contexts are mutually exclusive".

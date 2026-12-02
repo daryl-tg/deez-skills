@@ -1,25 +1,32 @@
 # Watch pack page and trading record
 
-A watch pack's page shows its watches: the market rules it watches, the steps each one runs, and
-for a watch whose steps trade, a "Trading record" section. The creator's om pushes the record, and
-the page draws it as an account curve with a performance panel per range, then scrolling lists of
-open positions, closed trades with their profit or loss, the signals behind them and the fills. The catalog lists watch packs under their own "Watch packs" card,
-with a badge naming the account a trading pack uses.
+A watch pack's page shows its watches: the market rules it watches, the steps each one runs, and for
+a watch whose steps trade, a "Trading record" section. The creator's om pushes the record, and the
+page draws it as an account curve with a performance panel per range, then scrolling lists of open
+positions, closed trades with their profit or loss, the signals behind them and the fills. A pack
+whose manifest carries `parts` also shows its steps, the agents they run and the paper book, and the
+agent's own page lists the watches that use it. A priced pack shows its results and never its edge:
+no recipe, no blanks, and a trading record cut down to closed trades. The catalog lists watch packs
+under their own "Watch packs" card, with a badge naming the account a trading pack uses.
 
-Last verified 2026-12-02 on openmarket-registry `afb1b7c4` (fresh detached worktree, Bun 1.3.14,
+Last verified 2026-12-03 on openmarket-registry `83624184` (fresh detached worktree, Bun 1.3.14,
 lane 18150 with seed tokens `dev-token` and `other-token`, watch-pack kinds on with a dummy topics
-service, an https share origin and `OM_REGISTRY_CHART_APP_URL`). Scope: a recipe-only watch pack
-with a paper `book` step published through the real route, its page before and after a paper
-record with a win, a loss, two signals and a `markets` entry with a chart, the performance panel,
-the "Trades" and "Signals" list tabs, the market links to the chart app, the "$" view and the 1D
-range, a "Thesis" disclosure, the record door's refusals including the stale-snapshot conflict, the
-record's delete, a v1.0.1 that turns the step into a Hyperliquid order, the catalog card and row,
-install and follow receipts, and the follow and wanted refusals. Limitations: no followable or shared pack (that needs a device proof, the topics
-service and the relay), no real-money record (that needs a signed wallet proof and venue access),
-no Polymarket record and no record with two or more runs, so the "Record received, its wallet
-isn't proven yet." states, the "Positions" and "Fills" tabs, the runs table, the Polymarket icons,
-outcome chips and market links were not seen; "No record of this step's current kind yet." was not reachable (see
-Gotchas); "Open on charts" was not pressed.
+service, an https share origin, `OM_REGISTRY_CHART_APP_URL`, the key door and the `orange` service
+key; lane 18152 with the community on for the agent chip and the buyer's side of a pinned agent).
+Scope: a recipe-only pack with a paper `book` step, its page before and after a paper record with a
+win, a loss, an open position, two signals and a `markets` entry, the "Positions", "Trades" and
+"Signals" tabs, "Shown 5 minutes late", the market links, "$" and 1D, "Thesis", the record door's
+refusals with the stale-snapshot conflict, delete, the drop on a v1.0.1 order step, the receipts,
+the follow and wanted refusals; a priced one-time pack with the same kind of record (results only)
+and a priced subscription pack with blanks next to its free twin (page, summary, metadata batch,
+relevance search, catalog badge); a composite pack whose `parts` pin a private agent (parts section,
+pill, catalog badge and chip, the agent link for the owner and a buyer, "Used by 2 watches"), its
+refusals, `last_repair` with its two refusals, and a recipe carrying `expect`. Limitations: no
+followable or shared pack (that needs a device proof, the topics service and the relay), so the
+Series block, its trust line, "Open on charts" and the posts-only page were not seen; no real-money,
+Polymarket or multi-run record, so "Record received, its wallet isn't proven yet.", the "Fills" tab,
+the runs table, the address row and the Polymarket chips were not seen; "No record of this step's
+current kind yet." was not reachable (see Gotchas).
 
 ## Sub-features
 
@@ -46,7 +53,9 @@ Gotchas); "Open on charts" was not pressed.
   marked to market, from each run's start", and "No open positions." when nothing is open.
 - `record-lists`: the radiogroup "Lists" holds a tab per list that has rows, each named by the
   list and its count: "Positions N", "Trades N", "Signals N" (when the record carries
-  `decisions`) and "Fills N". The first open tab is Positions when one is open, else Trades. Each
+  `decisions`) and "Fills N" (a real record only: `fillsList` in `src/trading-record-page.ts`
+  lists no fills for a paper one). The first open tab is Positions when one is open, else Trades.
+  Each
   list is a region of the same name ("Trades", "Signals") holding a list of records that scrolls in
   its own box; there are no column heads. A trade record reads the market's monogram icon ("B"),
   the market with a "Long" or "Short" chip ("BTC Long"), "Closed 2026-12-01 16:01 UTC", "110.00 to
@@ -54,9 +63,10 @@ Gotchas); "Open on charts" was not pressed.
   word ("Closed", "Opened") and the reason words ("Stop hit") under it. Each record has a "Thesis"
   disclosure: a trade's reads "Open <reason>" and "Close <reason>" when the fills carry reasons; a
   signal's reads "Signal <signal>". A market name links to `<chart app>/new?symbol=EXCHANGE:SYMBOL`
-  when the record's `markets` entry carries `chart`, and is plain text otherwise. From source, a
-  position reads "2.00 at 50.00, now 45.00", and a delayed paper record adds "Shown N minutes
-  late." after "No open positions."
+  when the record's `markets` entry carries `chart`, and is plain text otherwise. An open position
+  reads "BTC Long", "Opened <time> UTC", "2.00 at 100.00, now 95.00" and its unrealised money, from
+  the snapshot's `marks`. A paper record with `delay_s` adds "Shown N minutes late" above the
+  lists.
 - `record-door`: `PUT` and `DELETE /v1/packages/:scope/:name/trading-record/:watch/:step` under
   the scope owner's bearer. PUT answers `{"package","watch","step","checks":{"matches","not_found",
   "unchecked"}}`; DELETE answers `{"package","watch","step","deleted":true}`, or `false` when no
@@ -80,6 +90,53 @@ Gotchas); "Open on charts" was not pressed.
   answers 400 `unknown_blank` ("@acme/desk has no blank city") because the recipe has no list-backed
   blank (a body without a list-key `answer` answers 400 `bad_request` first); an anonymous `GET
   …/wanted` answers `{"wanted":[]}`.
+- `priced-results-only`: a priced pack's record keeps the headline, the Performance panel, the
+  curve and a "Trades N" tab, and drops the Positions, Signals and Fills tabs, every "Thesis", the
+  delay note and the address row. In place of the open positions it reads "Open positions are shown
+  once they close.", whether or not one is open (`LISTED_IN.results` and `OPEN_HELD_WORDS` in
+  `src/trading-record-page.ts`). Driven anonymously; from source the owner sees the same.
+- `priced-no-recipe`: a priced pack's page has no SOURCES, STEPS, Blanks or "Contents" tab
+  (driven anonymously; from source, for every viewer). A one-time price reads "Buyers get the recipe." and a subscription "Subscribers get the
+  recipe." (`RECIPE_GOES_TO` in `src/pages.ts`). The rail reads "5 USDC once" with "Buy · $5 once"
+  or "9 USDC / mo" with "Subscribe · $9 / month", then `om buy @scope/name`. The catalog row carries
+  the badge "9 USDC / month" (or "5 USDC once") and "Takes your answers" when it has blanks. The
+  free twin still shows its sources, the blank "Alert above" and BLANKS.
+- `priced-blanks`: `GET …/summary` and `POST /v1/packages/metadata` leave `blanks` out of a priced
+  pack for an anonymous caller and another account, and carry them for the owner
+  (`blanksShownTo` in `src/server/routes/packages.ts`). A search row of a priced pack keeps
+  `"takes_answers":true` and has no `blanks`; the free twin's row has both.
+- `priced-search`: `GET /v1/search?q=<a word only in the recipe>&rank=relevance` finds the free pack
+  and not the priced one; a word in their shared description finds both (`searchDocOf` in
+  `src/search/corpus.ts`). Without `rank=relevance` (and with `OM_REGISTRY_SEARCH_V2` unset) the
+  plain search reads no recipe words, so it finds neither.
+- `watch-parts`: a pack whose manifest carries `parts` shows, under its sources, STEPS ("2 steps":
+  "judge" with "AGENT DIP-THESIS", "book" with "PAPER MONEY · READS JUDGE"), AGENT ("dip-thesis"
+  with "RUNS JUDGE · V1.0.0") and PAPER BOOK ("desk-paper", "PAPER ACCOUNT · STEP BOOK"), plus a
+  "Needs om with agents" pill under the title (`watchPartsSection` in `src/pages.ts`). The agent
+  name links to `/@scope/agent` only for a viewer who may open the agent's page; anyone else reads
+  "NEEDS OM WITH AGENTS · RUNS JUDGE · V1.0.0" and no link. With the community off the home row
+  carries the badge "Needs om with agents"; with it on, the card carries the chip
+  (`span.cm-needs`).
+- `agent-used-by`: the agent's page lists "Used by N watches" and each pack's display name, for the
+  packs that viewer may open (`src/server/agent-used-by.ts`). A pack shows there as soon as it is
+  published.
+- `agent-pins`: a pack pins an agent with `dependencies`, an `agent-plugin` row in
+  `dependency_refs` whose `referenced_by` watch runs that agent in `parts.agents`, and the same
+  package and version in `parts.agents`. The agent may be private. Refusals (422):
+  `dependency_ref_unknown_watch` ("referenced by 'eth-dip', but no step of that watch in parts runs
+  this agent at this version") and `dependency_unused` (a pin with no reference).
+- `last-repair`: a manifest `last_repair: {"at": <ISO instant>}` puts "repaired 3 days ago" on the
+  page's trust line, and with no series it stands alone; it is a label that checks the Versions
+  tab. An `at` with no offset answers 422 `invalid_manifest` ("last_repair.at: Invalid ISO
+  datetime"); a posted manifest without it against a tarball with it answers 422
+  `manifest_mismatch` ("last_repair: posted null but tarball has …").
+- `expect-block`: a recipe member may carry `expect`, keyed by source name, with `cadence` and
+  `max_age`; it publishes (200), and the member in the tarball comes back unchanged.
+- `series-block`: from source, a live share whose manifest names a `feed` shows a Series block with
+  the trust line ("checked 2 hours ago · data as of 21 Nov · source lagging"), the chart (one
+  reading draws as a point with its value and date), the provider record and "Open on charts". Live
+  verification pending: it needs a followable share. The same words on a feed's page are proved in
+  [Feeds](./feeds.md).
 - Real-money records, followable packs, share links and a wanted list: live verification pending.
 
 ## How to get to it (user POV)
@@ -148,6 +205,40 @@ Preconditions:
   with `output:{type:"word",words:["buy","sell","none"]}`. The page's badge turns to "Hyperliquid",
   Permissions reads "Real venue orders, once you arm it", the panel reads "No record received yet.",
   and a DELETE answers `"deleted":false`.
+- **A priced pack.** Give a manifest `pricing`: `{"model":"one-time","one_time_usd":5}` or
+  `{"model":"subscription","monthly_usd":9}`. No commerce env is needed to publish it. Publish the
+  paper desk above under another name and watch slug (`@acme/desk-paid`, `eth-dip`), push the
+  same kind of record, and read the page anonymously: "Buyers get the recipe.", "Open positions are
+  shown once they close.", "Trades 2" and no Positions, Signals, "Thesis" or SOURCES.
+- **Priced blanks and search.** From the driven worktree build a recipe with `hazeRaw()` from
+  `test/haze-fixture.ts`, change `sources[0].instruction.user_goal` to a rare word ("zebrafish
+  counts"), and build the manifest with `hazeManifest({name, description, keywords, blanks:
+  {haze: summaryOf(recipe)}, pricing})`. Publish it priced from `dev-token` (`@acme/haze-paid`) and
+  free from `other-token` (`@rival/haze-free`): one account cannot hold the same watch slug twice.
+  Read `…/summary` and `POST /v1/packages/metadata` with
+  `{"targets":[{"package":"@acme/haze-paid"}]}` anonymously, as `other-token` and as `dev-token`. Then `GET /v1/search?q=zebrafish&rank=relevance`
+  and `…?q=air&rank=relevance`, and both pages.
+- **A composite pack.** Publish `{...SOCRATIC_TUTOR, name:"@acme/dip-thesis"}` (an agent-plugin
+  from [Publish a package](./publish-a-package.md)) and `PATCH` it to `{"visibility":"private"}`.
+  Then publish a pack whose member is `CONDITION_WATCH` with slug `combo-dip` and no actions, and
+  whose manifest adds
+  `"dependencies":{"@acme/dip-thesis":"1.0.0"}`,
+  `"dependency_refs":[{"package":"@acme/dip-thesis","version":"1.0.0","kind":"agent-plugin","referenced_by":[{"watch":"combo-dip"}]}]`
+  and
+  `"parts":{"sources":[{"watch":"combo-dip","name":"price","kind":"condition"}],"steps":[{"watch":"combo-dip","id":"judge","kind":"ai","agent":"dip-thesis"},{"watch":"combo-dip","id":"book","kind":"money","money":"paper","reads":{"watch":"combo-dip","step":"judge"}}],"agents":[{"watch":"combo-dip","step":"judge","agent":"dip-thesis","package":"@acme/dip-thesis","version":"1.0.0"}],"books":[{"watch":"combo-dip","step":"book","account":"desk-paper"}]}`,
+  with `"last_repair":{"at":"<ISO time three days ago>"}`. Open `/@acme/combo` anonymously, then
+  signed in as `dev-token` through the key door
+  ([Sign-in and the account page](./sign-in-and-account.md)): only the owner's page links
+  "dip-thesis". Follow the link; the agent page reads "Used by N
+  watches". Click "repaired 3 days ago" with `find text … click --exact` and confirm with an `eval`
+  over the radios that "1 Version" is checked.
+- **Refusals for the pin and the repair.** The same pack with `referenced_by:[{"watch":"eth-dip"}]`,
+  with `dependency_refs:[]`, with `last_repair.at` `2026-11-27T12:00:00`, and with `last_repair`
+  in the tarball but not in the posted manifest.
+- **A buyer's agent.** See [Service doors](./service-doors.md) `pinned-agent-grant`.
+- **`expect`.** Publish a pack whose member is
+  `{"spec_version":3,"slug":"ships-through-key-straits","label":"Ships through key straits","sources":[{"kind":"timer","name":"timer","cron":"0 9 * * 1","tz":"UTC"}],"expect":{"timer":{"cadence":"7d","max_age":"8d"}}}`;
+  download its tarball and compare the member with what you sent.
 
 ## Gotchas
 
@@ -159,7 +250,9 @@ Preconditions:
   all three and boots.
 - A PUT with no bearer answers 503 `verifier_not_configured` on a seed-token lane.
 - The "%", "$" and range radios sit under their labels, so `check @eN` is refused as covered.
-  Click the label text with `find text '<label>' click --exact`.
+  Click the label text with `find text '<label>' click --exact`. Do it on a freshly opened page,
+  before you click a list tab: after a list tab's label was clicked, the "$" and "1D" clicks report
+  done and change nothing. Reopen the page, or `scrollintoview` the label first.
 - A list tab's label splits its name and count ("Signals" and a `span` "2"), so `find text
   "Signals 2"` and `find text "Signals" --exact` both find nothing. Click the label by its `for`:
   `label[for="tr-0-signals"]` (`tr-<watch index>-<list>`).
@@ -185,6 +278,12 @@ Preconditions:
 - From source, not driven: `OM_REGISTRY_TRADING_RECORD_VENUE_CHECKS` is on when unset, so a
   Polymarket record's PUT asks Gamma for its markets' facts; without network the PUT still
   succeeds and the page shows the outcome chips without market links.
+- The parts section draws STEPS from `parts` only when no recipe member has steps of its own; give
+  the composite pack's member no `actions`, or the STEPS heading comes from the member instead.
+- From source, not driven: a priced pack's page is the same for its owner; the recipe goes to
+  buyers at install, never to the page.
+- An agent pinned by a pack is internal-only while the community is off, so anonymous readers and
+  other accounts see "Needs om with agents" and its page answers 404 to them.
 - From source, not driven: a pack that ships no recipes (posts only) takes its trading steps, and
   so its badge and record panel, from the manifest's `trading_steps` (`shownTradingSteps` in
   `src/trading-record-steps.ts`); a pack with recipes infers them from its money steps, as above.

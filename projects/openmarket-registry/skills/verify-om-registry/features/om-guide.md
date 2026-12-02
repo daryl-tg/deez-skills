@@ -7,19 +7,17 @@ cookbook at `/guide/cookbook` with one page per recipe: steps to copy, screensho
 links to real watches built the same way. The guide exists only where `OM_REGISTRY_GUIDE` is on;
 elsewhere every `/guide` path answers 404 and the header has no Guide link.
 
-Last verified 2026-12-02 on openmarket-registry `afb1b7c4` (fresh detached worktree, Bun 1.3.14,
+Last verified 2026-12-03 on openmarket-registry `83624184` (fresh detached worktree, Bun 1.3.14,
 lane 18150 with `OM_REGISTRY_GUIDE=1`, and lane 18152 without it). Scope: the off state, the header
-link, the index's hero with "Discover the cookbook" and the agent stack, the index's "Copy the
-prompt" and "Copy for Codex", all eight page slugs, the cookbook index and all 16 recipe slugs, the
-404s, the CSP, every `/guide/media` file the pages reference (66, the hero's SVG icon included)
-plus a font, the featured recipe "Watch ships through the Strait of Hormuz" with "Copy the prompt",
-the connect recipe's "Copy for Claude Code", a "Keep going" link to a seeded
-`@dboon333/weather-kit`, chapter 1 with its video playing and "Recipes from this chapter", the pager
-to chapter 2, the "Copy the guide for your agent" link, the light theme, the media route's ranged,
-unsatisfiable and unlisted answers, and the request metrics. Limitations: the clipboard's contents
-were not read (the harness browser refuses `navigator.clipboard.readText()`); only one of the 16
-recipes' "Copy the prompt" was pressed; the "+3" circle's hover title was read from the DOM, not
-seen as a tooltip.
+link, the hero with "Discover the cookbook" and the agent stack, all eight page slugs, the cookbook
+and all 16 recipe slugs, the 404s, the CSP, all 66 `/guide/media` files plus a font, the featured
+recipe, a "Keep going" link to a seeded `@dboon333/weather-kit`, chapter 1 with its video playing,
+the pager to chapter 2, the light theme, the media route's ranged and unsatisfiable answers, the
+request metrics, and the sidebar's last link scrolled above the fold at 1280 by 800 on
+`/guide/cookbook` and `/guide/reference`. Limitations: no copy control showed "Copied" this pass:
+the harness browser refused the clipboard write itself (`NotAllowedError: Write permission denied`),
+and the page shows the feedback only after a write succeeds, so `guide-copy` rests on the 2026-12-02
+pass on `afb1b7c4`. The "+3" circle's hover title was read from the DOM, not seen as a tooltip.
 
 ## Sub-features
 
@@ -48,6 +46,10 @@ seen as a tooltip.
   agents", "Share it", "Grok's computer"), h2 "Glossary" and h2 "How to use this guide". Most
   links in "What om does, step by step" now open a recipe (`/guide/cookbook/<slug>`); a few still
   open a chapter section.
+- `guide-sidebar`: the sidebar (`.guide-sidebar`, sticky, at most the screen's height, scrolling
+  on its own) ends with 120 px of space, so scrolled to its end its last link sits above the fold:
+  at 1280 by 800 the last link's bottom is 747 px with the page at the top and 680 px scrolled
+  600 px down (`src/guide/style.ts`).
 - `guide-chapter`: the chapters `/guide/01-what-om-is`, `02-bring-your-own-data`,
   `03-watches-and-ai-steps`, `04-om-and-ai`, `05-share-it` and `06-groks-computer`, plus
   `/guide/reference` and `/guide/for-your-agent`, answer 200; `/guide/nope` and `/guide/a/b` answer
@@ -125,6 +127,11 @@ Preconditions:
   `$CR browser eval 'JSON.stringify({hero:[...document.querySelectorAll(".guide-action")].map(a=>[a.textContent.trim(),a.getAttribute("href")]),more:document.querySelector(".guide-agent-more")?.title})'`,
   then `$CR browser find role link click --name "Discover the cookbook" --exact`; the URL is
   `/guide/cookbook`.
+- **Sidebar.** Set the viewport with `$CR browser set viewport 1280 800`, open
+  `/guide/cookbook`, and run
+  `$CR browser eval "(()=>{window.scrollTo(0,600); const s=document.querySelector('.guide-sidebar'); s.scrollTop=s.scrollHeight; const l=[...s.querySelectorAll('a')].at(-1).getBoundingClientRect(); return JSON.stringify({pad:getComputedStyle(s).paddingBottom,bottom:l.bottom,inner:innerHeight})})()"`:
+  `pad` reads `120px` and `bottom` is below `inner`. Wrap the code in a function: a second bare
+  `const s` on the same page fails with "Identifier 's' has already been declared".
 - **Pages.** Loop the eight slugs with `curl -s -o /dev/null -w '%{http_code}' $O/guide/<slug>`,
   then `/guide/cookbook` and `/guide/cookbook/<recipe>` for the 16 recipes (200 each), then
   `/guide/nope`, `/guide/cookbook/nope` and `/guide/cookbook/a/b` (404). Check the CSP with
@@ -182,7 +189,10 @@ Preconditions:
   [Watch pack page and trading record](./watch-pack-and-trading-record.md)).
 - The off state answers JSON, not an HTML page, like every other unknown path.
 - The harness browser denies clipboard reads, so prove a copy by the button's feedback, not by
-  reading the clipboard back.
+  reading the clipboard back. On 2026-12-03 it denied writes too: an `eval` of
+  `navigator.clipboard.writeText("x")` rejected with `NotAllowedError`, and every copy control
+  kept "Copy". Run that `eval` first; when it rejects, the copy feedback cannot be proved in that
+  browser and stays pending.
 - Guessed chapter slugs fail: chapter 4 is `04-om-and-ai`, not its title.
 - The videos are served from the checkout's `guide-media/` folder, not from another service, so the
   lane needs no media env.

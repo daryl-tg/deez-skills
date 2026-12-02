@@ -4,14 +4,16 @@ The home catalog lists the publicly listed packages and lets a visitor search th
 description and filter by kind. The same search answers as JSON at `/v1/search`, and the Indicator
 store reads the same rows at `/v1/store/front` and `/v1/store/list`.
 
-Last verified 2026-12-02 on openmarket-registry `afb1b7c4` (fresh detached worktree, Bun 1.3.14,
+Last verified 2026-12-03 on openmarket-registry `83624184` (fresh detached worktree, Bun 1.3.14,
 lane 18150, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide,
-watch packs, the key door, admin, reach, the service keys and the connector fixtures at once).
-Scope: the empty catalog, empty API search and empty store front and list, a no-match page search,
-seven Indicator rows and two watch packs, the "Indicators 7 packages" filter with a search hit
-inside it (`/?kind=wrun-indicator&q=vol`), an empty kind (`?kind=agent-plugin`) and the API search.
-Limitations: ranking between several rows and priced rows were not driven. With
-`OM_REGISTRY_COMMUNITY=1` the home is the Discover feed instead: see [Community](./community.md).
+watch packs, live-series feeds against a relay stub, the key door, admin, reach, the service keys
+and the connector fixtures at once). Scope: the empty catalog, a no-match page search, five
+Indicator rows, eight watch packs and a feed ("all 14 packages", "Indicators 5 packages", "Watch
+packs 8 packages"), the Indicators filter with a search hit inside it
+(`/?kind=wrun-indicator&q=vol`), an empty kind (`?kind=agent-plugin`), the API search, the store
+list with rows, and priced watch-pack rows with their price badges. Limitations: ranking between
+several rows was not driven. With `OM_REGISTRY_COMMUNITY=1` the home is the Discover feed instead:
+see [Community](./community.md).
 
 ## Sub-features
 
@@ -80,4 +82,8 @@ Preconditions:
   their owner's bearer included ([Admin moderation](./admin-moderation.md),
   [Scope review](./scope-review.md)).
 - The page is server rendered: the query is the URL, not a client-side filter.
+- A priced row is listed whatever its kind, with a price badge: "9 USDC / month" for a
+  subscription, "5 USDC once" for a one-time price (`priceLabelOf`). Search never quotes a priced
+  watch pack's recipe ([Watch pack page](./watch-pack-and-trading-record.md) `priced-search`).
+- A suspended package leaves "all N packages" and its kind's count.
 - There is no `/v1/store`; it answers 404. Use `/v1/store/front` or `/v1/store/list`.

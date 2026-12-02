@@ -4,21 +4,23 @@ A publisher sends a package to the registry with `POST /v1/publish`: a manifest 
 `om-package.json` matches it, under a bearer the registry's verifier accepts. The answer names the
 package's page, and the version is then readable through the API and downloadable as a tarball.
 
-Last verified 2026-12-02 on openmarket-registry `afb1b7c4` (fresh detached worktree, Bun 1.3.14,
-lane 18150, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide, watch
-packs, the key door, admin, reach, the service keys and the connector fixtures at once with bundle
-engines off, and lane 18152 with `OM_REGISTRY_COMMUNITY=1 OM_REGISTRY_KEY_LOGIN=1
-OM_REGISTRY_ADMIN_ACCOUNTS=acct-dev REGISTRY_WRUN_KINDS=on OM_REGISTRY_ENGINE_BUNDLE=on
-OM_REGISTRY_SCOPE_REVIEW=on` and both seed tokens; both set `OM_REGISTRY_NEW_NAME_BURST=20`).
-Scope: an ontology-pack publish, the refusals without a valid bearer, the package, summary, version
-and source reads, the metadata `POST`, the alias miss, the tarball download and the metrics count;
-wrun-indicator publishes with 2, 256, 257 and 1,024 settings and 128 inputs, and the refused 1,025
-settings and 129 inputs; a wrun-7 strategy sheet and its three refusals; an agent-plugin; a
-bundle-engine agent refused with the switch off and published with it on, and the per-platform
-engine refused with it on; a watch pack; the new-name limit (20 names, then 429). Limitations: paid
-packages and tarball custody rules were not driven; the owner routes (validate, yank, visibility,
-delete) are in [Owner account and package lifecycle](./owner-lifecycle.md), and the hold on a
-package that declares a tier-4 or higher scope is in [Scope review](./scope-review.md).
+Last verified 2026-12-03 on openmarket-registry `83624184` (fresh detached worktree, Bun 1.3.14,
+lane 18150, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide,
+watch packs, live-series feeds against a relay stub, the key door, admin, reach, the service keys
+and the connector fixtures at once with bundle engines off, and lane 18152 with
+`OM_REGISTRY_COMMUNITY=1 OM_REGISTRY_KEY_LOGIN=1 OM_REGISTRY_ADMIN_ACCOUNTS=acct-dev
+REGISTRY_WRUN_KINDS=on OM_REGISTRY_ENGINE_BUNDLE=on OM_REGISTRY_SCOPE_REVIEW=on` and both seed
+tokens; lane 18150 set `OM_REGISTRY_NEW_NAME_BURST=40`). Scope: an ontology-pack publish, the
+refusal without a bearer, the package, summary, version and source reads, the metadata `POST`, the
+alias miss, the tarball download (byte for byte) and the metrics count; wrun-indicator publishes
+with 2, 256, 257 and 1,024 settings and the refused 1,025; a wrun-7 strategy sheet and its three
+refusals; agent-plugins; a bundle-engine agent refused with the switch off and published with it on;
+recipe watch packs, priced watch packs, a pack with `parts` and an agent pin, and a live-series feed
+against a relay stub. Limitations: the input caps, the per-platform engine refusal and the new-name
+limit were last driven 2026-12-02; tarball custody rules were not driven; the owner routes
+(validate, yank, visibility, delete) are in [Owner account and package
+lifecycle](./owner-lifecycle.md), and the hold on a package that declares a `money` or `arming` tier
+scope is in [Scope review](./scope-review.md).
 
 ## Sub-features
 
@@ -60,6 +62,13 @@ package that declares a tier-4 or higher scope is in [Scope review](./scope-revi
   `GET …/:version/source` answers 404 `source_not_available` for a version with no inline source.
 - `alias-read`: `GET /v1/aliases/:alias` answers 404 for a name no migration minted.
 - `tarball-download`: `GET /tarballs/:scope/:name/:version.tgz` returns the tarball as published.
+
+- `priced-publish`: a manifest with `pricing` (`{"model":"one-time","one_time_usd":5}` or
+  `{"model":"subscription","monthly_usd":9}`) publishes a priced watch pack with 200 on a lane with
+  no commerce env; what its page then shows is in
+  [Watch pack page](./watch-pack-and-trading-record.md) `priced-no-recipe`.
+- `feed-publish`: a `live-series` manifest publishes once the relay names the publisher as the
+  feed's owner ([Feeds](./feeds.md)).
 
 ## How to get to it (user POV)
 
@@ -107,8 +116,8 @@ Preconditions:
   lane with it, 200. For the per-platform refusal (switch on), replace the manifest's
   `engine.bundle` with `artifacts: {"darwin-arm64": …, "linux-x64": …}` and ship those two files
   instead of `artifacts/bundle.js`: 422 `invalid_manifest`. A tool in `tools.json` whose
-  `scopes.mayAdd` names a tier-4 or higher scope (`withEngineTools`) holds the package on a lane
-  with scope review on ([Scope review](./scope-review.md)).
+  `scopes.mayAdd` names a `money` or `arming` tier scope (`withEngineTools`) holds the package on a
+  lane with scope review on ([Scope review](./scope-review.md)).
 - **A wrun-7 strategy sheet.** With `makeWrunMetadata` and `makeWrunPackageTarGz(manifest, {metadata})`
   from `test/wrun-helpers.ts`, publish `@acme/bracket-bot` with the sheet
   `makeWrunMetadata({abi_version:"wrun-7", params:[{name:"capital",default:5000,min:100},{name:"risk",default:25,min:1,max:100}], outputs:[{index:0,name:"sig",plot:"line",panel:"overlay"},{index:1,name:"at",plot:""}], handles:{line:{}}, strategy:{brackets_on_entry_bar:true, commission_per_order:50, allow_entry_in:"long", max_drawdown_percent:5, commission_per_contract:{param:"risk"}, process_orders_on_close:false}})`.

@@ -4,14 +4,15 @@ Static pages explain how the marketplace works and its terms; the terms also rea
 artwork collection is public, and the service reports its health and metrics, including a count and
 a timing of every answer, pages included, by route family.
 
-Last verified 2026-12-02 on openmarket-registry `afb1b7c4` (fresh detached worktree, Bun 1.3.14,
+Last verified 2026-12-03 on openmarket-registry `83624184` (fresh detached worktree, Bun 1.3.14,
 lane 18150, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide,
-watch packs, the key door, admin, reach, the service keys and the connector fixtures at once). Scope: the
-how-it-works page, the terms page, API and redirect, the artwork listing and one image, health, the
-metrics listener, the request counter for `/v1/search`, the `unknown` and `preflight` families, and
-the hashed `/static/` assets with a miss. Limitations: a custom `METRICS_APP` was not set; the
-bearer route `PUT /v1/packages/:scope/:name/artwork` was not driven. The cover editor is in [Sign-in
-and the account page](./sign-in-and-account.md).
+watch packs, live-series feeds against a relay stub, the key door, admin, reach, the service keys
+and the connector fixtures at once). Scope: the how-it-works page, the terms page and redirect, the
+terms API, the artwork listing, health, the metrics listener, the request counter for `/v1/search`,
+the `unknown` and `preflight` families, and the hashed `/static/` assets with a miss. Limitations: a
+custom `METRICS_APP` was not set; one artwork image was last fetched 2026-12-02; the bearer route
+`PUT /v1/packages/:scope/:name/artwork` was not driven. The cover editor is in [Sign-in and the
+account page](./sign-in-and-account.md).
 
 ## Sub-features
 

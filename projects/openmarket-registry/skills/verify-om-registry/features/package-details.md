@@ -5,20 +5,21 @@ price and install command, the details and author cards, and Readme, Versions an
 Indicator's page adds its outputs, params and inputs. An agent-plugin is hidden from the public
 while the community is off.
 
-Last verified 2026-12-02 on openmarket-registry `afb1b7c4` (fresh detached worktree, Bun 1.3.14,
+Last verified 2026-12-03 on openmarket-registry `83624184` (fresh detached worktree, Bun 1.3.14,
 lane 18150, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide,
-watch packs, the key door, admin, reach, the service keys and the connector fixtures at once, and
-lane 18152 with `OM_REGISTRY_COMMUNITY=1 OM_REGISTRY_KEY_LOGIN=1 OM_REGISTRY_ADMIN_ACCOUNTS=acct-dev
-REGISTRY_WRUN_KINDS=on OM_REGISTRY_ENGINE_BUNDLE=on OM_REGISTRY_SCOPE_REVIEW=on` and both seed
-tokens for the bundle-engine agent). Scope: an ontology-pack's page, its Versions tab, the author
-link, the share card and preview tag, an Indicator's page reached from the scope page, a wrun-7
-Indicator's Strategy table with its opt-in rows, an agent-plugin behind the internal-only gate
-(anonymous and bearer), the same agent public with the community on, a bundle-engine agent's Engine
-facts and Permissions row, and the private page with its Access panel for the owner's session.
-Limitations: no managed package was driven; "Open in OpenMarket" and Copy were not pressed; the
-internal reader (SSO session, chart web token or a platform-internal bearer) was not driven. The
-"Under review" banner of a held package is in [Scope review](./scope-review.md). Watch packs have their own guide: [Watch pack page and
-trading record](./watch-pack-and-trading-record.md).
+watch packs, live-series feeds against a relay stub, the key door, admin, reach, the service keys
+and the connector fixtures at once, and lane 18152 with `OM_REGISTRY_COMMUNITY=1
+OM_REGISTRY_KEY_LOGIN=1 OM_REGISTRY_ADMIN_ACCOUNTS=acct-dev REGISTRY_WRUN_KINDS=on
+OM_REGISTRY_ENGINE_BUNDLE=on OM_REGISTRY_SCOPE_REVIEW=on` and both seed tokens for the bundle-engine
+agent). Scope: an ontology-pack's page, its Versions tab, the author link, the share card and
+preview tag, an Indicator's page, a wrun-7 Indicator's Strategy table with its opt-in rows, an
+agent-plugin behind the internal-only gate (anonymous and bearer), the same agents public with the
+community on, a bundle-engine agent's Engine facts and Permissions row, and the private page with
+its Access panel for the owner's session. Limitations: no managed package was driven; "Open in
+OpenMarket" and Copy were not pressed; the internal reader (SSO session, chart web token or a
+platform-internal bearer) was not driven. The "Under review" banner of a held package is in [Scope
+review](./scope-review.md). Watch packs have their own guide: [Watch pack page and trading
+record](./watch-pack-and-trading-record.md); feeds have [Feeds](./feeds.md).
 
 ## Sub-features
 

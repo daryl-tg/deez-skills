@@ -5,17 +5,18 @@ package before publishing it, and manages what they published: yank and unyank a
 package's visibility, and delete a package for good. Every call is a `/v1` JSON route under
 `authenticate`, so a seed token drives all of it.
 
-Last verified 2026-12-02 on openmarket-registry `afb1b7c4` (fresh detached worktree, Bun 1.3.14,
+Last verified 2026-12-03 on openmarket-registry `83624184` (fresh detached worktree, Bun 1.3.14,
 lane 18150, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide,
-watch packs, the key door, admin, reach, the service keys and the connector fixtures at once, with
-bundle engines off). Scope: `/v1/me`, `/v1/me/packages`, terms acceptance with a wrong and the
-right version, the validate probe for an ontology-pack (refused), a new wrun-indicator and a new
-agent-plugin (accepted, nothing stored), an already-published version (409) and a bundle-engine
-agent with the switch off (422), the draft refusal, yank, unyank, visibility, delete and the
-deleted name's refusal. Limitations: plans were not driven;
-the visibility change was read back through `/v1/me/packages`, not through the catalog. Listing
-edits and grants are in [Private packages and sharing](./private-packages-and-sharing.md), install
-receipts in [Watch pack page](./watch-pack-and-trading-record.md) and [Community](./community.md).
+watch packs, live-series feeds against a relay stub, the key door, admin, reach, the service keys
+and the connector fixtures at once, with bundle engines off). Scope: `/v1/me`, `/v1/me/packages`,
+terms acceptance with a wrong and the right version, the validate probe for an ontology-pack (422
+`validate_unsupported_kind`) and a bundle-engine agent with the switch off (422), the draft refusal,
+a 1.0.1, yank, unyank, visibility, delete and the deleted name's refusal (410). Limitations: plans
+were not driven; the accepted validate of a new wrun-indicator or agent-plugin and the 409 for an
+already-published version were last driven 2026-12-02; the visibility change was read back through
+`/v1/me/packages`, not through the catalog. Listing edits and grants are in [Private packages and
+sharing](./private-packages-and-sharing.md), install receipts in [Watch pack
+page](./watch-pack-and-trading-record.md) and [Community](./community.md).
 
 ## Sub-features
 

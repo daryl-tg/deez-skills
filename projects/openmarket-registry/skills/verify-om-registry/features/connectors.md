@@ -5,16 +5,16 @@ Each sync grants access to the members who hold a mapped role and have linked th
 account, and takes it away when they lose the role or the server is disconnected. Whop connects
 through a company API key instead. On a lane, fixture files stand in for both vendors.
 
-Last verified 2026-12-02 on openmarket-registry `afb1b7c4` (fresh detached worktree, Bun 1.3.14,
+Last verified 2026-12-03 on openmarket-registry `83624184` (fresh detached worktree, Bun 1.3.14,
 lane 18150, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide,
-watch packs, the key door, admin, reach, the service keys and the connector fixtures at once). Scope: the
-empty list, a Discord install through the fixture callback, its one-use state, the ticket confirm,
-the connection list and read, a role mapped to a private Indicator, a sync that granted the linked
-member (`"via":"discord"`, `"removable":false`), the package's sources count, the disconnect that
-took the access away, the account check on confirm (403, then the spent ticket's 410) and the Whop
-start refusal. Limitations: the Whop company key, member and webhook routes, the sharing pages in
-the chart app,
-`…/connections/claim`, a broken or down server and the nightly reconcile were not driven.
+watch packs, live-series feeds against a relay stub, the key door, admin, reach, the service keys
+and the connector fixtures at once). Scope: a Discord install through the fixture callback, its
+one-use state, the ticket confirm, the connection list, a role mapped to a private Indicator, a sync
+that granted the linked member (`"via":"discord"`, `"removable":false`), the disconnect that took
+the access away and the Whop start refusal. Limitations: the account check on confirm and the
+package's sources count with a live connection were last driven 2026-12-02; the Whop company key,
+member and webhook routes, the sharing pages in the chart app, `…/connections/claim`, a broken or
+down server and the nightly reconcile were not driven.
 
 ## Sub-features
 
@@ -33,7 +33,8 @@ the chart app,
   `{"mappings":[{"ref":"<role>","packages":["@scope/name"]}]}` answers the connection with the
   mapping; `POST …/sync` answers 202 `{"queued":true}`. After the sync the linked holder reads the
   private package (403 before, 200 after), the connection shows `last_sync_ok_at` and
-  `"members":{"holders":1,"linked":1}`, `GET …/sources` counts `"discord":1`, and `GET …/access`
+  `"members":{"holders":1,"linked":1}`, `GET /v1/packages/:scope/:name/sources` counts
+  `"discord":1`, and `GET …/access`
   lists the person with `"via":"discord"` and `"removable":false`.
 - `disconnect`: `DELETE /v1/me/connections/:id` answers 204; the member's access ends (403) and the
   list is empty.
