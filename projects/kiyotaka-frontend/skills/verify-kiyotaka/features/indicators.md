@@ -4,7 +4,12 @@ A user adds an indicator from the Indicators dialog; it mounts as an overlay wit
 an engine-drawn legend carrying a settings button, a visibility toggle, a close
 button, and a loading spinner. Overlays are either native (heatmap, volume, open
 interest) or script-backed (TypeScript Indicators; kScript rows are retired and
-leave the chart at restore). Driven 2026-12-02 on `2c7f921bfc` (`origin/main`,
+leave the chart at restore). Driven 2026-12-03 on `9bee4fa4a1` (`origin/main`,
+53 commits past `2c7f921bfc`), lane `18123`, a no-session lane: VWAP on a
+Polymarket market draws its first period from the seeded session rows (see
+`ind-vwap-seed-case`). Source, not driven: VWAP reads each formula leg on
+its own session in the seed (`3d3367f346`). Before that, driven 2026-12-02
+on `2c7f921bfc` (`origin/main`,
 101 commits past `336a641123`), lane `18121`, a no-session lane: the Session
 Volume Profile's `Levels only` display mode from its settings card and from
 Super Search (see `ind-svp-levels-only`). Source, not driven: kit `0.128.0`
@@ -465,6 +470,11 @@ indicators were not driven.
   lines, no bars`): no bars, the POC drawn as a line, and the `Behind
   candles` and `Hollow bars` rows hidden; Super Search's `Session VP:
   levels only mode` sets every mounted one (`ef04c4bd61`).
+- `ind-vwap-seed-case` VWAP and Anchored VWAP name the market in its
+  listed case when they read the rows before the first visible bar, so a
+  Polymarket or HIP-4 id (case-sensitive) seeds the first period instead
+  of starting it from zero sums (`d269552908`, `43b97b4e27`); on a formula
+  chart each leg is seeded on its own session (`3d3367f346`, source).
 
 ## How to get to it (user POV)
 
@@ -1002,6 +1012,21 @@ Preconditions:
   `...:svp-mode-levels-only-btn` (back to `levels-only`). Not driven: the
   D and W period letters on the level labels (canvas), the Aggregated
   twin, and a reopened card reading the saved mode.
+- **`ind-vwap-seed-case` (driven 2026-12-03 on `9bee4fa4a1`, a no-session
+  lane; `d269552908`).** Chart a Polymarket market as in `sym-predict`
+  (`bitcoin`, the `Predict` tab, `Enter`; it charted `What price will
+  Bitcoin hit in 2026?` on 1h, 250 bars, with the default VWAP). Find the
+  VWAP overlay with `window.tc[0].metadata.find(m => m.name === 'VWAP')`
+  (index 2 after `Main` and `Vol`; each row is a timestamp then its
+  values). The first main bar (11:00 UTC, a Session anchor that opened at
+  00:00) had a typical price of 0.53, and the first VWAP row's values read
+  0.587 to 0.666, centred near 0.63, so the eleven hours before the first
+  visible bar were folded in; an
+  empty seed read (the old uppercased id) would start the period at the
+  first visible bar. No RED run on the old tree. One VWAP row was
+  `null`, at a session-start bar with zero volume; that is the formula,
+  not a gap. Not driven: a HIP-4 market, Anchored VWAP, and a formula
+  chart's per-leg sessions.
 
 ## Gotchas
 

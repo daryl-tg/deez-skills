@@ -7,6 +7,11 @@ keyboard shortcuts, performance, language and release notes, and a guest can
 open all four.
 Every guest-walled control raises the same sign-in dialog, and this entry is
 where that shared wall is described. Created 2026-10-27; last DRIVEN on
+2026-12-03 against product tree `9bee4fa4a1` (`origin/main`, 53 commits past
+`2c7f921bfc`), lane `18123`, a no-session lane: `variational` and `link
+variational` still list only `symbols:open-search-btn`, now for three
+reasons (see the Polymarket row below); no palette row was added, removed
+or renamed in the range. Before that, last DRIVEN on
 2026-12-02 against product tree `2c7f921bfc` (`origin/main`, 101 commits past
 `336a641123`), lane `18121`, a no-session lane: under the `om-social-network`
 override Board settings' Notifications page has no `Trading focus` row
@@ -503,7 +508,15 @@ DS="document.querySelector('#tc-container-0').__vueParentComponent.setupState"
   (`providers/polymarket.ts`) is listed only for a signed-in session (the
   `polymarket-execution` flag graduated in `b1f10f1e3b`). Re-driven
   2026-11-18: `polymarket` and `variational` listed only
-  `symbols:open-search-btn`; Variational is a signed-in venue like Bitget.
+  `symbols:open-search-btn`. Re-driven 2026-12-03 on `9bee4fa4a1`:
+  `variational` and `link variational` listed only
+  `symbols:open-search-btn`. Since `92785ff743` the Variational
+  `cex-connect-*` and `trading-hub-link-*` rows need a signed-in session,
+  the `variational-execution` flag and a build on Variational's network
+  (`cexVenueOnBuildNetwork`: Omni trades on its testnet, so a build
+  without `VITE_CEX_TESTNET=true` never lists them), and their subtitle
+  is the venue's own link hint (`linkHintKey`). It is no longer just a
+  signed-in venue like Bitget.
 - **`ss-formula`.** Fill `SPY / GLD`. The `FORMULA` section offers
   `super-search-result-formula:SPY/GLD-btn` (`Plot SPY ÷ GLD`). Driven, a click
   switched the chart to `NYSE SPY / GLD` with title `SPY / USD / GLD / USD` and

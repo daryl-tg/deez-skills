@@ -3,7 +3,14 @@
 Opening `/chart/` mounts the chart engine, starts the Web Worker that owns every
 websocket, and draws candles for the last-used symbol. Every other proof in this
 map depends on this one working, so verify it first and never assume it. This
-entry was last DRIVEN on 2026-12-02 against product tree `2c7f921bfc`
+entry was last DRIVEN on 2026-12-03 against product tree `9bee4fa4a1`
+(`origin/main`, 53 commits past `2c7f921bfc`), lane `18123`, a no-session
+lane (the gateway name resolving on the system resolver; the tracked
+`doctor` failed on its catalog line, PR #26's passed): boot drew 250 bars
+on COINBASE BTC-USD 1h with VWAP; a pinned `manual` price pane refits on
+the new market after a symbol switch (see `boot-scale-refit`); and
+`/chart/down.html` serves the down page (see `boot-down-page`). Before
+that, it was last DRIVEN on 2026-12-02 against product tree `2c7f921bfc`
 (`origin/main`, 101 commits past `336a641123`), lane `18121`, a no-session
 lane (the gateway name NXDOMAIN on both resolvers, the browser mapped to
 `10.1.1.10`; the tracked `doctor` failed on its catalog line, PR #26's
@@ -329,6 +336,15 @@ s). NOT driven: the process-suspend lane and a real machine sleep.
 - `boot-scale-held` a zoom gesture pauses the price scale's auto fit, the `A`
   says so, and one click fits the axis again. Since `42d124e9aa` a body drag
   (vertical or right-button) pins the scale `manual` instead.
+- `boot-scale-refit` a symbol or interval switch refits a pinned `manual`
+  price pane on the first rows of the new market and keeps it `manual`,
+  whatever identity those rows load under (a US stock's tape, a broker
+  session, the index stand-in); an empty reply does not spend the refit,
+  and a price-axis drag, wheel or pinch cancels it (`88e0568593`).
+- `boot-down-page` the page Cloudflare serves when a `/chart` page load
+  gets a 5xx: `public/down.html`, self-contained, checking again at about
+  15 s, 30 s and then every 60 s and reloading on any answer that is not a
+  5xx and not itself (`b797934290`). Nothing in the app links to it.
 - `boot-handoff` the phone app's sign-in link,
   `/chart/handoff#c=<code>&to=<target>`, shows `Signing you in`, strips the
   fragment from the address bar and `history.state`, redeems the code with
@@ -577,6 +593,39 @@ Preconditions:
   answers with vite's `public base URL of /chart/` page instead of the
   app; open `<lane>/chart/` to go on. A real redeem needs auth-service and
   a code from the phone app: live verification pending.
+
+- **`boot-scale-refit` (driven 2026-12-03 on `9bee4fa4a1`, a no-session
+  lane; `88e0568593`).** On COINBASE BTC-USD 1h pin the scale with the
+  `boot-scale-held` left body drag (`data-scale-state` `manual`; the main
+  pane's `window.tc[0].metadata[0].high` and `.low` read 63,433.6 and
+  56,107.8). Then open the symbol dialog (`tb-symbol-info-btn`), fill
+  `AAPL` in `symbol-selection-search-input` and click the Stock kind row
+  `asset-row-kind:group:AAPL|4:stock-btn`. Within 4 s the title read
+  `AAPL`, the pane's `high` and `low` read 360.686 and 325.605 around a
+  last close of 352.07, and `data-scale-state` stayed `manual` (the `A`
+  unlit): the candles sat in frame. `high` and `low` are the pane's
+  shown range, so read them before and after. **Lane limit:** this lane
+  has no `VITE_STOCKS_V2_WEB_SOCKET_DOMAIN`, so the Tape read `No trades
+  for this market` and the tape-identity flip the fix names (the report's
+  case) was not exercised; a crypto-to-stock switch was. Not driven: a
+  broker session, the index stand-in, an empty first reply, and a
+  price-axis gesture cancelling the refit.
+- **`boot-down-page` (driven 2026-12-03 on `9bee4fa4a1`;
+  `b797934290`).** `browser open "<lane>/chart/down.html"` (vite serves
+  `public/` under the base). The page read `OpenMarket is not loading
+  right now`, `This page keeps checking and opens your chart the moment
+  it loads.`, `Orders already at your broker or exchange stay there. To
+  change or close a position now, use your broker or exchange directly.`,
+  a `Reload` button (`#r`), the status line `#s` (`Checking again in
+  13…`), and the links `Updates on X` (`https://x.com/openmarket_xyz`) and
+  `Discord` (`https://discord.gg/openmarket`), both `target=_blank`. After
+  the first check, about 15 s in, the page stayed put (on the lane the
+  check fetch answers 200 with the down page itself, which does not count
+  as recovery) and `#s` read `Checking again in 25…`. Not driven: the
+  reload on recovery (needs a route that answers 5xx, then the app), the
+  theme and locale read from `kiyotaka:user-theme` and
+  `kiyotaka:user-locale`, and the Cloudflare rule itself, which lives
+  outside the repo.
 
 ### Driving the wake heal
 

@@ -4,7 +4,13 @@ The ticker bar is the chart's primary control strip: the symbol picker, a varian
 chip, quick-interval buttons, the interval chevron, the chart-type picker, and the
 layout picker. Changing any of them re-drives the whole data plane, so each proof
 must show the chart actually reloaded — not just that a menu opened. This entry
-was last DRIVEN on 2026-12-02 against product tree `2c7f921bfc` (`origin/main`,
+was last DRIVEN on 2026-12-03 against product tree `9bee4fa4a1` (`origin/main`,
+53 commits past `2c7f921bfc`), lane `18123`, a no-session lane: under the
+`cfd-otc` override a guest's dialog lists no BlackBull CFD row (see
+`sym-cfd`), and on BTC.D the four sizes that now read `/v3` (10m, 45m, 2h,
+3d) are not on a guest's dial and the Custom moment calls them not
+available (see `sym-cryptocap`). Before that, it was last DRIVEN on
+2026-12-02 against product tree `2c7f921bfc` (`origin/main`,
 101 commits past `336a641123`), lane `18121`, a no-session lane: a Polymarket
 market's 24h volume reads in shares (see `sym-predict`), and in Light the
 Views rail and the exchange filter draw readable venue logos (see
@@ -346,7 +352,10 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
 - `sym-ime` an input-method composition (pinyin, romaji, an accent popup) in the
   search field is left alone until it commits.
 - `sym-cryptocap` a CRYPTOCAP index (`BTC.D`, `TOTAL2`, ...) loads as the main
-  series.
+  series. Since `7a06b67c0d` one series' closed range at 10m, 45m, 2h and
+  3d reads `/v3` (a page, an open or `latest` window and every other size
+  stay on v2); a guest cannot reach those sizes (driven 2026-12-03, see
+  below).
 - `sym-predict` the Predict tab lists Polymarket and Hyperliquid HIP-4
   prediction markets behind venue chips, and a pick charts the event.
   Since `09f2b79523` the venue word (`POLYMARKET`) on the top bar and the
@@ -562,6 +571,14 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
   scope filter draw coloured files for Gate.io Futures, BitMEX, Binance
   Delivery and Binance Options, and Bybit draws its flat mark in both
   themes (`5aff40ff00`).
+- `sym-cfd` the CFD venue (dark, flag `cfd-otc`; 204 broker CFD
+  instruments, the 27 crypto CFDs not charted) is named `BlackBull`
+  everywhere a venue is named, wears BlackBull's icon, and its broker CFD
+  row leads an index, commodity or pair group (`b82994d52c`,
+  `71e5fcc063`, `108fbf1572`). The gateway lists it only to internal
+  roles, so a guest sees nothing even with the flag on. The product's
+  `AGENTS.md` still says never to name the broker; `cfd-otc.md` and the
+  code name it.
 
 ## How to get to it (user POV)
 
@@ -1245,6 +1262,30 @@ Preconditions:
   `bitmex` `bitmex_coloured.png`, `bybit` `bybit_mark.png`, all visibly
   coloured. Binance Delivery and Options were not listed in either that
   night; Dark was not re-driven.
+- **`sym-cryptocap` at the `/v3` sizes (driven 2026-12-03 on `9bee4fa4a1`,
+  a no-session lane; `7a06b67c0d`).** Fill `btc.d` and wait for
+  `asset-row-CRYPTOCAP|BTC.D-btn` (it lists a few seconds after the
+  dialog's other rows; a dialog left on the `Predict` tab lists nothing
+  until `All` is picked). It charted `BTC.D` (250 bars on 1h). The
+  guest's dial (`Interval`) offered `1m 5m 15m 30m 1h 4h 1d 1w 1s 5s 15s
+  30s 1M 3M 6M 1Y`, none of the four. Under the `typed-interval-widths`
+  override the dial's `Custom` moment (`tb-interval-custom-input`) read
+  `10m is not available on this chart`, and the same for `45m`, `2h` and
+  `3d`, while `20m` was offered (`VWAP does not run on 20m`). So the
+  `/v3` closed-range read stays live verification pending: it needs a
+  session whose dial carries those sizes. **Do not switch the interval
+  from `eval`:** `chartStore.updateInterval('10m', 0)` left the pane
+  empty, and so did a later `updateInterval('1h', 0)`; the `1m` and `1h`
+  quick buttons brought the candles back.
+- **`sym-cfd` (driven 2026-12-03 on `9bee4fa4a1`, a no-session lane).**
+  Set `localStorage['kiyo.flag-overrides']` to `{"cfd-otc":true}` and
+  reload (`$pinia._s.get('feature-flags').isOn('cfd-otc')` read `true`).
+  In the symbol dialog, `blackbull`, `us500` and `xauusd` listed no row
+  carrying `BlackBull` and no `cfd` testid: `us500` led with the S&P 500
+  ETF and perpetual kind rows, `xauusd` with the gold spot and perpetual
+  kind rows. The venue reaches internal roles only, so its rows, icon and
+  `BlackBull CFD` labels stay live verification pending. Remove the key
+  and reload afterwards.
 
 ## Gotchas
 

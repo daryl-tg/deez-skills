@@ -3,6 +3,38 @@
 The maintained source for verifying user-facing chart behavior. Read this index
 before driving, then use the matching feature file as the recipe.
 
+Maintenance pass: 2026-12-03 (nightly). Source read and live drive on the
+same tree, `origin/main` `9bee4fa4a1`, 53 commits past the 2026-12-02 tree
+`2c7f921bfc`. The lane was `18123` in a detached worktree, with the
+operator's `.env.local` linked in and a fresh `pnpm install`. Load was 9
+to 17 on 10 cores.
+
+**A no-session pass again.** The backend proxy to `dboons-nutz` was
+unreachable and `/scripts/query` answered `502`. The gateway name resolved
+on the system resolver, so no host map was needed. The tracked `doctor`
+failed on its catalog line; hub PR #26's `doctor` passed. The tab drifted
+hidden twice; `browser tab new` gave a visible tab again.
+
+Driven:
+- A **pinned `manual` price pane refits on the new market** after a symbol
+  switch (BTC-USD to the AAPL stock row) and stays `manual`.
+- The **down page** at `/chart/down.html`: its words, `Reload`, the
+  countdown, the X and Discord links, and no reload on its own 200.
+- **Convert from Pine's `Expect a partial result` note** at 201 settings,
+  absent at 200 (the dialog mounted through its store; a guest has no
+  door).
+- **VWAP on a Polymarket market** starts from its seeded session rows.
+- Under the `cfd-otc` override a guest sees **no BlackBull CFD row**; a
+  guest's Super Search lists **no Variational row**.
+- BTC.D's **10m, 45m, 2h and 3d** are not reachable by a guest (not on
+  the dial; the Custom moment calls them not available).
+- Smoke: boot (250 bars with VWAP), the symbol dialog, Super Search, the
+  editor drawer, the Watchlist email card, the Orderbook switch, a trend
+  line (16 `tqb-*` handles) and the clip guest page.
+
+Not reached: every broker, Hyperliquid, paper and signed-in change of the
+night, and the wire-only `/v3` moves (see the inventory's pending rows).
+
 Maintenance pass: 2026-12-02 (nightly). Source read and live drive on the
 same tree, `origin/main` `2c7f921bfc`, 101 commits past the 2026-12-01 tree
 `336a641123`. The lane was `18121` in a detached worktree, with the
@@ -1307,7 +1339,27 @@ symbol run:
 
 ## Surface inventory
 
-Re-discovered 2026-12-02 from kiyotaka-frontend source on `origin/main`
+Re-discovered 2026-12-03 from kiyotaka-frontend source on `origin/main`
+`9bee4fa4a1` (53 commits past `2c7f921bfc`). Against `2c7f921bfc`: the
+router and `GUEST_DEFAULT_FLAGS` have no diff. The flag registry gained
+`variational-execution` and `cfd-otc`; none removed. Super Search adds,
+removes and renames no row: only `providers/cexTrading.ts` changed (a
+venue must be on the build's network, and the link rows take the venue's
+own hint). Release Notes stay at `4.62.0`. New rows: the pinned pane
+refit, the down page, the Pine large-script note, VWAP's seed case and
+per-leg sessions, formula legs in capitals, the BlackBull CFD venue,
+Variational Omni trading, cancel by what it takes, exchange order-history
+ids and fills, the NinjaTrader linked exits, paper's quiet market, toast
+labels on one line, two wrun fixes, the dominance and stock `/v3` sizes,
+and the night's background history, restore and engine work. No user
+surface: the `/home` and `/clan` ingress routes (`0e76e2203a`), the `/v3`
+one-off reads of coin metrics, block sizes, a book's coin and a coin's
+venues and option venues, and blk Solana pools (`61d0c27fee`,
+`5cb30c01a8`, `92036f780a`, `7ef539b87f`, `18afc10a7b`), the served
+window name (`d6200e91f7`), a category-less BYBIT profile and prediction
+profiles on `/v3` (`0f4ef23514`, `68d1b3da43`), and test commits.
+
+Previous discovery: 2026-12-02 from kiyotaka-frontend source on `origin/main`
 `2c7f921bfc` (101 commits past `336a641123`). Against `336a641123`: the
 router gained `/handoff` (`WebHandoff`, `src/pages/handoff.page.vue`).
 `GUEST_DEFAULT_FLAGS` and the flag registry have no diff. Super Search
@@ -2311,3 +2363,20 @@ no agent can sign in on this stack (see Baseline preconditions).
 | The connected ladder sizes each row by its own price edges on a log axis (`5b85e628ae`) | `src/composables/orderbook/useConnectedDom.ts`, `src/utility/chart/connected-dom.util.ts` | [panels](./right-side-panels.md) `rp-orderbook` | live verification pending | tape mode with a standalone DOM and a log scale; testids `ob-dom-connected-row`, `ob-dom-connected-stack` |
 | The v2 socket's client tag names the build, `kiyotaka-frontend/<version>-<sha>` (`3c3b334e8c`) | `src/utility/v2/auth-frame.util.ts` | unmapped | live verification pending | wire only (the worker's auth frame) |
 | The favourite tools bar shows the selected tool in every theme (`e84843bb4f`) | `src/components/toolsSidebar/toolsWidget/ToolsItemWidget.vue` | [drawings](./drawing-tools.md) | live verification pending | a guest's favourite writes wall; contrast only |
+| A pinned `manual` price pane refits on the new market's first rows after a symbol or interval switch, whatever identity they load under, and stays `manual` (`88e0568593`) | `src/utility/chart/domain-switch-scale.util.ts`, `src/store/chart.symbol-pipeline.ts` | [boot](./chart-boot-and-data-plane.md) `boot-scale-refit` | 2026-12-03, `9bee4fa4a1`, a no-session lane: COINBASE BTC-USD 1h pinned `manual` (pane 56,107.8 to 63,433.6), then the AAPL Stock kind row: the pane read 325.6 to 360.7 around 352.07 within 4 s, still `manual` | the tape-identity flip (needs `VITE_STOCKS_V2_WEB_SOCKET_DOMAIN`), a broker session, the index stand-in, an empty first reply and a price-axis gesture cancelling it were not driven |
+| The down page Cloudflare serves when a `/chart` page load gets a 5xx: keeps checking and opens the chart once it answers (`b797934290`) | `public/down.html` | [boot](./chart-boot-and-data-plane.md) `boot-down-page` | 2026-12-03, `9bee4fa4a1`: `/chart/down.html` read `OpenMarket is not loading right now`, `Reload`, `Checking again in 13…`, `Updates on X` and `Discord`; it stayed put after its first check | the reload on recovery needs a route answering 5xx then the app; the Cloudflare rule lives outside the repo |
+| Convert from Pine says `Expect a partial result` for a paste over 200 settings, and such a script waits at the paste (`d32f61c0b7`) | `src/components/scriptEditor/shell/PineConvertDialog.vue`, `src/utility/scriptEditor/pine-source.util.ts`, `src/store/pine-convert.ts` | [editor](./script-editor-and-kscript.md) `ks-pine-large-note` | 2026-12-03, `9bee4fa4a1`, a no-session lane, the dialog opened through `pineConvert.openDialog()`: the note at 201 settings, none at 200 | the user's doors are signed-in and Convert needs Kata; the hold at the paste and the `largeNoteShown` event not driven |
+| VWAP and Anchored VWAP seed reads keep the market id's case, so a Polymarket or HIP-4 market's first period is seeded (`d269552908`, `43b97b4e27`) | `src/indicators/controls/vwap/vwap-seed.util.ts`, `packages/wrun-chart-host/src/utility/pool-symbol.leaf.ts` | [indicators](./indicators.md) `ind-vwap-seed-case` | 2026-12-03, `9bee4fa4a1`, a no-session lane: a Polymarket market's first VWAP row centred near 0.63 against a first-bar typical price of 0.53 (the session opened 11 h earlier) | no RED run on the old tree; HIP-4 and Anchored VWAP not driven |
+| VWAP reads each formula leg on its own session in the seed (`3d3367f346`) | `src/indicators/controls/vwap/vwap-seed.util.ts` | [indicators](./indicators.md) `ind-vwap-seed-case` | live verification pending | a formula chart with legs on different sessions (a stock and a coin) |
+| A formula stored with legs in capitals re-saves when its listed row is picked, and a reopened Polymarket slug is respelt for submit (`43b97b4e27`, `d269552908`) | `src/utility/symbol-selection/formula-entry.util.ts`, `src/components/symbolSelection/SymbolSelectionDialog.vue` | [Super Search](./super-search-and-settings.md) `ss-formula` | live verification pending | a saved formula with capital legs or a Polymarket leg; Polymarket search in a formula needs a session |
+| The CFD venue (dark, `cfd-otc`): 204 broker CFDs named `BlackBull` with its icon, the broker CFD row leading index, commodity and pair groups (`b82994d52c`, `71e5fcc063`, `108fbf1572`) | `src/constants/exchange-label-map.constants.ts`, `src/constants/cfd-otc-mark.constants.ts`, `src/components/symbolSelection/SymbolSelectionDialog.vue` | [symbol search](./symbol-search-and-ticker-bar.md) `sym-cfd` | 2026-12-03, `9bee4fa4a1`, a no-session lane under the override: `isOn('cfd-otc')` true, and `blackbull`, `us500` and `xauusd` listed no BlackBull row | live verification pending for the rows, icon and labels: the gateway lists the venue to internal roles only; the product's `AGENTS.md` still says never to name the broker |
+| Variational Omni perpetuals and swaps trade on its testnet: ticket menu, account panel, chart lines, connect sheet, Trading Hub tile, cancel and close sheets (`92785ff743`) | `src/composables/superSearch/providers/cexTrading.ts`, `src/utility/cex/cex-venue-network.util.ts`, `src/environment/build-config.ts` | [Super Search](./super-search-and-settings.md) (the Polymarket row) | 2026-12-03, `9bee4fa4a1`: a guest's `variational` and `link variational` list only `symbols:open-search-btn` | live verification pending: needs a session, `variational-execution` and a `VITE_CEX_TESTNET=true` build, plus Ed25519 keys |
+| A cancel or replace is asked for by what it takes on every venue; the confirm shows the order, and a venue that cannot change an order says so (`b2ee13e4f1`) | `src/store/hyperliquid-orders.ts`, `src/utility/hyperliquid/cancel-preview.util.ts`, `src/composables/hyperliquid/useHLOrderConfirm.ts` | unmapped | live verification pending | a session with a connected venue (Hyperliquid, cTrader or a futures broker) |
+| Exchange order-history rows show the venue's order id and fill figures (`dda058599b`) | `src/utility/cex/cex-venue-order-id.util.ts`, `src/services/cex-overlay-bridge.service.ts` | unmapped | live verification pending | a session with an exchange account that has history |
+| A NinjaTrader partial close lowers the attached stop and target as one linked pair (`50886a0760`) | `src/store/futures-session.ts`, `src/futures/exit-guard-runner.ts`, `src/ninjatrader/entity-fold.ts` | unmapped | live verification pending | a NinjaTrader account with `futures-ninjatrader` |
+| Paper: a quiet market stays tradable while its session is open and its feed is up, and a refusal names its cause (`1b9fc19f72`) | `src/services/paper-feed.service.ts`, `src/utility/cex/paper/paper-price-state.util.ts` | unmapped | live verification pending | a signed-in session with paper on |
+| Follow and publish toasts keep their button labels on one line (`5d19f394df`) | `src/components/notification/primitives/PillButton.vue`, `src/components/notification/content/FollowContent.vue` | unmapped | live verification pending | a session that receives a follow or publish toast |
+| wrun: a live poll asks no lane the market does not serve, and a settings run slower than the retry window spends its retries and reads `Not applied` (`42a3cd91ad`, `1bc35f3402`) | `packages/wrun-chart-host/src/utility/wrun/wrun-live-tick.util.ts`, `src/store/chart.indicator-mgmt.ts` | [indicators](./indicators.md) | live verification pending | wire only for the poll; a hosted settings run that times out |
+| CRYPTOCAP dominance at 10m, 45m, 2h and 3d reads one series' closed range from `/v3` (`7a06b67c0d`) | `src/workers/series/v3-series-adapter.ts` | [symbol search](./symbol-search-and-ticker-bar.md) `sym-cryptocap` | live verification pending (attempted 2026-12-03 on `9bee4fa4a1`: not on a guest's dial; the Custom moment read `10m is not available on this chart`, and the same for the other three) | a session whose dial carries the four sizes, plus the debug ring for the `/v3` lane |
+| US stock candles at every fixed size from 1m to 1Y, stock raw and large prints, OPRA contract candles, strike and expiry flow, option leaders and contract card, CME option and per-order prints and dealer positions, and Variational's closed ranges read `/v3` (`51057c4090`, `1f20e44e15`, `9bee4fa4a1`, `ca3025ab83`, `b6471de8c1`, `8a8ab06b44`, `47a1fd1e80`, `cf368af9e3`, `6bd0f8df13`) | `src/workers/series/v3-series-adapter.ts`, `src/services/v2.service.ts` | [boot](./chart-boot-and-data-plane.md) (table reads on v3) | live verification pending | wire only, paired equal to v2; the stocks, OPRA and CME planes need their gate hosts and entitlements |
+| A background history load lands as one commit, held while a hand moves any chart of the page and folded only while a person is on it; restore slices paced the same way; pane-sides reads from one index; heatmap probes skipped on venues without the data; small value fades held still; engine `1329.140` and `1329.141` (`fd6f418fca`, `0ff57920cb`, `a6eea6f9f9`, `c937d2662e`, `2d64eebfe6`, `f1d3216c96`, `6d4f1527b6`, `458465263b`, `b17b5d2267`, `5f6a4c4307`, `26295a6889`, `c962553a4b`, `ccc0793cc1`, `1a6857c499`) | `src/utility/chart/background-history-hold.util.ts`, `src/utility/chart/lazy-load-range.util.ts`, `src/composables/chart/usePaneValueWait.ts` | [boot](./chart-boot-and-data-plane.md) | live verification pending | perf and frame-time only; the debug ring or the perf-sentinel harness |

@@ -8,7 +8,13 @@ the browser kScript engine and the kScript authoring lane are deleted, and
 since `4f7be7723c` (2026-11-01) **a kScript document opens nowhere**: every
 door refuses it with a warning toast (asked for 3 s, shown about 5 s since
 `eac2e5f2fb`, see Gotchas), the read-only viewer and its frozen bar are
-deleted too (source, read on `a4488341f6`). Re-driven 2026-11-27 against
+deleted too (source, read on `a4488341f6`). Re-driven 2026-12-03 against
+`9bee4fa4a1` (`origin/main`, 53 commits past `2c7f921bfc`), lane `18123`, a
+no-session lane: `super-search-result-panels:Editor-btn` opened the drawer
+read-only again (`kscript-run-btn`, no `kscript-save-btn`), and the Convert
+from Pine dialog, mounted through its store, showed the new note for a
+paste over 200 settings (see `ks-pine-large-note`). Before that, re-driven
+2026-11-27 against
 `a79bf68710` (`origin/main`, 78 commits past `1d1a3e1410`), lane `18109`, a
 no-session lane: `editor` in Super Search listed
 `super-search-result-panels:Editor-btn` (`Script Editor`), whose click
@@ -191,6 +197,11 @@ authenticated coverage obligations.
 - `ks-wrun-launch` the WRUN launch box/ring and Pine conversion hand-offs create
   the appropriate hosted or TypeScript draft, including retained conversion
   failures and the shared hosted-run path (authed, entitlement-dependent).
+- `ks-pine-large-note` a Pine paste with more than 200 settings shows
+  `Expect a partial result` in the Convert from Pine dialog before Convert,
+  and such a script opened from another door waits at the paste instead of
+  converting at once (`d32f61c0b7`). The note is driven through the store
+  only: the user's doors are signed-in, and Convert itself needs Kata.
 - `ks-decl-warnings` the editor warns about wrong-number declarations
   (`WRUN_DECL_*`) in Problems without blocking Run or Publish, and the
   Resources tab's `Profile run` profiles the open browser script (kit
@@ -423,6 +434,25 @@ Preconditions:
   different feature id from `SCRIPT_EDITOR`, so an authed-but-ungranted account
   can open the editor and still be walled here. It is desktop-only and
   signed-in-only, and it is also toggleable from Super Search.
+- **`ks-pine-large-note` (driven 2026-12-03 on `9bee4fa4a1`, a no-session
+  lane; `d32f61c0b7`).** A guest has no door to the dialog: the Super
+  Search `convert-from-pine` row is listed only for a signed-in desktop
+  session, and the ticker toggle raises the email card. Open the drawer
+  through Super Search (`editor`, then
+  `super-search-result-panels:Editor-btn`), then call the store:
+  `$pinia._s.get('pineConvert').openDialog({})`. The dialog `Convert from
+  Pine` mounts with its textarea `pine-convert-source`. Set the textarea's
+  value to `//@version=5`, `indicator("x")` and 201 lines
+  `a<i>=input.int(<i>,"a<i>")`, then dispatch `input`. The
+  `role=status` strip `pine-convert-large-note` read `Expect a partial
+  result` / `At 201 settings, Convert usually brings over fewer than
+  half. About 10 minutes.`, with `Cancel` and `Convert` still offered.
+  With 200 lines the strip was absent. The count is `input(` and
+  `input.<kind>(` calls outside comments and strings
+  (`countPineSettings`, `src/utility/scriptEditor/pine-source.util.ts`).
+  Close with `Cancel`. Not driven: the hold at the paste for a script
+  that arrives through `takeStart`, the `largeNoteShown` event, and
+  Convert itself.
 - **Mount a script.** A kScript indicator is registry key `TECHNICAL_SCRIPT` with
   `ovType` in params, so a mounted script asserts exactly like an indicator:
   `./control-kiyotaka browser eval "(()=>JSON.stringify(window.tc[0].metadata.map(m=>m.settings?.ovType ?? m.type)))()"`.
