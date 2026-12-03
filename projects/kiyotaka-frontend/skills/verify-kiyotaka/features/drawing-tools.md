@@ -4,7 +4,11 @@ The left toolbar holds the drawing tools: trend line, Fibonacci, patterns,
 positions, brush, shapes, arrows, text, emoji and the ruler. A user picks a tool,
 clicks the chart to place it, and gets a floating toolbar for colour, width,
 lock, settings and delete. A tool search (the `;` key or the magnifier at the
-top of the toolbar) finds a tool by name. Driven 2026-12-02 on `2c7f921bfc`
+top of the toolbar) finds a tool by name. Driven 2026-12-04 on `395a5ed78f`
+(`origin/main`, 41 commits past `9bee4fa4a1`), lane `18120`, a no-session
+lane: a Fibonacci Retracement's `Show trend line` switch hides and shows
+its diagonal (see `dt-fib-trend-line`, engine `1329.143`). Before that,
+driven 2026-12-02 on `2c7f921bfc`
 (`origin/main`, 101 commits past `336a641123`), lane `18121`, a no-session
 lane: a Trend Angle's stats box switches off with its last stat chip and
 back on with any chip (see `dt-trend-angle-stats`, engine `1329.136`).
@@ -222,6 +226,9 @@ the cancelled creation, the right-click menu and the magnet.
 
 ## Sub-features
 
+- `dt-fib-trend-line` a Fibonacci Retracement, Fib Trend, Fib Time Zone or
+  Fib Trend Time shows or hides its diagonal from `Show trend line`
+  (`f402212c28`).
 - `dt-place` a tool places a drawing on the chart.
 - `dt-toolbar` the floating toolbar appears for the selected drawing.
 - `dt-delete` the selected drawing is removed.
@@ -560,6 +567,22 @@ the top overlay cleared.
   driven: the floating toolbar's own magnifier
   (`floating-toolbar-tool-search-btn`), the Favorites group (a guest's is
   read-only, source) and the other three switch rows.
+- **`dt-fib-trend-line` (`f402212c28`, engine `1329.143`; driven
+  2026-12-04 on `395a5ed78f`).** Place a Fibonacci Retracement
+  (`toolbar-item-fibonacciretracement:tool-icon-btn`, two clicks with
+  `mouse down`/`mouse up` at `500 600` and `900 300`) and open
+  `tqb-settings-btn`. The LINES section (`tool-props-section-lines`, `width,
+  style, diagonal`) is a closed fold: the switch
+  `tool-props-showTrendLine-toggle` (`role=switch`, `Show trend line`) is in
+  the DOM but a click on it does nothing until
+  `[data-testid=tool-props-section-lines] [data-testid=props-section-header-toggle-btn]`
+  opens the fold. It read `aria-checked` `true`; one click set it and
+  `window.tc[0].canvasChartController.tools[0].settings.showTrendLine` to
+  `false`, and with the card closed the dashed pin-to-pin diagonal was gone
+  while the levels stayed. A second click drew it again. The row also reads
+  off while `trendLineColor` is fully see-through, and turning it on then
+  reseeds the colour (source, not driven). Not driven: the other three
+  types, templates, Save as default and Reset.
 - **`dt-levels-ink` (`8ebbd28367`, `694c096f0c`; driven 2026-11-20 on
   `7c937b0a1f`).** Place a Fibonacci Retracement
   (`toolbar-item-fibonacciretracement:tool-icon-btn`, two clicks). Its bar

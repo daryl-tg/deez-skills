@@ -3,7 +3,13 @@
 Opening `/chart/` mounts the chart engine, starts the Web Worker that owns every
 websocket, and draws candles for the last-used symbol. Every other proof in this
 map depends on this one working, so verify it first and never assume it. This
-entry was last DRIVEN on 2026-12-03 against product tree `9bee4fa4a1`
+entry was last DRIVEN on 2026-12-04 against product tree `395a5ed78f`
+(`origin/main`, 41 commits past `9bee4fa4a1`), lane `18120`, a no-session
+lane (the gateway name NXDOMAIN on both resolvers, mapped to `10.1.1.10`;
+the tracked `doctor` failed on its catalog line, PR #26's passed): boot
+drew 250 bars on COINBASE BTC-USD 1h with VWAP, and a wheel over the
+watermark or the pane action bar zooms the chart (see `boot-wheel-card`;
+the wheel-dead probe not proved). Before that, it was last DRIVEN on 2026-12-03 against product tree `9bee4fa4a1`
 (`origin/main`, 53 commits past `2c7f921bfc`), lane `18123`, a no-session
 lane (the gateway name resolving on the system resolver; the tracked
 `doctor` failed on its catalog line, PR #26's passed): boot drew 250 bars
@@ -300,6 +306,8 @@ s). NOT driven: the process-suspend lane and a real machine sleep.
 
 ## Sub-features
 
+- `boot-wheel-card` a wheel over a chart cell's card zooms the chart
+  (`08f4371f40`), and a dead wheel streak is reported (`05453e01c6`).
 - `boot-mount` the engine mounts and the ticker bar renders.
 - `boot-candles` candles reach the engine and draw.
 - `boot-live` the live edge updates (price, 24h volume, open interest, funding).
@@ -859,6 +867,21 @@ damaged slot, and a `main-heal-commit` with `reason: interior-change`.
   `held:0`. Source, not driven: `localStorage['kiyo:motionRest.off']='1'`
   keeps a page out of rest, and an element under `[data-motion-keep]`
   keeps its loops.
+
+- **`boot-wheel-card` (`08f4371f40`; driven 2026-12-04 on `395a5ed78f`).**
+  Every card registered through `useChartCellCard` carries
+  `data-wheel-zoom-bridge="cell"`; on a guest's boot that was `.tc-watermark`
+  and `.chart-pane-action-bar`. Three synthetic `WheelEvent`s
+  (`deltaY: -240`, `bubbles: true`) dispatched on the watermark moved
+  `metadata[0].viewport` from `0`-`254` to `68.8`-`254`, and three on the
+  action bar to `119.0`-`254`. The interval switch overlay opts out
+  (`forwardsWheel: false`). The CME real-time card and the closed-market
+  note need a CME account or a closed market. **The wheel-dead probe
+  (`05453e01c6`) is not drivable here:** it counts only `isTrusted` wheels,
+  so a synthetic burst logs nothing even at the zoom floor, and per-call
+  `browser mouse wheel` arrives slower than its 400 ms streak gap. Its
+  ring entry is `chart-wheel-dead` (after `window.__enableKiyoLazyLoadDebug()`
+  and a reload).
 
 ## Gotchas
 

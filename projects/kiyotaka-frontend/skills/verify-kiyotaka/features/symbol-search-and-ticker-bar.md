@@ -4,7 +4,11 @@ The ticker bar is the chart's primary control strip: the symbol picker, a varian
 chip, quick-interval buttons, the interval chevron, the chart-type picker, and the
 layout picker. Changing any of them re-drives the whole data plane, so each proof
 must show the chart actually reloaded — not just that a menu opened. This entry
-was last DRIVEN on 2026-12-03 against product tree `9bee4fa4a1` (`origin/main`,
+was last DRIVEN on 2026-12-04 against product tree `395a5ed78f` (`origin/main`,
+41 commits past `9bee4fa4a1`), lane `18120`, a no-session lane: a typed
+currency opens its dollar pair's group and Enter charts its first row, and
+Bitget is gone from search and the exchange filter (see `sym-forex`).
+Before that, it was last DRIVEN on 2026-12-03 against product tree `9bee4fa4a1` (`origin/main`,
 53 commits past `2c7f921bfc`), lane `18123`, a no-session lane: under the
 `cfd-otc` override a guest's dialog lists no BlackBull CFD row (see
 `sym-cfd`), and on BTC.D the four sizes that now read `/v3` (10m, 45m, 2h,
@@ -366,8 +370,8 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
   book ticker mixing units shows no 24h volume (`76a6a99fd7`).
 - `sym-quick` hovering the symbol button opens a quick-search list, and a pick
   switches the symbol without the full dialog.
-- `sym-forex` a typed currency leads with its dollar pair in market order, and
-  a typed metal or forex pair is listed at once.
+- `sym-forex` a typed currency opens its dollar pair's group (since
+  `701ff501d2`), and a typed metal or forex pair is listed at once.
 - `sym-pair-once` a currency pair on a venue that settles it in another
   currency (Lighter's USDCAD perpetual, settled in USD) reads as the pair,
   `USD/CAD`, not `USDCAD` plus `USD`, in search rows, the current-symbol
@@ -456,6 +460,29 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
   the caption after `OM ·`. A metric-sourced row shows none. Dark mode is
   `document.body.classList.add('body--dark')` for a dialog check.
 
+- **`sym-forex`: a typed major currency opens its dollar pair's group
+  (`701ff501d2`, driven 2026-12-04 on `395a5ed78f`).** `eur`, `euro`,
+  `gbp`, `pound`, `sterling`, `jpy`, `yen`, `aud`, `nzd`, `cad`, `chf` and
+  `franc` name a major (`majorDollarPairNamedBy`). In the dialog, `EUR` read
+  `search-v2-assets-heading` and `search-v2-assets-subject` `EUR/USD`, and
+  the list led with `asset-row-kind:pair:EUR/USD:spot-btn` (`Spot · Tick
+  volume, no order book`, FX_OTC), `...:perpetual-btn` (`4 venues`) and
+  `...:exchangeSpot-btn` (KRAKEN), then `asset-list-other-matches`. `yen`
+  and `JPY` led with `USD/JPY` the same way (`2 venues` for Perpetual).
+  `eur` then `press Enter` charted FX OTC `EUR/USD` (252 bars). `usd` and
+  `sek` form no group: the old flat list (`asset-row-spot-forex:EUR/USD-btn`
+  first for `usd`, `USDSEK` first for `sek`). In a pair's group the order
+  is CFD, Spot, Futures, Perpetual, Exchange spot; the CFD row needs the
+  CFD venue released for the session, so a guest's group starts at Spot.
+  The group appears once the names directory has loaded.
+- **Bitget is retired (`0c58be282c`, driven 2026-12-04 on `395a5ed78f`).**
+  It moved to `HIDDEN_EXCHANGES` for every session and its reads are
+  refused (`exchange BITGET is retired`). `BITGET` in the dialog listed only
+  `BGB Bitget Token` and `BGB.D Bitget Token Dominance` (venue KRAKEN), and
+  `Any exchange` (`search-v2-refine-exchange-btn`) with
+  `search-v2-refine-exchange-filter-input` `bitget` read `No exchanges
+  match`. A guest never saw Bitget, so this is the absence only; saved
+  Bitget watchlist rows being pruned needs a session.
 - **`sym-forex`, driven 2026-11-05 on `87a325f4ab` (`105356d766`,
   `0b49c541a9`, `6ff6849f09`).** The search no longer asks the gateway for
   forex pairs by symbol. In the dialog, `JPY` listed

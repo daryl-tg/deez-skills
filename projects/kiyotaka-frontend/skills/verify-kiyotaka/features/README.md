@@ -3,6 +3,45 @@
 The maintained source for verifying user-facing chart behavior. Read this index
 before driving, then use the matching feature file as the recipe.
 
+Maintenance pass: 2026-12-04 (nightly). Source read and live drive on the
+same tree, `origin/main` `395a5ed78f`, 41 commits past the 2026-12-03 tree
+`9bee4fa4a1`. The lane was `18120` in a detached worktree, with the
+operator's `.env.local` linked in and a fresh `pnpm install` (15 s). Load
+was 7 to 18 on 10 cores.
+
+**A no-session pass again.** The backend proxy to `dboons-nutz` was
+unreachable and `/scripts/query` answered `502`. The gateway name was
+NXDOMAIN on both resolvers; the browser ran with
+`KIYO_BROWSER_ARGS='--host-resolver-rules=MAP tsdb-gateway.int.ore.kiyotaka.ai 10.1.1.10'`
+(TCP 443 there answered). The tracked `doctor` failed on its catalog line
+only; hub PR #26's `doctor` passed. Aside's REPL failed with `Could not
+inspect browser windows` and cannot take the host map, so every step ran
+on the wrapper's agent-browser.
+
+Driven:
+- A **wheel over a pane card zooms the chart** (`08f4371f40`): synthetic
+  `WheelEvent`s on the watermark and the pane action bar (both carry
+  `data-wheel-zoom-bridge="cell"`) took the viewport from 254 to 185 to 135
+  visible bars.
+- A typed **currency opens its dollar pair's group** (`701ff501d2`): `EUR`
+  heads `EUR/USD` and `yen` / `JPY` head `USD/JPY`, Spot first; `eur` then
+  Enter charted FX OTC EUR/USD; `usd` and `sek` stay flat.
+- **Bitget is gone** (`0c58be282c`): `bitget` lists only the BGB token
+  rows, and the exchange filter reads `No exchanges match`.
+- A Fib's **`Show trend line` switch** (`f402212c28`) hides and shows the
+  diagonal.
+- The **phone sheet as a guest** (`00155ee4e6` and the night's mobile
+  work): under `set device "iPhone 14"`, the grab raises the email wall and
+  the Trade and Positions tabs and the quick trade pill are absent.
+- Smoke: boot (250 bars with VWAP), Super Search, the Indicators dialog and
+  the clip guest page.
+
+Not proved: the wheel-dead probe (`05453e01c6`) reads trusted wheels only,
+and per-call `mouse wheel` is too slow for its 400 ms streak. Not reached:
+every broker, Rithmic, cTrader, session-feed and signed-in change of the
+night, the feeds Yours rows, and the wire-only `/v3` moves (see the
+inventory's pending rows).
+
 Maintenance pass: 2026-12-03 (nightly). Source read and live drive on the
 same tree, `origin/main` `9bee4fa4a1`, 53 commits past the 2026-12-02 tree
 `2c7f921bfc`. The lane was `18123` in a detached worktree, with the
@@ -1339,7 +1378,26 @@ symbol run:
 
 ## Surface inventory
 
-Re-discovered 2026-12-03 from kiyotaka-frontend source on `origin/main`
+Re-discovered 2026-12-04 from kiyotaka-frontend source on `origin/main`
+`395a5ed78f` (41 commits past `9bee4fa4a1`). Against `9bee4fa4a1`: the
+router, `GUEST_DEFAULT_FLAGS`, the flag registry
+(`packages/wrun-chart-host/src/constants/feature-flags.constants.ts`) and
+the Super Search providers have no diff. Release Notes stay at `4.62.0`.
+New rows: the session-feed `Load failed` chip and its retry, the wheel
+over a pane card, the wheel-dead probe, the Fib `Show trend line`
+switch, the currency pair group, Bitget retired, the stock option root
+apart from a futures root, the phone sheet's Trade and Positions tabs and
+the phone quick trade pill, the Rithmic quote capsule and closed-quote
+retry, the cTrader asleep mark, the night's broker ticket fixes, the
+unanswered entitlement, the feeds' YOUR SERIES rows and `<0.01%`, kScript
+candle reads on seconds charts, the template spaces, the Rithmic capture
+notice, a saved candle hole on session markets, the cloud wrun history in
+one run, and the night's `/v3` reads. Changed row: the order flow gap tag
+is removed (`02344e2515`). No user surface: the save-banner and passkey
+diagnostics (`df25958d84`), the Ask help index refresh (`16eccfcac7`) and
+the boot keys for the phone sheet labels (`af1d0dbafd`).
+
+Previous discovery: 2026-12-03 from kiyotaka-frontend source on `origin/main`
 `9bee4fa4a1` (53 commits past `2c7f921bfc`). Against `2c7f921bfc`: the
 router and `GUEST_DEFAULT_FLAGS` have no diff. The flag registry gained
 `variational-execution` and `cfd-otc`; none removed. Super Search adds,
@@ -2347,7 +2405,7 @@ no agent can sign in on this stack (see Baseline preconditions).
 | A 24h volume in its own unit: a prediction market in shares, a CME market in contracts, none on an order book ticker that mixes units (`05874cb8c7`, `76a6a99fd7`) | `src/utility/markets/volume-24h-unit.util.ts`, `src/components/TickerBar/TBMarketStats.vue`, `src/components/orderbook/Orderbook.vue` | [symbol search](./symbol-search-and-ticker-bar.md) `sym-predict` | partial, 2026-12-02, `2c7f921bfc`: the Market stats popover on a Polymarket market read `24h Volume 231.0K shares` | CME `contracts` and the phone order book ticker not driven; the popover titles itself with the raw `0x` outcome id |
 | The Tape's newest liquidations read from `/v3` (`0a945b08de`) | `src/utility/trades/tape-liquidations-read.util.ts`, `src/utility/trades/tape-liquidations.util.ts` | [panels](./right-side-panels.md) `rp-tape-liq-v3` | 2026-12-02, `2c7f921bfc`, a no-session lane: BINANCE.F BTCUSDT's docked Liquidations listed the day's rows within 5 s | the `/v3` frames not captured |
 | Futures broker stops: Breakeven moves every stop short of the entry with a per-stop confirm; the positions row reads every stop and target (`27050.00 +1`) and keeps one whose change is on its way; attached exits follow the position on Rithmic and NinjaTrader, with the Hub Preferences row and `trade:futures-exits-follow` (`9c17e9a5ad`, `2c7f921bfc`, `3ab48c4786`, `3a45653424`, `7865db4491`) | `src/components/dialogs/FuturesModifyConfirmDialog.vue`, `src/components/hyperliquid/account-panel/HLPositionsTab.vue`, `src/futures/exit-guard.ts`, `src/components/trading-hub/HubPreferences.vue` | unmapped | live verification pending; 2026-12-02: `attached exits` lists no palette row for a guest | a signed-in session with a connected futures broker |
-| A broker session pane shows `Order flow in {mins} min` while its history loads, with the CME delay card on hover; Rithmic keeps the market left last streaming, two at most (`962ac9e973`, `d90e3ac6ea`) | `src/components/chart/OrderFlowGapTag.vue`, `src/session-feed/providers/rithmic.provider.ts`, `src/session-feed/session-feed.service.ts` | unmapped | live verification pending | a connected NinjaTrader or Rithmic session |
+| A broker session pane's CME delay card on hover; Rithmic keeps the market left last streaming, two at most (`962ac9e973`, `d90e3ac6ea`); the `Order flow in {mins} min` legend tag is removed (`02344e2515`, `OrderFlowGapTag.vue` deleted) | `src/components/dialogs/cme/CmeDelayHoverCard.vue`, `src/session-feed/providers/rithmic.provider.ts`, `src/session-feed/session-feed.service.ts` | unmapped | live verification pending | a connected NinjaTrader or Rithmic session |
 | A workspace save with no answer shows one capsule: a mark at 2 minutes, `Can't reach OpenMarket` and Retry at 5, `Saved` when it lands; on a phone it sits above the Home and Terminal tabs (`5d65ece5d0`, `cad4ce45f2`) | `src/components/banners/SaveStatusCapsule.vue`, `src/components/banners/WorkspaceSaveBanner.vue` | unmapped | live verification pending | a signed-in workspace and a save left unanswered; testids `save-status-capsule`, `-mark`, `-title`, `-retry-btn`, `-saved` |
 | Plus is no longer offered for Hyperliquid volume: the rail's earn strip and the connect dialog's earn line are gone; the Portfolio card stays only for an account still holding a reward (`4b7fafc3f4`) | `src/components/hyperliquid/account-panel/HLEarnPlusCard.vue`, `src/components/dialogs/HLConnectDialog.vue` | unmapped | live verification pending | a signed-in session with a Hyperliquid wallet |
 | The Seller Hub and purchases scroll their cards, and narrow listing rows fold to two lines (`c9505f3b62`) | `src/components/marketplace/sellerHub/SellerHubLayout.vue`, `src/components/marketplace/hub/HubListingsView.vue` | unmapped | live verification pending | the signed-in marketplace |
@@ -2380,3 +2438,20 @@ no agent can sign in on this stack (see Baseline preconditions).
 | CRYPTOCAP dominance at 10m, 45m, 2h and 3d reads one series' closed range from `/v3` (`7a06b67c0d`) | `src/workers/series/v3-series-adapter.ts` | [symbol search](./symbol-search-and-ticker-bar.md) `sym-cryptocap` | live verification pending (attempted 2026-12-03 on `9bee4fa4a1`: not on a guest's dial; the Custom moment read `10m is not available on this chart`, and the same for the other three) | a session whose dial carries the four sizes, plus the debug ring for the `/v3` lane |
 | US stock candles at every fixed size from 1m to 1Y, stock raw and large prints, OPRA contract candles, strike and expiry flow, option leaders and contract card, CME option and per-order prints and dealer positions, and Variational's closed ranges read `/v3` (`51057c4090`, `1f20e44e15`, `9bee4fa4a1`, `ca3025ab83`, `b6471de8c1`, `8a8ab06b44`, `47a1fd1e80`, `cf368af9e3`, `6bd0f8df13`) | `src/workers/series/v3-series-adapter.ts`, `src/services/v2.service.ts` | [boot](./chart-boot-and-data-plane.md) (table reads on v3) | live verification pending | wire only, paired equal to v2; the stocks, OPRA and CME planes need their gate hosts and entitlements |
 | A background history load lands as one commit, held while a hand moves any chart of the page and folded only while a person is on it; restore slices paced the same way; pane-sides reads from one index; heatmap probes skipped on venues without the data; small value fades held still; engine `1329.140` and `1329.141` (`fd6f418fca`, `0ff57920cb`, `a6eea6f9f9`, `c937d2662e`, `2d64eebfe6`, `f1d3216c96`, `6d4f1527b6`, `458465263b`, `b17b5d2267`, `5f6a4c4307`, `26295a6889`, `c962553a4b`, `ccc0793cc1`, `1a6857c499`) | `src/utility/chart/background-history-hold.util.ts`, `src/utility/chart/lazy-load-range.util.ts`, `src/composables/chart/usePaneValueWait.ts` | [boot](./chart-boot-and-data-plane.md) | live verification pending | perf and frame-time only; the debug ring or the perf-sentinel harness |
+| A broker session feed whose history load fails says `Load failed · {source}` on the symbol button; pressing it asks again and stops there (it no longer opens search), and a failure at an interval out of reach reads `Delayed at this interval · {source}` (`d122e12426`, `395a5ed78f`) | `src/components/chart/SessionFeedChip.vue` (`session-feed-chip`), `src/session-feed/session-candle-chip.util.ts`, `src/session-feed/session-feed.service.ts` | unmapped | live verification pending | a connected Rithmic session whose history replay fails; no QA seam forces the failure |
+| A wheel over a chart cell's card (the watermark, the pane action bar, the closed-market note, the CME real-time card) zooms the chart; the interval switch overlay keeps its wheel (`08f4371f40`) | `src/composables/chart/useChartCellCard.ts`, `src/composables/chart/useChartWheelZoomBridge.ts`, `src/components/chart/ChartWatermark.vue` | [boot](./chart-boot-and-data-plane.md) `boot-wheel-card` | 2026-12-04, `395a5ed78f`, a no-session lane: `.tc-watermark` and `.chart-pane-action-bar` carry `data-wheel-zoom-bridge="cell"`; three synthetic `WheelEvent`s (`deltaY` -240) on each took the viewport from `0`-`254` to `68.8`-`254` to `119.0`-`254` | the CME card and the closed-market note need a CME account or a closed market; a trusted wheel through the harness does not zoom the chart at all (boot gotcha) |
+| A trusted wheel streak of three or more zoom steps over a plot that moves nothing logs one `chart-wheel-dead` ring entry and one `chart:wheel-dead` event, three per page load (`05453e01c6`) | `src/composables/chart/useChartWheelDeadProbe.ts`, `src/utility/chart/wheel-dead-probe.util.ts` | [boot](./chart-boot-and-data-plane.md) `boot-wheel-card` | live verification pending (attempted 2026-12-04 on `395a5ed78f`: synthetic wheels at the zoom floor logged nothing because the probe drops `!isTrusted` events, and per-call `mouse wheel` arrives slower than its 400 ms streak gap) | a trusted wheel burst inside 400 ms gaps, then `__dumpKiyoLazyLoadDebug()` |
+| A Fibonacci Retracement, Fib Trend, Fib Time Zone or Fib Trend Time has a `Show trend line` switch in its settings' Lines fold, off while the diagonal's colour is see-through (`f402212c28`, engine `1329.143`) | `src/components/objects/tool-prop-sections.ts`, `packages/wrun-chart-host/src/settings-templates/tool-rules.ts` | [drawing](./drawing-tools.md) `dt-fib-trend-line` | 2026-12-04, `395a5ed78f`, a no-session lane on FX OTC EUR/USD 1h: `tool-props-showTrendLine-toggle` read `aria-checked` `true`, one click set it and `settings.showTrendLine` to `false` and the diagonal left the chart, a second click drew it again | the see-through-colour reading, templates, Save as default, Reset, and the other three types not driven |
+| A typed major currency (`eur`, `yen`, `gbp`, `chf` ...) opens its dollar pair's group, Enter opening its first row; in a pair's group Spot sits second, after a CFD when one is listed (`701ff501d2`) | `src/utility/symbol-search-v2/forex-spot.util.ts`, `src/utility/symbol-search-v2/kind-rows.util.ts`, `src/utility/symbol-search-v2/dialog-benchmark.util.ts` | [symbol search](./symbol-search-and-ticker-bar.md) `sym-forex` | 2026-12-04, `395a5ed78f`, a no-session lane: `EUR` headed `EUR/USD` with Spot, Perpetual (4 venues) and Exchange spot (KRAKEN); `yen` and `JPY` headed `USD/JPY`; `eur` then Enter charted FX OTC EUR/USD (252 bars); `usd` and `sek` stayed flat | the CFD-first order needs the CFD venue released for the session |
+| Bitget is retired for every session: hidden from the rail, scope words and filters, its reads refused (`exchange BITGET is retired`), and saved Bitget watchlist rows pruned (`0c58be282c`) | `src/constants/hidden-exchanges.leaf.ts`, `src/utility/exchange-visibility.util.ts`, `src/workers/series/unreleased-venues.ts` | [symbol search](./symbol-search-and-ticker-bar.md) `sym-forex` | 2026-12-04, `395a5ed78f`, a no-session lane: `bitget` listed only the BGB and BGB.D token rows, and the exchange filter's search read `No exchanges match` | a guest never saw Bitget; the watchlist prune needs a session with a saved Bitget row |
+| The Options root list keeps a stock's option root apart from a futures root of the same letters (`ES` Eversource beside the E-mini) (`34b4b46575`) | `src/utility/options/optionable-groups.util.ts`, `src/services/any-venue-option-chain.service.ts` | [right-side panels](./right-side-panels.md) (Options) | live verification pending | the Options panel stops at the sign-in wall for a guest |
+| The phone chart's pull-up sheet gains Trade (the pane's own ticket, every lane) and Positions (broker accounts or the Hyperliquid account) tabs, and a quick trade pill that fits a phone (`00155ee4e6`, `7eca5c8882`, `baf6a39b14`, `c41fc2548a`) | `src/components/mobile/MobileChartPullUpSheet.vue`, `src/components/hyperliquid/trade/PaneTradeTicket.vue`, `src/components/hyperliquid/HLQuickTradePill.vue` | unmapped | 2026-12-04, `395a5ed78f`, a no-session lane under `set device "iPhone 14"`, guest absence only: the grab read `Pull up for order book and stats`; a tap raised `Verify your email to unlock Order Book Data`; `mobile-chart-pullup-trade-btn`, `-positions-btn` and `hl-quick-trade` counted 0 | the tabs are signed-in only (`useTradingHubOn`); the ticket needs a pane lane (paper, exchange, wallet or broker); a narrow viewport alone does not reach the phone shell, it needs a mobile UA |
+| Rithmic: a dropped live quote is said over the chart and a stalled one hidden, and a plainly closed quote comes back with the session's retry; Rithmic capture notices draw beside the marks as one paragraph (`50d4871f61`, `d5547964e7`, `d5aed23f51`) | `src/components/banners/BrokerQuoteCapsule.vue`, `src/composables/futures/useBrokerQuoteCapsule.ts`, `src/workers/rithmic/rithmic-quote.worker.service.ts`, `src/utility/capture-footnote.util.ts` | unmapped | live verification pending | a connected Rithmic session |
+| cTrader marks a dropped session asleep after the shortest stop that costs the line (`e9cab6604e`) | `src/workers/ctrader/ctrader-session.worker.service.ts`, `src/workers/ctrader/ctrader-relay.ts` | unmapped | live verification pending | a cTrader account |
+| Broker ticket round 2026-12-03: a refusal names the market, not the wire coin; a broker exit survives a dollars-to-ticks unit switch with no price; a market order with dollar TP/SL sends when no quote is live; an order press that only fills the ticket says `Not sent: finish this order on the trade ticket` (`7ffa949160`, `b64795c651`, `b5c7ef12a1`, `f9329e7303`) | `src/utility/trading/venue-words/index.ts`, `src/components/hyperliquid/trade/HLTradeTicketPanel.vue`, `src/utility/trading/broker-leg-ticks.util.ts`, `src/utility/hyperliquid/ticket-handoff.util.ts`, `src/components/chart/ChartMenuOrderCard.vue` | unmapped | live verification pending | a signed-in session with a paper, exchange or futures broker lane |
+| An unanswered entitlement is never read as not owned: the stock feed chip, CME delay badge and real-time cards sell only on a confirmed answer (`917908b3a6`) | `src/components/chart/StockFeedChip.vue`, `src/components/chart/CmeDelayBadge.vue`, `src/components/dialogs/market-data/MarketDataRealtimeCard.vue` | unmapped | live verification pending | a signed-in session whose entitlement records are still loading |
+| The symbol dialog's Yours list shows YOUR SERIES rows with a newest value and change, All / Mine / Following filters, followed feeds and the om watch mascot; a change too small to round reads `<0.01%` (`67ef6a6015`, `f2c49828bb`) | `src/components/symbolSelection/component/YoursSeriesList.vue`, `src/components/symbolSelection/component/YoursFeedPanel.vue`, `src/utility/chart/feed-latest-reading.util.ts` | [feed views](./feed-views-and-candles.md) | live verification pending | a signed-in session with `feeds`, a relay with a published or followed feed |
+| A kScript that reads candles opens on a seconds chart instead of `Unsupported interval` (`e15dc2efb8`) | `src/utility/chart/pane-interval.util.ts` | [editor](./script-editor-and-kscript.md) | live verification pending | kScript is retired on this tree for a guest; a seconds chart and a candle-reading script |
+| Twelve templates keep the space between two values (`1 contract 27257.75`, `Platform fee 1%`) (`e463a136ef`) | `src/components/dialogs/HLCancelConfirmDialog.vue` and eleven other templates | unmapped | live verification pending | most need a session (broker confirm, layout publish); the scanner, earnings and pulse rows are untried |
+| A saved candle hole is not adopted after an absence on session markets (`94d2a607c1`); a cloud wrun Indicator computes its history in one run, not 900-bar pages (`c87636fe5f`) | `src/services/ohlcv-cache.service.ts`, `src/utility/chart/data-fetching.util.ts`, `packages/wrun-chart-host/src/utility/wrun/wrun-socket-row-source.ts` | [boot](./chart-boot-and-data-plane.md) | live verification pending | a CME contract reloaded after an absence; a cloud-lane wrun Indicator |
+| Book, profile and TPO block sizes from `COIN_BLOCK_SIZES`; CME expiry directories and strikes, OPRA lookups, registries and chain folds, Deribit and options dealer positions grouped, paired crypto liquidation, print and pool shapes, stock trade bars, seconds and custom candles, and saved-list tape rows by wire venue read `/v3`; OPRA flow sessions keyed on their anchor (`f2f01c9854`, `d03ac49aed`, `c514d41b7b`, `376f9400a5`, `563a921935`, `0521cf98f0`, `0a668237f7`, `2119b2a581`, `dede425a27`, `93c46572f7`) | `src/workers/v3/v3-instruments.ts`, `src/workers/v3/v3-one-off.ts`, `src/workers/series/v3-series-adapter.ts` | [boot](./chart-boot-and-data-plane.md) (table reads on v3) | live verification pending | wire only; the CME, OPRA and stocks planes need their gate hosts and entitlements |
