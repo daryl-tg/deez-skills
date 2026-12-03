@@ -49,6 +49,11 @@ topics. The most-driven surface in the app and the cheapest one to prove.
   Category and Copy topic link" below.
 - **Mute Category** on a category header (`ab3dfb08`, `db9eeed5`): the five
   timed mutes, then **Unmute Category**; the muted header stays dim.
+- **Notification Settings** on a category header (`c145ff65`): the category's
+  own level, **Use server default** / **All messages** / **Only @mentions** /
+  **Silent**. Channels in the category that are left on **Use category
+  default** follow it. See "Category Notification Settings, and Create Topic
+  opens the new topic" below.
 - **Copy topic link** in the channel ⋯ while a topic is open (`dedddfb3`).
 - The right panel **slides out** on close instead of vanishing (`4453a6b9`):
   see "Right panel slide-out" below.
@@ -381,15 +386,18 @@ at `936f5b64`.
   channel ID** (2026-11-25).
   **Create Topic** opens the dialog **Create Topic in #signals** with a
   **Make topic private** switch and **Create Topic** (`Modals.tsx:387`).
-- **Category header** (`Sidebar.tsx:5480-5690`), 4 items on **category Desk,
-  5 channels** in the bare fixtures since `ab3dfb08`: **Mark As Read** (only
+- **Category header** (`Sidebar.tsx:5480-5711`), 5 items on **category Desk,
+  5 channels** in the bare fixtures since `c145ff65`: **Mark As Read** (only
   while a channel in it is unread), **Collapse Category**, **Mute Category**
-  (a submenu; **Unmute Category** once muted) and **Create Channel in Desk**.
+  (a submenu; **Unmute Category** once muted), **Notification Settings** (a
+  submenu, `:5561-5573`) and **Create Channel in Desk**. A pending category
+  (a browser-only strip with no channels yet) offers neither Mute nor
+  Notification Settings (`:5649`).
   Since `4b377801` someone with manage-server rights also sees **Edit Category
-  Permissions** after Mute (`:5506-5508`, `:5629-5640`); see "Edit Category
+  Permissions** after Mute (`:5506-5508`, `:5650-5661`); see "Edit Category
   Permissions and the channel sync line" below. Since `126e2426` the arrange
   rows are one **Move to...** row, whose flyout holds **Move up** and **Move
-  down**, then **Mark as alert category** (`:5512-5517`, `:5554-5588`). They
+  down**, then **Mark as alert category** (`:5512-5517`, `:5574-5608`). They
   need manage-server rights on a store that sends `categories`; the root
   fixture's `?channels=categories` seeds them, see "Categories: order, move
   and alert mark" below. **Rename Category** and **Delete Category** need
@@ -408,11 +416,12 @@ at `936f5b64`.
   **Create channel** with a **Private channel** switch.
 - **DM row**: see [direct-messages-and-home.md](direct-messages-and-home.md).
 - **Topics primer → New topic** (`[data-topic-primer-new]`,
-  `TopicListView.tsx:238`) opens the same create dialog, titled **Create Topic
-  in ##ops**: `TopicListView.tsx:1458` passes a `label` that already carries
-  `#`, and the modal title prefixes another (`Create ${noun} in #${label}`).
-  The sidebar path passes a bare `roomLabel` and reads **Create Topic in
-  #signals**. A product nit, reported 2026-10-31.
+  `TopicListView.tsx:238`) and the topic list's **New topic**
+  (`[data-topic-new]`, `:1255`) open the same create dialog, titled **Create
+  Topic in #ops**. The topic views pass a label that already starts with `#`
+  (`TopicListView.tsx:2979`); since `5cf93422` the modal strips leading `#`s
+  before adding its own (`Modals.tsx:477`), so every entrance reads one `#`.
+  The **Create Topic in ##ops** nit reported 2026-10-31 is fixed.
 
 Every verb here that changes state (`applyRoomPositions`, the archive and
 category writes, leave, the channel and server mute writes) is unstubbed in
@@ -476,7 +485,7 @@ agent-browser find role menuitem click --name "Category"
   a `role=group` **Category** listing Desk, Testing and No category.
 
 **Mute Category** (`ab3dfb08`, `db9eeed5`; `Sidebar.tsx:5525-5553`,
-`lib/attention.ts:148`, `:176-182`). No rights needed; no stub on `/rooms/`.
+`lib/attention.ts:161`, `:189-195`). No rights needed; no stub on `/rooms/`.
 
 ```bash
 # right-click [data-category-spring-key$=":Desk"] .category-separator  (?channels=groups)
@@ -519,6 +528,82 @@ link** shows. With `navigator.clipboard.writeText` stubbed by `eval`:
 - The fixtures' toast does not paint. Wrap `__om.toast` through the shim to
   read it: `["Topic link copied","success"]`, and with a throwing clipboard
   `["Unable to copy topic link","warn"]`. Same on both hosts.
+
+### Category Notification Settings, and Create Topic opens the new topic (added 2026-12-04)
+
+Driven on `/rooms/` (18186) and `/chat/` (18187) at `5cf93422`, through the
+session-capture shim. Kept as `vomc-tools/steps-n1204.txt`.
+
+**Category Notification Settings** (`c145ff65`; `Sidebar.tsx:5561-5573`,
+`:5649`; `lib/attention.ts:22`, `:79`, `:140`). The flyout's rows are built
+by the same `notificationSettingsActions` as the server and channel menus.
+The category's **default** row always defers to the server, because nothing
+sits between them.
+
+```bash
+# INIT the session-capture shim, then on ?view=room&alerts=quiet&channels=groups
+# /rooms/ fixture only: its roomAttentionFor answers null for a channel with no
+# level of its own, where the real session answers "default"; without this no
+# channel radio reads checked and the tile's name drops the inherited level
+agent-browser eval '(()=>{const o=window.__om;const f=o.roomAttentionFor;o.roomAttentionFor=r=>f(r)??"default";o.version=Number(o.version)+1;o.closeConfirm();return 1})()'
+# right-click [data-category-spring-key$=":Desk"] .category-separator
+#   Mark As Read, Collapse Category, Mute Category, Notification Settings, Create Channel in Desk
+agent-browser find role menuitem click --name "Notification Settings"
+#   four menuitemradio rows in [data-flyout-of]: "Use server default" (sublabel
+#   "Only @mentions", the server's level; checked), All messages, Only @mentions, Silent
+agent-browser find role menuitemradio click --name "All messages"
+#   the menu closes; __om.spaceAttentionFor("s1","Desk") === "follow"; the server stays "default"
+```
+
+- Match **Only @mentions** with `--exact`. Without it the first match is
+  **Use server default**, whose accessible name includes its sublabel "Only
+  @mentions", and the click writes `default`.
+- After **All messages**, the `ops` channel tile reads **Notification settings
+  for #ops (Use category default: All messages)**. Its flyout is a second
+  `[role=menu]` (not `[data-flyout-of]`), with **Use category default**
+  (sublabel **Category: All messages**) checked.
+- Reopened, the category flyout has **All messages** checked.
+- **Silent** writes `mute`. The header reads **category Desk, 3 channels,
+  muted**, the `ops`, `signals` and `macro` rows gain `.muted`, and the menu
+  then offers **Unmute Category**, with **Notification Settings** still beside it.
+- **Use server default** removes the level: `spaceAttentionFor` reads
+  `default` and the header loses `.muted`.
+- `/chat/` defines no attention functions. Stub them as in "Move to..., Mute
+  Category and Copy topic link". The same five-item menu and four radios
+  show. **Only @mentions** calls `setSpaceAttention(space, "mentions",
+  undefined, "Desk")`, and the reopened flyout has it checked.
+- Pushes that use the category level need a store. The fixtures prove the
+  menu, the write and the sidebar state.
+
+**Create Topic opens the new topic from every entrance** (`5cf93422`;
+`lib/topic-create.ts:36`, `:70`, `:80`). A create with no tags now opens the
+new topic (as a peek beside the stream on desktop) from wherever it started.
+It stays put only if the creator moved to another view while the create was
+in flight. Before, it opened only from the channel's plain stream. Neither
+fixture's `topics.createTopic` returns a topic, so stub it and record the
+opens:
+
+```bash
+agent-browser eval '(()=>{const o=window.__om;window.__opens=[];const p=o.openTopicPeek,r=o.openRoom;o.openTopicPeek=(...a)=>{window.__opens.push(["peek",...a]);return p.apply(o,a)};o.openRoom=(...a)=>{window.__opens.push(["room",...a]);return r.apply(o,a)};o.topics.createTopic=async(room,name)=>({topicId:"etf-flows-week",name,room});return 1})()'
+# type a name in .create-topic-modal input.input and press Enter
+```
+
+| Entrance (both hosts) | Dialog title | Opens |
+|---|---|---|
+| `?view=topics`, primer or list **New topic** | Create Topic in #ops | `["peek","ops","etf-flows-week"]`; the peek mounts |
+| `?view=topic&topic=cpi-print-aug`, sidebar `ops` row → **Create Topic** | Create Topic in #ops | `["peek","ops","etf-flows-week"]` |
+| `?view=room` on `#ops`, sidebar `signals` row → **Create Topic** | Create Topic in #signals | `["peek","signals","etf-flows-week"]` |
+| `?view=topics`, create resolving after 3 s, `signals` clicked meanwhile | — | only the creator's own `["room","signals",…]`; the view stays on `#signals` |
+
+- While a topic is open, the channel ⋯ offers no **New topic...**
+  (`TopicListView.tsx:559`, stream only). The in-topic entrance is the
+  sidebar row's **Create Topic**.
+- For an off-room peek, the `/chat/` fixture's `openTopicPeek` falls back to
+  `openRoom` (`/chat/room/signals/topic/etf-flows-week`). The `/rooms/` fixture
+  records the call but stays on `#/room/ops`. Read the recorded opens, not the
+  hash, on `/rooms/`.
+- A tagged or private create opened the topic before this change too. It was
+  not re-driven tonight.
 
 ### Right panel slide-out (added 2026-11-25)
 
@@ -917,8 +1002,9 @@ What `?channels=categories` shows (driven 2026-11-28 on `/rooms/`):
 
 - The headers read **Desk**, **Research**, **Testing**.
 - The **Desk** menu reads: Mark As Read, Collapse Category, Mute Category,
-  Edit Category Permissions, **Move to...**, **Mark as alert category**,
-  Create Channel in Desk. No **Move category up** or **Move category down**
+  Notification Settings (since `c145ff65`, re-driven 2026-12-04), Edit Category
+  Permissions, **Move to...**, **Mark as alert category**, Create Channel in
+  Desk. No **Move category up** or **Move category down**
   row is left. Its **Move to...** flyout holds only **Move down**.
 - **Research** (the middle one) has both **Move up** and **Move down**.
 - **Testing** reads **Unmark alert category**, and its flyout holds only
@@ -958,8 +1044,8 @@ These need a store session or more fixture seams.
 
 Since `4b377801` (rooms-client 0.126.0), a category header's menu offers
 **Edit Category Permissions** to someone with manage-server rights on a
-real category (`Sidebar.tsx:5506-5508`, `:5629-5640`; the dialog mounts at
-`:5930`). It opens a dialog (`settings/CategoryPermissionsModal.tsx:31`):
+real category (`Sidebar.tsx:5506-5508`, `:5650-5661`; the dialog mounts at
+`:5951`). It opens a dialog (`settings/CategoryPermissionsModal.tsx:31`):
 
 - The title is **Edit Category Permissions**, with "Who can see the channels
   in X."
@@ -1529,7 +1615,9 @@ topic peek pane's chip (`TopicPeekPane.tsx:719-721`) was not driven.
 
 ### Verification record
 
-**Last verified:** 2026-12-03 (nightly maintenance). **Product commit:** `811bbe49` (GitLab origin/main; rooms-client 0.127.0; one commit past `f72bacbc`: the watch Send switch). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-02 logs: apart from timing samples, ids, numbers and the random stand-in characters of custom emojis, nothing changed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261203/r1/`.
+**Last verified:** 2026-12-04 (nightly maintenance). **Product commit:** `5cf93422` (GitLab origin/main; rooms-client 0.127.0; two commits past `811bbe49`: the category Notification Settings flyout and Create Topic opening from every entrance). **Scope:** New tonight on both hosts: the category header's **Notification Settings** flyout (`/rooms/`: All messages, then the `ops` tile's **Use category default: All messages**, Silent muting the header and its channels, Use server default clearing it; `/chat/` through shim stubs: Only @mentions), the five-item category menu, the eight-item `?channels=categories` menu (`/rooms/`), and Create Topic opening the new topic from the topic list, from inside an open topic and from another channel's sidebar row, with one `#` in its title, while a creator who moved mid-create stays put (stubbed `topics.createTopic`). The rest by the re-drive, compared step by step with the 2026-12-03 logs. **Limitations:** the create and the category level rest on shim stubs; pushes that follow the category level, a tagged or private create, and the pending-category omission were not driven. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261204/r1/`.
+
+**Previous record:** 2026-12-03 (nightly maintenance). **Product commit:** `811bbe49` (GitLab origin/main; rooms-client 0.127.0; one commit past `f72bacbc`: the watch Send switch). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-02 logs: apart from timing samples, ids, numbers and the random stand-in characters of custom emojis, nothing changed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261203/r1/`.
 
 **Previous record:** 2026-12-02 (nightly maintenance). **Product commit:** `f72bacbc` (GitLab origin/main; 34 commits past `84f91cfb`: the channel topic in the header replacing alert Notes, custom emoji pictures, origin card, drawing in the box, compress and convert, Manage Emojis, DM message links, the stale lazy-surface copy). **Scope:** New tonight: the channel topic in the header on both hosts and both header kinds (seeded `channelTopic`, ellipsis, the **Channel Topic** dialog, repaint, the room-state fallback, a blank topic), and DM message links on both hosts (stubbed `jumpToDmMessage`: a 1:1 once, a `/rooms/` group by id, the pasted-link pill). The rest by the re-drive. **Limitations:** the landed-listing source, `ROOM_UPDATED`, and the DM refusal toast need a store or network. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261202/r1/`.
 
