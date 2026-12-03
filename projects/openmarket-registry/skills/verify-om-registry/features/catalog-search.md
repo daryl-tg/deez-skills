@@ -4,6 +4,10 @@ The home catalog lists the publicly listed packages and lets a visitor search th
 description and filter by kind. The same search answers as JSON at `/v1/search`, and the Indicator
 store reads the same rows at `/v1/store/front` and `/v1/store/list`.
 
+Re-driven 2026-12-04 on openmarket-registry `9dddc92b` (fresh detached worktree, Bun 1.3.14, curl
+and headless Playwright; lanes 18120 and 18124): the home page with its Indicators and Watch packs
+cards and the watch-pack row's "Paper trading" badge, `/v1/search?q=vol` with a row and a search
+with no match. The rest of the scope below was last driven on the date it names.
 Last verified 2026-12-03 on openmarket-registry `83624184` (fresh detached worktree, Bun 1.3.14,
 lane 18150, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide,
 watch packs, live-series feeds against a relay stub, the key door, admin, reach, the service keys

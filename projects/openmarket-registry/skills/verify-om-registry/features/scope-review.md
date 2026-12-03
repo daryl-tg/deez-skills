@@ -8,6 +8,11 @@ package gets. An admin approves it, which lists it, or denies it with a sentence
 which takes it down. Approved scopes stay approved; a later version that adds a new one is held
 again.
 
+Re-driven 2026-12-04 on openmarket-registry `9dddc92b` (fresh detached worktree, Bun 1.3.14, curl
+and headless Playwright; lanes 18120 and 18124): a held engine agent: anonymous and other-account
+reads 403 `under_review`, the owner's 200, search leaving it out, the owner's "Under review: …"
+banner and the admin queue listing it. The rest of the scope below was last driven on the date it
+names.
 Last verified 2026-12-03 on openmarket-registry `83624184` (fresh detached worktree, Bun 1.3.14,
 lane 18152 with `OM_REGISTRY_COMMUNITY=1 OM_REGISTRY_KEY_LOGIN=1 OM_REGISTRY_ADMIN_ACCOUNTS=acct-dev
 REGISTRY_WRUN_KINDS=on OM_REGISTRY_ENGINE_BUNDLE=on OM_REGISTRY_SCOPE_REVIEW=on` and both seed

@@ -7,6 +7,10 @@ cookbook at `/guide/cookbook` with one page per recipe: steps to copy, screensho
 links to real watches built the same way. The guide exists only where `OM_REGISTRY_GUIDE` is on;
 elsewhere every `/guide` path answers 404 and the header has no Guide link.
 
+Re-driven 2026-12-04 on openmarket-registry `9dddc92b` (fresh detached worktree, Bun 1.3.14, curl
+and headless Playwright; lanes 18120 and 18124): `/guide` (h1 "Watches that keep going when you
+don't.") and "Discover the cookbook" to `/guide/cookbook` (h1 "Recipes"). The rest of the scope
+below was last driven on the date it names.
 Last verified 2026-12-03 on openmarket-registry `83624184` (fresh detached worktree, Bun 1.3.14,
 lane 18150 with `OM_REGISTRY_GUIDE=1`, and lane 18152 without it). Scope: the off state, the header
 link, the hero with "Discover the cookbook" and the agent stack, all eight page slugs, the cookbook

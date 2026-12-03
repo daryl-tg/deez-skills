@@ -9,11 +9,17 @@ agent's own page lists the watches that use it. A priced pack shows its results 
 no recipe, no blanks, and a trading record cut down to closed trades. The catalog lists watch packs
 under their own "Watch packs" card, with a badge naming the account a trading pack uses.
 
-Last verified 2026-12-03 on openmarket-registry `83624184` (fresh detached worktree, Bun 1.3.14,
-lane 18150 with seed tokens `dev-token` and `other-token`, watch-pack kinds on with a dummy topics
-service, an https share origin, `OM_REGISTRY_CHART_APP_URL`, the key door and the `orange` service
-key; lane 18152 with the community on for the agent chip and the buyer's side of a pinned agent).
-Scope: a recipe-only pack with a paper `book` step, its page before and after a paper record with a
+Last verified 2026-12-04 on openmarket-registry `9dddc92b` (fresh detached worktree, Bun 1.3.14,
+headless Playwright because Aside could not inspect its windows; lane 18120 with the community off
+and lane 18124 with it on, both with watch-pack kinds, a dummy topics service, an https share
+origin, `OM_REGISTRY_CHART_APP_URL`, the key door and both seed tokens). Scope: the paper desk's
+"Paper trading" badge (page head, record tab, curve name, home row) after a paper record, the
+record door's answer (unchanged, four keys), and the composite pack's agent card: a name-only card
+for an anonymous reader with the community off, a linked card with the agent's title, type,
+tagline and publisher for its owner and, with the community on, for anyone; no pill on the page
+head, the home row's "Needs om with agents" badge, and "Used by 1 watch" after following the card.
+The rest of the scope below was last driven 2026-12-03 on `83624184`:
+a recipe-only pack with a paper `book` step, its page before and after a paper record with a
 win, a loss, an open position, two signals and a `markets` entry, the "Positions", "Trades" and
 "Signals" tabs, "Shown 5 minutes late", the market links, "$" and 1D, "Thesis", the record door's
 refusals with the stale-snapshot conflict, delete, the drop on a v1.0.1 order step, the receipts,
@@ -30,7 +36,8 @@ current kind yet." was not reachable (see Gotchas).
 
 ## Sub-features
 
-- `watch-page`: breadcrumb "@scope / name", the pack name, its account badge ("Paper account"),
+- `watch-page`: breadcrumb "@scope / name", the pack name, its account badge ("Paper trading";
+  a real-money step reads its venue, "Hyperliquid"),
   radios "Overview", "N Version(s)" and "Contents", then SOURCES ("1 market rule", the rule) and
   STEPS ("2 steps · 1 chain"). The Watch pack card's Permissions fact reads "Paper trades only, no
   venue orders" for paper steps and "Real venue orders, once you arm it" for an order step.
@@ -49,8 +56,9 @@ current kind yet." was not reachable (see Gotchas).
   radios switch which list shows, and a range with no data reads "–" in every cell. (The runs
   table, with Run, "Started, UTC", Return, the drawdown, Trades and "Win rate", shows only for two
   or more runs.) Then the radiogroups "Show" ("%", "$") and "Range" ("1D", "1W", "1M", "All"), a
-  curve group named "Paper account curve, N points. …", the caption "Curve: paper account value,
-  marked to market, from each run's start", and "No open positions." when nothing is open.
+  curve group named "Paper trading curve, N points. …" (the badge's words, then "curve"), the
+  caption "Curve: paper account value, marked to market, from each run's start", and "No open
+  positions." when nothing is open.
 - `record-lists`: the radiogroup "Lists" holds a tab per list that has rows, each named by the
   list and its count: "Positions N", "Trades N", "Signals N" (when the record carries
   `decisions`) and "Fills N" (a real record only: `fillsList` in `src/trading-record-page.ts`
@@ -69,7 +77,10 @@ current kind yet." was not reachable (see Gotchas).
   lists.
 - `record-door`: `PUT` and `DELETE /v1/packages/:scope/:name/trading-record/:watch/:step` under
   the scope owner's bearer. PUT answers `{"package","watch","step","checks":{"matches","not_found",
-  "unchecked"}}`; DELETE answers `{"package","watch","step","deleted":true}`, or `false` when no
+  "unchecked"}}`, the same four keys since the PUT also stores the record's headline (the latest
+  run's return, win rate, trades, drawdown, curve, `last_fill_at` and `last_close_at`); the headline
+  is never in the answer and shows only on the Watches page ([Community](./community.md)
+  `watches-page`) and in `GET /watches/live`'s `book`. DELETE answers `{"package","watch","step","deleted":true}`, or `false` when no
   record was stored. Refusals: no bearer 503 `verifier_not_configured`, another account 403
   `forbidden`, a non-JSON body 400 `bad_request`, and 422 `invalid_trading_record` with an
   `issues` line for an `as_of` more than ten minutes ahead, a `step_id` that is not the path's, or
@@ -79,7 +90,7 @@ current kind yet." was not reachable (see Gotchas).
 - `record-dropped`: publishing a version whose step no longer fits the stored record deletes the
   record; the page then reads "No record received yet." under the new badge ("Hyperliquid").
 - `catalog-watch-row`: the home page gains a "Watch packs N package(s)" card, and the row reads
-  "@scope/name", "Paper account", "watch pack", the version and the description.
+  "@scope/name", "Paper trading", "watch pack", the version and the description.
 - `install-receipt`: `POST /v1/packages/@scope/name/<version>/install-receipt` under a bearer
   answers `{"recorded":true,"install_accounts":1,"follows_granted":[]}`, then `"recorded":false`
   for the same account, and `{"recorded":false,"reason":"owner",…}` for the scope owner. The
@@ -110,13 +121,15 @@ current kind yet." was not reachable (see Gotchas).
   `src/search/corpus.ts`). Without `rank=relevance` (and with `OM_REGISTRY_SEARCH_V2` unset) the
   plain search reads no recipe words, so it finds neither.
 - `watch-parts`: a pack whose manifest carries `parts` shows, under its sources, STEPS ("2 steps":
-  "judge" with "AGENT DIP-THESIS", "book" with "PAPER MONEY · READS JUDGE"), AGENT ("dip-thesis"
-  with "RUNS JUDGE · V1.0.0") and PAPER BOOK ("desk-paper", "PAPER ACCOUNT · STEP BOOK"), plus a
-  "Needs om with agents" pill under the title (`watchPartsSection` in `src/pages.ts`). The agent
-  name links to `/@scope/agent` only for a viewer who may open the agent's page; anyone else reads
-  "NEEDS OM WITH AGENTS · RUNS JUDGE · V1.0.0" and no link. With the community off the home row
-  carries the badge "Needs om with agents"; with it on, the card carries the chip
-  (`span.cm-needs`).
+  "judge" with "AGENT DIP-THESIS", "book" with "PAPER MONEY · READS JUDGE"), AGENT and PAPER BOOK
+  ("desk-paper", "PAPER ACCOUNT · STEP BOOK") (`watchPartsSection` in `src/pages.ts`). The page
+  head carries no agents pill. Each agent is a card (`watchAgentCard`; `agentCardsOf` in
+  `src/server.ts`). For a viewer who may open the agent's page it is a link to `/@scope/agent`
+  named by its whole text: the agent's picture, title ("dip-thesis"), type ("Chat"), tagline, then
+  the publisher ("@acme") and "Runs the judge step · v1.0.0". For anyone else it is the name
+  ("dip-thesis") over "Runs the judge step · v1.0.0", with no link, tagline or publisher. With the
+  community off the home row still carries the badge "Needs om with agents"; with it on, the card
+  carries the chip (`span.cm-needs`).
 - `agent-used-by`: the agent's page lists "Used by N watches" and each pack's display name, for the
   packs that viewer may open (`src/server/agent-used-by.ts`). A pack shows there as soon as it is
   published.
@@ -197,7 +210,7 @@ Preconditions:
 - **Receipts.** `curl -sS -X POST $O/v1/packages/@acme/desk/1.0.0/install-receipt -H 'authorization: Bearer other-token'`
   twice, then with `dev-token`. Second view: `GET …/summary` reads `"install_accounts":1`.
 - **Catalog.** `$CR browser open $O/` shows the link "Watch packs 1 package" and the row's "Paper
-  account" badge.
+  trading" badge.
 - **Delete.** `curl -sS -X DELETE …/trading-record/btc-dip/book -H 'authorization: Bearer dev-token'`
   answers `"deleted":true`, and the page reads "No record received yet." again.
 - **A kind change drops the record.** Push the record again, then publish 1.0.1 whose `book` step is
@@ -228,10 +241,13 @@ Preconditions:
   `"parts":{"sources":[{"watch":"combo-dip","name":"price","kind":"condition"}],"steps":[{"watch":"combo-dip","id":"judge","kind":"ai","agent":"dip-thesis"},{"watch":"combo-dip","id":"book","kind":"money","money":"paper","reads":{"watch":"combo-dip","step":"judge"}}],"agents":[{"watch":"combo-dip","step":"judge","agent":"dip-thesis","package":"@acme/dip-thesis","version":"1.0.0"}],"books":[{"watch":"combo-dip","step":"book","account":"desk-paper"}]}`,
   with `"last_repair":{"at":"<ISO time three days ago>"}`. Open `/@acme/combo` anonymously, then
   signed in as `dev-token` through the key door
-  ([Sign-in and the account page](./sign-in-and-account.md)): only the owner's page links
-  "dip-thesis". Follow the link; the agent page reads "Used by N
-  watches". Click "repaired 3 days ago" with `find text … click --exact` and confirm with an `eval`
-  over the radios that "1 Version" is checked.
+  ([Sign-in and the account page](./sign-in-and-account.md)): the anonymous AGENT card is a
+  `div.wp-agent` with the name and "Runs the judge step · v1.0.0"; the owner's is a link
+  (`a.wp-agent`) that also carries "Chat", the tagline and "@acme". Read it with
+  `$CR browser eval 'document.querySelector(".wp-agents").outerHTML'` or a snapshot of the list.
+  `grep -c 'Needs om with agents'` over the page's HTML reads 0. Follow the card's link; the agent
+  page reads "Used by N watches". Click "repaired 3 days ago" with `find text … click --exact` and
+  confirm with an `eval` over the radios that "1 Version" is checked.
 - **Refusals for the pin and the repair.** The same pack with `referenced_by:[{"watch":"eth-dip"}]`,
   with `dependency_refs:[]`, with `last_repair.at` `2026-11-27T12:00:00`, and with `last_repair`
   in the tarball but not in the posted manifest.
@@ -242,7 +258,7 @@ Preconditions:
 
 ## Gotchas
 
-- The row's "Paper account" and "watch pack" badges are not in `snapshot -c`; read them with
+- The row's "Paper trading" and "watch pack" badges are not in `snapshot -c`; read them with
   `get text main` or the screenshot.
 - From source, not driven: with `WATCH_PACK_KINDS_ENABLED=on` and only an http public URL the boot
   fails, because the share origin goes through `canonicalRegistryOrigin`, which refuses http; and
@@ -283,7 +299,8 @@ Preconditions:
 - From source, not driven: a priced pack's page is the same for its owner; the recipe goes to
   buyers at install, never to the page.
 - An agent pinned by a pack is internal-only while the community is off, so anonymous readers and
-  other accounts see "Needs om with agents" and its page answers 404 to them.
+  other accounts see the name-only card and its page answers 404 to them. With the community on,
+  the agent is public and every reader gets the linked card.
 - From source, not driven: a pack that ships no recipes (posts only) takes its trading steps, and
   so its badge and record panel, from the manifest's `trading_steps` (`shownTradingSteps` in
   `src/trading-record-steps.ts`); a pack with recipes infers them from its money steps, as above.

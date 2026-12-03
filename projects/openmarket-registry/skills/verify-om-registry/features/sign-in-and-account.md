@@ -5,6 +5,10 @@ reaches what they own: their packages, the cover editor for a package's artwork,
 editor for an agent. Signing out ends the browser session and shows a signed-out page. On a box
 without SSO, the key door at `/login` is the only way in.
 
+Re-driven 2026-12-04 on openmarket-registry `9dddc92b` (fresh detached worktree, Bun 1.3.14, curl
+and headless Playwright; lanes 18120 and 18124): `/me` signed out landing on `/login`, the key door
+to `/me` ("My watches", "My agents"), and sign-out from "Account details" to `/signed-out`. The rest
+of the scope below was last driven on the date it names.
 Last verified 2026-12-03 on openmarket-registry `83624184` (fresh detached worktree, Bun 1.3.14,
 lane 18150 with `OM_REGISTRY_KEY_LOGIN=1`, `REGISTRY_WRUN_KINDS=on`, watch packs and both seed
 tokens; sign-out from "Account details" on `/me` on the community lane 18152). Scope: the anonymous

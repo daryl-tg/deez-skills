@@ -5,16 +5,19 @@ Each sync grants access to the members who hold a mapped role and have linked th
 account, and takes it away when they lose the role or the server is disconnected. Whop connects
 through a company API key instead. On a lane, fixture files stand in for both vendors.
 
-Last verified 2026-12-03 on openmarket-registry `83624184` (fresh detached worktree, Bun 1.3.14,
-lane 18150, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide,
-watch packs, live-series feeds against a relay stub, the key door, admin, reach, the service keys
-and the connector fixtures at once). Scope: a Discord install through the fixture callback, its
-one-use state, the ticket confirm, the connection list, a role mapped to a private Indicator, a sync
-that granted the linked member (`"via":"discord"`, `"removable":false`), the disconnect that took
-the access away and the Whop start refusal. Limitations: the account check on confirm and the
-package's sources count with a live connection were last driven 2026-12-02; the Whop company key,
-member and webhook routes, the sharing pages in the chart app, `…/connections/claim`, a broken or
-down server and the nightly reconcile were not driven.
+Last verified 2026-12-04 on openmarket-registry `9dddc92b` (fresh detached worktree, Bun 1.3.14,
+lane 18120 with the seed tokens, Indicators and the connector fixtures among its other envs; lane
+18130 with a live Whop app against a local stub on 18128). Scope: a Discord install through the
+fixture callback, the ticket confirm ("Nightly Traders", `"state":"active"`), the connection list,
+a role mapped to a private Indicator, a sync that granted the linked member (`"via":"discord"`),
+the disconnect that took the access away, no boot-check line on the fixtures lane, the Whop
+credentials check's three boot lines (refused, ok, not checked), and a member sign-in that names
+Whop's refusal of the code exchange and of the callback. Limitations: the callback's one-use state,
+the account check on confirm, `"removable":false` and the Whop start refusal were last driven
+2026-12-03, and the package's sources count 2026-12-02; the Discord bot token check (its API base
+is fixed to discord.com), the Whop company key, member confirm and webhook routes, the sharing
+pages in the chart app, `…/connections/claim`, a broken or down server and the nightly reconcile
+were not driven.
 
 ## Sub-features
 
@@ -40,10 +43,28 @@ down server and the nightly reconcile were not driven.
   list is empty.
 - `whop-start`: `POST /v1/me/connections/whop/start` answers 400 `whop_uses_company_key` ("Whop
   connects with a company API key: POST /v1/me/connectors/whop/company").
-- Whop company keys, members and webhooks: live verification pending. From source
-  (`src/connectors/whop/oauth.ts`), the member sign-in URL now carries a random `nonce`, which
-  Whop requires, and a refused callback logs `registry: whop member sign-in refused: <error>
-  (<description>)` while the member still lands on `error=whop_link_failed`.
+- `whop-credentials-check`: with live connectors and a Whop app set, boot sends the code
+  exchange's own request once with a made-up code, after the `sharing connectors ENABLED (… whop
+  live …)` line, and logs one of `registry: whop app credentials REFUSED: invalid_client
+  (client_secret is invalid)` (Whop answered 401 `invalid_client`), `registry: whop app
+  credentials ok (invalid_grant)` (400 `invalid_grant`) or `registry: whop app credentials not
+  checked: Whop answered 500` (anything else, or no answer). It never fails the boot, and the
+  secret is in no log line.
+- `whop-sign-in-failure`: `POST /v1/me/connectors/whop/member/start` answers `authorize_url` at
+  the Whop OAuth base. A callback with that `state` and a `code` whose exchange Whop refuses logs
+  `registry: whop member sign-in failed: POST /oauth/token: Whop refused with 401 (invalid_client:
+  client_secret is invalid)`; one with `error=access_denied&error_description=nope` logs
+  `registry: whop member sign-in refused: access_denied (nope)`. Both answer 302 to the chart app
+  with `?error=whop_link_failed`.
+- `discord-token-check`: from source (`logBotToken` in `src/connectors/discord/index.ts`), boot
+  with a live Discord app reads `GET /users/@me` with the bot token and logs `registry: discord bot
+  token ok (bot <id>)`, `… REFUSED: 401 (<message>)`, `… REFUSED: wrong_bot (token is bot <id>,
+  configured app is <client id>)` or `… not checked: <reason>`. Live verification pending: the
+  Discord base is fixed to `https://discord.com/api/v10`, and a live Discord app also needs the
+  orange service key env.
+- Whop company keys, member confirm and webhooks: live verification pending. From source
+  (`src/connectors/whop/oauth.ts`), the member sign-in URL carries a random `nonce`, which Whop
+  requires.
 
 ## How to get to it (user POV)
 
@@ -72,6 +93,19 @@ Preconditions:
 - **Map and sync.** `GET …/summary` with `other-token` reads 403. Put the mapping, post the sync,
   wait a few seconds. Second view: the summary with `other-token` reads 200, and `…/access` shows
   `"via":"discord"`.
+- **Whop boot check.** A Bun stub on a free agent port answers `POST /token` with 401
+  `{"error":"invalid_client","error_description":"client_secret is invalid"}`, 400
+  `{"error":"invalid_grant"}` or 500, read from a mode file on each call. Start a lane without
+  fixtures:
+  `OM_REGISTRY_CONNECTORS=on OM_REGISTRY_WHOP_CLIENT_ID=app_nightly OM_REGISTRY_WHOP_CLIENT_SECRET=<any> OM_REGISTRY_CONNECTOR_TOKEN_KEY=<44-char base64 of 32 bytes> OM_REGISTRY_WHOP_OAUTH_BASE=http://127.0.0.1:<stub port> OM_REGISTRY_CHART_APP_URL=http://127.0.0.1:18197/chart`
+  plus the seed tokens, and read the `whop app credentials` line in
+  `artifacts/.registry-<port>.log` a few seconds after `up`. `$CR down` and `up` once per stub
+  mode. Second view: the stub's own log shows one `POST /token` per boot, and `grep -c <secret>`
+  over the lane log reads 0.
+- **Whop sign-in failure.** On the 401 stub, `POST /v1/me/connectors/whop/member/start` with
+  `other-token`, read `state` from `authorize_url`, and `curl -s -o /dev/null -w '%{redirect_url}'`
+  the callback `…/v1/connectors/whop/member/callback?state=<state>&code=x`; repeat with a fresh
+  state and `&error=access_denied&error_description=nope`. Read both lines in the lane log.
 - **Disconnect.** `DELETE` the connection; the summary with `other-token` reads 403 again.
 
 ## Gotchas
@@ -79,6 +113,10 @@ Preconditions:
 - The callback's `state` and the confirm's `ticket` are each good once. Fetch the callback a
   single time and keep its redirect; a confirm from the wrong account still spends the ticket.
 - Boot refuses connectors without `OM_REGISTRY_CHART_APP_URL`, and fixtures refuse
-  `NODE_ENV=production`. Leave the Whop app variables unset; they demand a token key.
+  `NODE_ENV=production`. Leave the Whop app variables unset on a fixtures lane; they demand a token
+  key.
+- The boot checks run only with live vendors: a lane with `OM_REGISTRY_CONNECTORS_FIXTURES` prints
+  neither the Whop nor the Discord line. `OM_REGISTRY_WHOP_OAUTH_BASE` takes `http` only for
+  `localhost`, `127.0.0.1` and `[::1]` (`baseUrlEnv` in `src/connectors/core/types.ts`).
 - A grant made by a connector is not removable by hand (`"removable":false`); disconnect or change
   the mapping instead.

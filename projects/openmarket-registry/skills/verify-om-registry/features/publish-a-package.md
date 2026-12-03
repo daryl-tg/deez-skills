@@ -4,6 +4,12 @@ A publisher sends a package to the registry with `POST /v1/publish`: a manifest 
 `om-package.json` matches it, under a bearer the registry's verifier accepts. The answer names the
 package's page, and the version is then readable through the API and downloadable as a tarball.
 
+Re-driven 2026-12-04 on openmarket-registry `9dddc92b` (fresh detached worktree, Bun 1.3.14, curl
+and headless Playwright; lanes 18120 and 18124): an ontology-pack, a wrun-indicator, two
+agent-plugins, recipe-only, priced and composite watch packs, a live-series feed against a relay
+stub and a bundle-engine agent held by scope review (each 200), the 503 `verifier_not_configured`
+refusal, the package read, `…/source` 404, the tarball download and `om_registry_publishes_total` by
+kind. The rest of the scope below was last driven on the date it names.
 Last verified 2026-12-03 on openmarket-registry `83624184` (fresh detached worktree, Bun 1.3.14,
 lane 18150, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide,
 watch packs, live-series feeds against a relay stub, the key door, admin, reach, the service keys
