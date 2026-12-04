@@ -276,6 +276,52 @@ Needs a badge session (`--session merged` or a badge stdio servant) against a ho
 - **Reading the result.** `session_grants`' `structuredContent` wraps the payload under `data`; parse `content[0].text` for the field.
 - Driven 2026-11-02 on the branch (`d779717eb`..`0775fc2da`, source `bun packages/cli/src/main.ts`) against the operator's home and badge from `~/.claude.json` (`mcpServers.openmarket.env`, never printed): off brief byte-identical to the installed 0.480.3 (3661 chars), on brief 6440 chars ending with the dboon333 digest, `session_grants` `operatorVoice: "off"`, `config_show` `mcp_operator_voice: "off"`. The switch was flipped on and back to an explicit `off` for the on-state check. Evidence (local): `~/dev-notes-artifacts/om-mcp-operator-voice/run-artifacts/instructions-*.txt`, `handshake.ts`, `session-grants-call.ts`. Not driven: a live client writing a draft in the voice.
 
+### A badge posts after one room yes (added 2026-12-04, pending merge)
+
+Not on main yet: branch `daryl/open-badge-posting`. It needs no account, no
+relay and no lane daemon. The rig is kept at
+`~/dev-notes-artifacts/om-room-grants-rework/rig/`: `env.sh` (scratch
+`OM_HOME`, a fake JWT as `OM_API_KEY`, a dead `OM_AUTH_BASE_URL`, `OM_BIND`
+on a dead address, `OM_ROOMS_WS_URL=ws://127.0.0.1:18142/ws/rooms`),
+`fake-relay.ts` (Bun websocket that answers AUTHENTICATE, JOIN and POST and
+logs each frame), `om.sh` (the worktree's `bootstrap.internal.ts` with stdin
+closed) and `stdio.py <create.json> '<[[tool, args], …]>' [--instructions]`
+(one `om mcp serve --stdio --no-fire-bridge` session with the badge secret in
+`OM_AGENT_SECRET`).
+
+- Brief: the session instructions read `Speaking: post first.` and
+  `session_grants` on a fresh badge gives
+  `doors: {transport: "stdio", posting_policy: "allow", post_mode: "granted"}`.
+- One yes: `room_post` before any grant is `read_not_granted`. A
+  `room_grant_request` for `{kind: "room", resource}` with no capability
+  shows in `agent grants requests --format text` as
+  `asks: [read] [post] [contribute] room:<id>`. After
+  `agent grants approve <apr_…>`, `session_grants` lists
+  `["read","post","contribute"]` and `room_post` answers
+  `{seq, room, postedAs: "<badge>"}`; the relay log holds the POST frame.
+- Block list: `agent policy set <badge> --block-post <room>` adds
+  `never posts in: <room>` to `agent policy show --format text`. `room_post`
+  is then `post_blocked_by_operator` with the `--unblock-post` command in its
+  hint, `room_draft_stage` still stages, and the relay sees nothing.
+- A badge from before: with a deputy block of `postMode: "granted"`,
+  `postingPolicy: "draft"` and no `postingDecidedAt`, the brief carries a
+  `Send mode. draft` row and `room_post` answers
+  `{posted: false, degraded: "draft", reason: "posting_policy_draft"}`.
+  `fileAgentPostingProposal(db, id)` files one ask
+  (`asks: [post] deputy:posting`; `approvals list` reads
+  `<badge> asks: post on its own`) and returns null on every later call.
+  Approving it makes `policy show` read `post: everywhere`,
+  `contribute: everywhere`, `posting policy: allow`.
+- A real agent: `claude -p "Tell room <id> that the build is green."
+  --mcp-config <file> --strict-mcp-config` with that badge called `room_post`
+  once and staged no draft.
+
+Driven 2026-12-04 on the worktree at `8e8bee3e41` plus the uncommitted
+branch. Not driven: a post to the real relay, mirror coverage
+(`post_mode: "everywhere"` through a rooms account) and the setup path that
+calls `fileAgentPostingProposal`, which would rewrite client configs in the
+operator's home.
+
 ## Gotchas
 
 - **Invalid arguments never reach the gate.** `order_place` with a flat `size`
