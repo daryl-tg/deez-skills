@@ -274,7 +274,7 @@ shell half of sign-in and checkout (the button, the waiting screen, the exchange
 
 ## How to get to it (user POV)
 
-- In the app, choose Guest Mode, then Sign in with your browser. Finish in the browser and accept "Open OpenMarket?".
+- In the app, press the top bar's Guest mode button, then Sign in with your browser. Finish in the browser and accept "Open OpenMarket?".
 - In the app, upgrade a plan. Pay in the browser; the page says "Payment received" and opens the app on its payment
   status.
 - In a browser, press Cmd+K and type "desktop app".
