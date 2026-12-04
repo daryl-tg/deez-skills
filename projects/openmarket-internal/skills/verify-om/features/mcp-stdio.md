@@ -276,7 +276,7 @@ Needs a badge session (`--session merged` or a badge stdio servant) against a ho
 - **Reading the result.** `session_grants`' `structuredContent` wraps the payload under `data`; parse `content[0].text` for the field.
 - Driven 2026-11-02 on the branch (`d779717eb`..`0775fc2da`, source `bun packages/cli/src/main.ts`) against the operator's home and badge from `~/.claude.json` (`mcpServers.openmarket.env`, never printed): off brief byte-identical to the installed 0.480.3 (3661 chars), on brief 6440 chars ending with the dboon333 digest, `session_grants` `operatorVoice: "off"`, `config_show` `mcp_operator_voice: "off"`. The switch was flipped on and back to an explicit `off` for the on-state check. Evidence (local): `~/dev-notes-artifacts/om-mcp-operator-voice/run-artifacts/instructions-*.txt`, `handshake.ts`, `session-grants-call.ts`. Not driven: a live client writing a draft in the voice.
 
-### A badge posts after one room yes (added 2026-12-04, pending merge)
+### A badge posts after one room yes (added 2026-12-04, merged as #2944)
 
 Not on main yet: branch `daryl/open-badge-posting`. It needs no account, no
 relay and no lane daemon. The rig is kept at
