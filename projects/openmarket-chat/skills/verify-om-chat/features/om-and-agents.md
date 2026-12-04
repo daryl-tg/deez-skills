@@ -750,6 +750,50 @@ The step block is `n1129-autosend-toggle`. Driven 2026-11-29 on `/rooms/`
 (18186), frame `02-autosend-confirm-rooms.png`. `/chat/` is not proved: the
 cloud grant calls are stubs (`apps/cloud/src/lib/om-daemon.ts:353`, `:625`).
 
+### Badge posting after one room yes (added 2026-12-04, pending merge)
+
+Not on main yet: branch `daryl/open-badge-posting` (worktree
+`~/gitlab/openmarket-chat-open-badge-posting`), paired with the same branch
+in `openmarket-internal`. On that branch the consent card, the draft dock and
+the two sections above change, and the auto-send toggle is deleted. `/rooms/`
+only: `/chat/` renders, shows no card and makes no daemon call.
+
+**Aside has no `addInitScript`**, so an init script cannot ride the open
+call. Boot through a text page instead, so no app module runs before the
+stub: open `<lane>/rooms/tools/visual/shell-fixture.tsx?raw`, `replaceState`
+to the fixture URL, fetch that HTML and `document.write` it with the stub as
+the first script in `<head>`. Do not start from the app, an image or
+`@vite/client`: the app's CSS modules run once per window and the page comes
+back unstyled, an image document cannot be written, and `@vite/client` falls
+back to the app. `$T/aside/mkprobe.py <suffix> <probe.js> [init.js]` wraps a
+probe with `boot<suffix>(port, url)`, `main<suffix>(page, code)` (runs in the
+page's own world, where `window.__om` lives; `page.evaluate` cannot see it),
+`text<suffix>`, `calls<suffix>` and `shot<suffix>`; `$T/aside/decode.py`
+writes the `SHOT` lines to disk. This boot works for every `--init-script`
+recipe in this file.
+
+`$T/init/open-badge.js` is the shim plus a stub for
+`/rpc/v1/agent-grants/*` and `/rpc/v1/agent-credentials/{list,policy,policy-set}`.
+Query: `ask=room|posting` seeds one pending ask from `cred-claude`,
+`mode=draft|allow` sets the badge's send mode, `pinned=draft|block` marks the
+ask, `only=policy` leaves grants and the badge list to the fixture. Resolve
+and policy-set bodies land in `document.documentElement.dataset.openBadgeCalls`.
+
+| Route | You see | Press | Sent |
+|---|---|---|---|
+| `shell-fixture.html?view=room&alerts=quiet&ask=room` | `[data-testid=agent-consent-card]`: one row per room, `#deploys room read and post`, `#ops room read and post`; no post chip, no "Not requested" extra | button **Approve** | `resolve {id: "req-1", approve: "all", ttlMs: null, resolvedBy: "gui"}` |
+| `…&ask=room&pinned=draft` (or `block`) | rows read `read, posts wait as drafts` (or `read only, posting is off`) | | |
+| `…&ask=posting&mode=draft` | `Let claude-code post on its own?`, `POSTS` / `as itself, anywhere you can post`, **Keep as is**, **Yes** | button **Yes** | `resolve {approve: "all"}` |
+| `…&mode=draft`, lanes seeded as in the auto-send recipe above | `[data-agent-dock-reason]`: `claude-code is set to draft`, **Let it post on its own**; no `[data-agent-autosend-switch]` | that button | `policy-set {id: "cred-claude", postingPolicy: "allow"}`; the row leaves |
+| `agent-center-fixture.html?only=policy&mode=allow#/agents/badge/agcr_claude`, tab **Access** | Posting section, `[data-testid=post-block]`: `Never posts in: none`, **Add a room or server** | the first option (`*Markets server`) | `policy-set {id: "agcr_claude", postExcludeAdd: ["s1"]}`; the row gains **Remove** (named `Allow posting in *Markets`) |
+| `shell-fixture.html?view=room&alerts=quiet&mode=allow`, **More channel actions**, **Your agents...** | dialog `Your agents in #ops`: **Never post in this channel**, `It can still draft here for you to send.` | that button, then **Allow posting in this channel** | `postExcludeAdd: ["ops"]`, then `postExcludeRemove: ["ops"]`; status reads `granted · never posts here` between them |
+
+The base build shows the `ask=posting` request as `Deputize this agent?`, so
+the GUI lands with or before the daemon. Driven 2026-12-04 in Aside on
+`/rooms/` (candidate 18143, base `0392cb82` on 18144) and `/chat/` (18145);
+gallery `open-badge-posting-20261204/r1`. Not driven: the live push line for
+a pinned badge, and any of it against a real daemon.
+
 ### Keeping a channel or server out of Away coverage (added 2026-11-29)
 
 **The channel menu, `/rooms/` only.** The kept init script
