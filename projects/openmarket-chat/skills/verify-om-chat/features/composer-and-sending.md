@@ -164,7 +164,7 @@ Read the gotchas for where the line now falls.
 - Delivery states: sending, delivered, *"Delivery could not be confirmed"*
   recovery, and the cross-tab draft lease.
 - Send disabled while empty; Enter-to-send versus newline. The **Send message**
-  button renders when `isMobile || showSendButton` (`Composer.tsx:7381`). The
+  button renders when `isMobile || showSendButton` (`Composer.tsx:7383`). The
   ordinary room and DM composer is therefore phone-width only, and desktop
   sends with Enter. Panes that pass `onSubmitText` (`ChatPane.tsx:446`) and the
   remote-control pane (`RemoteControlPane.tsx:384`) also show it on desktop,
@@ -194,7 +194,7 @@ Read the gotchas for where the line now falls.
   its unit tests; the recipe below drives a subset of them.
   The mode badge is
   `<span class="composer-vim-mode" data-vim-mode="normal|insert|visual|visual-line">`
-  (`VimModeLine.tsx`, mounted at `Composer.tsx:7472`) reading NORMAL / INSERT / VISUAL / VISUAL LINE, with
+  (`VimModeLine.tsx`, mounted at `Composer.tsx:7474`) reading NORMAL / INSERT / VISUAL / VISUAL LINE, with
   a pending operator in `.composer-vim-pending`. Enter sends only in insert
   mode. Escape belongs to Vim, so it no longer cancels a reply. Outside insert
   mode a block cursor `span.vim-block-cursor[aria-hidden]` sits on the caret
@@ -385,7 +385,7 @@ agent-browser open ".../shell-fixture.html?view=room&draft=seeded%20draft%20text
 
 Related handles that do resolve. In the composer row itself:
 `"Summon your om here"` (on a private om lane the same button is `"Back to the room"`,
-`Composer.tsx:6497-6498`), `"Add attachment or action"`,
+`Composer.tsx:6499-6500`), `"Add attachment or action"`,
 `"Choose emoji or GIF"`, `"Toggle sealed mode"`, `"Toggle om approval mode"`.
 On a message or the recovery banner: `"Add reaction"`,
 `"Resend exact message"`, `"Discard & edit as new"`, `"Retry"`, `"Delete"`.
@@ -509,7 +509,7 @@ shared converter in `@openmarket/rooms-client/shared/handle-mentions`).
 - **In the box.** A name that will convert draws `composer-token
   composer-token-role` with the typed text, for example `@devops`
   (`lib/composer-pills.ts:574-587`). It gains `composer-token-role-colored`
-  only when `session.roleByRefId(id).color` is set (`Composer.tsx:6564-6579`);
+  only when `session.roleByRefId(id).color` is set (`Composer.tsx:6566-6581`);
   both fixtures answer `color: null` for every role, so no tint shows there.
   `@everyone` and `@here` still paint `composer-token-role`.
 - **On the wire and the tape.** `toWireText` rewrites the draft
@@ -660,13 +660,13 @@ trims only for `everyone`, `here` and agents (`Markdown.tsx:2079-2088`).
 ### Slash commands (added 2026-10-30)
 
 Typing `/` in the composer opens the command list from `SLASH_COMMANDS`
-(`lib/slash-commands.ts:70`): 28 options on the root fixture (29 until `f6a1c31b` hid `/nudge` off Projects; counted again 2026-11-22), starting
+(`lib/slash-commands.ts:70`): 29 options on both fixtures, in a topic or not (28 before `0ff8092c` added `/resolve` after `/poll`; `f6a1c31b` hid `/nudge` off Projects; counted again 2026-12-05), starting
 `/dm`, `/help`, `/topic`, `/channel-invite`, `/invite`, `/join`, `/leave`,
 `/follow`. Typing `/shr` narrows it to `/shrug` ("Appends ¯\_(ツ)_/¯ …").
 Settings → **Slash Commands** (`settings-fixture.html?host=user&page=slash-commands`)
 renders the guide page **Slash commands**. Running a command is pending: the
-real handler is `ChatSession.handleSlash` (`lib/session.ts:41097`, called at
-`:13608`, `:13826`, `:14153` and `:14219`), and the fixture's send only appends the text, so `/nick`,
+real handler is `ChatSession.handleSlash` (`lib/session.ts:41098`, called at
+`:13609`, `:13827`, `:14154` and `:14220`), and the fixture's send only appends the text, so `/nick`,
 `/status`, `/mute` and the daemon-bound verbs (`/chart`, `/capture`,
 `/summarize`, `/brief`, `/agent`, `/reset`, `/arm`, `/disarm`) need an
 authenticated or daemon rig. Driven 2026-10-30 on `/rooms/` (frame 51).
@@ -690,13 +690,13 @@ Discord-style:
   filled gets `is-active`. Option chips sit an en space apart
   (`APP_OPTION_GAP`, `:49`).
 - The app's icon sits in the field's gutter (`.composer-app-avatar`,
-  `Composer.tsx:6543`), not in a chip.
+  `Composer.tsx:6545`), not in a chip.
 - A header bar above the box (`[data-testid=app-command-header]`,
-  `Composer.tsx:6316`) names the argument being filled and its description,
-  else the command. Its **Close /<command>** button (`:6334`) clears the draft.
+  `Composer.tsx:6318`) names the argument being filled and its description,
+  else the command. Its **Close /<command>** button (`:6336`) clears the draft.
 - Unfilled arguments show as a grey ghost after the text
-  (`.composer-app-ghost`, `:6658`). Optional ones collapse to `+N more`
-  (`[data-app-command-more]`, `:6673`), which opens an **Options** list.
+  (`.composer-app-ghost`, `:6660`). Optional ones collapse to `+N more`
+  (`[data-app-command-more]`, `:6675`), which opens an **Options** list.
 - A parked draft in wire form (`@app /cmd args`) is rewritten to the short
   form once the app's commands load (`Composer.tsx:2430-2444`,
   `bindAppCommandDraft`, `lib/composer-pills.ts:1437`).
@@ -788,7 +788,7 @@ Driven 2026-11-27 on `/rooms/`. The harness does not stub
 
 ### Paste: a link over a selection, an image into the composer (added 2026-11-01)
 
-Both paths are pure client code behind `Composer.tsx:6840-6952`, so a
+Both paths are pure client code behind `Composer.tsx:6842-6954`, so a
 synthetic `ClipboardEvent` drives them on either host (driven 2026-11-01 on
 `/rooms/` and `/chat/` at `936f5b64`):
 
@@ -965,12 +965,12 @@ with the value `a`. Typing `/` in `#ops` lists 28 commands: /dm, /help, /topic,
 2026-11-15 on both hosts). `/nudge` is hidden in a channel that is not on
 Projects (`Composer.tsx:1554`, `:3014`). The bare fixture's `#ops` is such a
 channel now that `f6a1c31b` reads an unstubbed Projects mode as off, so the
-29th entry is gone. `/draw` (`lib/slash-commands.ts:199`) is not listed in the
+29th entry is gone. `/draw` (`lib/slash-commands.ts:207`) is not listed in the
 fixture.
 
 **The legacy to-do grammar is text off Projects.** In a channel that is not on
 a Projects server, `/todo`, `/nudge`, `/assign` and `/unassign` post exactly as
-typed (`CHANNEL_TODO_FORMS`, `lib/session.ts:1920`, used at `:41110`). The one
+typed (`CHANNEL_TODO_FORMS`, `lib/session.ts:1921`, used at `:41111`). The one
 exception is `/todo <text> → me|here`, which still files to an Inbox. Typing `!`
 offers no verb list there either (`lib/composer-complete.ts:1671-1728`): a 1:1
 DM offers only `!nudge`, and a Projects channel offers the ticket verbs. Both
@@ -1308,7 +1308,7 @@ needed (the fixtures echo sends):
 ### Long drafts scroll in a wrapper (changed 2026-11-26)
 
 Since `4bef5710` the textarea no longer scrolls itself.
-- `div.composer-field-scroll` (`Composer.tsx:6517`, `styles.css:6876`) wraps the
+- `div.composer-field-scroll` (`Composer.tsx:6519`, `styles.css:6876`) wraps the
   textarea and its `.composer-backdrop` in one grid cell. It is capped at
   `max-height: 320px` (295 px on a phone) and owns the scrollbar.
 - `applyComposerAutogrow` (`Composer.tsx:1039`) sets the textarea to its full
@@ -1539,7 +1539,9 @@ imports, canvas chips, uploads in flight).
 
 ### Verification record
 
-**Last verified:** 2026-12-04 (nightly maintenance). **Product commit:** `5cf93422` (GitLab origin/main; rooms-client 0.127.0; two commits past `811bbe49`: the category Notification Settings flyout and Create Topic opening from every entrance). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-03 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261204/r1/`.
+**Last verified:** 2026-12-05 (nightly maintenance). **Product commit:** `d7dab2cd` (GitLab origin/main; rooms-client 0.127.0; six commits past `5cf93422`: `/resolve`, resolve-prompt and Add People focus from the topic menu, and badge posting with the auto-send switch removed). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-04 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. The `/` list re-counted in Aside on both hosts: 29 options with `/resolve` after `/poll`. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261205/r1/`.
+
+**Previous record:** 2026-12-04 (nightly maintenance). **Product commit:** `5cf93422` (GitLab origin/main; rooms-client 0.127.0; two commits past `811bbe49`: the category Notification Settings flyout and Create Topic opening from every entrance). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-03 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261204/r1/`.
 
 **Previous record:** 2026-12-03 (nightly maintenance). **Product commit:** `811bbe49` (GitLab origin/main; rooms-client 0.127.0; one commit past `f72bacbc`: the watch Send switch). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-02 logs: apart from timing samples, ids, numbers and the random stand-in characters of custom emojis, nothing changed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261203/r1/`.
 

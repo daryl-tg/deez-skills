@@ -22,7 +22,7 @@ topics. The most-driven surface in the app and the cheapest one to prove.
   Pressing it opens a dialog named **Channel Topic** with the channel
   (`#ops`) and the full text, closed by **Close channel topic** or Escape. An
   empty or blank topic draws nothing. The text comes from `session.channelTopic`
-  (`lib/session.ts:26570`): the landed directory listing's description wins,
+  (`lib/session.ts:26571`): the landed directory listing's description wins,
   else the room's cached topic. See "Channel topic in the header" below.
 - **The Resolved view in the topic list** (`e7422b94`, `f8c77a62`): the topic
   list's **Filter topics** group has **All**, **Unread**, **Following** and
@@ -236,7 +236,7 @@ not driven.
 ### Topic inbox panel and Resolve (added 2026-10-28)
 
 - **Topic inbox:** `shell-fixture.html?view=room&topics=on&panel=inbox&alerts=quiet` mounts an `aside` named **Inbox** with `data-right-panel="inbox"` (`TopicInbox.tsx:376`, mounted from the `rightPanel === "inbox"` branch at `RightPanels.tsx:448`). It reads "Inbox 9", with a `#OPS` group, a stream row (4), **ETF flows, week of the 28th** (2) and **CPI print — Aug** (3). Its buttons are **Close inbox**, **Mark #ops read**, **Topic <name>, followed** and **Mark <name> read**, and its footer hints `⌘⇧U inbox`, `⌥⇧↓ next unread` and `Esc close`. `?inbox=open` only sets `session.inboxOpen` (`shell-fixture.tsx:3819-3821`), and the fixture's `toggleInbox` flips only that flag (`:4140`). So neither `?inbox=open` nor the **Inbox: 9 unread** button opens the panel here: use `panel=inbox`. `TopicCatchUp` is only the keyboard host for those chords and renders nothing. Driven on `/rooms/` and `/chat/`. The mark-read effects are fixture no-ops.
-- **Resolve a topic:** open a topic row's menu as described in Gotchas (Mark As Unread), then choose **Resolve <topic> (closes the conversation; the history stays)** (`TopicPill.tsx:146-149`). It opens a `dialog` named **Resolve <topic>**, for example **Resolve Funding flipped negative on Hyperliquid**. The dialog has an optional "What settled it?" note and **Resolve Topic** (`TopicResolvePopover.tsx:113-114`). The fixture implements `openTopicResolvePrompt` (`shell-fixture.tsx:4287`). **Resolve Topic** was pressed on 2026-10-31: the dialog closes with no toast and no row change, because the fixture's resolve is local. Driven on `/rooms/` and `/chat/`. **Add People...** needs three method stubs; see the next section.
+- **Resolve a topic:** open a topic row's menu as described in Gotchas (Mark As Unread), then choose **Resolve <topic> (closes the conversation; the history stays)** (`TopicPill.tsx:146-149`). It opens a `dialog` named **Resolve <topic>**, for example **Resolve Funding flipped negative on Hyperliquid**. The dialog has an optional "What settled it?" note and **Resolve Topic** (`TopicResolvePopover.tsx:102-103`). The fixture implements `openTopicResolvePrompt` (`shell-fixture.tsx:4287`). **Resolve Topic** was pressed on 2026-10-31: the dialog closes with no toast and no row change, because the fixture's resolve is local. Driven on `/rooms/` and `/chat/`. Since `e5cefe34` the note field ("One line for whoever finds this later") holds focus when the prompt opens from the topic menu, and Escape returns focus to the menu's trigger (`TopicResolvePopover.tsx` registers through `useTopSurfaceFocus`). Since `0ff8092c` typing `/resolve` in a topic opens the same prompt; see "Resolve typed as `/resolve`" below. **Add People...** needs three method stubs; see the next section.
 
 Verified 2026-10-28 at `2dd7aad1` (nightly maintenance, fixture lane). Evidence: `http://127.0.0.1:8098/vomc-nightly-20261028/r1/` (frames 09, 36-37, 41, 43).
 
@@ -268,7 +268,7 @@ Verified 2026-10-28 at `2dd7aad1` (nightly maintenance, fixture lane). Evidence:
   no state change and no toast, and `roomAttentionFor` / `roomMuteUntilFor`
   answer `null`. Since `4ca34c9a`, muting a room this socket never joined (an
   alert channel never opened this session) retries over REST after the relay's
-  `NOT_IN_ROOM` refusal (`lib/session.ts:33608`, `:33703`). That path is
+  `NOT_IN_ROOM` refusal (`lib/session.ts:33609`, `:33704`). That path is
   covered only by `packages/chat-ui/test/ui/mute-durations.test.ts`. The topic
   pill's mute is stubbed (`tools/visual/shell-fixture.tsx:3654-3664`, writes
   `data-fixture-topic-attention`), but it is a different code path.
@@ -706,7 +706,7 @@ Clicking **Focus: only what needs you** (`Sidebar.tsx:4302-4305`) or pressing
 entry (`lib/keymap.ts:84-88`, "Toggle Focus"). The Shell handler is inline
 (`Shell.tsx:882-903`): it calls `session.setSidebarFocus(spaceId, …)` for the
 rendered server column, and does nothing at Home, where `spaceId` is null.
-`setSidebarFocus` (`lib/session.ts:13251`) is unstubbed in both fixtures, so it
+`setSidebarFocus` (`lib/session.ts:13252`) is unstubbed in both fixtures, so it
 resolves to `INERT` and writes no pref (driven 2026-11-15 on both hosts: the
 label, `aria-pressed="false"` and the treeitem count were unchanged after
 Meta+Shift+F, and `om.chat.sidebarFocus` stayed null). Clear the key before any
@@ -931,6 +931,14 @@ agent-browser find role menuitem click --name "Add People..."
 # dialog "Add people to Basis desk review": search "Search the channel for people to add", one row: rho / Add
 ```
 
+Since `c63233d2` the search field ("Search the channel for people to add",
+`[data-topic-add-input]`) holds focus when the picker opens from the menu,
+so typing lands in it, and Escape returns focus to **Actions for <topic>**.
+The private topic's stream bar **+** (`[data-topic-stream-add]`, "Add people
+to this topic", `TopicListView.tsx:2766-2774`) also opens it with the search
+focused (`/rooms/` `?view=topic&topic=basis-desk-review`; the `/chat/`
+fixture draws no **+** there). Driven 2026-12-05 in Aside on both hosts.
+
 Typing `zzz` gives "No one in this channel matches." Pressing **Add** on rho
 sets `data-fixture-topic-add="ops:basis-desk-review:u-rho"`, and the popover
 stays open, as source says it should. Driven 2026-11-16 on both hosts. The
@@ -939,12 +947,58 @@ methods stand in for the session, so the member write itself is not proved.
 On `/chat/` the topic list row reads **0 members** while the menu says
 **4 members**, which is a fixture seeding difference.
 
+### Resolve typed as `/resolve` (added 2026-12-05)
+
+Since `0ff8092c`, `/resolve` is a Room & Presence slash command ("Resolve
+this topic (asks for an optional note)", `lib/slash-commands.ts:145-152`).
+Inside a topic it opens the topic menu's resolve prompt rather than
+resolving (`resolveTopicFromSlash`, `lib/topic-resolve.ts:122-154`, called
+from `handleSlash` at `lib/session.ts:41321-41328`); the prompt is seated at
+the bottom edge, over the composer. Otherwise it toasts and opens nothing:
+"/resolve works inside a topic" (warn) outside a topic, "This topic is
+already resolved" (info), and "Only the topic's creator, people it tagged,
+or a moderator can resolve it" (warn) without resolve standing
+(`canResolveTopic`). A cache-seeded room with no inbox skips the standing
+check and lets the store decide.
+
+The fixtures' send is a no-op, so a typed `/resolve` never reaches
+`handleSlash`. Call the real method on the fixture state instead (the
+session-capture shim gives `window.__om`; wrap `toast` to read toasts; build
+the import specifier from parts, because the Aside REPL refuses a literal
+dynamic import in probe source):
+
+```js
+// /rooms/: "/rooms/packages/chat-ui/src/lib/session.ts"
+// /chat/:  "/chat/@fs/<tree>/packages/chat-ui/src/lib/session.ts"
+const o = window.__om; window.__toasts = []; o.toast = (m, k) => window.__toasts.push([m, k]);
+const { ChatSession } = await import(SESSION_URL);
+ChatSession.prototype.handleSlash.call(o, "/resolve");
+```
+
+On `shell-fixture.html?view=topic&topic=cpi-print-aug&alerts=quiet` (focus
+the composer first) the dialog **Resolve CPI print — Aug** opens with focus
+in its note; typed text lands in the note and the composer stays empty;
+Escape closes it and focus returns to the composer. With the inbox topic's
+`resolved` set true, or with `roomActionAllowed` answering false and
+`createdByUserId` someone else's, the matching toast fires and nothing opens.
+On `?view=room` the outside-a-topic toast fires. Driven 2026-12-05 in Aside
+on `/rooms/` (18186) and `/chat/` (18187); frames
+`01-slash-res-list-*.png`, `02-slash-resolve-prompt-*.png` of
+`vomc-nightly-20261205/r1`. The same proof, re-driven by the kept step
+runner (agent-browser), is `n1205-slash-resolve`; the topic-menu focus
+proofs are `n1205-topic-menu-focus` and `n1205-stream-plus-focus`
+(`run-artifacts/vomc-tools/steps-n1205.txt`). In agent-browser, clear the
+composer through the native `value` setter plus an `input` event: a `FILL`
+with empty text is not parsed by the runner. Not driven: a peek or split composer's
+`explicitTarget`, the cache-seeded room, and the resolve itself against a
+store.
+
 ### Categories: order, move and alert mark (added 2026-11-19)
 
 Since `6e8fc705`, `8c286fa9` and `12f1ea24` (rooms-client 0.120.0), a server's
 categories have a stored order and an optional alert mark
-(`session.categoriesFor`, `setSpaceCategories`, `lib/session.ts:26218`,
-`:26231`). Categories render in the stored order, with unlisted names after
+(`session.categoriesFor`, `setSpaceCategories`, `lib/session.ts:26219`,
+`:26232`). Categories render in the stored order, with unlisted names after
 and empty pending categories last (`Sidebar.tsx:3412-3429`). Someone with
 manage-server rights can do three things:
 
@@ -1226,7 +1280,7 @@ deleted when `topics.topicRefState(room, id)` is `"deleted"`
 Since `1656f694` this survives a reload. The store marks the birth row
 `topicCreated.deleted`; `topicBirthDeleted` (`lib/topic-lane.ts:152`) reads
 the mark, and `topicRefState` checks it first (`lib/topics.ts:818`, wired at
-`lib/session.ts:6134`). A topic deep link to it reads "This topic was deleted,
+`lib/session.ts:6135`). A topic deep link to it reads "This topic was deleted,
 along with its messages." (`TopicListView.tsx:2895`). The topic intro hides
 **Follow** for a deleted topic.
 
@@ -1324,7 +1378,7 @@ skipped (`TopicListView.tsx:842`), were not driven.
 When a topic is not in any loaded topic list (a store with more than 200
 topics, or one deleted), its name comes from the row that created it
 (`metadata.topicCreated.name`, `lib/topic-lane.ts:123` `topicBirthName`) and
-not `topic:<id>` (`lib/session.ts:24489` `topicName`, `6014975c`). The topic
+not `topic:<id>` (`lib/session.ts:24490` `topicName`, `6014975c`). The topic
 view reads that name through `session.topicName` (`TopicListView.tsx:363-365`).
 The fixture's `topicName` is the inert stand-in, so route it through the
 page's own helper with the session-capture shim.
@@ -1615,7 +1669,9 @@ topic peek pane's chip (`TopicPeekPane.tsx:719-721`) was not driven.
 
 ### Verification record
 
-**Last verified:** 2026-12-04 (nightly maintenance). **Product commit:** `5cf93422` (GitLab origin/main; rooms-client 0.127.0; two commits past `811bbe49`: the category Notification Settings flyout and Create Topic opening from every entrance). **Scope:** New tonight on both hosts: the category header's **Notification Settings** flyout (`/rooms/`: All messages, then the `ops` tile's **Use category default: All messages**, Silent muting the header and its channels, Use server default clearing it; `/chat/` through shim stubs: Only @mentions), the five-item category menu, the eight-item `?channels=categories` menu (`/rooms/`), and Create Topic opening the new topic from the topic list, from inside an open topic and from another channel's sidebar row, with one `#` in its title, while a creator who moved mid-create stays put (stubbed `topics.createTopic`). The rest by the re-drive, compared step by step with the 2026-12-03 logs. **Limitations:** the create and the category level rest on shim stubs; pushes that follow the category level, a tagged or private create, and the pending-category omission were not driven. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261204/r1/`.
+**Last verified:** 2026-12-05 (nightly maintenance). **Product commit:** `d7dab2cd` (GitLab origin/main; rooms-client 0.127.0; six commits past `5cf93422`: `/resolve`, resolve-prompt and Add People focus from the topic menu, and badge posting with the auto-send switch removed). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-04 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. Live in Aside and by the kept runner (`n1205-slash-resolve`, `n1205-topic-menu-focus`, `n1205-stream-plus-focus`), both hosts: `/resolve` opens the prompt with the note focused and its three toasts; the resolve prompt and Add People keep focus when opened from the topic menu and hand it back on Escape. The `nav-scroll` block failed once in the stream and 1 of 3 alone; an A/B on `5cf93422` (18189) failed the same step, so it was a step fault (no settle after PageUp) and is fixed: 6 of 6 green on both trees. **Limitations:** `/resolve` from a peek or split composer, a cache-seeded room, and the resolve against a store are pending; the `/chat/` fixture draws no stream-bar **+**. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261205/r1/`.
+
+**Previous record:** 2026-12-04 (nightly maintenance). **Product commit:** `5cf93422` (GitLab origin/main; rooms-client 0.127.0; two commits past `811bbe49`: the category Notification Settings flyout and Create Topic opening from every entrance). **Scope:** New tonight on both hosts: the category header's **Notification Settings** flyout (`/rooms/`: All messages, then the `ops` tile's **Use category default: All messages**, Silent muting the header and its channels, Use server default clearing it; `/chat/` through shim stubs: Only @mentions), the five-item category menu, the eight-item `?channels=categories` menu (`/rooms/`), and Create Topic opening the new topic from the topic list, from inside an open topic and from another channel's sidebar row, with one `#` in its title, while a creator who moved mid-create stays put (stubbed `topics.createTopic`). The rest by the re-drive, compared step by step with the 2026-12-03 logs. **Limitations:** the create and the category level rest on shim stubs; pushes that follow the category level, a tagged or private create, and the pending-category omission were not driven. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261204/r1/`.
 
 **Previous record:** 2026-12-03 (nightly maintenance). **Product commit:** `811bbe49` (GitLab origin/main; rooms-client 0.127.0; one commit past `f72bacbc`: the watch Send switch). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-02 logs: apart from timing samples, ids, numbers and the random stand-in characters of custom emojis, nothing changed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261203/r1/`.
 

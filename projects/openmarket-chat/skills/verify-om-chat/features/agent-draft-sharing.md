@@ -56,8 +56,8 @@ session methods.
   you load and edit an agent draft, leave the topic, and the agent re-stages
   while you are away, coming back keeps your edit and the dock reads "v<N>
   waiting; your text is untouched." with **Load v<N>** and **Keep mine**
-  (`AgentDraftDock.tsx:351`), not "Edited privately from v<N>; the agent still
-  sees its original." (`:334`). The fixture mounts the dock over a bare
+  (`AgentDraftDock.tsx:337`), not "Edited privately from v<N>; the agent still
+  sees its original." (`:320`). The fixture mounts the dock over a bare
   `textarea` with no Composer, draft store or topic navigation, so it cannot
   reproduce the round trip. `packages/chat-ui/test/agent/draft-replace-loaded.test.tsx`
   is the only proof; live verification is pending a daemon-pair lane with a
@@ -71,24 +71,26 @@ session methods.
   action before making a claim about room delivery.
 
 - Exact names: the head discard shows **Discard** and is named "Discard this
-  draft (nothing posts)" (`AgentDraftDock.tsx:167-178`, `:272-281`). With
+  draft (nothing posts)" (`AgentDraftDock.tsx:161-172`, `:265-274`). With
   several waiting drafts from one agent it shows **Discard all N** ("Discard all
   N of <agent>'s waiting drafts in this room (nothing posts)"); with several
   agents, **Discard all** ("Discard every agent's drafts here (nothing
   posts)"). The old **Dismiss agent draft** name is gone. A History row's
-  button is **Discard v<N> (<draft id>)** (`:497`); with several lanes each
-  lane head adds **Discard all from <agent>** (`:429`). The fixture seeds one
+  button is **Discard v<N> (<draft id>)** (`:479`); with several lanes each
+  lane head adds **Discard all from <agent>** (`:411`). The fixture seeds one
   lane with one version (`agdr_visual_1`) and a no-op discard, so only the
   single-draft names and the row are reachable there. Load is `Load
-  v<N>` for a waiting head (`:359`), `Load v<N> into the composer` per version in
-  History (`:480`, beside `Preview v<N>`), and `Load into composer` (`:384`).
-  **Keep mine** (`:367`) appears when a newer version arrives while the
+  v<N>` for a waiting head (`:345`), `Load v<N> into the composer` per version in
+  History (`:462`, beside `Preview v<N>`), and `Load into composer` (`:370`).
+  **Keep mine** (`:353`) appears when a newer version arrives while the
   composer holds your text, and several agents get a tablist **Agents with
-  drafts** (`:399`).
+  drafts** (`:381`).
 
 ### Verification record
 
-**Last verified:** 2026-12-04 (nightly maintenance). **Product commit:** `5cf93422` (GitLab origin/main; rooms-client 0.127.0; two commits past `811bbe49`: the category Notification Settings flyout and Create Topic opening from every entrance). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-03 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261204/r1/`.
+**Last verified:** 2026-12-05 (nightly maintenance). **Product commit:** `d7dab2cd` (GitLab origin/main; rooms-client 0.127.0; six commits past `5cf93422`: `/resolve`, resolve-prompt and Add People focus from the topic menu, and badge posting with the auto-send switch removed). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-04 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. Citations into `AgentDraftDock.tsx` moved by `d7dab2cd` were remapped and content-checked. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261205/r1/`.
+
+**Previous record:** 2026-12-04 (nightly maintenance). **Product commit:** `5cf93422` (GitLab origin/main; rooms-client 0.127.0; two commits past `811bbe49`: the category Notification Settings flyout and Create Topic opening from every entrance). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-03 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261204/r1/`.
 
 **Previous record:** 2026-12-03 (nightly maintenance). **Product commit:** `811bbe49` (GitLab origin/main; rooms-client 0.127.0; one commit past `f72bacbc`: the watch Send switch). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-02 logs: apart from timing samples, ids, numbers and the random stand-in characters of custom emojis, nothing changed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261203/r1/`.
 

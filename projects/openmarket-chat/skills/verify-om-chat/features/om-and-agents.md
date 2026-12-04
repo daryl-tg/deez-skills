@@ -58,7 +58,7 @@ main. Driven on main at `47cb13bf` (2026-10-30).
   playbooks/momentum.md") shows its path as a link-styled door:
   `button.needs-door[data-testid="pending-edit-review"]`, named **Review the
   edit to <path>**, titled "See what this edit changes", with an eye icon
-  (`EditDoor`, `AgentCenterWork.tsx:490`; Needs you `agents/NeedsYou.tsx:844-852`).
+  (`EditDoor`, `AgentCenterWork.tsx:506`; Needs you `agents/NeedsYou.tsx:844-852`).
   The Grid's Needs you strip shows the same door without the "proposed an edit
   ·" words (`agents/NeedsYou.tsx:729-738`). A click opens the shared proposal
   review over the Agents page, not Your Library: a `role="dialog"` **Review the
@@ -371,7 +371,7 @@ card, **+ Wire an agent** and "server apps live in server settings →".
   watch RPC), the shared tool-activity presentation, and a composer with an
   **"Add context"** button that opens `OmComposerContextPopover` for picking
   a doc, channel or topic reference. That button renders only on a private om
-  composer with no lane toggle and no target (`Composer.tsx:6247-6248`),
+  composer with no lane toggle and no target (`Composer.tsx:6249-6250`),
   so the shell fixture's not-running om never shows it.
 
   Relay-history tool rows now prefer non-empty `personText` (the result phrased
@@ -379,26 +379,45 @@ card, **+ Wire an agent** and "server apps live in server settings →".
   **Expand tool activity** in `remote-home-fixture.html?state=live` to inspect
   the shared presentation (`tool-result-text.ts:4`, `remote-control.ts:1961,
   1914`). That seed does not provide a `personText` comparison.
-- **Agent access consent card** (`AgentConsentCard.tsx:613-860`, one per
+- **Agent access consent card** (`AgentConsentCard.tsx:594-840`, one per
   pending request at `Shell.tsx:4371`). The shell polls the daemon's pending
   asks (`useAgentGrants`, `Shell.tsx:1564`). The card reads "Agent asks for
-  access" when a post capability is asked, otherwise "Agent asks to read"
-  (`:627`). It shows the badge and session, the reason, one checkbox per
-  resource, the **Grant expiry** radiogroup (`:796`; 1 hour, 8 hours, 7 days,
-  Never), **Deny**, and **Approve**, or **Approve N of M** when a box is
-  unticked (`:843-853`). Resolving toasts "Agent access approved" or "Agent
-  access denied" (`Shell.tsx:4384-4386`). `/rooms/` only:
-  `apps/cloud/src/lib/om-daemon.ts:317-319` returns null for
+  access" when a post capability or a whole room is asked, otherwise "Agent
+  asks to read" (`AgentConsentCard.tsx:608`). It shows the badge and session,
+  the quoted reason, and one checkbox row per resource. Since `d7dab2cd` a
+  room's read, contribute and post entries collapse into ONE row tagged
+  `room` (`askRowsOf`, `:65-83`) whose `[data-testid=room-access]` reads
+  "read and post", or "read, posts wait as drafts" / "read only, posting is
+  off" when the badge's send mode is pinned (`:663-667`,
+  `lib/agent-deputy-policy.ts`). Then the **Grant expiry** radiogroup
+  (`:776`; 1 hour, 8 hours, 7 days, Never), **Deny**, and **Approve**, or
+  **Approve N of M** when a row is unticked, M counting rows
+  (`:822-833`). A posting ask (one `deputy` entry for `posting`) draws
+  instead "Let <badge> post on its own?", a `POSTS` row "as itself, anywhere
+  you can post", **Keep as is** and **Yes** (`:543`, `:582`). Resolving toasts
+  "Agent access approved" or "Agent access denied" (`Shell.tsx:4384-4386`).
+  `/rooms/` only: `apps/cloud/src/lib/om-daemon.ts:320-322` returns null for
   `fetchPendingGrantRequests`.
-- **Agent auto-send toggle** (`AgentAutosendToggle.tsx:122-170`) in the head
-  of the agent draft dock (`Composer.tsx:5294`, `:5377`). A switch named
-  **Auto-send for <badge> in <room>**. Turning it on asks first ("Let <badge>
-  send here on its own?", **Allow auto-send**, **Cancel**), then adds a post
-  grant. Toasts: "Auto-send on: <badge> may post in <room> on its own",
-  "Auto-send off for <badge> in <room>", and, when the read grant is gone,
-  "<badge>'s access to <room> has expired; renew it in Agent Center first"
-  (`:76-86`). `/rooms/` only: the cloud grant calls are stubs
-  (`apps/cloud/src/lib/om-daemon.ts:353`, `:625`).
+- **Agent draft reason line** (`AgentDraftReason.tsx`, the dock's `reason`
+  slot at `Composer.tsx:5293-5294` and `:5377-5378`). When the badge's
+  posting policy is not `allow`, or a post block covers the room, a line
+  under the dock head reads "<badge> is set to draft", "<badge> is set to
+  block posts" or "<badge> never posts in this channel"
+  (`AgentDraftReason.tsx:23-27`, `[data-agent-dock-reason]`). The first two
+  offer **Let it post on its own** (`:93`), which sets the posting policy to
+  `allow` and toasts "<badge> posts on its own now" (`:73`). The auto-send
+  switch is gone since `d7dab2cd`. `/rooms/` only: the cloud
+  `fetchAgentDeputyPolicy` returns null (`apps/cloud/src/lib/om-daemon.ts:443-447`),
+  so no line is drawn there.
+- **Where a badge never posts.** The badge page's **Access** tab lists
+  "Never posts in" places with **Add a room or server** (a picker named
+  "Rooms and servers") and a **Remove** per row named "Allow posting in
+  <place>" (`settings/PostBlockList.tsx:65`, `:76`, `:142`; mounted at
+  `settings/BadgeDetail.tsx:1669`). A channel's **Your agents...** dialog
+  offers **Never post in this channel** and, once blocked, **Allow posting
+  in this channel** (`AgentExceptions.tsx:239-247`). Both write the badge's
+  `postExclude` list and toast "Never posts in <place>" / "Posts in <place>
+  again" (`AgentExceptions.tsx:754`).
 - **Keep a channel or server out of Away coverage.** **More channel actions**
   holds one Away entry (`ChannelHeaderMenus.tsx:382-393`): **Exclude from Away
   coverage**, **Include in Away coverage** once excluded, or a disabled
@@ -421,8 +440,10 @@ everything agentic around you: who is waiting on a decision, which agents you
 have wired, and what each is allowed to touch.
 
 When an agent asks for access, a card appears in the app: tick what to allow,
-pick how long, then Approve or Deny. In a channel with an agent draft, the
-**Auto-send** switch lets that agent post on its own. A channel's `…` menu
+pick how long, then Approve or Deny. In a channel with an agent draft from a
+badge set to draft, **Let it post on its own** lets it post without you; the
+badge page's **Access** tab and a channel's **Your agents...** dialog keep it
+from posting in chosen places. A channel's `…` menu
 keeps it out of Away coverage, and the Away panel's **Where** list does the
 same for a whole server. When Away runs out by itself, a toast says so.
 
@@ -702,9 +723,11 @@ agent-browser --init-script "$T/init/shim.js" --init-script "$T/init/agent-grant
 agent-browser open "$(control-om-chat url 'tools/visual/shell-fixture.html?view=room&alerts=quiet&grantAsk=1')"
 # wrap __om.toast to record, then read [data-testid=agent-consent-card]
 #   "Agent asks for access", "cred-claude · tag-a", "Reply to the deploy question";
-#   [data-testid=capability-chip] "post as itself", "read"; radios 1 hour, 8 hours, 7 days, Never (Never checked);
+#   since d7dab2cd one [data-testid=consent-row] per room, "#ops room read and post" and
+#   "#deploys room read and post" ([data-testid=room-access]), no capability chips;
+#   radios 1 hour, 8 hours, 7 days, Never (Never checked);
 #   buttons Manage or revoke grants in Front Desk, Deny, Approve
-# click the second input[type=checkbox] in the card -> the button reads "Approve 1 of 2"; click it again
+# click the second input[type=checkbox] in the card -> the button reads "Approve 1 of 2" (rows, not entries); click it again
 agent-browser find role radio click --name "7 days"
 agent-browser find role button click --name "Approve" --exact
 #   the card leaves; toast ["Agent access approved","success"];
@@ -717,46 +740,16 @@ resolve body is `{"id":"req-1","approve":[],"ttlMs":null,"resolvedBy":"gui"}`.
 The step blocks are `n1129-consent-card-approve` and
 `n1129-consent-card-deny` in `steps-n1129.txt`. Driven 2026-11-29 on
 `/rooms/` (18186). `/chat/` is not proved: its `fetchPendingGrantRequests`
-returns null (`apps/cloud/src/lib/om-daemon.ts:317-319`), so no card can
+returns null (`apps/cloud/src/lib/om-daemon.ts:320-322`), so no card can
 appear there.
 
-### The agent auto-send toggle (added 2026-11-29)
+### Badge posting after one room yes (added 2026-12-04, on main since `d7dab2cd`)
 
-`/rooms/` only. Neither shell fixture has an agent lane, so give one through
-the session-capture shim, with `agent-grants.js` loaded (its `#ops` read
-grant for `cred-claude` is the live row the toggle needs):
-
-```bash
-agent-browser --init-script "$T/init/shim.js" --init-script "$T/init/agent-grants.js" open about:blank
-agent-browser open "$(control-om-chat url 'tools/visual/shell-fixture.html?view=room&alerts=quiet')"
-agent-browser eval '(()=>{const o=window.__om;o.agentDraftLoadedFor=()=>null;
-  o.agentLanesFor=()=>[{credentialId:"cred-claude",credentialName:"claude-code",room:"ops",versions:[{draftId:"d1",text:"Deploy is green; shipping now.",topicId:null,sessionTag:null,createdAt:Date.now(),ordinal:1}],dismissed:false,updatedTick:0,nextOrdinal:2}];
-  o.version=Number(o.version)+1;o.closeConfirm();return 1})()'
-#   [data-agent-autosend-switch]: aria-label "Auto-send for claude-code in #ops", aria-checked "false", text "Auto-send"
-agent-browser click '[data-agent-autosend-switch]'
-#   [data-agent-autosend-confirm]: "Let claude-code send here on its own?"; first line
-#   "Standing permission for this badge in #ops, until you turn it off."; Allow auto-send, Cancel
-agent-browser click '[data-agent-autosend-allow]'
-#   aria-checked "true"; toast ["Auto-send on: claude-code may post in #ops on its own","success"];
-#   one add call: credential cred-claude, kind room, resource ops, capability post, ttlMs null
-agent-browser click '[data-agent-autosend-switch]'
-#   aria-checked "false"; toast ["Auto-send off for claude-code in #ops","info"]; one revoke-capability call
-```
-
-Expired: empty `window.__agentGrants.grants`, wait about 2.4 s, dispatch a
-window `focus` event, then press the switch. No confirm opens, and the toast
-is `["claude-code's access to #ops has expired; renew it in Agent Center first","warn"]`.
-The step block is `n1129-autosend-toggle`. Driven 2026-11-29 on `/rooms/`
-(18186), frame `02-autosend-confirm-rooms.png`. `/chat/` is not proved: the
-cloud grant calls are stubs (`apps/cloud/src/lib/om-daemon.ts:353`, `:625`).
-
-### Badge posting after one room yes (added 2026-12-04, merged as !387)
-
-Not on main yet: branch `daryl/open-badge-posting` (worktree
-`~/gitlab/openmarket-chat-open-badge-posting`), paired with the same branch
-in `openmarket-internal`. On that branch the consent card, the draft dock and
-the two sections above change, and the auto-send toggle is deleted. `/rooms/`
-only: `/chat/` renders, shows no card and makes no daemon call.
+Merged as `d7dab2cd` (GitLab !387). The consent card, the draft dock's reason
+line and the post block list below are what main draws; the auto-send toggle
+(recipe removed 2026-12-05) is deleted. `/rooms/` only: `/chat/` renders,
+shows no card, no reason line and no auto-send switch, and makes no daemon
+call.
 
 **Aside has no `addInitScript`**, so an init script cannot ride the open
 call. Boot through a text page instead, so no app module runs before the
@@ -772,6 +765,11 @@ page's own world, where `window.__om` lives; `page.evaluate` cannot see it),
 writes the `SHOT` lines to disk. This boot works for every `--init-script`
 recipe in this file.
 
+Since 2026-12-05 the same init script also rides `agent-browser
+--init-script` (its `document.documentElement` write is guarded; unguarded it
+threw before the fetch stub was installed, so no card drew). The kept step
+blocks are `n1205-badge-*` in `run-artifacts/vomc-tools/steps-n1205.txt`.
+
 `$T/init/open-badge.js` is the shim plus a stub for
 `/rpc/v1/agent-grants/*` and `/rpc/v1/agent-credentials/{list,policy,policy-set}`.
 Query: `ask=room|posting` seeds one pending ask from `cred-claude`,
@@ -784,15 +782,31 @@ and policy-set bodies land in `document.documentElement.dataset.openBadgeCalls`.
 | `shell-fixture.html?view=room&alerts=quiet&ask=room` | `[data-testid=agent-consent-card]`: one row per room, `#deploys room read and post`, `#ops room read and post`; no post chip, no "Not requested" extra | button **Approve** | `resolve {id: "req-1", approve: "all", ttlMs: null, resolvedBy: "gui"}` |
 | `…&ask=room&pinned=draft` (or `block`) | rows read `read, posts wait as drafts` (or `read only, posting is off`) | | |
 | `…&ask=posting&mode=draft` | `Let claude-code post on its own?`, `POSTS` / `as itself, anywhere you can post`, **Keep as is**, **Yes** | button **Yes** | `resolve {approve: "all"}` |
-| `…&mode=draft`, lanes seeded as in the auto-send recipe above | `[data-agent-dock-reason]`: `claude-code is set to draft`, **Let it post on its own**; no `[data-agent-autosend-switch]` | that button | `policy-set {id: "cred-claude", postingPolicy: "allow"}`; the row leaves |
+| `…&mode=draft`, lanes seeded through the shim (below) | `[data-agent-dock-reason]`: `claude-code is set to draft`, **Let it post on its own**; no `[data-agent-autosend-switch]` | that button | `policy-set {id: "cred-claude", postingPolicy: "allow"}`; the row leaves |
 | `agent-center-fixture.html?only=policy&mode=allow#/agents/badge/agcr_claude`, tab **Access** | Posting section, `[data-testid=post-block]`: `Never posts in: none`, **Add a room or server** | the first option (`*Markets server`) | `policy-set {id: "agcr_claude", postExcludeAdd: ["s1"]}`; the row gains **Remove** (named `Allow posting in *Markets`) |
 | `shell-fixture.html?view=room&alerts=quiet&mode=allow`, **More channel actions**, **Your agents...** | dialog `Your agents in #ops`: **Never post in this channel**, `It can still draft here for you to send.` | that button, then **Allow posting in this channel** | `postExcludeAdd: ["ops"]`, then `postExcludeRemove: ["ops"]`; status reads `granted · never posts here` between them |
 
-The base build shows the `ask=posting` request as `Deputize this agent?`, so
-the GUI lands with or before the daemon. Driven 2026-12-04 in Aside on
-`/rooms/` (candidate 18143, base `0392cb82` on 18144) and `/chat/` (18145);
-gallery `open-badge-posting-20261204/r1`. Not driven: the live push line for
-a pinned badge, and any of it against a real daemon.
+Seed the dock's lane through the shim after load (`window.__om` is the
+fixture state the init script captured):
+
+```js
+const o = window.__om; o.agentDraftLoadedFor = () => null;
+o.agentLanesFor = () => [{ credentialId: "cred-claude", credentialName: "claude-code", room: "ops",
+  versions: [{ draftId: "d1", text: "Deploy is green; shipping now.", topicId: null, sessionTag: null, createdAt: Date.now(), ordinal: 1 }],
+  dismissed: false, updatedTick: 0, nextOrdinal: 2 }];
+o.version = Number(o.version) + 1; o.closeConfirm();
+```
+
+A build before `d7dab2cd` shows the `ask=posting` request as `Deputize this
+agent?`, so the GUI lands with or before the daemon. Driven 2026-12-04 in
+Aside on the branch (`/rooms/` 18143, base `0392cb82` on 18144, `/chat/`
+18145; gallery `open-badge-posting-20261204/r1`), and again 2026-12-05 in
+Aside on main `d7dab2cd` (`/rooms/` 18186, `/chat/` 18187): every row of the
+table above matched, both pinned wordings drew on both rows, and `/chat/`
+with the same seed drew the dock with no reason line and no switch (frames
+05-10 of `vomc-nightly-20261205/r1`). Not driven: the live push line for a
+pinned badge, the `block` and `blocked-here` reason lines, and any of it
+against a real daemon.
 
 ### Keeping a channel or server out of Away coverage (added 2026-11-29)
 
@@ -1019,7 +1033,9 @@ agent-browser open "$(control-om-chat url 'tools/visual/shell-fixture.html?view=
 # click the LAST .agent-mention[data-handle=debugger]: the card reads "debugger AGENT agent", no door
 ```
 
-**Last verified:** 2026-12-04 (nightly maintenance). **Product commit:** `5cf93422` (GitLab origin/main; rooms-client 0.127.0; two commits past `811bbe49`: the category Notification Settings flyout and Create Topic opening from every entrance). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-03 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261204/r1/`.
+**Last verified:** 2026-12-05 (nightly maintenance). **Product commit:** `d7dab2cd` (GitLab origin/main; rooms-client 0.127.0; six commits past `5cf93422`: `/resolve`, resolve-prompt and Add People focus from the topic menu, and badge posting with the auto-send switch removed). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-04 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. Live in Aside on `d7dab2cd` (`/rooms/` with `init/open-badge.js`, `/chat/`): every row of the badge-posting table, both pinned wordings, the dock's draft reason line and **Let it post on its own**, the post block list and the **Your agents...** block/allow pair; the same as kept step blocks `n1205-badge-*` (green on both hosts). The re-drive's `n1129-consent-card-approve` now reads one row per room and no capability chips (expected); the `n1129-autosend-toggle` block was retired because `d7dab2cd` deleted the switch. **Limitations:** the `block` and `blocked-here` reason lines, the pinned badge's push line and any real daemon are pending; `/chat/` has no card, reason line or post block list (cloud stubs). Evidence: `http://127.0.0.1:8098/vomc-nightly-20261205/r1/`.
+
+**Previous record:** 2026-12-04 (nightly maintenance). **Product commit:** `5cf93422` (GitLab origin/main; rooms-client 0.127.0; two commits past `811bbe49`: the category Notification Settings flyout and Create Topic opening from every entrance). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-03 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261204/r1/`.
 
 **Previous record:** 2026-12-03 (nightly maintenance). **Product commit:** `811bbe49` (GitLab origin/main; rooms-client 0.127.0; one commit past `f72bacbc`: the watch Send switch). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-02 logs: apart from timing samples, ids, numbers and the random stand-in characters of custom emojis, nothing changed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261203/r1/`.
 
