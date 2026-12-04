@@ -3,12 +3,23 @@
 A watch pack's page shows its watches: the market rules it watches, the steps each one runs, and for
 a watch whose steps trade, a "Trading record" section. The creator's om pushes the record, and the
 page draws it as an account curve with a performance panel per range, then scrolling lists of open
-positions, closed trades with their profit or loss, the signals behind them and the fills. A pack
+positions, closed trades with their profit or loss, the signals behind them and the fills, and
+how many times the judge was asked and how many of those it traded. A pack
 whose manifest carries `parts` also shows its steps, the agents they run and the paper book, and the
 agent's own page lists the watches that use it. A priced pack shows its results and never its edge:
 no recipe, no blanks, and a trading record cut down to closed trades. The catalog lists watch packs
 under their own "Watch packs" card, with a badge naming the account a trading pack uses.
 
+Re-driven 2026-12-05 on openmarket-registry `5c7fcfd1` (contracts 5.83.0; fresh detached worktree,
+Bun 1.3.14, curl and Aside's REPL; lane 18120 with the community off and lane 18124 with it on,
+both with watch-pack kinds, a dummy topics service, an https share origin,
+`OM_REGISTRY_CHART_APP_URL`, the key door and the seed tokens). Scope: the paper desk and the
+priced desk published (the judge now needs a `prompt`), a paper record with an open position, two
+trades, two signals and `markets`, then one with `judged`: the "Judged 20 since Nov 30 · 3 traded"
+and "Latest Dec 4: Fair sits near the bid" rows, and the priced pack's "Judged 20 since Nov 30"
+alone; the record door's 503, 403, 400, the eleven-minutes-ahead 422, the 409 conflict, and 422
+`not_a_trading_step` for the judge; the receipts, the follow and wanted refusals; the composite
+pack's name-only agent card anonymously and the linked card for the owner, and "Used by 1 watch".
 Last verified 2026-12-04 on openmarket-registry `9dddc92b` (fresh detached worktree, Bun 1.3.14,
 headless Playwright because Aside could not inspect its windows; lane 18120 with the community off
 and lane 18124 with it on, both with watch-pack kinds, a dummy topics service, an https share
@@ -75,6 +86,13 @@ current kind yet." was not reachable (see Gotchas).
   reads "BTC Long", "Opened <time> UTC", "2.00 at 100.00, now 95.00" and its unrealised money, from
   the snapshot's `marks`. A paper record with `delay_s` adds "Shown N minutes late" above the
   lists.
+- `record-judged`: a record that carries `judged` (`{"count","since","latest_at","latest_reason"}`,
+  epoch milliseconds; contracts 5.83.0) adds, after the curve's caption and above the list tabs, the
+  row "Judged 20 since Nov 30 · 3 traded" ("· none traded" when nothing traded; the year joins
+  the date when it differs from `as_of`'s) and, when `latest_at` and `latest_reason` are sent,
+  "Latest Dec 4: Fair sits near the bid" (`judgedHtml` in `src/trading-record-page.ts`). A priced
+  pack's results view shows only "Judged 20 since Nov 30", with no traded words and no Latest row.
+  With no `judged` there is no row.
 - `record-door`: `PUT` and `DELETE /v1/packages/:scope/:name/trading-record/:watch/:step` under
   the scope owner's bearer. PUT answers `{"package","watch","step","checks":{"matches","not_found",
   "unchecked"}}`, the same four keys since the PUT also stores the record's headline (the latest
@@ -82,7 +100,9 @@ current kind yet." was not reachable (see Gotchas).
   is never in the answer and shows only on the Watches page ([Community](./community.md)
   `watches-page`) and in `GET /watches/live`'s `book`. DELETE answers `{"package","watch","step","deleted":true}`, or `false` when no
   record was stored. Refusals: no bearer 503 `verifier_not_configured`, another account 403
-  `forbidden`, a non-JSON body 400 `bad_request`, and 422 `invalid_trading_record` with an
+  `forbidden`, a non-JSON body 400 `bad_request`, a step that does not trade 422
+  `not_a_trading_step` ("'btc-dip/judge' is not a step of @acme/desk that trades"), and 422
+  `invalid_trading_record` with an
   `issues` line for an `as_of` more than ten minutes ahead, a `step_id` that is not the path's, or
   a paper record against an order step ("basis: this step trades on real money"). A snapshot whose
   `as_of` is older than the stored one answers 409 `trading_record_conflict` ("a newer snapshot of
@@ -172,7 +192,8 @@ Preconditions:
   (they only make bytes; the row still goes through the real publish). Use a script in your scratch
   directory that imports `CONDITION_WATCH` and `recipeMember` from `test/alert-share-helpers.ts`
   and `makeManifest`, `makePackageTarGz` from `test/helpers.ts`. Give the watch the actions
-  `judge` (`kind:"ai"`, `payload.output.type:"paper_signal"`) and `book` (`kind:"money"`,
+  `judge` (`kind:"ai"`, `payload:{prompt:"Long or short?", output:{type:"paper_signal"}}`) and
+  `book` (`kind:"money"`,
   `input:{watch_id:"btc-dip",action_id:"judge"}`, `payload:{mode:"book",account:"new"}`), with
   manifest `{spec_version:"1.3",name:"@acme/desk",kind:"watch-pack"}`. The tarball holds
   `om-package.json` and `watches/btc-dip.json`.
@@ -196,7 +217,12 @@ Preconditions:
   answers 200.
 - **Refusals.** The same PUT with no bearer (503), with a second seed token for another account
   (403 `forbidden`), with `-d x` (400), with `as_of` eleven minutes ahead (422) and with
-  `step_id:"judge"` (422).
+  `step_id:"judge"` (422). PUT to `…/trading-record/btc-dip/judge` answers 422
+  `not_a_trading_step`.
+- **What the judge passed on.** PUT a newer snapshot (a later `as_of`) that adds
+  `"judged":{"count":20,"since":<4 days ago, ms>,"latest_at":<1 hour ago, ms>,"latest_reason":"Fair sits near the bid"}`;
+  the record shows the Judged and Latest rows above the tabs. The same on the priced pack shows
+  "Judged 20 since <date>" only.
 - **Page with the record.** Reopen the page; `get text main` shows "Return since <Mon D>, as of
   …", "-$10.00", "(0.10%)", the Performance cells, "No open positions.", "Trades 2", "Signals 2"
   and the two trade records. Save the pair. `snapshot -c` names the group "Performance", the
@@ -277,6 +303,9 @@ Preconditions:
 - "No record of this step's current kind yet." is hard to reach: a publish that changes a step's
   kind runs `dropStaleTradingRecords` (`src/server.ts`), and the door refuses a record that does
   not fit the latest step. Only a record stored before the drop runs shows it.
+- An ai step needs a `prompt`, `definitions` or both: a judge with only `output` fails the publish
+  with 422 `invalid_watch_pack` ("actions.0.payload.definitions: an ai step names a prompt,
+  definitions, or both"; contracts 5.83.0).
 - An order step's judge must emit a word (`buy`, `sell`, `none`); a `paper_signal` judge fails the
   publish with 422 `watching_reader_unsatisfied`. `terms` needs `asset` and `size_mode`, and an
   unknown key such as `size` fails with 422 `invalid_watch_pack`.

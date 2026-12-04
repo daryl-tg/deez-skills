@@ -8,11 +8,15 @@ package gets. An admin approves it, which lists it, or denies it with a sentence
 which takes it down. Approved scopes stay approved; a later version that adds a new one is held
 again.
 
-Re-driven 2026-12-04 on openmarket-registry `9dddc92b` (fresh detached worktree, Bun 1.3.14, curl
-and headless Playwright; lanes 18120 and 18124): a held engine agent: anonymous and other-account
-reads 403 `under_review`, the owner's 200, search leaving it out, the owner's "Under review: …"
-banner and the admin queue listing it. The rest of the scope below was last driven on the date it
-names.
+Re-driven 2026-12-05 on openmarket-registry `5c7fcfd1` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lane 18124 with the community, the key door, bundle engines and scope review on):
+three held engine agents, two whose tool may add `money:trade` and one whose tool's base reaches
+`secret:binance`; anonymous and other-account reads 403 `under_review` ("it uses your binance key
+(secret:binance)" for the last), the owner's 200, the tarball's 403, search leaving them out, the
+held page byte for byte the missing page's, the owner's banner on the `secret:binance` package, the
+queue's "Held for review 3" with each scope pill, "Approve" on the `secret:binance` one (then
+readable and in search) and "Deny and take down" on another (then 403 `suspended` with the
+sentence). The rest of the scope below was last driven on the date it names.
 Last verified 2026-12-03 on openmarket-registry `83624184` (fresh detached worktree, Bun 1.3.14,
 lane 18152 with `OM_REGISTRY_COMMUNITY=1 OM_REGISTRY_KEY_LOGIN=1 OM_REGISTRY_ADMIN_ACCOUNTS=acct-dev
 REGISTRY_WRUN_KINDS=on OM_REGISTRY_ENGINE_BUNDLE=on OM_REGISTRY_SCOPE_REVIEW=on` and both seed
@@ -24,8 +28,8 @@ package then public and searchable; "Deny and take down" with the package then s
 under `/admin/reports?status=suspended`; a 1.0.1 with the approved scope (not held) and a 1.0.2 that
 adds `wallet:execute` (held again); an approve for a package that is not held (409). Limitations: a
 held package's entitlement verdict, another account's signed-in page, a plain agent-plugin whose
-`plugin.json` declares the scope without an engine, `secrets:read` and `secret:<name>` scopes, the
-Mongo store and the switch turned off over a stored hold were not driven.
+`plugin.json` declares the scope without an engine, `secrets:read` (a `secret:<name>` scope was
+driven 2026-12-05), the Mongo store and the switch turned off over a stored hold were not driven.
 
 ## Sub-features
 
@@ -37,7 +41,8 @@ Mongo store and the switch turned off over a stored hold were not driven.
 - `review-scopes`: the reviewed scopes are the ids whose tier floor is `money` or above in
   `@openmarket/contracts/package-scopes`, compared with contracts' `atLeast` (`REVIEW_TIER_FLOOR`):
   `packages:install`, `packages:publish`, `scripts:run`, `secrets:read` (`money`), `watches:arm`,
-  `money:arm`, `money:trade`, `wallet:execute` (`arming`), and `secret:<name>`. Contracts 5.81.0
+  `money:arm`, `money:trade`, `wallet:execute` (`arming`), and every stored key `secret:<name>`
+  whatever its contracts tier (`needsReview`, since `0d97aa36`). Contracts 5.81.0
   names the tiers where it gave numbers; the registry before `27ab72ec` compared a name with 4 and
   held nothing. They count from the manifest's declared scopes (required or optional) and from
   every engine tool's `scopes.base` and `scopes.mayAdd` (`reviewScopesOf` in
@@ -46,11 +51,13 @@ Mongo store and the switch turned off over a stored hold were not driven.
   other-account reads of `/v1/packages/:scope/:name`, `…/:version` and the tarball answer 403
   `under_review`: "@scope/name is held for registry review: it places, changes and cancels orders
   on your accounts (money:trade)" and "the registry team reviews this reach before anyone but the
-  publisher can install it", with `scopes` and `held_at`. The owner's bearer reads all three (200).
+  publisher can install it", with `scopes` and `held_at`. A stored key reads "it uses your binance
+  key (secret:binance)". The owner's bearer reads all three (200).
 - `held-page`: the package page answers an anonymous visitor and another signed-in account the
   same 404 an unknown package gets, byte for byte. The owner sees the page under a status banner
   (from source, an admin who does not own it sees it too): "Under review: this package places, changes and cancels orders on your accounts
-  (money:trade). It is not listed or installable by others until the registry approves it."
+  (money:trade). It is not listed or installable by others until the registry approves it." For a
+  stored key: "Under review: this package uses your binance key (secret:binance). …"
 - `held-queue`: `/admin/reports` opens with h2 "Held for review N" ("Packages that declare a tier-4
   or higher permission scope no admin approved. …") and a PACKAGE, SCOPES, HELD table. Each row
   has a scope pill, the textbox "note for the record", "Approve", and a "Deny…" disclosure with the
@@ -85,7 +92,8 @@ Preconditions:
   scopes:{base:["market:read"], mayAdd:["money:trade"]}}])` from `test/agent-fixtures.ts`,
   published with `agentFolderTarball(folder)` and `dev-token` (200). A second one under another
   name for the deny. `TRADER` in `test/scope-review.test.ts` is the model; `mayAdd:["research:run"]`
-  is a tier-3 tool that publishes unheld.
+  is a tier-3 tool that publishes unheld. A stored key: the same folder named `@acme/sweep-secret`
+  with `scopes:{base:["market:read","secret:binance"]}` is held for `secret:binance`.
 
 - **Reads.** `curl -sS $O/v1/packages/acme/sweep-trader` (403 `under_review`), the same with
   `-H 'authorization: Bearer other-token'` (403) and `dev-token` (200); repeat for `…/1.0.0` and

@@ -5,10 +5,13 @@ package before publishing it, and manages what they published: yank and unyank a
 package's visibility, and delete a package for good. Every call is a `/v1` JSON route under
 `authenticate`, so a seed token drives all of it.
 
-Re-driven 2026-12-04 on openmarket-registry `9dddc92b` (fresh detached worktree, Bun 1.3.14, curl
-and headless Playwright; lanes 18120 and 18124): the validate probe's refusal of an ontology-pack
-(422 `validate_unsupported_kind`), `/v1/me`, `/v1/me/packages`, a yank and a delete (then 410). The
-rest of the scope below was last driven on the date it names.
+Re-driven 2026-12-05 on openmarket-registry `5c7fcfd1` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lane 18120): terms with a wrong (400) and the right version (200), `/v1/me`,
+`/v1/me/packages`, a 1.0.1, yank and unyank, unlisted (the page still 200) and public again, a
+delete (410 on the read and on a second publish), and the validate probe's 422
+`engine_bundle_disabled` for a bundle-engine agent. Driven 2026-12-04 and not again: the validate
+probe's `validate_unsupported_kind`. The rest of the scope below was last driven on the date it
+names.
 Last verified 2026-12-03 on openmarket-registry `83624184` (fresh detached worktree, Bun 1.3.14,
 lane 18150, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide,
 watch packs, live-series feeds against a relay stub, the key door, admin, reach, the service keys

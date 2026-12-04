@@ -4,13 +4,16 @@ A visitor reads the om guide at `/guide`: an index with a hero, a cookbook of re
 want om to do?"), a "Connect om to your AI" block of copy buttons, the chapters and a glossary; one
 page per chapter with its video, its sections, its recipes and a pager to the next chapter; and a
 cookbook at `/guide/cookbook` with one page per recipe: steps to copy, screenshots of the result and
-links to real watches built the same way. The guide exists only where `OM_REGISTRY_GUIDE` is on;
+links to real watches built the same way; and a launch write-up at `/guide/whats-new`, "From
+watching to doing". The guide exists only where `OM_REGISTRY_GUIDE` is on;
 elsewhere every `/guide` path answers 404 and the header has no Guide link.
 
-Re-driven 2026-12-04 on openmarket-registry `9dddc92b` (fresh detached worktree, Bun 1.3.14, curl
-and headless Playwright; lanes 18120 and 18124): `/guide` (h1 "Watches that keep going when you
-don't.") and "Discover the cookbook" to `/guide/cookbook` (h1 "Recipes"). The rest of the scope
-below was last driven on the date it names.
+Re-driven 2026-12-05 on openmarket-registry `5c7fcfd1` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lane 18120 with `OM_REGISTRY_GUIDE=1`): the hero's four links with "New From
+watching to doing" first, that link to `/guide/whats-new` (h1, the seven h2s, three videos, the
+sidebar's "What's new" as the current page), `/guide/cookbook` (h1 "Recipes", 16 recipe links) and
+the `/guide/:page` request metric. The rest of the scope below was last driven on the date it
+names.
 Last verified 2026-12-03 on openmarket-registry `83624184` (fresh detached worktree, Bun 1.3.14,
 lane 18150 with `OM_REGISTRY_GUIDE=1`, and lane 18152 without it). Scope: the off state, the header
 link, the hero with "Discover the cookbook" and the agent stack, all eight page slugs, the cookbook
@@ -36,8 +39,9 @@ proved by the button's "Copied" and by `pbpaste` on the same machine.
   `registry: the om guide ENABLED (OM_REGISTRY_GUIDE=1)`.
 - `guide-index`: `/guide` answers 200 HTML with `cache-control: no-store`, and its CSP ends
   `media-src 'self'; font-src 'self'` (the guide's Inter and JetBrains Mono load from
-  `/guide/media/fonts/`). It shows h1 "Watches that keep going when you don't.", then three hero
-  links in order: "Start with chapter 1 · 1:28" (to `/guide/01-what-om-is`), "Discover the
+  `/guide/media/fonts/`). Above the label and the h1 sits the link "New From watching to doing"
+  (`a.guide-new`, accessible name "From watching to doing", to `/guide/whats-new`). It shows h1
+  "Watches that keep going when you don't.", then three hero links (`.guide-action`) in order: "Start with chapter 1 · 1:28" (to `/guide/01-what-om-is`), "Discover the
   cookbook" (to `/guide/cookbook`, with the om mascot in a chef's hat,
   `/guide/media/icons/om-chef.svg`, as a decorative image) and the agent link (to
   `/guide/for-your-agent`). The agent link leads with four overlapping circles: the Claude, OpenAI
@@ -67,6 +71,16 @@ proved by the button's "Copied" and by `pbpaste` on the same machine.
   in the video", "Do it yourself", "Commands" in chapter 1, then "Recipes from this chapter"), and
   the navigations "Guide chapters", "On this page" and "More of the guide". Chapters 1 to 6 carry a
   `<video controls>` with a poster; `reference` and `for-your-agent` carry none.
+- `guide-post`: `/guide/whats-new` answers 200 where the guide is on (it is not a chapter slug:
+  `guidePageOf` does not know it; `GUIDE_POST` and `renderGuidePostPage` in `src/guide/`). It
+  shows "What's new · 4 December 2026", h1 "From watching to doing", a video, then h2 "Bring in any
+  data", "AI that makes the call", "A record you can check", "Your AI drives om", "Share and
+  install", "All of it in one watch" and "Get started" (three `<video>` in all, plus screenshots),
+  the navigations "On this page" and "Guide chapters", and no pager. The sidebar lists "What's new"
+  right after "om, the guide", with `aria-current="page"` on the post. "Get started" is an ordered
+  list: run `om upgrade` (with a copy button), then paste the agent prompt (`agentGuidePrompt`).
+  From source, the post links watches under `/@dboon333/…`, which answer 404 on a lane until
+  published.
 - `guide-cookbook`: `/guide/cookbook` (and `/guide/cookbook/`) answers 200: label "Cookbook", h1
   "Recipes", the navigations "Guide chapters" (with a Cookbook group: "All recipes" and a link per
   group) and "On this page", then h2 "Featured builds", "Watch things", "Your own numbers", "Let AI
@@ -145,7 +159,10 @@ Preconditions:
   `$CR browser eval "(()=>{window.scrollTo(0,600); const s=document.querySelector('.guide-sidebar'); s.scrollTop=s.scrollHeight; const l=[...s.querySelectorAll('a')].at(-1).getBoundingClientRect(); return JSON.stringify({pad:getComputedStyle(s).paddingBottom,bottom:l.bottom,inner:innerHeight})})()"`:
   `pad` reads `120px` and `bottom` is below `inner`. Wrap the code in a function: a second bare
   `const s` on the same page fails with "Identifier 's' has already been declared".
-- **Pages.** Loop the eight slugs with `curl -s -o /dev/null -w '%{http_code}' $O/guide/<slug>`,
+- **The write-up.** On `/guide`, click the link named "From watching to doing"; the URL is
+  `/guide/whats-new`. Read h1, the `main h2` texts, `document.querySelectorAll("video").length`
+  (3) and the sidebar's `a[aria-current="page"]` ("What's new"). Save the pair.
+- **Pages.** Loop the eight slugs and `whats-new` with `curl -s -o /dev/null -w '%{http_code}' $O/guide/<slug>`,
   then `/guide/cookbook` and `/guide/cookbook/<recipe>` for the 16 recipes (200 each), then
   `/guide/nope`, `/guide/cookbook/nope` and `/guide/cookbook/a/b` (404). Check the CSP with
   `curl -s -D - -o /dev/null $O/guide | grep -i content-security-policy` (ends `font-src 'self'`).

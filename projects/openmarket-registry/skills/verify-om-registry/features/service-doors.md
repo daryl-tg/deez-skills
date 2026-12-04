@@ -5,10 +5,12 @@ catalog, the commerce service reads a seller's terms state and activates grants 
 ledger posts package stats, and the paint checker posts verdicts. Each door admits only the
 services on its own roster, and an Enterprise read carries the tenant it is for.
 
-Re-driven 2026-12-04 on openmarket-registry `9dddc92b` (fresh detached worktree, Bun 1.3.14, curl
-and headless Playwright; lanes 18120 and 18124): the Enterprise catalog read with the `orange` key,
-the entitlement of a public Indicator for another account, and the commerce terms read. The rest of
-the scope below was last driven on the date it names.
+Re-driven 2026-12-05 on openmarket-registry `5c7fcfd1` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lane 18120): the Enterprise catalog read with the `orange` key (200) and without a
+key (401), the entitlement of a public Indicator for another account (200), of a private one for
+another account (403) and for its owner (200), the commerce terms read, and
+`/v1/internal/tiers/rename` without a key and with the commerce key (403). The rest of the scope
+below was last driven on the date it names.
 Last verified 2026-12-03 on openmarket-registry `83624184` (fresh detached worktree, Bun 1.3.14,
 lane 18150 with the seed tokens, Indicators, watch packs, the key door and the four service keys;
 lane 18152 with the community on, watch packs and the `orange` key). Scope: the Enterprise catalog

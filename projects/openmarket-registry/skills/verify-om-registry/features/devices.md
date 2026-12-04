@@ -5,10 +5,10 @@ the person opens it signed in, sees which machine and key will publish as their 
 approves or denies. Their Devices page then lists every machine, where each one can be renamed or
 removed. om reads the same list over the API, and anyone can read a device's public key record.
 
-Re-driven 2026-12-04 on openmarket-registry `9dddc92b` (fresh detached worktree, Bun 1.3.14, curl
-and headless Playwright; lanes 18120 and 18124): an enrollment (201, the list still empty) and
-"Approve" on its page ("Device added"). The rest of the scope below was last driven on the date it
-names.
+Re-driven 2026-12-05 on openmarket-registry `5c7fcfd1` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lane 18120): an enrollment (201, the list still empty) and "Approve" on its page
+("Device added", "Nightly mini publishes as @acme."). The rest of the scope below was last driven on
+the date it names.
 Last verified 2026-12-03 on openmarket-registry `83624184` (fresh detached worktree, Bun 1.3.14,
 lane 18150, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide,
 watch packs, live-series feeds against a relay stub, the key door, admin, reach, the service keys

@@ -3,9 +3,10 @@
 A publisher's page at `/@scope` names the scope and lists its public, listed packages, with a count.
 The scope's owner and claim state read at `/v1/scopes/:scope`, and the page has its own share card.
 
-Re-driven 2026-12-04 on openmarket-registry `9dddc92b` (fresh detached worktree, Bun 1.3.14, curl
-and headless Playwright; lanes 18120 and 18124): `/@acme` with h1 "@acme" and `/v1/scopes/acme`. The
-rest of the scope below was last driven on the date it names.
+Re-driven 2026-12-05 on openmarket-registry `5c7fcfd1` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lane 18120): `/@acme` with "6 public packages" and its six rows and badges. Driven
+2026-12-04 and not again: `/v1/scopes/acme`. The rest of the scope below was last driven on the date
+it names.
 Last verified 2026-12-03 on openmarket-registry `83624184` (fresh detached worktree, Bun 1.3.14,
 lane 18150, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide,
 watch packs, live-series feeds against a relay stub, the key door, admin, reach, the service keys

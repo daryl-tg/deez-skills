@@ -6,11 +6,14 @@ straight in, or mint an access key for a bot that manages the list. People with 
 install the package; everyone else gets nothing. The owner also edits the listing's name and
 description, and reads how many people saw the Indicator.
 
-Re-driven 2026-12-04 on openmarket-registry `9dddc92b` (fresh detached worktree, Bun 1.3.14, curl
-and headless Playwright; lanes 18120 and 18124): private, a grant (summary and tarball 200 for the
-other account), run access for the owner (204) and the other account (403), the revoke, public
-again, a seen mark and the reach read. The rest of the scope below was last driven on the date it
-names.
+Re-driven 2026-12-05 on openmarket-registry `5c7fcfd1` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lanes 18120 and 18124): private (the anonymous page 404, another account's summary
+403), run access for the owner (204), another account (403) and `acme/no-such` (404), the grants
+door with the summary and tarball 200, the Access API's PUT and DELETE, a package access key (200 on
+its access read, 403 on the summary, 401 once deleted), an invite link in ask mode then join mode,
+public again, a listing edit read back from the summary, and a seen mark (`"recorded":true`, the
+owner's `"reason":"owner"`) with the reach read on a lane with `OM_REGISTRY_REACH=on`. The rest of
+the scope below was last driven on the date it names.
 Last verified 2026-12-03 on openmarket-registry `83624184` (fresh detached worktree, Bun 1.3.14,
 lane 18150, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide,
 watch packs, live-series feeds against a relay stub, the key door, admin, reach, the service keys

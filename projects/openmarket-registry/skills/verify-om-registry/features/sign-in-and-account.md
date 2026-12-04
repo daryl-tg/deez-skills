@@ -5,10 +5,13 @@ reaches what they own: their packages, the cover editor for a package's artwork,
 editor for an agent. Signing out ends the browser session and shows a signed-out page. On a box
 without SSO, the key door at `/login` is the only way in.
 
-Re-driven 2026-12-04 on openmarket-registry `9dddc92b` (fresh detached worktree, Bun 1.3.14, curl
-and headless Playwright; lanes 18120 and 18124): `/me` signed out landing on `/login`, the key door
-to `/me` ("My watches", "My agents"), and sign-out from "Account details" to `/signed-out`. The rest
-of the scope below was last driven on the date it names.
+Re-driven 2026-12-05 on openmarket-registry `5c7fcfd1` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lanes 18120 and 18124): the key door to `/me` ("My watches", "My agents"), the
+cover editor's library pick and "Cover saved." (summary `night-400.webp`, `library`), the agent
+listing's "Desk Tutor", the watch listing's description, "Search watches" for `desk` ("Showing 3
+watches", a description match among them), sign-out to `/signed-out` from `/me` and from the
+header's account menu with the community on. The rest of the scope below was last driven on the
+date it names.
 Last verified 2026-12-03 on openmarket-registry `83624184` (fresh detached worktree, Bun 1.3.14,
 lane 18150 with `OM_REGISTRY_KEY_LOGIN=1`, `REGISTRY_WRUN_KINDS=on`, watch packs and both seed
 tokens; sign-out from "Account details" on `/me` on the community lane 18152). Scope: the anonymous
@@ -48,8 +51,8 @@ pressed; the "My watches" Visibility and Sort comboboxes were left at their defa
   the `return_to` page (`/me`, or the searched `/me?watch_q=…` when the Edit came from a search),
   and the package summary carries the new description.
 - `my-watches-search`: "Search watches" and "Apply" land on
-  `/me?watch_q=<term>&watch_visibility=all&watch_sort=newest`, list only the matching packs, and
-  add a "Clear" link.
+  `/me?watch_q=<term>&watch_visibility=all&watch_sort=newest`, list only the packs whose title or
+  description holds the term (`src/server/routes/commerce.ts`), and add a "Clear" link.
 - `sign-out`: "Sign out" posts `/logout` with the session's CSRF and lands on `/signed-out`: h1
   "Signed out", "Your registry session on this browser has ended.", links "Sign in again" and
   "Browse packages". `/me` then answers with the sign-in page again.
@@ -94,8 +97,9 @@ Preconditions:
   watches", fill "Description" by its ref, click "Save changes"; the URL is `/me`. Second view:
   `GET /v1/packages/<scope>/<name>/summary` carries the new description.
 - **Search my watches.** Fill "Search watches" with `desk`, click "Apply"; the region reads
-  "Showing N watches" and lists only the packs whose name holds the term (`@acme/desk`, plus
-  `@acme/desk-paid` when the priced desk is published). Its "Edit" links carry the search as
+  "Showing N watches" and lists only the packs whose title or description holds the term
+  (`@acme/desk`, `@acme/desk-paid` when the priced desk is published, and `@acme/combo`, whose
+  description reads "Composite dip desk"). Its "Edit" links carry the search as
   `return_to`.
 - **Sign out.** `$CR browser find role button click --name "Sign out" --exact`; the URL is
   `/signed-out`. Save the pair.
