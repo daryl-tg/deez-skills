@@ -3,7 +3,21 @@
 Opening `/chart/` mounts the chart engine, starts the Web Worker that owns every
 websocket, and draws candles for the last-used symbol. Every other proof in this
 map depends on this one working, so verify it first and never assume it. This
-entry was last DRIVEN on 2026-12-04 against product tree `395a5ed78f`
+entry was last DRIVEN on 2026-12-05 against product tree `5e29a3a700`
+(`origin/main`, 48 commits past `395a5ed78f`), lane `18124`, a no-session
+lane driven through Aside's REPL (the gateway name resolving on the system
+resolver; the tracked `doctor` failed on its catalog line only): boot drew
+250 bars on COINBASE BTC-USD 1h with VWAP in about 20 s; a greyed axis
+menu row shows no check (see `boot-axis-menu-held`); the top bar's
+screenshot button reads `Screenshot` with a Lucide camera glyph; a
+stock pane's footer took ETH (see `boot-footer-session`). Source, not driven:
+the guest button now reads `Guest mode` (see `boot-guest-mode-btn`); a
+pane keeps its hours choice across a visit to the other session family
+(`6efae00f82`; no CME row on this seat); a tab never erases another tab's
+kept pane choices (`909d7b5c46`); a live stream that stalls with its
+socket open re-reads the bars it missed, capped and owing nothing across
+a closure (`1e6c8a6343`, `e5e24ac222`); a trades read on a quote-only
+venue fails before the wire (`0ebe0838b3`). Before that, it was last DRIVEN on 2026-12-04 against product tree `395a5ed78f`
 (`origin/main`, 41 commits past `9bee4fa4a1`), lane `18120`, a no-session
 lane (the gateway name NXDOMAIN on both resolvers, mapped to `10.1.1.10`;
 the tracked `doctor` failed on its catalog line, PR #26's passed): boot
@@ -327,7 +341,14 @@ s). NOT driven: the process-suspend lane and a real machine sleep.
   (`61cd4089d2`, `c4b7be56ae`; `index-stand-in` is a kill switch that reads
   on unless minted off).
 - `boot-footer-session` on a market with extended hours, the footer's `RTH` /
-  `ETH` word opens a menu of both sessions with their hours.
+  `ETH` word opens a menu of both sessions with their hours. A pane keeps
+  its choice per session family: a stock left on ETH is still ETH after a
+  CME future and back (`6efae00f82`).
+- `boot-axis-menu-held` a row the price or time axis menu greys out shows
+  no check mark, whatever its saved setting (`76e87ad4f6`).
+- `boot-guest-mode-btn` a guest-token session shows `Guest mode` as plain
+  text at the top right (no pill, border or user icon); a press opens
+  sign-in (`784f86a727`). A no-session lane shows no such button.
 - `boot-notices` an admin's service notice shows as a banner over the chart,
   closes into a top-bar pill that opens the status list, and says when it is
   back to normal.
@@ -882,6 +903,33 @@ damaged slot, and a `main-heal-commit` with `reason: interior-change`.
   `browser mouse wheel` arrives slower than its 400 ms streak gap. Its
   ring entry is `chart-wheel-dead` (after `window.__enableKiyoLazyLoadDebug()`
   and a reload).
+- **`boot-axis-menu-held` (`76e87ad4f6`; driven 2026-12-05 on
+  `5e29a3a700` through Aside).** On COINBASE BTC-USD 1h, a right click on
+  the price scale (x 1390, y 400 at 1440 by 900) opened the menu
+  (`price-axis-ctx-auto` ... `price-axis-ctx-settings`); a hover on
+  `price-axis-ctx-labels` opened Labels. `labels-pre-post-market` (`Pre/post
+  market price label`) carried `menu-item--disabled` and a
+  `.menu-item__leading-spacer`, no `.menu-item__leading-check`;
+  `labels-symbol-last-price` and `labels-countdown` showed the check. On
+  1h no time-axis row is held (`time-axis-ctx-session-breaks`, `-bands`,
+  `-shading` all enabled); the held `labels-symbol-prev-close` and session
+  rows need a `1d` or longer chart, not driven.
+- **`boot-footer-session` across a detour (driven 2026-12-05 on
+  `5e29a3a700`).** On the guest AAPL row (`symbol-row-POLYGON|AAPL/USD-btn`),
+  `footer-session-toggle-btn` read `RTH` / `regular`; picking
+  `footer-session-menu-row-extended` set `ETH` / `extended`. Through Aside,
+  a Playwright click on that row throws `Checkbox click did not change
+  checked state`: click it with `element.click()` in `evaluate`. The
+  other-family leg (`6efae00f82`) needs a CME row: `es` listed only
+  stocks (`ES` Eversource first) on this seat. The choice is kept under
+  `localStorage['chart.sessionMemory']` (source), which still read
+  `undefined` right after the pick; when it is written was not traced.
+- **`boot-guest-mode-btn` (`784f86a727`; source, not driven).**
+  `profile-guest-mode-btn` (class `guest-mode-btn`, was `guest-pill`) shows
+  `Guest mode` (`globalNav.guestMode`; it was `Guest Mode`), 12 px, weight
+  500, no border and no icon. It renders only on a guest-token session: on
+  2026-12-05 a no-session lane had no such testid. Older entries above
+  quote the old `Guest Mode` casing as it read then.
 
 ## Gotchas
 

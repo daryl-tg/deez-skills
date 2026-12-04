@@ -567,7 +567,8 @@ the top overlay cleared.
   driven: the floating toolbar's own magnifier
   (`floating-toolbar-tool-search-btn`), the Favorites group (a guest's is
   read-only, source) and the other three switch rows.
-- **`dt-fib-trend-line` (`f402212c28`, engine `1329.143`; driven
+- **`dt-fib-trend-line` (`f402212c28`, engine `1329.143` or newer; the
+  app pins `1329.145` since `99a972b2e7`, source; driven
   2026-12-04 on `395a5ed78f`).** Place a Fibonacci Retracement
   (`toolbar-item-fibonacciretracement:tool-icon-btn`, two clicks with
   `mouse down`/`mouse up` at `500 600` and `900 300`) and open

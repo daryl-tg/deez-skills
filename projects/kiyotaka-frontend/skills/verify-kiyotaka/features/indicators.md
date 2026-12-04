@@ -4,7 +4,18 @@ A user adds an indicator from the Indicators dialog; it mounts as an overlay wit
 an engine-drawn legend carrying a settings button, a visibility toggle, a close
 button, and a loading spinner. Overlays are either native (heatmap, volume, open
 interest) or script-backed (TypeScript Indicators; kScript rows are retired and
-leave the chart at restore). Driven 2026-12-03 on `9bee4fa4a1` (`origin/main`,
+leave the chart at restore). Driven 2026-12-05 on `5e29a3a700` (`origin/main`,
+48 commits past `395a5ed78f`), lane `18124`, a no-session lane through
+Aside: a wrun Indicator's docked side table and its row pick on the dev
+fixture `sma-dock-select` (see `ind-wrun-dock-select`). Source, not
+driven: kit `0.130.0` and engine `1329.145` (`99a972b2e7`); a published
+Indicator's rename reaches the chart rows still carrying its first name
+and a restore no longer undoes it (`db14de4bde`, `af997869a5`); a
+carried footprint or TPO drops its row block, row height and GEX chain
+pick on another market (`1f41fa4534`); the footprint hover card's delta
+takes the footprint's own Buy and Sell colours (`4d6368641e`); the
+editor's Run keeps a saved Indicator (`b77f98ad3f`). Before that, driven
+2026-12-03 on `9bee4fa4a1` (`origin/main`,
 53 commits past `2c7f921bfc`), lane `18123`, a no-session lane: VWAP on a
 Polymarket market draws its first period from the seeded session rows (see
 `ind-vwap-seed-case`). Source, not driven: VWAP reads each formula leg on
@@ -465,6 +476,13 @@ indicators were not driven.
 - `ind-wrun-panels` one wrun script may draw a dashboard in one cell: a
   `panel_layout` grid with wrapped cells and filled tiles (`448b829081`,
   kit `0.126` or later; source only, no fixture carries one).
+- `ind-wrun-dock-select` on a desktop cell at least 480 px wide, a wrun
+  Indicator may dock up to four side tables or tile sets (`panel_dock`)
+  in a strip at the chart's right edge, and the plot narrows to make room.
+  With `panel_select`, a click on a table row moves a pill to that row and
+  only that row group's lines draw; the pick is saved on the Indicator's
+  settings and never reruns it. A narrower cell, a window cell or the
+  phone keeps the table below the candles (`99a972b2e7`, kit `0.130.0`).
 - `ind-svp-levels-only` the Session Volume Profile (and its Aggregated twin)
   offers a fifth Display mode, `Levels only` (`Only the POC, VAH and VAL
   lines, no bars`): no bars, the POC drawn as a line, and the `Behind
@@ -982,6 +1000,23 @@ Preconditions:
   and kept both rows in the DOM, `display: none`. Pages are
   `wrun-page-<id>-btn` (`signal`, `bands`, `style`, `plot`, `visibility`,
   `priceMarker`). A symbol switch afterwards dropped the dev overlay.
+- **`ind-wrun-dock-select` (driven 2026-12-05 on `5e29a3a700`, a
+  no-session lane, Aside REPL at 1440 by 900).** Open
+  `<lane>/chart/?wrunDev=1` (dev builds; no backend needed), wait for
+  candles, then `await window.__wrunDev.add('sma-dock-select')` (it
+  resolved to `TECHNICAL_SCRIPT…`). After about 8 s `window.tc[0].metadata`
+  held two new rows: `SMA Dock Select (wrun dev)` and
+  `<id>::panel:averages` named `Averages`. The price scale moved from
+  x 1360 to x 1120 and the strip drew an `Average` / `From close` table:
+  `SMA 20 -4.90 %` / `at 50882.02, falling`, `SMA 50`, `SMA 200`, with
+  SMA 20 in the pill and only its line on the chart. The strip is canvas:
+  no testid or accessible name, so click by position. A click at
+  (1260, 196) moved the pill to SMA 50 and the legend value to
+  `53584.96` with only the SMA 50 line drawn; (1260, 255) moved it to
+  SMA 200 (`58346.46`). `__wrunDev.liveStats(id).computes` read `0`
+  throughout. Not driven: the saved `panel:averages:select` row (not
+  found in the chart store's state), undo, a narrow cell, the phone, and
+  the cloud lane, which draws every group.
 - **`ind-gpu-shapes` (driven 2026-11-30 on `51a3af0e08`).** `eval
   "window.__enableKiyoLazyLoadDebug()"`, then read the dump's
   `"shapeDrawer"` section from `String(window.__dumpKiyoLazyLoadDebug())`

@@ -4,7 +4,19 @@ The ticker bar is the chart's primary control strip: the symbol picker, a varian
 chip, quick-interval buttons, the interval chevron, the chart-type picker, and the
 layout picker. Changing any of them re-drives the whole data plane, so each proof
 must show the chart actually reloaded — not just that a menu opened. This entry
-was last DRIVEN on 2026-12-04 against product tree `395a5ed78f` (`origin/main`,
+was last DRIVEN on 2026-12-05 against product tree `5e29a3a700` (`origin/main`,
+48 commits past `395a5ed78f`), lane `18124`, a no-session lane through
+Aside's REPL: a signed-out `/chart/new?symbol=BINANCE:ETHUSDT` link still
+lands on `/chart/` with that market (see `sym-new-link`), and a guest's
+`aapl` lists the Stock row (`Volume, trades`, `Delayed 15 minutes`) over
+`OTHER MATCHES` with no options row. Source, not driven: the dialog builds
+its asset list and venue panel once per open (`31c566e668`, no visible
+change); the options search lists the exact root first (`e2375cbfe9`,
+behind the Options wall); a starred typed width gets its own cell so its
+star can be cleared from any interval (`c65e5c96de`, behind
+`typed-interval-widths` and the `Favorites` wall); a signed-in `/new` link
+opens a temporary workspace (`9270815433`). Before that, it was last DRIVEN on
+2026-12-04 against product tree `395a5ed78f` (`origin/main`,
 41 commits past `9bee4fa4a1`), lane `18120`, a no-session lane: a typed
 currency opens its dollar pair's group and Enter charts its first row, and
 Bitget is gone from search and the exchange filter (see `sym-forex`).
@@ -565,7 +577,9 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
 - `sym-new-link` a signed-out `/chart/new?symbol=<EXCHANGE:SYMBOL>` link
   lands on the person's own chart at `/chart/` with that market open
   (`a16a420c79`; before, the market was dropped). Any other layout id stays
-  in the path.
+  in the path. Signed in, the `/new` boot opens a temporary workspace that
+  is cleared after its time unless the person keeps it, outside the plan's
+  workspace cap (`9270815433`; source).
 - `sym-kind-rows` for every session since `91cf8934ea` (the
   `search-kind-rows` flag and its gate are deleted), a typed name leads
   with one row per kind of market (Perpetual, Spot, Futures, Stock, ...),
@@ -1170,6 +1184,12 @@ Preconditions:
   the guest flag table never loaded), so the empty line showed. Prove the
   suppression where a contract row lists: `asset-list-empty` absent while
   `asset-list-option-contract-btn` is present.
+- **`sym-new-link` (re-driven 2026-12-05 on `5e29a3a700`, a no-session
+  lane through Aside).** `pg.goto('<lane>/chart/new?symbol=BINANCE:ETHUSDT')`:
+  `location.pathname` `/chart/`, `location.search` empty, the symbol
+  button read `BINANCE ETHUSDT`, 255 bars. The temporary workspace a
+  signed-in `/new` boot makes (`9270815433`) has no guest path: the guard
+  sends a signed-out link to `/` before any workspace exists.
 - **`sym-new-link` (driven 2026-11-27 on `a79bf68710`, a no-session lane).**
   `browser open "<lane>/chart/new?symbol=BINANCE:ETHUSDT"`: the path became
   `/chart/` with no query, the symbol button read `BINANCE ETHUSDT` and
