@@ -1,5 +1,7 @@
 # Market data reads
 
+*Re-driven 2026-12-05 (nightly), tree `33df98e9cb` (origin/main, v0.508.1+internal), guest lane on 18156 through `bootstrap.internal.ts`, no guest 429. First live proof of #2928 (`metric-windows`): `metric get --until` and `metric series --since/--until` in `--help`; `--until 1764000000` exit 2 `invalid_query` `until '1764000000' looks like epoch seconds; it takes epoch milliseconds.`; `--until 2999-01-01` `is in the future.`; `--until bogus` `is not an instant.`; `--since '1h ago' --until '2h ago'` `since is not before until.`; `metric get … --until '1d ago'` answered `asOf` one day back; `--until '7d ago'` on the guest plan exit 2 `tier_forbidden` (`time range exceeded`); `metric series --since '3d ago' --until '2d ago'` answered one day of bars with `asOf` at `until`; `--interval 1m --since '12h ago' --until '1h ago'` read 499 bars with `window_note` `The window holds 660 bars; the newest 499 were read.`; over MCP stdio `metric_series` with `since:"1764000000"` gives the same epoch-seconds refusal. Also re-driven: `coins`, `exchanges`. Not driven: the token supply `reads now only` refusal. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261205/r1/` (`g-metric-*.txt`, `g-mcp-full-2.json`).*
+
 *Re-driven 2026-12-02 (nightly), tree `3d72c81c6f` (origin/main, v0.501.0+internal; contracts 5.81.0), guest lane on 18152 through `bootstrap.internal.ts`, no guest 429. First live proof of #2820: `enum --domain exchange_id` `total: 147` (`--query KALSHI` finds it, `--query FTX` nothing); `exchanges` 45 with no `unselectable` field; `points` on `FTX` `venue_no_data`, on `POLYGON_INDICES` `venue_not_served`, on `KALSHI` and `NOPE` the Data API's own `Bad Request`. Also `coins`. Not re-driven: `markets`, MCP, `tenors`, `metric screen`, the v3 transport. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261202/r1/` (`cli/02-*`, `cli/11-*`, `cli/14[0-8]-*`).*
 
 *Re-driven 2026-12-01 (nightly), tree `0cdd5aa108` (origin/main, v0.501.0+internal; contracts 5.79.0), guest lane on 18150 through `bootstrap.internal.ts`, no guest 429. First live proof of #2576: `enum --domain exchange_id` 49 values with the eleven new venues; `exchanges` 45 with 13 unselectable and none of the new ones; `points` on `LIGHTER`; `markets --exchange LIGHTER` and `KRAKEN` on the CLI and over MCP `markets`; `points --exchange POLYGON_INDICES` `venue_not_served`. Not re-driven: `tenors`, `metric screen` (#2794's `universe` paging fields, #2805), options IV and skew on `BULLISH` and `DERIVE`, the v3 transport. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261201/r1/` (`cli/exchanges.txt`, `cli/enumx.txt`, `cli/lighter.txt`, `cli/mk*.txt`, `cli/poly.txt`, `cli/mcp-markets.txt`).*
@@ -137,6 +139,17 @@ Preconditions:
     **These take `--symbol`, not `--raw-symbol`** (`points` takes
     `--raw-symbol`), and leaving it out fails as `required option '--symbol
     <sym>'`.
+  - **`metric-windows`** (#2928, live 2026-12-05): `metric get --until <instant>`
+    and `metric series --since <instant> --until <instant>` take an ISO time,
+    epoch milliseconds or a duration ago (`'7d ago'`). Every bad window exits 2
+    `invalid_query` before any request: epoch seconds (`looks like epoch
+    seconds; it takes epoch milliseconds.`), a future `until`, a value that is
+    not an instant, `since is not before until.` A guest plan answers
+    `tier_forbidden` for an `until` past its history (7 days back on 1h failed,
+    1 day back answered). A series window over the bar cap reads the newest bars
+    and adds `window_note`; with `until` the cap is 499 bars, without it 500
+    (`MAX_SERIES_BARS - 1`, source). Token supply metrics refuse a window
+    (`<metric> reads now only; it cannot be read inside a window.`, source).
   - `metric screen --metric rsi --top-n 3 --by VOLUME_24H --exchange
     BINANCE_FUTURES --interval 1h --format json` returns `universe`, `scanned`
     and `rows`. It needs `--exchange`, and `--by` takes the upper-case field

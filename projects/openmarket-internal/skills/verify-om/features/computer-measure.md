@@ -1,5 +1,7 @@
 # Measuring the daemon's browser
 
+*Source note 2026-12-05 (nightly), tree `33df98e9cb` (origin/main): since #2923 (`aa889e3a16`) om drives its own pinned Chromium over DevTools and agent-browser is gone, so the agent-browser process and `~/.agent-browser/namespaces/` checks below describe the old driver. `computer-stress.ts` and `computer-bench.ts` still ship; `om computer stats` was not re-run. Every instrument is live verification pending on the new driver: it needs om's Chromium, which `om computer setup` installs only from a human terminal.*
+
 *Re-checked 2026-11-22 (nightly), tree `01482928a5` (origin/main, v0.496.0+internal), guest lane on 18188 through `bootstrap.internal.ts`. `computer stats` printed `No browser step in the last 24h.` Not re-driven: the stress harness, the benchmark, `compare`, the eval area. (`cli/40-computer-stats.out`.) Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261122/r1/`*
 
 *Re-driven on main 2026-11-13 (nightly), tree `298c469dd7`: `computer-stress.ts --tasks 12 --windows 3 --workers 3 --port 18188` passed all seven rules with exit 0 (12 tasks done, 9 waited, waits p50 7061 ms, max 11099 ms, `Errors: none`), and `check` on the saved records gave the same seven passes. `om computer stats` on an unused lane reads `No browser step in the last 24h.` Not re-driven: the benchmark, `compare`, the eval area. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261113/r1/` (`cli/12-computer-stress.txt`).*
@@ -47,13 +49,13 @@ Four instruments over the browser in [daemon-computer.md](daemon-computer.md): a
 
 - All seven stress rows read `pass`, and the totals line shows done equal to tasks minus killed minus stalled.
 - A broken record file exits 1 and names its rule. Edit `asked.kill` upward in a saved file for a quick one.
-- After `SIGINT` mid-run: no new `agent-browser-darwin-arm64` pid, no new folder under `~/.agent-browser/namespaces/om-*`, the port free, the scratch root gone. Check again 20 seconds later.
+- After `SIGINT` mid-run: no new browser process left behind, the port free, the scratch root gone. Check again 20 seconds later. (Before #2923 this meant no new `agent-browser-darwin-arm64` pid and no folder under `~/.agent-browser/namespaces/om-*`; the check on om's own Chromium is pending.)
 - `open` in `om computer stats` is near the benchmark's open time (under 2 seconds), not the queue wait.
 - The benchmark's `Errors` section reads `none`.
 
 ## Gotchas
 
-- The driver's per-window process carries no arguments. A `ps` match on the home or namespace cannot see it; read the pid files in `~/.agent-browser/namespaces/<namespace>/run/`.
+- Before #2923 the driver's per-window process carried no arguments, so a `ps` match could not see it and the pid files lived in `~/.agent-browser/namespaces/<namespace>/run/`. om's own Chromium is launched with its `--user-data-dir` profile on the command line (source, `runner/computer/browser/launch.ts`); confirm the `ps` match live before relying on it.
 - `compare` is a reading aid, not a gate. Three runs of unchanged code differed on 12 to 20 of 59 metrics with one baseline and 5 to 8 with two pooled (measured 2026-11-11 on a machine other sessions were using).
 - Tasks a minute at 2 windows cluster near 44, 50 and 59 inside one run. The cause is not known.
 - A benchmark started right after another one starts under load and reads slower. Wait for the 1-minute load to fall under half the cores.

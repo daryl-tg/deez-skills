@@ -14,7 +14,7 @@ A job or an assistant logs numbers to a feed on the owner's account and charts i
 
 - `append`: `om feed append <name> --values '{"<column>": <n>}'`, or `--rows '[[ts, v1, ...]]' --columns a,b`, with `--title`, `--cadence`, `--units`. The tool is `feed_append`.
   - The first call answers `created: true, accepted: 1`. A second reading in the same stored slot answers `replaced: 1`.
-  - The answer is `{address, created, accepted, replaced, refused, stored_grain_s, chart_targets: [{column, exchange: "OM", symbol: "feed:<scope>/<name>:<column>"}]}`.
+  - The answer is `{address, created, accepted, replaced, refused, stored_grain_s, chart_targets: [{column, exchange: "OM", symbol: "feed:<scope>/<name>:<column>"}]}`. Since #2914 (source, 2026-12-05) a repeated append that the relay answers as a replay adds `replayed: true` (JSON only; the text renderer does not print it) and counts as the provider checking in, so the feed's heartbeat is stamped.
   - `--format text` prints `Feed:`, `Accepted:`, `Replaced:`, `Grain:` and one `Chart: OM feed:…` row per column.
   - The feed is private. An anonymous relay read answers 403 `feed_private`.
   - No answer on any face carries a push key (`omfd_`).
