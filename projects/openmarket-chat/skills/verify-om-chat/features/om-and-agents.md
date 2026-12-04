@@ -750,7 +750,7 @@ The step block is `n1129-autosend-toggle`. Driven 2026-11-29 on `/rooms/`
 (18186), frame `02-autosend-confirm-rooms.png`. `/chat/` is not proved: the
 cloud grant calls are stubs (`apps/cloud/src/lib/om-daemon.ts:353`, `:625`).
 
-### Badge posting after one room yes (added 2026-12-04, pending merge)
+### Badge posting after one room yes (added 2026-12-04, merged as !387)
 
 Not on main yet: branch `daryl/open-badge-posting` (worktree
 `~/gitlab/openmarket-chat-open-badge-posting`), paired with the same branch
