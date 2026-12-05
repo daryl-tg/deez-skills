@@ -164,9 +164,11 @@ control key)", not a launcher.
 
 Handles the entry omits but which exist: `voice-control-chip-transcript`,
 `-chip-live`, `-chip-readback`, `voice-control-chip-option-<n>`,
-`voice-control-mic-dot`, `voice-key-mode-menu` / `voice-key-mode-<mode>`, and
+`voice-key-mode-menu` / `voice-key-mode-<mode>`, and
 `voice-control-trade-heard` on the order-confirm dialog. A fake-microphone lane
-already exists at `qa/voice-control/audio-lane.mjs`.
+already exists at `qa/voice-control/audio-lane.mjs`. The footer mic's
+new-feature dot and its `voice-control-mic-dot` handle are gone
+(`d1bccfe459`, source 2026-12-06 on `f3e42e8cc2`).
 
 ## Sub-features
 

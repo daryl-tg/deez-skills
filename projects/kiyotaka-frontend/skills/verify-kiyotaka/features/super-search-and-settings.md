@@ -7,6 +7,15 @@ keyboard shortcuts, performance, language and release notes, and a guest can
 open all four.
 Every guest-walled control raises the same sign-in dialog, and this entry is
 where that shared wall is described. Created 2026-10-27; last DRIVEN on
+2026-12-06 against product tree `f3e42e8cc2` (`origin/main`, 475 commits
+past `5e29a3a700`), lane `18124`, a no-session lane, through Aside's REPL:
+the Settings nav in `ACCOUNT`, `APP` and `HELP` groups with its own
+`Appearance` page and `Language` for the old Preferences page, names in
+sentence case (`Keyboard shortcuts`, `Release notes`, `Scales and
+spacing`, `Trading hours`, `On screen`), Chart settings' pages as a tab
+strip with a glyph Reset, the `Lite charts off` notice at the bottom
+centre, and the layout tab keys missing from the shortcut list (a product
+gap). Before that, last DRIVEN on
 2026-12-03 against product tree `9bee4fa4a1` (`origin/main`, 53 commits past
 `2c7f921bfc`), lane `18123`, a no-session lane: `variational` and `link
 variational` still list only `symbols:open-search-btn`, now for three
@@ -291,10 +300,16 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
 - `ss-settings` a `settings` query lists one `Settings` row that opens the
   Settings dialog, and a launch word (`open`, `go to`, `show`) before a name
   finds the same rows.
-- `set-shortcuts` `Meta+/` opens Settings on the Keyboard Shortcuts page.
+- `set-shortcuts` `Meta+/` opens Settings on the Keyboard shortcuts page;
+  keys print as Apple glyphs (`⌥ ⌘ H`) on a Mac (`74698522be`).
+- `set-appearance` the desktop Settings nav has its own `Appearance` page
+  (mode and chart colors); `Language` holds only the language list.
+- `set-layout-tab-keys` `⌘1` to `⌘8` (Ctrl elsewhere) bring the layout tab
+  at that position to the front and `⌘9` the last one; the tab strip takes
+  the key even where no tab moves (`defcf26546`).
 - `set-lite` the Performance page's Lite charts switch, its chip, and the
   notice a slow device gets when the preset turns itself on.
-- `set-notes` the Release Notes page lists versions, and a release's
+- `set-notes` the Release notes page lists versions, and a release's
   Spotlight badge replays its spotlight. On a computer the selected
   release's pane starts with the row's title (`2987c6990e`).
 - `ss-social` behind the `om-social-network` flag (`e5425d5a72`; off for
@@ -327,11 +342,11 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
   first row after every keystroke, and words typed apart find one name.
 - `ss-typed-interval` the comma key, a number-row digit or a Numpad digit
   opens the palette to type an interval (`30e7cf86f1`).
-- `set-pages` Chart settings opens on a list of pages, Appearance, Scales &
-  Spacing, Trading Hours and On Screen (plus Trading for an account that
-  draws on a chart), then `On this chart` Indicators; each row opens its
-  page with a back arrow, and a search field finds a setting on any page.
-  The nine tabs are gone (`1607afdb85`).
+- `set-pages` Chart settings has the pages Appearance, Scales and spacing,
+  Trading hours and On screen (plus Trading for an account that draws on a
+  chart), then Indicators. On desktop they are a tab strip under the head
+  with an overflow menu, opening on Appearance (`3ee2abb6b8`); a phone keeps
+  the list with a back arrow. A search field finds a setting on any page.
 - `set-crosshair` Appearance's Chart fold sets the crosshair's line style
   (Solid, Dashed, Dotted) and width (1 to 4 px) per chart; unset reads
   Dashed, 1 px (`6e0a09a8f2`).
@@ -380,8 +395,8 @@ The editor row is covered in [script editor](./script-editor-and-kscript.md)
 ## How to get to it (user POV)
 
 - Click `Ask anything ⌘K` in the top navbar, then type.
-- Press `⌘/` (`Meta+/`) for Keyboard Shortcuts; the same dialog's left nav has
-  Preferences (the old Language page) and Release Notes.
+- Press `⌘/` (`Meta+/`) for Keyboard shortcuts; the same dialog's left nav has
+  Appearance, Language and Release notes.
 - Click any walled control as a guest (the camera, a multi-chart layout, the
   watchlist seat) to meet the sign-in dialog.
 - Right-click the chart and pick `Chart settings…` for the list of pages;
@@ -725,7 +740,9 @@ DS="document.querySelector('#tc-container-0').__vueParentComponent.setupState"
   date (source).
   Poll for the rows: a nav click made straight after `Meta+/` once left the page
   on Keyboard Shortcuts, and a second open and click switched it within 2 s.
-  The `language` row reads `Preferences`.
+  The `language` row reads `Preferences`; since the design-system round it
+  reads `Language` and the appearance modes moved to `Appearance` (driven
+  2026-12-06).
   Re-driven 2026-10-29: 81 rows, `4.49.0` newest. The `4.0.0` row now reads
   `4.0.0 Spotlight OPENMARKET V4` (`dc9ed408ee`), and the page body carries no
   `Kiyotaka`. Source holds 88 entries on `215896e614`; `4.52.0` (`Trade
@@ -810,7 +827,11 @@ DS="document.querySelector('#tc-container-0').__vueParentComponent.setupState"
   `kiyo:pref:light-charts:decided`. While on, the chart carries
   `light-charts-chip` (name `Lite charts on`, no visible text); a click opens
   `light-charts-card` with `light-charts-turn-off`, and turning it off raises a
-  `Lite charts off. Change it anytime in Settings. Undo` notice. Drive that
+  `Lite charts off. Change it anytime in Settings. Undo` notice. **Since
+  `a7ea04f3c7` that notice is an action message (driven 2026-12-06):**
+  `toast-action` at `570,794`, 299 by 58, bottom centre above the footer,
+  close `toast-action-close`; `.q-notification` matches nothing any more.
+  The Performance page's own switch raises no notice either way. Drive that
   notice's `Undo` by its row, not `find role button --name "Undo"`, which picks
   the footer's undo first. No gate: a guest reaches it. Not driven: the chart
   settings On Screen page's copy of the row and the phone drawer's.
@@ -821,7 +842,14 @@ DS="document.querySelector('#tc-container-0').__vueParentComponent.setupState"
   silently when its settled probe reads a fast display (source,
   `src/utility/chart/lite/lite-hint.ts`), so a reused profile can lose
   `kiyo:pref:light-charts` with no notice. A fresh profile is unaffected.
-  **`Keep` stores the decision (driven 2026-11-10 on `c2c02b7b42`).** The
+  **The auto-on notice changed (`3f5157eca1`, source).** It now reads `Lite
+  charts is on` / `Smoother panning on this computer. Turn it off anytime
+  in Settings.` with `Turn off` only, as a timed card in the top-right
+  banner stack (`toast-banner`, `toast-banner-close`); `Keep` is gone, and a
+  close or a timeout stores no decision. Aside's browser on the mini does
+  not count as a weak device, so the notice did not fire there.
+  **`Keep` stored the decision (driven 2026-11-10 on `c2c02b7b42`; the
+  button is gone).** The
   auto-on writes `kiyo:pref:light-charts` `1` but no `:decided` key; `Keep`
   wrote `kiyo:pref:light-charts:decided` `on`, the chip stayed, and a later
   navigation back to `/chart/` raised no notice.
@@ -874,7 +902,8 @@ DS="document.querySelector('#tc-container-0').__vueParentComponent.setupState"
   three open the page and toggle nothing; the row's subtitle still reads
   `Price axis`). **Since `1607afdb85` (driven 2026-11-28 on `511ce25e50`)**
   the docked settings card opens on `chart-settings-page-scales`
-  (`chart-settings-page-title` `Scales & Spacing`), scrolled to the row, with
+  (`chart-settings-page-title` `Scales & Spacing`, `Scales and spacing`
+  since the sentence-case round), scrolled to the row, with
   the Price axis group's Advanced fold (`price-axis-advanced`) already open;
   `price-axis-line-width` (`Price line width`, `1 px`),
   `price-axis-line-bullish` and `price-axis-line-bearish` (colour pickers)
@@ -889,6 +918,26 @@ DS="document.querySelector('#tc-container-0').__vueParentComponent.setupState"
   `{"priceLineWidth":2}`; the card's `overlay-settings-reset-defaults-btn`
   cleared it to `{}`. An edit made while the tab is hidden never reaches the
   store (the write waits for an animation frame): re-front the tab first.
+- **`set-pages` as a tab strip (driven 2026-12-06 on `f3e42e8cc2`;
+  `3ee2abb6b8`, `52840504c1`).** Open Chart settings from the chart's
+  context menu (`chart-ctx-settings`, which reads `Chart settings…`). The
+  panel opens straight on the Appearance page: `chart-settings-root` is in
+  the DOM but hidden, so a `waitForSelector` on it times out. The page
+  buttons are tabs (`role=tab`, `aria-selected`) with the old testids:
+  `chart-settings-page-appearance-btn` (`Appearance`, selected),
+  `-scales-btn` (`Scales and spacing`), `-hours-btn` (`Trading hours`),
+  `-screen-btn` (`On screen`) and `-indicators-btn` (`Indicators`), plus
+  `settings-page-menu-btn`, whose menu lists the same five as
+  `settings-page-menu-<id>-btn`. A tab click shows `chart-settings-page-<id>`
+  (the hours page showed). The head: `settings-target-picker-btn` (`Main`,
+  name `Choose what to set up`), `settings-search-btn` (`Search settings`),
+  `overlay-settings-reset-defaults-btn` (a glyph with no text, name `Reset
+  to defaults`), `settings-panel-mode-btn` (`Dock in the Objects panel`)
+  and `overlay-settings-close-btn` (`Close`). Appearance's theme row ends
+  in `chart-settings-theme-save-as-btn` (`Save as theme…`) and
+  `chart-settings-theme-reset-btn` (`Reset`); its Candles card reads `Up
+  color` and `Down color`. The list-and-back-arrow recipe below is the phone
+  flow now.
 - **`set-pages` (driven 2026-11-28 on `511ce25e50`; `1607afdb85`).** Open
   Chart settings from the chart's context menu (`mouse move 400 400`,
   `mouse down right`, `mouse up right`, then `find testid chart-ctx-settings
@@ -922,7 +971,8 @@ DS="document.querySelector('#tc-container-0').__vueParentComponent.setupState"
 - **`set-crosshair` (driven 2026-11-30 on `51a3af0e08`; `6e0a09a8f2`, a
   no-session lane).** Open Chart settings (`set-pages`), then
   `chart-settings-page-appearance-btn` and `chart-style-chart-fold-toggle`.
-  The fold lists `Crosshair Style` (`chart-style-crosshair-style`, read
+  The fold lists `Crosshair Style` (`Crosshair style` since the
+  sentence-case round, source; `chart-style-crosshair-style`, read
   `Dashed`) and `Crosshair Width` (`chart-style-crosshair-width`, read `1
   px`) under the Crosshair colour. Click the row's testid, then `find role
   option click --name "Dotted" --exact` (options Solid, Dashed, Dotted;
@@ -933,7 +983,9 @@ DS="document.querySelector('#tc-container-0').__vueParentComponent.setupState"
   crosshair drew dotted and thick. Solid read dash `4px`, gap `0px`.
   Dashed and `1 px` cleared all three variables and stored `crosshairStyle:
   2, crosshairWidth: 1`. Super Search's settings rows gained keywords for
-  both rows (source). Not driven: Reset style and a reload.
+  both rows (source). Not driven: a reload. The `Reset style` button is gone
+  (`9a42f868bc`); the head's glyph `overlay-settings-reset-defaults-btn`
+  resets the page.
 - **`set-session-breaks` (driven 2026-11-30 on `51a3af0e08`; `74c76cdca6`,
   BINANCE.F BTCUSDT 1h).** `chart-settings-page-hours-btn`, then the
   `Session breaks` switch (an `on-off-toggle-btn` beside the label; it is
@@ -972,7 +1024,7 @@ DS="document.querySelector('#tc-container-0').__vueParentComponent.setupState"
   `layouts-tab-community-browse`, `layouts-search-input`,
   `layouts-dialog-new-layout-btn`, `layouts-dialog-close-btn`). The list
   head carries `layouts-select-btn` (`Select`) and `layouts-sort-btn`
-  (`Last Opened`) beside the group (`layouts-group-previous7`, `Previous 7
+  (`Last Opened`; `Last opened` since the sentence-case round, source) beside the group (`layouts-group-previous7`, `Previous 7
   days`, `layouts-group-count` `1`); the `n layouts` total is gone. The
   guest's one row is `layouts-row-guest-workspace` (`Guest Workspace BTC-USD
   · 1h Active`) with `layouts-row-favorite-…` and `layouts-row-more-…`
@@ -1175,6 +1227,7 @@ DS="document.querySelector('#tc-container-0').__vueParentComponent.setupState"
   submitted and read the failure line above. The message fills only after
   an `Enter` that did nothing and clears on the next edit. On a no-session
   lane the camera raises `Verify your email to unlock Share Your Chart`
+  (`Share your chart` since the sentence-case round, source)
   instead of this card; open the card with `eval
   "<pinia>.get('dialog').openAuthenticationDialog()"`.
 - **Release Notes for a guest (driven 2026-11-14).** The `4.55.0` `Trade with
@@ -1230,6 +1283,29 @@ DS="document.querySelector('#tc-container-0').__vueParentComponent.setupState"
   times in five. Read the page under the nav, not
   `settings-pages-body`'s first line: the body's text starts with the nav
   list itself.
+- **The settings nav in groups (driven 2026-12-06 on `f3e42e8cc2`, a
+  no-session lane).** `ACCOUNT`: `settings-pages-nav-my-info-btn`
+  (`Account settings`), `-subscriptions-btn` (`Billing`), `-connections-btn`
+  (`Connections`), `-api-btn` (`API`), `-referral-btn` (`Referrals`);
+  `APP`: `-appearance-btn` (`Appearance`), `-language-btn` (`Language`),
+  `-shortcuts-btn` (`Keyboard shortcuts`), `-performance-btn`
+  (`Performance`); `HELP`: `-support-btn` (`Reach out`), `-notes-btn`
+  (`Release notes`); `Sign out` at the foot. `Appearance` (headings `Mode`,
+  `Chart colors`) holds `appearance-mode-{dark,gray,light,cream}` and the
+  `preferences-theme-<name>` tiles; `Language` holds the 13
+  `language-option-*` rows alone. One click moved the active item each
+  time. Release notes still led with `release-notes-version-4.62.0-btn`,
+  under `NOVEMBER 2026`.
+- **`set-layout-tab-keys` (source `defcf26546`; key driven 2026-12-06).** A
+  guest has one layout tab (`workspace-tab-guest-workspace`), so nothing
+  switches; a `keydown` of `Meta+1` dispatched on `window` came back
+  `defaultPrevented: true`, as the strip claims every such key. The
+  commit's two shortcut rows (`Go to layout tab 1 to 8`, `Go to the last
+  layout tab`) are not on the Keyboard shortcuts page: its search for
+  `layout tab` read `No shortcuts found for "layout tab"`, because the page
+  lists only keymap commands and these sit outside the keymap
+  (`src/pages/settings/KeyboardShortcuts.vue`). That is a product gap. A
+  switch between two tabs needs a signed-in session.
 - **A no-session lane shows the signed-in settings nav (driven 2026-11-20).**
   `settings-pages-nav-{my-info,subscriptions,connections,api,referral,support,shortcuts,performance,language,notes}-btn`
   with `Sign Out` at the foot, where a guest gets four items.
@@ -1247,7 +1323,9 @@ DS="document.querySelector('#tc-container-0').__vueParentComponent.setupState"
   (driven 2026-11-09 on `32dd0c6354`).** The software GL lane counts as a weak
   class: about 12 s into a boot with no stored decision the preset turned on and a
   `.q-notification` read `Lite charts is on. Smoother panning on this computer,
-  same charts. Keep Turn off` with no timeout. It stays over the bottom of the
+  same charts. Keep Turn off` with no timeout. Since `3f5157eca1` it is a
+  timed `toast-banner` at the top right with `Turn off` only (source; see
+  `set-lite`). It stays over the bottom of the
   frame until you act, so include it in the overlay check, and record the state
   in any drag or performance read. **It waits for its words (`bf17ae49cd`;
   driven 2026-11-10 on `c2c02b7b42`).** The 2026-11-09 cold boot read raw keys
@@ -1341,7 +1419,8 @@ DS="document.querySelector('#tc-container-0').__vueParentComponent.setupState"
   `-passkey-btn`, `-google-btn`, `-twitter-btn` and `-tos-link`; the hidden
   `Back to log in / Forgot your password?` pane that used to sit first is gone.
   `login-signup-use-password-btn` swaps in the password pane (`Email`,
-  `Password`, `Forgot Password`, `Log In`) with `-forgot-password-btn` and
+  `Password`, `Forgot Password`, `Log In`; `Forgot password` since the
+  sentence-case round, source) with `-forgot-password-btn` and
   `-use-code-btn`. `Escape` clears it (`isAuthenticationDialogOpen` false), but
   the card leaves through an animation: while the tab is hidden the overlay
   stays in the DOM as `dialog-style--leaving` (pointer events off), and the

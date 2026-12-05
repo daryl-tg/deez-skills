@@ -3,7 +3,16 @@
 Opening `/chart/` mounts the chart engine, starts the Web Worker that owns every
 websocket, and draws candles for the last-used symbol. Every other proof in this
 map depends on this one working, so verify it first and never assume it. This
-entry was last DRIVEN on 2026-12-05 against product tree `5e29a3a700`
+entry was last DRIVEN on 2026-12-06 against product tree `f3e42e8cc2`
+(`origin/main`, 475 commits past `5e29a3a700`), lane `18124`, a no-session
+lane through Aside's REPL: boot drew 250 bars on COINBASE BTC-USD 1h in
+6 s, then the live feed stayed silent (the price held at `48,227.9` for
+the whole pass) and the connection strip went `stall` at about 15 s and
+`long` at about 30 s under the grey `Connection lost. Reconnecting…`
+banner (see `boot-strip`); the new stopped-live capsule did not
+show, because the strip outranks it (see `boot-live-stopped`, source); the
+email-card walls read the sentence-cased names (`Verify your email to
+unlock Indicator editor`). Before that, last DRIVEN on 2026-12-05 against product tree `5e29a3a700`
 (`origin/main`, 48 commits past `395a5ed78f`), lane `18124`, a no-session
 lane driven through Aside's REPL (the gateway name resolving on the system
 resolver; the tracked `doctor` failed on its catalog line only): boot drew
@@ -325,6 +334,14 @@ s). NOT driven: the process-suspend lane and a real machine sleep.
 - `boot-mount` the engine mounts and the ticker bar renders.
 - `boot-candles` candles reach the engine and draw.
 - `boot-live` the live edge updates (price, 24h volume, open interest, funding).
+- `boot-live-stopped` a desktop chart whose live prices have stopped while
+  its socket stays open greys out over 2 s, and `live-stopped-capsule`
+  (`role=status`) says `Your connection dropped` / `Reconnecting…`; a cell
+  carries `.tc-container.live-stopped`, and every shown cell stopped sets
+  `.main-chart[data-live-stopped="all"]`. Hidden during replay, a broker
+  feed, a hidden page, offline, or while the connection strip or save
+  capsule shows. Flag `live-stopped-sign`, on unless minted off
+  (`b70a161c1e`, source).
 - `boot-worker` the worker is alive, so websockets can open at all.
 - `boot-strip` on desktop, a degraded or lost connection raises one yellow
   strip above the ticker bar that says what is wrong and when it is back.
@@ -1027,7 +1044,8 @@ damaged slot, and a `main-heal-commit` with `reason: interior-change`.
   whose testids end `-openmarket` instead of the catalog's names. Record such
   a pass as a no-session pass. **Seen again 2026-11-20 on `7c937b0a1f`**
   with the same cause: `Verify your email to unlock Watchlist` and `…
-  Indicator Editor`, each with an empty address; the settings pages' nav
+  Indicator Editor` (`Indicator editor` since the sentence-case round,
+  driven 2026-12-06), each with an empty address; the settings pages' nav
   listed all ten items with `Sign Out` at the foot (a guest's lists four);
   the Indicators dialog still listed 19 rows under the failed Official
   shelf. The tracked `doctor` fails such a lane on its catalog line; hub PR
@@ -1062,7 +1080,8 @@ damaged slot, and a `main-heal-commit` with `reason: interior-change`.
   guest-walled control (`promptGuestLogin`) raises the sign-in dialog in the same
   `.dialog-style.dialog-overlay` shell, since `4b8f78a775` a sheet with the
   extra class `login-signup-overlay`. Its visible heading is the walled
-  feature's name (`Watchlist`, `Chart Actions`, `Share Your Chart`) over
+  feature's name (`Watchlist`, `Chart actions`, `Share your chart`: every
+  title is sentence case since the design-system round, `authFeatures.*`) over
   `Sign in or create an account`; a testid listing of the overlay starts with
   `login-signup-welcome-spoken` and `auth-mascot` (driven 2026-11-04; the
   hidden `forgot-password-*` pane that used to come first is gone). Identify
@@ -1376,8 +1395,20 @@ damaged slot, and a `main-heal-commit` with `reason: interior-change`.
   label waits 5 s. Since `1e45e23e73` the strip says reconnecting only on
   transport evidence (a down socket, a failed dial, a stalled worker), never
   on a tab-return catch-up, and since `69247f4c27` a socket found dead on a
-  tab return is said at once (source). The `stall` and `long` waits are not
-  driven: they need a blocked socket host, not `set offline`.
+  tab return is said at once (source). The `stall` and `long` waits were
+  not driven until 2026-12-06: they need a socket that stays silent, not
+  `set offline`.
+  **Live 2026-12-06 on `f3e42e8cc2` (a no-session lane whose live feed
+  never ticked):** a poll every 3 s from `openTab` read nothing at 0 s; at
+  12 s `grayscale-notification-banner` (`Connection lost. Reconnecting… the
+  chart will catch up automatically.`, then `Version: 1.77.695 · Workspace
+  ID: guest-workspace · Feed: ap-sin4, ap-sin4(book)` and `Copy`) with the
+  canvas grey; at 15 s `connection-strip` `stall` (`Your network is slow` /
+  `Reconnecting to live data. Your chart catches up on its own.`); at 30 s
+  `long` (`Still reconnecting` / `Your network is not responding. Reload
+  usually clears it.` and `Reload`), unchanged to 106 s. The strip sits
+  under the grey banner, above the ticker bar. `live-stopped-capsule` never
+  mounted and no cell carried `.live-stopped`: the strip outranks it.
   Live 2026-11-07 on `dced88e06a`: `offline` within 6 s and `back` (`Back to
   live` / `Caught up.`) within 1 s of `set offline off`, but **`back` stayed
   up for over 20 s while the tab had drifted hidden**, and the node was gone

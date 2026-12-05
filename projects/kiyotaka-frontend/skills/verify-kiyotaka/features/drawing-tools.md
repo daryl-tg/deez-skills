@@ -4,7 +4,14 @@ The left toolbar holds the drawing tools: trend line, Fibonacci, patterns,
 positions, brush, shapes, arrows, text, emoji and the ruler. A user picks a tool,
 clicks the chart to place it, and gets a floating toolbar for colour, width,
 lock, settings and delete. A tool search (the `;` key or the magnifier at the
-top of the toolbar) finds a tool by name. Driven 2026-12-04 on `395a5ed78f`
+top of the toolbar) finds a tool by name. Driven 2026-12-06 on `f3e42e8cc2`
+(`origin/main`, 475 commits past `5e29a3a700`), lane `18124`, a no-session
+lane, through Aside's REPL: the gear now opens a tabbed settings window
+beside the drawing (`dt-settings`), a Fib's Levels tab takes `Add level`
+(`dt-add-level`), `Advanced…` opens the Objects detail page
+(`dt-settings-advanced`), a Long Position reverses to a Short
+(`dt-position-reverse`), and Clone reads `Duplicate` in both menus
+(`dt-context`). Engine pin `1329.150`. Before that, driven 2026-12-04 on `395a5ed78f`
 (`origin/main`, 41 commits past `9bee4fa4a1`), lane `18120`, a no-session
 lane: a Fibonacci Retracement's `Show trend line` switch hides and shows
 its diagonal (see `dt-fib-trend-line`, engine `1329.143`). Before that,
@@ -243,12 +250,27 @@ the cancelled creation, the right-click menu and the magnet.
   outside click and drops it on `Escape`.
 - `dt-cancel` `Escape` during a creation leaves no drawing behind.
 - `dt-context` a right-click on a drawing opens the app's menu for it (settings,
-  clone, copy, lock, hide, order, show on, delete) above the chart's own rows.
+  duplicate, copy, lock, hide, order, show on, delete) above the chart's own rows.
+  The clone row reads `Duplicate` since `09115d0ec9`; its testids keep `clone`.
 - `dt-templates` the floating toolbar's templates button lists the drawing's
   saved looks, saves one, makes the current look the default for new drawings
   or resets it; `Escape` closes one layer at a time.
-- `dt-settings` the floating toolbar's gear opens the drawing's settings card,
-  whose menus (line style, text position) are ComboBoxes.
+- `dt-settings` the floating toolbar's gear opens the drawing's settings
+  window on desktop: a dialog beside the drawing (never over it), with one
+  tab per section, `Reset` and `Advanced…` in its foot, and the last place
+  it was dragged to remembered on the device (`c0a0a98b58`, `67010bc33e`,
+  `fe7ce76c9d`). A phone keeps the old unfurled card. Its menus (line
+  style, text position) are ComboBoxes. A closed section row shows its
+  current values (`3108f7dad6`).
+- `dt-add-level` a Fibonacci, horizontal, vertical or Parallel Line level
+  list ends in `Add level`: type a value and press `Return` to append an
+  enabled level, which alone gets a `Remove level` button (`04fe475af0`).
+- `dt-settings-advanced` `Advanced…` in the window's foot closes it and
+  opens the Objects panel on that drawing's detail page.
+- `dt-position-reverse` a single Long or Short Position offers `Reverse` in
+  its more menu and its right-click menu: it becomes the opposite position
+  under a new id, target and stop mirrored, and stays selected; with linked
+  alerts a confirm asks first (`0fef576951`).
 - `dt-alert` a flat drawing offers an alert from its bell and its right-click
   menu; a sloped one does not while the one-click flag is dark.
 - `dt-parallel-levels` a Parallel Line's settings card lists its levels.
@@ -298,6 +320,9 @@ the cancelled creation, the right-click menu and the magnet.
   letter with the pointer over the toolbar), type a tool's name and press
   `Return` to arm it.
 - Select a drawing to get its floating toolbar. `Delete` removes it.
+- Click the floating toolbar's gear to open the drawing's settings window
+  beside it; pick a tab, or `Advanced…` for the Objects page. A position's
+  `…` menu offers `Reverse`; any drawing's offers `Duplicate`.
 - In the floating toolbar, click the `+` swatch to pick a custom colour or type
   a hex; click away to keep it, press `Escape` to drop it.
 
@@ -350,11 +375,48 @@ the top overlay cleared.
   `toolbar-item-trendline:tool-icon-btn`, click the chart once, move, then
   `press Escape`: no line was left and `browser console` held no `TypeError`
   (before `662faad117` a cancelled creation threw on a null tool).
+- **The settings window (driven 2026-12-06 on `f3e42e8cc2`).** Place a
+  Fibonacci Retracement (`toolbar-item-fibonacciretracement:tool-icon-btn`,
+  clicks at `500 600` and `800 300`), then `tqb-settings-btn`. The window is
+  `tool-settings-window` (`role=dialog`, `aria-label` `Fibonacci
+  Retracement`, not inside a `.q-dialog`), at `811,190` 384 by 520, clear of
+  the drawing's right edge at `800`. Tabs `tool-settings-tab-<id>-btn`:
+  `style` `Style`, `text` `Text`, `levels` `Levels`, `position` `Position`,
+  `showOn` `Show on` (a Long Position has `setup`, `style`, `showOn`,
+  source). Only the open tab's `tool-props-section-*` are in the DOM (the
+  Style tab held `tool-props-section-ink` alone). Head:
+  `tool-settings-title`, the Templates button and
+  `tool-settings-window-close` (`Close`); foot: `tool-settings-reset-btn`
+  (`Reset`) and `tool-settings-advanced-btn` (`Advanced…`). On the Levels
+  tab the closed `Lines` row read `2 · Solid · Dotted · 2`
+  (`tool-props-fold-value`). An FRVP keeps its own
+  `tool-settings-frvp-tab-*` tabs (source).
+- **`dt-add-level` (driven 2026-12-06).** On the Levels tab, `levels-add`
+  (`Add level`) opens `levels-pending` with a focused number field; `fill`
+  `3` and `Return` took `fibLevels` from 24 to 25, and the new row alone
+  carries `levels-remove` (`aria-label` `Remove level`; 0 before). An empty,
+  non-number or Parallel Line edge value writes nothing (source).
+- **`dt-settings-advanced` (driven 2026-12-06).** `tool-settings-advanced-btn`
+  closed the window, kept the drawing selected and opened
+  `objects-detail-page` (`objects-detail-rail`, `-rail-back`,
+  `-toggle-visible-btn`, `-remove-btn`, `-show-on-chart-btn`,
+  `objects-docked-settings`). A guest met no wall.
+- **`dt-position-reverse` (driven 2026-12-06).** Place a Long Position
+  (`toolbar-item-longposition:tool-icon-btn`, one click at `1000 330`) and
+  wait for `tqb-more-btn` (the bar is Risk, Settings, More, Remove, and it
+  takes about a second to mount). `tqb-more-btn` lists `tqb-menu-reverse`
+  (`Reverse`) first. A click turned `LongPosition` `6e199056…` into
+  `ShortPosition` `1f1c192c…`, with SL now above at `60475.60` and TP below
+  at `55792.92`. The right-click twin is `chart-ctx-drawing-reverse`
+  (source). Not driven: the linked-alert confirm (`Reverse and delete`),
+  which needs alerts a guest cannot set.
 - **The floating toolbar's more menu (driven 2026-11-03).** `find testid
   tqb-more-btn click` opens `tqb-more-menu`, its rows inside
   `.tqb-menu-scroll`, each led by an icon: `tqb-menu-clone`, `-copy`,
   `-front`, `-back` and `-show-on-{all,andAbove,andBelow,only}`: eight rows
-  on 2026-11-04. The `-templates` row moved out to `tqb-templates-btn`
+  on 2026-11-04; on 2026-12-06 a Long Position's menu led with
+  `tqb-menu-reverse` and `tqb-menu-clone` read `Duplicate` (nine rows).
+  The `-templates` row moved out to `tqb-templates-btn`
   (`20b0fce8b3`). A guest got no `tqb-menu-sync-<scope>` row.
 - **`dt-templates`: the bar's templates list (driven 2026-11-04).** `find
   testid tqb-templates-btn click` sets its `aria-expanded` to `true` and opens
@@ -375,7 +437,10 @@ the top overlay cleared.
   Move the pointer onto the line (`mouse move 600 350` for a line from `400
   400` to `800 300`), then `mouse down right` and `mouse up right`. The app's
   own menu opens with a `TREND LINE` section,
-  `chart-ctx-drawing-{settings,clone,copy,lock,hide,order,show-on,remove}`,
+  `chart-ctx-drawing-{settings,clone,copy,lock,hide,order,show-on,remove}`
+  (on 2026-12-06 a trend line's rows read `Settings…`, `Duplicate`, `Copy
+  ⌘C`, `Lock`, `Hide`, `Order`, `Show on`, `Delete`, and `Duplicate` made
+  two tools),
   and a `CHART` section (`chart-ctx-paste`, `-copy-price`,
   `-add-to-watchlist`, `-reset-view`, `-add-alert`, `-grid`, `-settings`,
   `-report-problem`, `-remove-indicators`). Every row leads with an icon
@@ -568,7 +633,7 @@ the top overlay cleared.
   (`floating-toolbar-tool-search-btn`), the Favorites group (a guest's is
   read-only, source) and the other three switch rows.
 - **`dt-fib-trend-line` (`f402212c28`, engine `1329.143` or newer; the
-  app pins `1329.145` since `99a972b2e7`, source; driven
+  app pins `1329.150` since `fcf610dc8e`, source; driven
   2026-12-04 on `395a5ed78f`).** Place a Fibonacci Retracement
   (`toolbar-item-fibonacciretracement:tool-icon-btn`, two clicks with
   `mouse down`/`mouse up` at `500 600` and `900 300`) and open
@@ -657,8 +722,11 @@ the top overlay cleared.
   an exact tool through the search (`;`, type `trend line`, `Enter`) or
   check `getSelectedTools()[0].type` after placing.
 - **`Escape` with a settings card open also drops the selection (driven
-  2026-11-20).** The card closed, `getSelectedTools()` read `0` and the bar
-  was gone. Click an end point of the drawing to select it again.
+  2026-11-20, on the card the window replaced).** The card closed,
+  `getSelectedTools()` read `0` and the bar was gone. Click an end point of
+  the drawing to select it again. The desktop window's own `Escape` closes
+  it and leaves the drawing selected (source, `ToolSettingsWindowFrame.vue`;
+  not driven).
 - **Place with two clicks, not a drag (driven 2026-11-02).** `mouse move 400
   400`, `mouse down`, `mouse up`, then `mouse move 800 300`, `mouse down`,
   `mouse up`. A `down`, `move`, `up` drag followed by a click left no selected
@@ -983,10 +1051,15 @@ the top overlay cleared.
   or shown times read the chosen zone's offset at that instant
   (`2cad385819`).
 - **The settings card is not the colour popover.** `tqb-settings-btn` opens
-  the floating card above; `tqb-swatch-color-custom-btn` opens `.cpk-popover`.
+  the settings window (`tool-settings-window`) on desktop; `tqb-swatch-color-custom-btn` opens `.cpk-popover`.
   Close the card with `Escape` before reading swatches, or the popover probe
   reads the card.
 
+- **Recipes above that read one card with every section are older than the
+  window.** Since `c0a0a98b58` a section is in the DOM only while its tab is
+  open: open `tool-settings-tab-levels-btn` before reading `LEVELS` or
+  `LEVEL VALUES`, and the Style tab before `COLOR` rows. The Objects detail
+  page still renders every section at once.
 - **Tools have no accessible names.** Every tool reads `More tools` in the a11y
   tree. Use the testids.
 - **A guest's drawing is not proof of persistence.** Guests have no saved

@@ -455,8 +455,10 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
   `localStorage.setItem('kiyo.flag-overrides','{"feeds":false}')` and a reload
   (the flag store reads overrides at load). Driven 2026-11-06: on, tab and
   section shown; off, both gone with the series still in the store. With the
-  gateway reachable a guest gets a "Join for free" modal that blocks the hover;
-  close it first.
+  gateway reachable a guest gets the signup modal that blocks the hover
+  (its button read "Join for free" then; `Create free account`,
+  `guest-signup-modal-cta-btn`, since the copy round, source); close it
+  first with `guest-signup-modal-close-btn`.
 - **`sym-om-series` titles and bound watch, driven 2026-11-17 on branch
   `daryl/series-title-watch` (`435edbfe2d`), guest lane `18113`; landed on
   `main` as `3c942b94dd` (one naming source, `om-target-name.ts`), not

@@ -951,6 +951,23 @@ an open panel.
 
 ## Gotchas
 
+- **The panel words changed case on 2026-12-02 to 12-05 (source, the
+  design-system and copy rounds on `f3e42e8cc2`).** The drive records
+  below quote the old words. Now: `Waiting for trades…` (one `…`
+  character, not three dots) in the Tape, the stock tape and the
+  Polymarket trades; `Set alert` and `Alert set`; `Line style` and the
+  other alert settings labels in sentence case; the sidebar title `Order
+  book`; the walls `Price alerts`, `Order book data` and `Notification
+  center`. Dock empty states centre in their own list box, and the
+  failed and filtered ones on the Options flow, CEX trades, dark pool,
+  liquidations and Hyperliquid outcomes tapes offer Retry and `Clear
+  filters` (`ea50cf64d5`, `efab0b457d`). A signed-in session also gets a
+  notification bell in the top bar (`notification-bell`, its popover
+  `notification-popover` with `notification-view-all-btn`; `08578e202d`)
+  and, with `om-social-network`, the Board door (`nav-board-door`;
+  `97f48efae4`); the footer Board seat is gone (`7a0abe3131`). On
+  2026-12-06 a no-session lane had neither.
+
 - **An open panel width-folds the ticker bar.** With any of these panels open,
   every panel seat leaves the bar and `find testid tb-alerts-toggle-btn` fails.
   Use `tb-panels-row-<id>`, or close the panel first. With no panel open the
