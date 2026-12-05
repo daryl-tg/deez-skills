@@ -10,16 +10,22 @@ agent's own page lists the watches that use it. A priced pack shows its results 
 no recipe, no blanks, and a trading record cut down to closed trades. The catalog lists watch packs
 under their own "Watch packs" card, with a badge naming the account a trading pack uses.
 
-Re-driven 2026-12-05 on openmarket-registry `5c7fcfd1` (contracts 5.83.0; fresh detached worktree,
-Bun 1.3.14, curl and Aside's REPL; lane 18120 with the community off and lane 18124 with it on,
-both with watch-pack kinds, a dummy topics service, an https share origin,
-`OM_REGISTRY_CHART_APP_URL`, the key door and the seed tokens). Scope: the paper desk and the
-priced desk published (the judge now needs a `prompt`), a paper record with an open position, two
-trades, two signals and `markets`, then one with `judged`: the "Judged 20 since Nov 30 · 3 traded"
-and "Latest Dec 4: Fair sits near the bid" rows, and the priced pack's "Judged 20 since Nov 30"
-alone; the record door's 503, 403, 400, the eleven-minutes-ahead 422, the 409 conflict, and 422
-`not_a_trading_step` for the judge; the receipts, the follow and wanted refusals; the composite
-pack's name-only agent card anonymously and the linked card for the owner, and "Used by 1 watch".
+Re-driven 2026-12-06 on openmarket-registry `5c7fcfd1` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lane 18130 with the community off and lane 18134 with it on, both with watch-pack
+kinds, a dummy topics service, an https share origin, `OM_REGISTRY_CHART_APP_URL`, the key door and
+the seed tokens). Scope: the paper desk and the priced desk published, a paper record with two
+trades, two signals and `markets`, then one with `judged`: "Judged 20 since Dec 1 · 2 traded" and
+"Latest Dec 5: Fair sits near the bid" on the desk, "Judged 20 since Dec 1" alone on the priced
+desk; the record door's 503, 403, 400, the eleven-minutes-ahead 422, `not_a_trading_step`, the 409
+conflict, and 422 for a `judged.latest_at` outside `since`..`as_of`; the Signals tab, a trade's
+"Thesis" ("Open Second entry", "Close Stop hit"), the market links to `<chart
+app>/new?symbol=HYPERLIQUID_FUTURES%3ABTC`, "$" and 1D; the receipts, the follow and wanted
+refusals; the priced pack's results-only page ("Buyers get the recipe.", "Open positions are shown
+once they close.", "Trades 2"); a 1.0.1 order step turning the badge to "Hyperliquid" with "No
+record received yet." and a DELETE answering `"deleted":false`; the composite pack's name-only card
+anonymously and linked card for the owner, "Used by 1 watch", "repaired 3 days ago" opening "1
+Version", the `dependency_unused` and `last_repair.at` refusals. The rest of the scope below was
+last driven on the date it names.
 Last verified 2026-12-04 on openmarket-registry `9dddc92b` (fresh detached worktree, Bun 1.3.14,
 headless Playwright because Aside could not inspect its windows; lane 18120 with the community off
 and lane 18124 with it on, both with watch-pack kinds, a dummy topics service, an https share
@@ -312,6 +318,9 @@ Preconditions:
 - ", as of <date> <time> UTC" joins the headline only when the record is more than ten minutes
   old (`TRADING_RECORD_STALE_AFTER_MS` in `src/trading-record-page.ts`), so a fresh `as_of` hides
   it. A two-hour-old `as_of` shows it.
+- `judged.latest_at` must fall between `judged.since` and the snapshot's `as_of`; one later than
+  `as_of` answers 422 `invalid_trading_record` ("judged.latest_at: the newest decline falls
+  between since and as_of").
 - Write the eleven-minutes-ahead snapshot just before its PUT. A file written ten minutes earlier
   is no longer ahead: the door stores it (200), and the stored record is then newer than a
   two-hour-old one, which answers 409 `trading_record_conflict`. DELETE the record to push an

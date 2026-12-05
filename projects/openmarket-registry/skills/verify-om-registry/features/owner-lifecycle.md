@@ -5,13 +5,13 @@ package before publishing it, and manages what they published: yank and unyank a
 package's visibility, and delete a package for good. Every call is a `/v1` JSON route under
 `authenticate`, so a seed token drives all of it.
 
-Re-driven 2026-12-05 on openmarket-registry `5c7fcfd1` (fresh detached worktree, Bun 1.3.14, curl
-and Aside's REPL; lane 18120): terms with a wrong (400) and the right version (200), `/v1/me`,
-`/v1/me/packages`, a 1.0.1, yank and unyank, unlisted (the page still 200) and public again, a
-delete (410 on the read and on a second publish), and the validate probe's 422
-`engine_bundle_disabled` for a bundle-engine agent. Driven 2026-12-04 and not again: the validate
-probe's `validate_unsupported_kind`. The rest of the scope below was last driven on the date it
-names.
+Re-driven 2026-12-06 on openmarket-registry `5c7fcfd1` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lane 18130): terms with a wrong (400) and the right version (200), `/v1/me`,
+`/v1/me/packages`, a 1.0.1, yank and unyank, unlisted and public again, a delete (410 on the read
+and on a second publish), the validate probe's 200 `validate_only` for an Indicator (the read still
+404), its `validate_unsupported_kind` for an ontology-pack and `engine_bundle_disabled` for a
+bundle-engine agent; `plans` and `boost-and-launch` below were proved for the first time. The rest
+of the scope below was last driven on the date it names.
 Last verified 2026-12-03 on openmarket-registry `83624184` (fresh detached worktree, Bun 1.3.14,
 lane 18150, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide,
 watch packs, live-series feeds against a relay stub, the key door, admin, reach, the service keys
@@ -50,6 +50,23 @@ page](./watch-pack-and-trading-record.md) and [Community](./community.md).
 - Listing edits and grants: [Private packages and sharing](./private-packages-and-sharing.md).
   Plans: live verification pending (from source, `PUT …/plan` needs a manifest with non-free
   `pricing`, or it answers 409 `not_priced`).
+- `plans`: `PUT /v1/packages/@scope/name/plan` under the owner's bearer attaches a Solana payment
+  plan to a priced package and answers `{"name","pricing","plan":{"chain","program_id","plan_id",
+  "payout_owner","version","mints"}}`; `GET …/summary` then carries the same `plan`. The body is
+  strict: `chain` (`solana:devnet`), `program_id` and `payout_owner` (base58), `plan_id` =
+  sha256 of `om:plan:@scope/name` in hex, `version: 1`, `mints` (base58). Refusals: an empty body
+  422 `validation` with an issue per field, another account 403 `forbidden` ("only @acme's owner
+  can attach a plan"), a wrong `plan_id` 422 `plan_id_mismatch` naming the right one, and a free
+  package 409 `not_priced` ("publish a version with 'pricing' in its manifest before attaching a
+  plan") (`createPlanRoutes` in `src/server/routes/plan.ts`).
+- `boost-and-launch`: `PATCH /v1/packages/:scope/:name/boost` with `{"boost":5}` and
+  `…/launched-at` with `{"launched_at":"2026-12-01T00:00:00Z"}` answer
+  `{"package","listing":{…,"boost","launched_at"},"resolved":{…}}` for a platform scope's owner;
+  `…/summary` and `GET /v1/search?q=…&include=builtin` then carry `boost` and `launched_at`.
+  Refusals: another account 403 `forbidden`, a negative boost 422 `invalid_boost`, and a
+  non-platform scope 403 `boost_platform_only` ("only a platform scope sets a boost; @acme is not
+  one") (`applyListingPatch` in `src/server/routes/listing.ts`). A platform scope is `om-core` or
+  `openmarket` (`PLATFORM_INDICATOR_SCOPES` in `src/server/access.ts`).
 
 ## How to get to it (user POV)
 
@@ -85,6 +102,20 @@ Preconditions:
 - **Delete.** Publish a throwaway name and delete that, never the fixture the other guides use:
   `curl -sS -X DELETE $O/v1/packages/acme/throwaway -H "$H"`. Second view: `GET` answers 410
   `package_deleted`, and publishing the name again answers 410.
+- **Plan.** Publish a priced watch pack (`@acme/desk-paid` from
+  [Watch pack page](./watch-pack-and-trading-record.md)), then `PUT $O/v1/packages/@acme/desk-paid/plan`
+  with `{"chain":"solana:devnet","program_id":"So11111111111111111111111111111111111111112","payout_owner":"So11111111111111111111111111111111111111112","plan_id":"<sha256 hex of om:plan:@acme/desk-paid>","version":1,"mints":["EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"]}`.
+  Then the refusals above: `{}`, `other-token`, a zero `plan_id`, and the free `@acme/desk`.
+- **Boost and launch date.** On a lane the mirror door claims a platform scope, so start the lane
+  with the `mirror` service key ([Service doors](./service-doors.md)). Publish a
+  manifest-only builtin Indicator there:
+  `POST $O/v1/internal/mirror/publish` with `x-om-service-key: <mirror key>`,
+  `x-om-account-id: acct-dev` and the publish form for
+  `{"spec_version":"1.3","name":"@om-core/orderbook-heatmap","version":"1.0.0","kind":"wrun-indicator","description":"Resting liquidity by price","execution":"builtin","builtin_type":"ORDERBOOK_HEATMAP"}`
+  (a tarball of only `om-package.json`; 200, publisher mark `platform`). Then PATCH `…/boost` and
+  `…/launched-at` with `dev-token`, and the refusals with `other-token`, `{"boost":-1}` and
+  `@acme/vol-bands`.
+
 
 ## Gotchas
 
@@ -93,3 +124,7 @@ Preconditions:
 - A deleted name is a tombstone for the lane's life; the lane's memory is the only way to reset it.
 - `/v1/publish/validate` reports `"backend":"mongo"` even on a memory lane; it names the publish
   path, not the store.
+- From source, not driven: an ordinary publish to a platform scope answers `scope_reserved`, and
+  the mirror door is not served under `NODE_ENV=production`. On a lane, the mirror door is the way
+  to own a platform scope for `boost-and-launch`.
+- A plan needs a published version with `pricing` in its manifest; no commerce env is needed.

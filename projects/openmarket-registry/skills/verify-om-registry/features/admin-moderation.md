@@ -6,12 +6,14 @@ ships, and the admin dismisses, suspends, or suspends and bans, with a note for 
 community queue does the same for reported reviews and comments. Every decision lands in a
 record that is never edited. Clients read the package reports as JSON with an admin bearer.
 
-Re-driven 2026-12-05 on openmarket-registry `5c7fcfd1` (fresh detached worktree, Bun 1.3.14, curl
-and Aside's REPL; lanes 18120 and 18124): `/admin/reports` signed in naming two reported packages, a
-case page and "Dismiss" with a note ("Recorded: dismiss."), `/v1/admin/reports?status=new` and
-`?status=closed` for the admin, another account's 403, and the held-for-review section ([Scope
-review](./scope-review.md)). Driven 2026-12-04 and not again: the anonymous 404. The rest of the
-scope below was last driven on the date it names.
+Re-driven 2026-12-06 on openmarket-registry `5c7fcfd1` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lanes 18130 and 18134): `/admin/reports` signed in naming the reported package,
+its case page and "Dismiss" with a note ("Recorded: dismiss.", `/admin/audit` lists it),
+`/v1/admin/reports?status=new` (empty after) and `?status=closed` for the admin, another account's
+403, `/admin/accounts/<id>` (200), the held-for-review section ([Scope review](./scope-review.md)),
+and the community queue's "Dismiss" on a reported comment ("open 0", "closed 1",
+`/admin/community/audit`, the comment still shown). The rest of the scope below was last driven on
+the date it names.
 Last verified 2026-12-03 on openmarket-registry `83624184` (fresh detached worktree, Bun 1.3.14,
 lane 18150, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide,
 watch packs, live-series feeds against a relay stub, the key door, admin, reach, the service keys

@@ -9,6 +9,22 @@ Watches page shows every listed watch pack as one creator row, newest activity f
 paper book's numbers when it has a trading record. A creator's OM Chat profile picture shows
 wherever the registry names a person.
 
+Re-driven 2026-12-06 on openmarket-registry `5c7fcfd1` (fresh detached worktree, Bun 1.3.14, Aside's
+REPL; lane 18134 with the same env as below and the stand-in relay on 18136; 17 listed packages, 13
+of them watch packs). Scope: `/` and `/watches` anonymous; "Popular today" appearing after one
+versionless resolve and not after a tarball download or an install receipt, with that row's pill
+reading "Install, 1 install"; the hover profile card signed out ("Sign in to follow @acme") and
+signed in ("Follow @rival"), and following from it; the Following tab listing the followed author's
+watches; Pin to top, the Pinned shelf after a reload, Unpin; Customize hiding and restoring "Authors
+to follow"; Save ("Saved 1") and Not interested; the Author box's follow, a manual-policy request
+and its cancel, an unfollow, `/following/authors`, and the relay's own log of each call; pictures in
+the header, the Author box, `/agents` and a comment, and the letter "M"; the Filters drawer (a
+`dialog`, page scroll locked) with the Agent filter to `/?catalog=1&kind=agent-plugin` and the lock
+released; a comment, a 4-star review read back anonymously, an upvote (`aria-pressed` true), a
+comment report and the community queue's dismiss; `/surprise`, `/watches/live` and its 400, and
+`/?shelf=watches`. Not re-driven: `?sort=new`, `?topic=`, the pin and page-sections JSON doors,
+`/saved` from a Related card. The back restore was attempted and stays pending (see Gotchas).
+
 Last verified 2026-12-05 on openmarket-registry `5c7fcfd1` (fresh detached worktree, Bun 1.3.14,
 Aside's REPL; lane 18124 with `OM_REGISTRY_COMMUNITY=1 OM_REGISTRY_KEY_LOGIN=1
 REGISTRY_WRUN_KINDS=on OM_REGISTRY_ENGINE_BUNDLE=on OM_REGISTRY_SCOPE_REVIEW=on
@@ -29,13 +45,13 @@ origin off the list; `/`, `/agents` and `/saved` signed in; posting a comment. D
 interested, the Filters drawer with the Agent filter, `/surprise`, a 4-star review after an install
 receipt, an upvote and a comment report. Driven 2026-12-03 on `83624184` and not again: save and
 unsave from a package page's Related card, sign-out from "Account details" on `/me`, the community
-queue's dismiss and the "Needs om with agents" chip. Limitations: "Popular today" did not show (see
-Gotchas), and the series and post heroes, "+ N more", the hover profile card, the back restore,
-Follow on a row, the Following tab with follows and the live numbers' flash were not driven; the
-Free filter and `price=paid` (last driven 2026-12-02), comment images, replies, edits and deletes,
-"Helpful" votes, review reports, a paid row, the drawer's narrow-screen layout, the 21st pin, drag
-reordering, the arrow buttons and the narrow-screen rails were not driven; search v2 and the search
-judge were off.
+queue's dismiss and the "Needs om with agents" chip. Limitations: "Popular today" did not show on
+that run (see Gotchas), and the series and post heroes, "+ N more", the hover profile card, the back
+restore, Follow on a row, the Following tab with follows and the live numbers' flash were not
+driven; the Free filter and `price=paid` (last driven 2026-12-02), comment images, replies, edits
+and deletes, "Helpful" votes, review reports, a paid row, the drawer's narrow-screen layout, the
+21st pin, drag reordering, the arrow buttons and the narrow-screen rails were not driven; search v2
+and the search judge were off.
 
 ## Sub-features
 
@@ -87,7 +103,8 @@ judge were off.
   with the icon links "Active", "Newest" and "Popular" (`?sort=new` or `popular`; the current one
   has `aria-current="page"`; an unknown value reads as Active), and the region "Watches" with up to
   8 rows. The right complementary "Around the watches" holds "Popular today" (only when a watch had
-  a post or a tarball download today) and "Authors to follow": up to six rows, each the author's
+  a post or an install request today: one row per such watch, "@scope/name" and "1 install
+  today") and "Authors to follow": up to six rows, each the author's
   picture or letter, the link "@scope", "N watches", a Follow control ("Sign in to follow @scope"
   when signed out) and a whole-row link "Open @scope". There is no keys legend.
 - `watch-row`: a row is `article.ws-post`: a whole-card link "Open <title>", the creator's picture
@@ -103,8 +120,13 @@ judge were off.
   `src/community/discover/watches-page.ts`): a watch with posts shows its newest alert lines with
   "+ N more" after three, a series watch a chart card with the chip "Open in charts" to
   `<chart app>/new?symbol=OM:feed:<scope>/<name>` (only with `OM_REGISTRY_CHART_APP_URL`), and a
-  book with a series the tabs "Return" and "Live chart". Hovering a handle for about 0.4 s shows a
-  profile card, and coming back to `/watches` restores the loaded rows and the scroll position.
+  book with a series the tabs "Return" and "Live chart". Hovering a handle for about 0.4 s shows
+  the profile card `div.ws-pcard.is-shown`: the picture, the follow control, the name ("bobby"),
+  "@scope", "Publishes watches on <keywords>." and "N watches", "N installs"; Escape hides it.
+  Signed out the control is the link "Sign in to follow @scope"; signed in it is the button
+  "Follow @scope" (the row's own control stays hidden, `data-ws-follow-for`). From source, coming
+  back to `/watches` restores the loaded rows and the scroll position (`om-ws-kept` in
+  `sessionStorage`).
 - `watches-paging`: without the script the last row is followed by the link "Keep exploring" to
   `/watches?after=<sort key>:<@scope/name>` (the sort key is the activity time for Active); that
   page holds the next rows and ends in "You’re all caught up" (U+2019). With the script the link is
@@ -113,7 +135,8 @@ judge were off.
 - `watches-following`: `?tab=following` signed out shows h2 "Watches from people you follow",
   "Sign in to see the watches of the authors you follow." and a sign-in link with
   `next=%2Fwatches%3Ftab%3Dfollowing`. Signed in with no follows it reads "Nothing from your authors
-  yet" and "Follow an author and their watches land here".
+  yet" and "Follow an author and their watches land here". After a follow it lists that author's
+  watch packs, minus the ones marked Not interested, and the Browse rail reads "Following1".
 - `watches-live`: `GET /watches/live?names=@a/b,…` (at most 12 names) answers, with
   `cache-control: private, max-age=30`, an object per listed watch pack with something to say:
   `book`, and from source `series` and `last_post_at`. Without a relay a watch with no record is
@@ -186,8 +209,8 @@ judge were off.
   "Spam or manipulation", "Harassment or abuse" and "Private information" and "Send report". Sending
   shows "Thanks. A moderator will take a look." and the comment joins the community queue
   ([Admin moderation](./admin-moderation.md)).
-- Images, review reports, the 21st pin, drag reordering, "Popular today", the Following tab with
-  follows, and the Watches page's series, posts, hover card, back restore and Follow on a row: live
+- Images, review reports, the 21st pin, drag reordering, and the Watches page's series and post
+  heroes, "+ N more", "Open in charts", the back restore and the live numbers' flash: live
   verification pending.
 
 ## How to get to it (user POV)
@@ -246,6 +269,16 @@ Preconditions:
   desk's `book` only; `names=bad` answers 400; `curl -sI "$O/?shelf=watches"` answers 303 to
   `/watches`. `curl "$O/watches?tab=following"` reads "Sign in to see the watches of the authors
   you follow.".
+- **Popular today.** `curl -s $O/v1/packages/rival/w3` once (the versionless resolve), then reload
+  `/watches`: the right rail's `section[data-cm-section="popular"]` reads "Popular today
+  @rival/w3 1 install today", and that row's pill reads "Install, 1 install". A tarball download
+  (`/tarballs/rival/w2/1.0.0.tgz`) or an install receipt on another pack adds no row.
+- **Hover card.** Hover the first row's `a.ws-handle[data-author-handle]` and wait about 0.7 s;
+  read `document.querySelector(".ws-pcard.is-shown").innerText`. Press Escape: the card is gone.
+- **Follow from a row.** Signed in as `dev-token`, hover a `@rival` handle; the card's
+  `form.cm-follow button` is "Follow @rival". Click it: the page reloads on `/watches` and the
+  Browse rail reads "Following1". `/watches?tab=following` then lists the `@rival` packs (minus a
+  hidden one), and the relay logs `POST /chat/follows/bobby`.
 - **Pin.** Sign in as `dev-token` with `next=/watches`. There is no region "Pinned" yet. Open a
   row's menu with `$CR browser click "article.ws-post summary"`, then `find text "Pin to top" click
   --exact`: the left rail shows "Pinned 1" with that watch, and it is still there after a reload
@@ -284,10 +317,10 @@ Preconditions:
   "Post review". Second view: the anonymous reviews tab contains the title, "1 review" and "4.0".
 - **Save.** On `/@acme/vol-bands`, whose Related card shows "Save @acme/desk-tutor", click it; it
   reads "Unsave @acme/desk-tutor", and `/saved` shows the card. Unsave it again.
-- **Report.** Sign in as `dev-token` (sign out first). Click "Upvote comment by @acct-other": the
-  button's `aria-pressed` is `true`. Open `/@acme/desk-tutor?report=<comment id>#report`, keep
-  "Spam or manipulation", click "Send report". The page shows "Thanks. A moderator will take a
-  look."
+- **Report.** Sign in as `dev-token` (sign out first). Click "Upvote comment by @acct-other"
+  ("@bobby" on a lane with the people relay): the button's `aria-pressed` is `true`. Open
+  `/@acme/desk-tutor?report=<comment id>#report`, keep "Spam or manipulation", click "Send report".
+  The page shows "Thanks. A moderator will take a look."
 
 ## Gotchas
 
@@ -329,10 +362,16 @@ Preconditions:
 - From source (`src/community/discover/watches-page.ts`), the series and post heroes need a share
   with a public door and search v2 (`search.postsOf`); a lane with a dummy topics service shows only
   book and "Alerts when" heroes.
-- The `/watches` install pill and "Popular today" count tarball downloads (`pkg.downloads`,
-  `downloads_by_day` in `src/community/discover/index.ts`), not install receipts. An install
-  receipt leaves the pill at "Install, 0 installs" while the package page's Installs row reads 1
-  (see the README's product gaps). To show "Popular today", download a watch's tarball first.
+- The `/watches` install pill and "Popular today" count install requests: `pkg.downloads`, which
+  the summary reports as `{"value","basis":"install_requests"}`, which the versionless resolve
+  `GET /v1/packages/:scope/:name` bumps (`incrementDownloads` in
+  `src/server/routes/packages.ts`). A tarball download and an install receipt leave both at 0,
+  while the receipt raises the package page's Installs row (see the README's product gaps). To
+  show "Popular today", `curl $O/v1/packages/<scope>/<name>` once.
+- On 2026-12-06, with 13 watch packs, the scripted `/watches` already held all 13 rows and "You’re
+  all caught up" when first read, with no "Keep exploring" link, so the back restore could not be
+  told from a fresh load (the navigation also reported `navigate`, not `back_forward`). Driving
+  the restore needs more watch packs than the first load pulls in.
 - The people graph caches every profile, picture or none, for ten minutes with no flush: set the
   relay's `avatars` before the first page view, and keep the relay running, since a relay that
   forgets a key makes the next request show "Your sign-in key no longer works.".

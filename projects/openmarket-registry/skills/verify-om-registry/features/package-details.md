@@ -5,11 +5,12 @@ price and install command, the details and author cards, and Readme, Versions an
 Indicator's page adds its outputs, params and inputs. An agent-plugin is hidden from the public
 while the community is off.
 
-Re-driven 2026-12-05 on openmarket-registry `5c7fcfd1` (fresh detached worktree, Bun 1.3.14, curl
-and Aside's REPL; lanes 18120 and 18124): an Indicator's page with "1 Version" opening its Versions
-tab, watch-pack and feed pages, and an agent's page for its owner. Driven 2026-12-04 and not again:
-an agent's anonymous 404 with the community off and the share card. The rest of the scope below was
-last driven on the date it names.
+Re-driven 2026-12-06 on openmarket-registry `5c7fcfd1` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lanes 18130 and 18134): an ontology-pack's page with "2 Versions" opening its
+Versions tab (1.0.1 and 1.0.0), watch-pack and feed pages, an agent's anonymous 404 with the
+community off and its owner's 200, the package and scope share cards (`200 image/jpeg`) and the
+`og:image` tag, and a bundle-engine agent's Engine facts with the community on. The rest of the
+scope below was last driven on the date it names.
 Last verified 2026-12-03 on openmarket-registry `83624184` (fresh detached worktree, Bun 1.3.14,
 lane 18150, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide,
 watch packs, live-series feeds against a relay stub, the key door, admin, reach, the service keys

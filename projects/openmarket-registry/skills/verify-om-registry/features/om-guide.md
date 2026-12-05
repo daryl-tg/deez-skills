@@ -8,12 +8,16 @@ links to real watches built the same way; and a launch write-up at `/guide/whats
 watching to doing". The guide exists only where `OM_REGISTRY_GUIDE` is on;
 elsewhere every `/guide` path answers 404 and the header has no Guide link.
 
-Re-driven 2026-12-05 on openmarket-registry `5c7fcfd1` (fresh detached worktree, Bun 1.3.14, curl
-and Aside's REPL; lane 18120 with `OM_REGISTRY_GUIDE=1`): the hero's four links with "New From
-watching to doing" first, that link to `/guide/whats-new` (h1, the seven h2s, three videos, the
-sidebar's "What's new" as the current page), `/guide/cookbook` (h1 "Recipes", 16 recipe links) and
-the `/guide/:page` request metric. The rest of the scope below was last driven on the date it
-names.
+Re-driven 2026-12-06 on openmarket-registry `5c7fcfd1` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lane 18130 with `OM_REGISTRY_GUIDE=1`): the header link, the hero ("Start with
+chapter 1 · 1:28", "Discover the cookbook", "+3Copy the guide for your agent" and "New From watching
+to doing"), the copy buttons "Copy the prompt" and "Copy for Codex" reading "Copied" (`is-done`),
+the agent link's "+3Copied, paste it to your agent", `/guide/whats-new`, `/guide/cookbook` with both
+fonts loaded and the sidebar's 120px bottom space, a recipe's "Copy the prompt", "Copy for Claude
+Code", the "Keep going" link to `@dboon333/weather-kit`, chapter 1's video playing (`readyState` 4),
+the pager, the light theme, the 10 pages and 16 recipes (200), the three 404s, the CSP, 66 media
+files and a font, the 206 and 416 ranges and the six request-metric families. The rest of the scope
+below was last driven on the date it names.
 Last verified 2026-12-03 on openmarket-registry `83624184` (fresh detached worktree, Bun 1.3.14,
 lane 18150 with `OM_REGISTRY_GUIDE=1`, and lane 18152 without it). Scope: the off state, the header
 link, the hero with "Discover the cookbook" and the agent stack, all eight page slugs, the cookbook
@@ -228,6 +232,8 @@ Preconditions:
   2026-12-04 (`getByRole('button', { name: 'Copy for Codex', exact: true }).click()`, then
   `pbpaste` read the `codex mcp add` command); `navigator.clipboard.readText()` there never
   answers, so bound it with a timeout or skip it. The click replaces the operator's clipboard.
+  On 2026-12-06 Aside's no-account (incognito) REPL allowed every write too: "Copy the prompt",
+  "Copy for Codex", the agent link and the recipes' buttons all showed "Copied".
 - In Aside, `setViewportSize` after a scroll moves the page: scroll the target into view after the
   resize, then take the screenshot.
 - Guessed chapter slugs fail: chapter 4 is `04-om-and-ai`, not its title.

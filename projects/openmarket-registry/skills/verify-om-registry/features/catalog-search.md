@@ -4,12 +4,14 @@ The home catalog lists the publicly listed packages and lets a visitor search th
 description and filter by kind. The same search answers as JSON at `/v1/search`, and the Indicator
 store reads the same rows at `/v1/store/front` and `/v1/store/list`.
 
-Re-driven 2026-12-05 on openmarket-registry `5c7fcfd1` (fresh detached worktree, Bun 1.3.14, curl
-and Aside's REPL; lane 18120): the home page with its Indicators (2) and Watch packs (3) cards and
-the rows' "Paper trading", "Needs om with agents" and "5 USDC once" badges, `/?kind=wrun-indicator`
-holding only Indicators, `/v1/search?q=vol` and `?q=desk`, and `/v1/store/list` and
-`/v1/store/front` (200). Driven 2026-12-04 and not again: an API search with no match. The rest of
-the scope below was last driven on the date it names.
+Re-driven 2026-12-06 on openmarket-registry `5c7fcfd1` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lane 18130): the home page with "Indicators 2 packages" and "Watch packs 4
+packages" and the rows' "Paper trading", "Hyperliquid", "Needs om with agents" and "5 USDC once"
+badges, the page form's search to `/?q=btc`, the Indicators card to `/?kind=wrun-indicator` holding
+only Indicators, `/?kind=agent-plugin` reading "Nothing published in this category yet.",
+`/v1/search?q=vol` and `?q=desk`, and `/v1/store/list` and `/v1/store/front` (200). Driven
+2026-12-04 and not again: an API search with no match. The rest of the scope below was last driven
+on the date it names.
 Last verified 2026-12-03 on openmarket-registry `83624184` (fresh detached worktree, Bun 1.3.14,
 lane 18150, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide,
 watch packs, live-series feeds against a relay stub, the key door, admin, reach, the service keys

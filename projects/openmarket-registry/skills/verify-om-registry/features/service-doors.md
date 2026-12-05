@@ -5,12 +5,15 @@ catalog, the commerce service reads a seller's terms state and activates grants 
 ledger posts package stats, and the paint checker posts verdicts. Each door admits only the
 services on its own roster, and an Enterprise read carries the tenant it is for.
 
-Re-driven 2026-12-05 on openmarket-registry `5c7fcfd1` (fresh detached worktree, Bun 1.3.14, curl
-and Aside's REPL; lane 18120): the Enterprise catalog read with the `orange` key (200) and without a
-key (401), the entitlement of a public Indicator for another account (200), of a private one for
-another account (403) and for its owner (200), the commerce terms read, and
-`/v1/internal/tiers/rename` without a key and with the commerce key (403). The rest of the scope
-below was last driven on the date it names.
+Re-driven 2026-12-06 on openmarket-registry `5c7fcfd1` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lanes 18130 and 18134): the Enterprise catalog read with the `orange` key (200),
+without a key (401) and with the mirror key (403 `service_scope`), the entitlement of a private
+Indicator for another account (403) and its owner (200 `"subjects":["owner"]`), the commerce terms
+read, `/v1/internal/tiers/rename` without a key and with the commerce key (403), and on the
+community lane the pinned agent's grant: the buyer's agent tarball 403, `package-grants/activate` on
+`@acme/combo-paid`, the agent's mirrored grant row, the tarball 200, `…/deactivate` with `refund`,
+and 403 again. Managed activation is now in [Managed strategies](./managed-strategies.md). The rest
+of the scope below was last driven on the date it names.
 Last verified 2026-12-03 on openmarket-registry `83624184` (fresh detached worktree, Bun 1.3.14,
 lane 18150 with the seed tokens, Indicators, watch packs, the key door and the four service keys;
 lane 18152 with the community on, watch packs and the `orange` key). Scope: the Enterprise catalog

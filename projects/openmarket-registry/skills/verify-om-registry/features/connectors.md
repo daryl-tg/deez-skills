@@ -5,12 +5,15 @@ Each sync grants access to the members who hold a mapped role and have linked th
 account, and takes it away when they lose the role or the server is disconnected. Whop connects
 through a company API key instead. On a lane, fixture files stand in for both vendors.
 
-Re-driven 2026-12-05 on openmarket-registry `5c7fcfd1` (fresh detached worktree, Bun 1.3.14, curl
-and Aside's REPL; lane 18120 with the connector fixtures): a Discord install through the fixture
-callback, the ticket confirm ("Nightly Traders", `"state":"active"`), the connection list, a role
-mapped to a private Indicator, a sync that granted the linked member (`"via":"discord"`), the
-disconnect that took the access away, and the Whop start refusal (400). The Whop boot check was not
-re-driven. The rest of the scope below was last driven on the date it names.
+Re-driven 2026-12-06 on openmarket-registry `5c7fcfd1` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lane 18130 with the connector fixtures, lane 18144 against a Whop stub on 18142):
+a Discord install through the fixture callback and its spent state (`error=state_invalid`), the
+ticket confirm ("Nightly Traders", `"state":"active"`), the connection list and read, a role mapped
+to a private Indicator, a sync that granted the linked member (`"via":"discord"`, `…/sources`
+counting `"discord":1`), the disconnect that took the access away, the Whop start refusal (400); the
+Whop boot check's REFUSED, ok and not-checked lines over three boots, and both sign-in failure lines
+on the 401 stub, with the secret absent from the log. The rest of the scope below was last driven on
+the date it names.
 Last verified 2026-12-04 on openmarket-registry `9dddc92b` (fresh detached worktree, Bun 1.3.14,
 lane 18120 with the seed tokens, Indicators and the connector fixtures among its other envs; lane
 18130 with a live Whop app against a local stub on 18128). Scope: a Discord install through the

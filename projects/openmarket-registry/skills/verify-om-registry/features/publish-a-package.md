@@ -4,15 +4,16 @@ A publisher sends a package to the registry with `POST /v1/publish`: a manifest 
 `om-package.json` matches it, under a bearer the registry's verifier accepts. The answer names the
 package's page, and the version is then readable through the API and downloadable as a tarball.
 
-Re-driven 2026-12-05 on openmarket-registry `5c7fcfd1` (fresh detached worktree, Bun 1.3.14, curl
-and Aside's REPL; lanes 18120 and 18124): an ontology-pack, a wrun-indicator, a wrun-7 strategy
-sheet and its `max_drawdown_percent:150` refusal, two agent-plugins, recipe-only, priced and
-composite watch packs (the judge now needs a `prompt`), a live-series feed against a relay stub, a
-bundle-engine agent refused with the switch off (422 `engine_bundle_disabled`), three bundle-engine
-agents held by scope review (each 200), the 503 refusal with no bearer and with an unknown one, the
-package, summary and version reads, `…/source` 404, the metadata `POST`, the alias miss, the tarball
-byte for byte and `om_registry_publishes_total` by kind. The rest of the scope below was last driven
-on the date it names.
+Re-driven 2026-12-06 on openmarket-registry `5c7fcfd1` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lanes 18130 and 18134): an ontology-pack, a wrun-indicator, a wrun-7 strategy
+sheet and its `max_drawdown_percent:150` and `wrun-8` refusals, two agent-plugins, recipe-only,
+priced and composite watch packs, a pack whose 1.0.1 turns its step into an order, a managed
+strategy, a live-series feed against a relay stub, a bundle-engine agent refused with the switch off
+(422 `engine_bundle_disabled`) and published with it on, the per-platform engine refused (422
+`invalid_manifest`), four engine agents with tools (three held by scope review), the 503 refusal
+with no bearer and with an unknown one, the package, summary and version reads, `…/source` 404, the
+metadata `POST`, the alias miss, the tarball byte for byte and `om_registry_publishes_total` by
+kind. The rest of the scope below was last driven on the date it names.
 Last verified 2026-12-03 on openmarket-registry `83624184` (fresh detached worktree, Bun 1.3.14,
 lane 18150, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide,
 watch packs, live-series feeds against a relay stub, the key door, admin, reach, the service keys
@@ -151,6 +152,11 @@ Preconditions:
   the line start, not `…{kind=`.
 - Tarballs land in `./data/tarballs` relative to the lane's working directory and survive a restart;
   the metadata does not. Run the lane from a disposable worktree.
+- Two lanes run from the same worktree share `./data/tarballs`. Publishing on the second lane a
+  name and version the first lane published, with different bytes (a fixture that stamps the
+  time, such as `last_repair`), answers 409 `version_exists` ("versions are immutable, bump the
+  version"). Give the second lane its own names, or run it from another worktree (`ARTIFACTS` moves
+  only the PID, log and evidence).
 - A `guest` tier token is refused unless `OM_REGISTRY_ALLOW_GUEST_PUBLISH=1`; use `pro`.
 - A lane that publishes more than five new names for one account hits 429 `new_name_limit`. Start
   it with `OM_REGISTRY_NEW_NAME_BURST=20` (the boot log reads `name gate 20 new names, then 1 per

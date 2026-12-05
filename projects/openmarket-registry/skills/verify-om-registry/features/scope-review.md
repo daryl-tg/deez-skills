@@ -8,15 +8,15 @@ package gets. An admin approves it, which lists it, or denies it with a sentence
 which takes it down. Approved scopes stay approved; a later version that adds a new one is held
 again.
 
-Re-driven 2026-12-05 on openmarket-registry `5c7fcfd1` (fresh detached worktree, Bun 1.3.14, curl
-and Aside's REPL; lane 18124 with the community, the key door, bundle engines and scope review on):
-three held engine agents, two whose tool may add `money:trade` and one whose tool's base reaches
-`secret:binance`; anonymous and other-account reads 403 `under_review` ("it uses your binance key
-(secret:binance)" for the last), the owner's 200, the tarball's 403, search leaving them out, the
-held page byte for byte the missing page's, the owner's banner on the `secret:binance` package, the
-queue's "Held for review 3" with each scope pill, "Approve" on the `secret:binance` one (then
-readable and in search) and "Deny and take down" on another (then 403 `suspended` with the
-sentence). The rest of the scope below was last driven on the date it names.
+Re-driven 2026-12-06 on openmarket-registry `5c7fcfd1` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lane 18134 with the community, the key door, bundle engines and scope review on):
+three held engine agents (two for `money:trade`, one for `secret:binance`) and an unheld
+`research:run` one; anonymous and other-account reads 403 `under_review`, the owner's 200, the
+version and tarball 403, search leaving them out, the held page byte for byte the missing page's
+JSON 404, the owner's banner, the queue's "HELD FOR REVIEW 3", "Approve" (then 200 and in search)
+and "Deny and take down" (then 403 `suspended` with the sentence), `/admin/audit` with both, and the
+re-hold: 1.0.1 with the same tool stays readable, 1.0.2 adding `wallet:execute` answers 403
+`under_review` naming it. The rest of the scope below was last driven on the date it names.
 Last verified 2026-12-03 on openmarket-registry `83624184` (fresh detached worktree, Bun 1.3.14,
 lane 18152 with `OM_REGISTRY_COMMUNITY=1 OM_REGISTRY_KEY_LOGIN=1 OM_REGISTRY_ADMIN_ACCOUNTS=acct-dev
 REGISTRY_WRUN_KINDS=on OM_REGISTRY_ENGINE_BUNDLE=on OM_REGISTRY_SCOPE_REVIEW=on` and both seed

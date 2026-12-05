@@ -5,11 +5,11 @@ up. Each saved watch is a versioned record: a create, then updates that name the
 change, then a delete that leaves a tombstone. Each account also has one stable salt that its om
 clients share. Both are the account's own: no other account can read them.
 
-Re-driven 2026-12-05 on openmarket-registry `5c7fcfd1` (fresh detached worktree, Bun 1.3.14, curl
-and Aside's REPL; lane 18120): the salt twice and from another account, a create (revision 1), the
-second create's 409 `saved_watch_changed`, another account's empty list, and a delete with
-`If-Match: 1` (204) leaving the tombstone at revision 2. The rest of the scope below was last driven
-on the date it names.
+Re-driven 2026-12-06 on openmarket-registry `5c7fcfd1` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lane 18130): the salt twice and from another account, a create (revision 1), the
+second create's 409 `saved_watch_changed`, an update with `If-Match: 1` (200) and the same again
+(409), another account's empty list, and a delete with `If-Match: 2` (204) leaving the tombstone.
+The rest of the scope below was last driven on the date it names.
 Last verified 2026-12-03 on openmarket-registry `83624184` (fresh detached worktree, Bun 1.3.14,
 lane 18150, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide,
 watch packs, live-series feeds against a relay stub, the key door, admin, reach, the service keys

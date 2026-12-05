@@ -1,0 +1,73 @@
+# Site gates: terms, region and guest tier
+
+Three switches change what the whole registry lets a caller write. The terms gate asks a
+publisher to accept the current marketplace terms before a publish creates a listing. The geo
+gate refuses every write from a blocked country or region, while reads stay open. A `guest` tier
+account cannot publish unless the registry allows guest publishing.
+
+Last verified 2026-12-06 on openmarket-registry `5c7fcfd1` (fresh detached worktree, Bun 1.3.14,
+curl; lane 18138 with `OM_REGISTRY_TERMS_GATE=on OM_REGISTRY_GEO_GATE=on OM_BLOCKED_COUNTRIES=KP`,
+SSO and web tokens, and the seed tokens `dev-token` (pro) and `guest-token` (guest)). Scope: an
+ontology-pack and an Indicator refused with 403 `terms_required`, `/v1/me` with no acceptance, the
+acceptance, the Indicator then published; a report from KP and from UA region 43 refused with 403
+`region_blocked`, the same report from US region 43 and from MY past the gate, a read from KP
+answered 200, an owner's PATCH from KP refused; a guest-tier publish refused. Limitations: the
+terms gate's checkbox on the browser forms, `OM_BLOCKED_REGIONS` set by hand, and
+`OM_REGISTRY_ALLOW_GUEST_PUBLISH=1` were not driven.
+
+## Sub-features
+
+- `terms-gate`: with `OM_REGISTRY_TERMS_GATE=on` the boot log reads `terms gate ON:
+  listing-creating routes need a current acceptance of v2026-09-10`. A publish from an account
+  that has not accepted answers 403 `terms_required` ("accept the OpenMarket marketplace terms
+  v2026-09-10 first (<origin>/marketplace/terms)") with `terms_version` and `terms_url`, for an
+  ontology-pack as for an Indicator. `POST /v1/me/terms` with `{"version":"2026-09-10"}` answers
+  200, and the same publish then answers 200 (`src/server/terms-gate.ts`). With the gate off
+  (every other lane) a publish needs no acceptance.
+- `geo-gate`: with `OM_REGISTRY_GEO_GATE=on` the boot log reads `geo gate ON: blocks countries KP
+  and regions UA-43,UA-14,UA-09,UA-40 on writes`: with `OM_BLOCKED_REGIONS` unset the four regions
+  are the default. A write whose `cf-ipcountry` is a blocked country, or whose `cf-ipcountry` and
+  `cf-region-code` make a blocked region (`UA` and `43`), answers 403 `region_blocked` ("OpenMarket
+  marketplace payments and publishing are not available in your region."): the report door and an
+  owner's `PATCH` alike. The same region code under another country (`US`, `43`) passes the gate,
+  and so does `MY`. A read from a blocked country answers as usual (`src/geo-gate.ts`; the gate runs
+  in `dispatch` before any route).
+- `guest-tier`: a seed token with `"tier":"guest"` publishing answers 401 `unauthorized` ("a valid
+  bearer token is required") while `OM_REGISTRY_ALLOW_GUEST_PUBLISH` is not `1` (`src/auth.ts`).
+
+## How to get to it (user POV)
+
+- A first-time publisher whose om says "accept the OpenMarket marketplace terms" opens
+  `/marketplace/terms`, accepts, and publishes again.
+- A person in a blocked region can browse and read packages, but a write (a report, a listing
+  edit, and from source a publish) is refused with the region message.
+
+## Driving it with control-om-registry
+
+Preconditions:
+
+- A lane of its own:
+  `OM_REGISTRY_STATIC_TOKENS='{"dev-token":{"account_id":"acct-dev","tier":"pro"},"guest-token":{"account_id":"acct-guest","tier":"guest"}}' OM_REGISTRY_TERMS_GATE=on OM_REGISTRY_GEO_GATE=on OM_BLOCKED_COUNTRIES=KP $CR up`.
+  It can share the SSO lane ([Sign-in and the account page](./sign-in-and-account.md)). Both
+  switches are strict words: `on`, `off` or unset. `$CR doctor` passes.
+
+- **Terms.** Publish `@acme/terms-probe` (an ontology-pack) and `@acme/terms-ind` (an Indicator,
+  with `REGISTRY_WRUN_KINDS=on`) with `dev-token`: 403 `terms_required`. `GET /v1/me` reads
+  `"accepted_version":null`. `POST /v1/me/terms` with the version, then publish again: 200.
+- **Region.** `POST $O/v1/packages/acme/terms-probe/report` with
+  `{"reason":"spam","details":"geo probe"}` and `-H 'cf-ipcountry: KP'`: 403 `region_blocked`.
+  Repeat with `cf-ipcountry: UA` plus `cf-region-code: 43` (403), then with `US` plus `43` and
+  with `MY`: these pass the gate and reach the report door, which answers 404 because the terms
+  gate refused `@acme/terms-probe`. Aim them at a published package to see the report land.
+  `GET /v1/packages/acme/terms-ind` with `cf-ipcountry: KP` answers 200, and `PATCH` of its
+  visibility with `dev-token` and `KP` answers 403.
+- **Guest.** Publish an ontology-pack with `guest-token`: 401 `unauthorized`.
+
+## Gotchas
+
+- The 2026-12-06 run gave each region probe its own `cf-connecting-ip`; the report door allows
+  five reports a minute from one address ([Report a package](./report-a-package.md)).
+- The terms gate leaves every other lane's recipes alone only because it is off by default; a
+  lane with it on needs `POST /v1/me/terms` from each publishing account first.
+- The guest refusal reads like a bad token (401 "a valid bearer token is required"), not like a
+  tier rule.
