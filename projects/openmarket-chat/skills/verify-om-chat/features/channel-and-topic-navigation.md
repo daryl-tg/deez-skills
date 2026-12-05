@@ -989,9 +989,30 @@ runner (agent-browser), is `n1205-slash-resolve`; the topic-menu focus
 proofs are `n1205-topic-menu-focus` and `n1205-stream-plus-focus`
 (`run-artifacts/vomc-tools/steps-n1205.txt`). In agent-browser, clear the
 composer through the native `value` setter plus an `input` event: a `FILL`
-with empty text is not parsed by the runner. Not driven: a peek or split composer's
-`explicitTarget`, the cache-seeded room, and the resolve itself against a
-store.
+with empty text is not parsed by the runner.
+
+**From a peek or split composer.** A topic composer outside the active view
+sends through `sendToTarget(room, topicId, text)` (`lib/session.ts:14142`,
+`:14154`), which hands `/resolve` to `handleSlash` with that composer's room
+and topic as `explicitTarget` (`:41321-41328`). Typing into the peek composer
+cannot drive this on either fixture (see Gotchas: the shell blanks on the
+first character), so drive it at the session seam. On
+`shell-fixture.html?view=room&alerts=quiet`, with the channel active and no
+topic, assign `o.handleSlash = ChatSession.prototype.handleSlash` and
+`o.maybeAskNotificationPermission = () => {}` (the capture shim's `__om` is
+the raw target, which has neither), then call
+`ChatSession.prototype.sendToTarget.call(o, "ops", "cpi-print-aug", "/resolve")`.
+It returns `{kind: "handled", effectiveTopicId: null}`, the active view stays
+`{kind: "room", name: "ops"}`, and **Resolve CPI print — Aug** opens with focus
+in its note. With an empty topic id it toasts "/resolve works inside a
+topic". **Cache-seeded room:** with `topics.inboxFor` answering null and
+`topics.railViewFor` answering the inbox (so the topic is still found),
+`roomActionAllowed` false and the creator someone else's, `/resolve` still
+opens the prompt and toasts nothing (`lib/topic-resolve.ts:131-138`: no inbox,
+no standing check). Driven 2026-12-06 by the kept step runner on both hosts
+(`n1206-slash-resolve-target`, `n1206-slash-resolve-cache-seeded` in
+`run-artifacts/vomc-tools/steps-n1206.txt`). Not driven: the peek's own
+keyboard path and a split pane, and the resolve itself against a store.
 
 ### Categories: order, move and alert mark (added 2026-11-19)
 
@@ -1488,6 +1509,21 @@ topic peek pane's chip (`TopicPeekPane.tsx:719-721`) was not driven.
 
 ## Gotchas
 
+- **Typing in the topic peek composer blanks the shell on both fixtures**
+  (found 2026-12-06). Open the peek (`/rooms/`
+  `shell-fixture.html?view=room&topics=on&peek=cpi-print-aug&alerts=quiet#/room/ops/topic/cpi-print-aug`,
+  or `__om.openTopicPeek("ops","cpi-print-aug")` on either host), focus the
+  textarea with placeholder "Message in CPI print — Aug" and type one
+  character: `#root` empties and the console reads "Maximum update depth
+  exceeded" from a `Composer.tsx` effect. It is the same at `5cf93422`, so the
+  delta did not cause it. Stubbing the unstubbed keys the peek reads per
+  render (`canvasDocsForLane`, `materializeCanvasChips`,
+  `sealedBatchItemsFor`, `hasProductCapability`, `pendingDocImports` and
+  others) did not stop it. Whether a real session loops too is not known.
+  Typing in the main composer with the peek open works. Until it is traced,
+  anything typed in the peek (sends, slash commands, the `@` list) stays
+  pending; drive peek-target behaviour at the session seam (`sendToTarget`).
+
 - **Empty states need `?policy=off`.** Under the default topics policy every
   room's inbox carries the fixture's unread topics, so the channel peek fills
   with topic rows and Focus always has something to show. The peek's empty
@@ -1669,7 +1705,9 @@ topic peek pane's chip (`TopicPeekPane.tsx:719-721`) was not driven.
 
 ### Verification record
 
-**Last verified:** 2026-12-05 (nightly maintenance). **Product commit:** `d7dab2cd` (GitLab origin/main; rooms-client 0.127.0; six commits past `5cf93422`: `/resolve`, resolve-prompt and Add People focus from the topic menu, and badge posting with the auto-send switch removed). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-04 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. Live in Aside and by the kept runner (`n1205-slash-resolve`, `n1205-topic-menu-focus`, `n1205-stream-plus-focus`), both hosts: `/resolve` opens the prompt with the note focused and its three toasts; the resolve prompt and Add People keep focus when opened from the topic menu and hand it back on Escape. The `nav-scroll` block failed once in the stream and 1 of 3 alone; an A/B on `5cf93422` (18189) failed the same step, so it was a step fault (no settle after PageUp) and is fixed: 6 of 6 green on both trees. **Limitations:** `/resolve` from a peek or split composer, a cache-seeded room, and the resolve against a store are pending; the `/chat/` fixture draws no stream-bar **+**. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261205/r1/`.
+**Last verified:** 2026-12-06 (nightly maintenance). **Product commit:** `d7dab2cd` (GitLab origin/main; rooms-client 0.127.0; unchanged since the 2026-12-05 pass). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-05 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. New on the kept runner (both hosts, blocks `n1206-slash-resolve-*`): `/resolve` with an explicit target, through the real `sendToTarget` with the channel active, opens **Resolve CPI print — Aug** with the note focused, and an empty topic toasts; a cache-seeded room (no inbox) opens the prompt with no standing check. Found: typing one character into the topic peek composer blanks the shell on both fixtures ("Maximum update depth exceeded"), the same at `5cf93422`. **Limitations:** anything typed in the peek composer, a split pane, and the resolve itself against a store are pending. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261206/r1/`.
+
+**Previous record:** 2026-12-05 (nightly maintenance). **Product commit:** `d7dab2cd` (GitLab origin/main; rooms-client 0.127.0; six commits past `5cf93422`: `/resolve`, resolve-prompt and Add People focus from the topic menu, and badge posting with the auto-send switch removed). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-04 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. Live in Aside and by the kept runner (`n1205-slash-resolve`, `n1205-topic-menu-focus`, `n1205-stream-plus-focus`), both hosts: `/resolve` opens the prompt with the note focused and its three toasts; the resolve prompt and Add People keep focus when opened from the topic menu and hand it back on Escape. The `nav-scroll` block failed once in the stream and 1 of 3 alone; an A/B on `5cf93422` (18189) failed the same step, so it was a step fault (no settle after PageUp) and is fixed: 6 of 6 green on both trees. **Limitations:** `/resolve` from a peek or split composer, a cache-seeded room, and the resolve against a store are pending; the `/chat/` fixture draws no stream-bar **+**. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261205/r1/`.
 
 **Previous record:** 2026-12-04 (nightly maintenance). **Product commit:** `5cf93422` (GitLab origin/main; rooms-client 0.127.0; two commits past `811bbe49`: the category Notification Settings flyout and Create Topic opening from every entrance). **Scope:** New tonight on both hosts: the category header's **Notification Settings** flyout (`/rooms/`: All messages, then the `ops` tile's **Use category default: All messages**, Silent muting the header and its channels, Use server default clearing it; `/chat/` through shim stubs: Only @mentions), the five-item category menu, the eight-item `?channels=categories` menu (`/rooms/`), and Create Topic opening the new topic from the topic list, from inside an open topic and from another channel's sidebar row, with one `#` in its title, while a creator who moved mid-create stays put (stubbed `topics.createTopic`). The rest by the re-drive, compared step by step with the 2026-12-03 logs. **Limitations:** the create and the category level rest on shim stubs; pushes that follow the category level, a tagged or private create, and the pending-category omission were not driven. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261204/r1/`.
 

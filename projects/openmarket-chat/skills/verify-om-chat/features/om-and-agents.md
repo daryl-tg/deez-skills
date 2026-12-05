@@ -773,7 +773,8 @@ blocks are `n1205-badge-*` in `run-artifacts/vomc-tools/steps-n1205.txt`.
 `$T/init/open-badge.js` is the shim plus a stub for
 `/rpc/v1/agent-grants/*` and `/rpc/v1/agent-credentials/{list,policy,policy-set}`.
 Query: `ask=room|posting` seeds one pending ask from `cred-claude`,
-`mode=draft|allow` sets the badge's send mode, `pinned=draft|block` marks the
+`mode=draft|allow|block` sets the badge's send mode, `postExclude=<id,...>`
+seeds its post block list (since 2026-12-06), `pinned=draft|block` marks the
 ask, `only=policy` leaves grants and the badge list to the fixture. Resolve
 and policy-set bodies land in `document.documentElement.dataset.openBadgeCalls`.
 
@@ -783,6 +784,9 @@ and policy-set bodies land in `document.documentElement.dataset.openBadgeCalls`.
 | `…&ask=room&pinned=draft` (or `block`) | rows read `read, posts wait as drafts` (or `read only, posting is off`) | | |
 | `…&ask=posting&mode=draft` | `Let claude-code post on its own?`, `POSTS` / `as itself, anywhere you can post`, **Keep as is**, **Yes** | button **Yes** | `resolve {approve: "all"}` |
 | `…&mode=draft`, lanes seeded through the shim (below) | `[data-agent-dock-reason]`: `claude-code is set to draft`, **Let it post on its own**; no `[data-agent-autosend-switch]` | that button | `policy-set {id: "cred-claude", postingPolicy: "allow"}`; the row leaves |
+| `…&mode=block`, same lane seed | `[data-agent-dock-reason=block]`: `claude-code is set to block posts`, **Let it post on its own** | that button | `policy-set {id: "cred-claude", postingPolicy: "allow"}`; the row leaves |
+| `…&mode=allow&postExclude=ops`, same lane seed | `[data-agent-dock-reason=blocked-here]`: `claude-code never posts in this channel`, no button | | |
+| `…&mode=allow`, same lane seed | the draft, and no `[data-agent-dock-reason]` | | |
 | `agent-center-fixture.html?only=policy&mode=allow#/agents/badge/agcr_claude`, tab **Access** | Posting section, `[data-testid=post-block]`: `Never posts in: none`, **Add a room or server** | the first option (`*Markets server`) | `policy-set {id: "agcr_claude", postExcludeAdd: ["s1"]}`; the row gains **Remove** (named `Allow posting in *Markets`) |
 | `shell-fixture.html?view=room&alerts=quiet&mode=allow`, **More channel actions**, **Your agents...** | dialog `Your agents in #ops`: **Never post in this channel**, `It can still draft here for you to send.` | that button, then **Allow posting in this channel** | `postExcludeAdd: ["ops"]`, then `postExcludeRemove: ["ops"]`; status reads `granted · never posts here` between them |
 
@@ -804,8 +808,11 @@ Aside on the branch (`/rooms/` 18143, base `0392cb82` on 18144, `/chat/`
 Aside on main `d7dab2cd` (`/rooms/` 18186, `/chat/` 18187): every row of the
 table above matched, both pinned wordings drew on both rows, and `/chat/`
 with the same seed drew the dock with no reason line and no switch (frames
-05-10 of `vomc-nightly-20261205/r1`). Not driven: the live push line for a
-pinned badge, the `block` and `blocked-here` reason lines, and any of it
+05-10 of `vomc-nightly-20261205/r1`). The `block`, `blocked-here` and
+no-line rows were driven 2026-12-06 on `/rooms/` (18186) by the kept step
+runner, blocks `n1206-badge-reason-*` in
+`run-artifacts/vomc-tools/steps-n1206.txt`. Not driven: the live push line for
+a pinned badge, a server-level block (the `parent` half of `postBlockOf`), and any of it
 against a real daemon.
 
 ### Keeping a channel or server out of Away coverage (added 2026-11-29)
@@ -1033,7 +1040,9 @@ agent-browser open "$(control-om-chat url 'tools/visual/shell-fixture.html?view=
 # click the LAST .agent-mention[data-handle=debugger]: the card reads "debugger AGENT agent", no door
 ```
 
-**Last verified:** 2026-12-05 (nightly maintenance). **Product commit:** `d7dab2cd` (GitLab origin/main; rooms-client 0.127.0; six commits past `5cf93422`: `/resolve`, resolve-prompt and Add People focus from the topic menu, and badge posting with the auto-send switch removed). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-04 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. Live in Aside on `d7dab2cd` (`/rooms/` with `init/open-badge.js`, `/chat/`): every row of the badge-posting table, both pinned wordings, the dock's draft reason line and **Let it post on its own**, the post block list and the **Your agents...** block/allow pair; the same as kept step blocks `n1205-badge-*` (green on both hosts). The re-drive's `n1129-consent-card-approve` now reads one row per room and no capability chips (expected); the `n1129-autosend-toggle` block was retired because `d7dab2cd` deleted the switch. **Limitations:** the `block` and `blocked-here` reason lines, the pinned badge's push line and any real daemon are pending; `/chat/` has no card, reason line or post block list (cloud stubs). Evidence: `http://127.0.0.1:8098/vomc-nightly-20261205/r1/`.
+**Last verified:** 2026-12-06 (nightly maintenance). **Product commit:** `d7dab2cd` (GitLab origin/main; rooms-client 0.127.0; unchanged since the 2026-12-05 pass). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-05 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. New on the kept runner (`/rooms/` with `init/open-badge.js`, blocks `n1206-badge-reason-*`): the dock's `block` line ("claude-code is set to block posts" with **Let it post on its own**, which sends `postingPolicy: "allow"`), the `blocked-here` line (`&postExclude=ops`: "claude-code never posts in this channel", no button), and no line for `&mode=allow`. **Limitations:** the pinned badge's push line, a server-level post block and any real daemon are pending; `/chat/` has no card, reason line or post block list (cloud stubs). Evidence: `http://127.0.0.1:8098/vomc-nightly-20261206/r1/`.
+
+**Previous record:** 2026-12-05 (nightly maintenance). **Product commit:** `d7dab2cd` (GitLab origin/main; rooms-client 0.127.0; six commits past `5cf93422`: `/resolve`, resolve-prompt and Add People focus from the topic menu, and badge posting with the auto-send switch removed). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-04 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. Live in Aside on `d7dab2cd` (`/rooms/` with `init/open-badge.js`, `/chat/`): every row of the badge-posting table, both pinned wordings, the dock's draft reason line and **Let it post on its own**, the post block list and the **Your agents...** block/allow pair; the same as kept step blocks `n1205-badge-*` (green on both hosts). The re-drive's `n1129-consent-card-approve` now reads one row per room and no capability chips (expected); the `n1129-autosend-toggle` block was retired because `d7dab2cd` deleted the switch. **Limitations:** the `block` and `blocked-here` reason lines, the pinned badge's push line and any real daemon are pending; `/chat/` has no card, reason line or post block list (cloud stubs). Evidence: `http://127.0.0.1:8098/vomc-nightly-20261205/r1/`.
 
 **Previous record:** 2026-12-04 (nightly maintenance). **Product commit:** `5cf93422` (GitLab origin/main; rooms-client 0.127.0; two commits past `811bbe49`: the category Notification Settings flyout and Create Topic opening from every entrance). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-03 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261204/r1/`.
 
