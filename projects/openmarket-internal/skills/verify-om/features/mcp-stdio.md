@@ -1,5 +1,7 @@
 # The capability layer over MCP (stdio)
 
+*Re-driven 2026-12-06 (nightly), tree `9a12056d0c` (origin/main, v0.509.0+internal). Guest lane on 18157 through `bootstrap.internal.ts`, a Python driver over `control-om om -- mcp serve --stdio --no-fire-bridge`: the full face still lists **505** tools. `chart_indicator_add` on the embedded `wrun/@om-core/rsi/rsi` with `workspaceId` set and a lane key in `settings` (`wrunRef`, `isProtectedScript`, `wrunRegistryRef`, `wrunRunTarget`) answers `indicator_param_unknown` (`'wrunRef' is not a parameter of wrun/@om-core/rsi/rsi.`, hint `Its parameters: period.`) before any chart call; #2949's `is reserved (owned by the marketplace overlay envelope)` refusal sits behind that check. Badge posting (#2944) re-driven on main on the keyless rig: see `A badge posts after one room yes`.*
+
 *Re-driven 2026-12-05 (nightly), tree `33df98e9cb` (origin/main, v0.508.1+internal), guest lane on 18156 through `bootstrap.internal.ts`, a Python driver over `control-om om -- mcp serve --stdio --no-fire-bridge`. The full face lists **505** tools: `paper_lot_give` is new (#2915) and opens an approval card (`approval_pending`, the call names `lot_id`; `lot` is refused `invalid_arguments`); `code_run` answers `MCP error -32602: Tool code_run not found` and `code_runs` and `computer_repl` are not listed (#2924, #2923); `metric_series` takes `since` and `until` and refuses epoch seconds as `invalid_query` (#2928); `backtest_news` with `estimate` and no `classify`, or with `study_only`, is refused `invalid_arguments` before any read (#2916). Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261205/r1/` (`g-mcp-full.json`, `g-mcp-full-2.json`, `g-mcp-news-estimate.json`).*
 
 *Re-driven 2026-12-04 (nightly), tree `f72a2c13b9` (origin/main, v0.508.1+internal), bare lane on 18154 through `bootstrap.internal.ts` (dummy `OM_API_KEY`, dead service URLs), a Python driver over `control-om om -- mcp serve --stdio --no-fire-bridge`. The full face still lists **504** tools; the new CLI-only verbs are off it: `agent_scopes` answers `MCP error -32602: Tool agent_scopes not found`, and `agent_forget` is not listed. Not driven: every other call.*
@@ -278,51 +280,83 @@ Needs a badge session (`--session merged` or a badge stdio servant) against a ho
 - **Reading the result.** `session_grants`' `structuredContent` wraps the payload under `data`; parse `content[0].text` for the field.
 - Driven 2026-11-02 on the branch (`d779717eb`..`0775fc2da`, source `bun packages/cli/src/main.ts`) against the operator's home and badge from `~/.claude.json` (`mcpServers.openmarket.env`, never printed): off brief byte-identical to the installed 0.480.3 (3661 chars), on brief 6440 chars ending with the dboon333 digest, `session_grants` `operatorVoice: "off"`, `config_show` `mcp_operator_voice: "off"`. The switch was flipped on and back to an explicit `off` for the on-state check. Evidence (local): `~/dev-notes-artifacts/om-mcp-operator-voice/run-artifacts/instructions-*.txt`, `handshake.ts`, `session-grants-call.ts`. Not driven: a live client writing a draft in the voice.
 
-### A badge posts after one room yes (added 2026-12-04, merged as #2944)
+### A badge posts after one room yes (added 2026-12-04, on main since `53906a1af8`, #2944)
 
-Not on main yet: branch `daryl/open-badge-posting`. It needs no account, no
-relay and no lane daemon. The rig is kept at
-`~/dev-notes-artifacts/om-room-grants-rework/rig/`: `env.sh` (scratch
-`OM_HOME`, a fake JWT as `OM_API_KEY`, a dead `OM_AUTH_BASE_URL`, `OM_BIND`
-on a dead address, `OM_ROOMS_WS_URL=ws://127.0.0.1:18142/ws/rooms`),
-`fake-relay.ts` (Bun websocket that answers AUTHENTICATE, JOIN and POST and
-logs each frame), `om.sh` (the worktree's `bootstrap.internal.ts` with stdin
-closed) and `stdio.py <create.json> '<[[tool, args], …]>' [--instructions]`
-(one `om mcp serve --stdio --no-fire-bridge` session with the badge secret in
-`OM_AGENT_SECRET`).
+It needs no account, no relay and no lane daemon. Build a rig in a scratch
+directory (a kept copy from 2026-12-04 is at
+`~/dev-notes-artifacts/om-room-grants-rework/rig/`; point its paths at your
+worktree and at free agent ports):
 
-- Brief: the session instructions read `Speaking: post first.` and
+- `env.sh`: a scratch `OM_HOME`, a fake JWT as `OM_API_KEY`, a dead
+  `OM_AUTH_BASE_URL`, `OM_BIND` on a dead address and
+  `OM_ROOMS_WS_URL=ws://127.0.0.1:<port>/ws/rooms`. Also export
+  `OM_NO_AGENT_WIRING=1`, so nothing writes a client config.
+- `fake-relay.ts`: a Bun websocket that answers AUTHENTICATE, JOIN and POST
+  and logs each frame. It imports the frame types from the worktree's
+  `packages/rooms-client/src/types`.
+- `om.sh`: the worktree's `bootstrap.internal.ts` with stdin closed.
+- `stdio.py <create.json> '<[[tool, args], …]>' [--instructions]`: one
+  `om mcp serve --stdio --no-fire-bridge` session with the badge secret in
+  `OM_AGENT_SECRET`.
+
+Make a badge with `om agent credentials create <name> --format json`. The
+secret is in `.secret` and is printed once.
+
+- Brief: the session instructions read `Speaking: post first.`, and
   `session_grants` on a fresh badge gives
   `doors: {transport: "stdio", posting_policy: "allow", post_mode: "granted"}`.
-- One yes: `room_post` before any grant is `read_not_granted`. A
-  `room_grant_request` for `{kind: "room", resource}` with no capability
-  shows in `agent grants requests --format text` as
-  `asks: [read] [post] [contribute] room:<id>`. After
-  `agent grants approve <apr_…>`, `session_grants` lists
-  `["read","post","contribute"]` and `room_post` answers
-  `{seq, room, postedAs: "<badge>"}`; the relay log holds the POST frame.
-- Block list: `agent policy set <badge> --block-post <room>` adds
-  `never posts in: <room>` to `agent policy show --format text`. `room_post`
-  is then `post_blocked_by_operator` with the `--unblock-post` command in its
-  hint, `room_draft_stage` still stages, and the relay sees nothing.
-- A badge from before: with a deputy block of `postMode: "granted"`,
-  `postingPolicy: "draft"` and no `postingDecidedAt`, the brief carries a
-  `Send mode. draft` row and `room_post` answers
-  `{posted: false, degraded: "draft", reason: "posting_policy_draft"}`.
-  `fileAgentPostingProposal(db, id)` files one ask
-  (`asks: [post] deputy:posting`; `approvals list` reads
-  `<badge> asks: post on its own`) and returns null on every later call.
-  Approving it makes `policy show` read `post: everywhere`,
-  `contribute: everywhere`, `posting policy: allow`.
+- One yes:
+  - `room_post` before any grant is `read_not_granted`.
+  - A `room_grant_request` for `{kind: "room", resource}` with no
+    capability does not answer while the ask is open (no reply in 40 s),
+    but it files the ask.
+  - `agent grants requests --format text` shows
+    `asks: [read] [post] [contribute] room:<id>`. `approvals list` shows
+    `<apr_…>  grant  <now + 7 days>  <badge> asks: read and post #<id>`.
+  - `agent grants approve <apr_…>` writes a grant with `canPost: true` and
+    `canContribute: true`. With the fake relay, its JSON also carries
+    `expansionErrors: ["room directory unavailable, resources kept verbatim: Malformed directory page"]`.
+  - `session_grants` then lists `["read","post","contribute"]`, and
+    `room_post` answers `{seq, room, postedAs: "<badge>"}`. The relay log
+    holds AUTHENTICATE, JOIN and POST frames.
+- Block list:
+  - `agent policy set <badge> --block-post <room>` adds
+    `never posts in: <room>` to `agent policy show --format text`, and it
+    stamps `decided:`.
+  - `room_post` is then `post_blocked_by_operator`. Its hint says to stage a
+    draft with `room_draft_stage` and names
+    `om agent policy set <badge> --unblock-post <room>`.
+  - `room_draft_stage` still stages, and the draft shows in `approvals list`
+    as a `draft` row. The relay sees nothing.
+- A badge from before: seed its deputy block with `postMode: "granted"`,
+  `postingPolicy: "draft"` and no `postingDecidedAt`.
+  - The brief carries a
+    `Send mode. draft: room_post stages its text in the operator's composer; nothing reaches the room.`
+    row ahead of `Speaking:`.
+  - `room_post` answers
+    `{posted: false, degraded: "draft", draftId, reason: "posting_policy_draft", instructions}`.
+  - `fileAgentPostingProposal(db, id)` files one ask and returns null on the
+    next call. The ask reads `asks: [post] deputy:posting`, with the reason
+    `Today its posts are drafted or refused. Also adds topics and docs. You can block rooms later.`
+    `approvals list` reads `<badge> asks: post on its own`.
+  - Approving it makes `policy show` read `post: everywhere`,
+    `contribute: everywhere` and `posting policy: allow`.
+  - **A whole-room yes also lifts the draft.** Approving a
+    `room_grant_request` for such a badge turns `posting policy` from
+    `draft` to `allow`, and `post` stays `granted`. A badge whose send mode
+    the operator set by hand keeps it.
 - A real agent: `claude -p "Tell room <id> that the build is green."
   --mcp-config <file> --strict-mcp-config` with that badge called `room_post`
-  once and staged no draft.
+  once and staged no draft (2026-12-04, branch only).
 
-Driven 2026-12-04 on the worktree at `8e8bee3e41` plus the uncommitted
-branch. Not driven: a post to the real relay, mirror coverage
-(`post_mode: "everywhere"` through a rooms account) and the setup path that
-calls `fileAgentPostingProposal`, which would rewrite client configs in the
-operator's home.
+Driven on main 2026-12-06 at `9a12056d0c` (v0.509.0+internal): every bullet
+above except the real agent. First driven 2026-12-04 on the branch
+`daryl/open-badge-posting`. Not driven: a post to the real relay, a block on
+a space, the post block on `room_message_edit` and `room_message_delete`,
+mirror coverage (`post_mode: "everywhere"` through a rooms account), and the
+`om connect` and `om init` path that files the posting ask
+(`Posting proposal filed: om agent grants approve <id> lets this badge post on its own.`),
+which would rewrite client configs.
 
 ## Gotchas
 
