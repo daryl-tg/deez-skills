@@ -1,5 +1,7 @@
 # The capability layer over MCP (stdio)
 
+*Re-driven 2026-12-07 (nightly), tree `7c76c27440` (origin/main, v0.509.0+internal). Guest lane on 18150 through `bootstrap.internal.ts`, a Python driver over `control-om om -- mcp serve --stdio`: the full face still lists **505** tools. Driven for #2950 and #2951 (`refusal-bounds`): `markets` with `exchanges: ["BINANCE_FUT"]` answers `Did you mean BINANCE_FUTURES, BINANCE?` and a 70-character value answers with no `Did you mean`; `tools/list` shows `narration` as `{"type":"string","maxLength":2000}` on `chart_view`; a 2,001-character `narration` on `chart_view` and `text` on `chart_drawing_add` are refused `invalid_arguments`. On the CLI, `om chart view --narration` of 2,001 characters exits 2 `invalid_options` with the same sentence. Not driven: the 16-key suggestion cap (needs a chart workspace), a write that passes the bound. Not re-driven: everything else below. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261207/r1/` (`mcp/30-stdio-bounds.txt`, `cli/2*.txt`).*
+
 *Re-driven 2026-12-06 (nightly), tree `9a12056d0c` (origin/main, v0.509.0+internal). Guest lane on 18157 through `bootstrap.internal.ts`, a Python driver over `control-om om -- mcp serve --stdio --no-fire-bridge`: the full face still lists **505** tools. `chart_indicator_add` on the embedded `wrun/@om-core/rsi/rsi` with `workspaceId` set and a lane key in `settings` (`wrunRef`, `isProtectedScript`, `wrunRegistryRef`, `wrunRunTarget`) answers `indicator_param_unknown` (`'wrunRef' is not a parameter of wrun/@om-core/rsi/rsi.`, hint `Its parameters: period.`) before any chart call; #2949's `is reserved (owned by the marketplace overlay envelope)` refusal sits behind that check. Badge posting (#2944) re-driven on main on the keyless rig: see `A badge posts after one room yes`.*
 
 *Re-driven 2026-12-05 (nightly), tree `33df98e9cb` (origin/main, v0.508.1+internal), guest lane on 18156 through `bootstrap.internal.ts`, a Python driver over `control-om om -- mcp serve --stdio --no-fire-bridge`. The full face lists **505** tools: `paper_lot_give` is new (#2915) and opens an approval card (`approval_pending`, the call names `lot_id`; `lot` is refused `invalid_arguments`); `code_run` answers `MCP error -32602: Tool code_run not found` and `code_runs` and `computer_repl` are not listed (#2924, #2923); `metric_series` takes `since` and `until` and refuses epoch seconds as `invalid_query` (#2928); `backtest_news` with `estimate` and no `classify`, or with `study_only`, is refused `invalid_arguments` before any read (#2916). Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261205/r1/` (`g-mcp-full.json`, `g-mcp-full-2.json`, `g-mcp-news-estimate.json`).*
@@ -144,6 +146,7 @@ mid-call never places an order on its own.
 - Hosted MCP over loopback HTTP (`om mcp serve --http 127.0.0.1:<port>`): the same capability layer on `POST /mcp`, unauthenticated on loopback unless `OM_LOOPBACK_AUTH=1`.
 - `badge-covered-knock` (#2441, v0.494.0): a badge's `session_grants` lists the rights in force now and its `doors` are `{transport, posting_policy, post_mode}`; `post_mode` is `granted` (per-room grants) or `everywhere` (the operator's post dial). `room_grant_request` answers an entry the badge already holds as `covered` and raises no card for it; when every entry is covered no request opens.
 - `mcp-operator-voice` (PR #2250, on main since `6b8a48c05`, v0.487.0): with `om config set mcp.operator_voice on` (default off) and a stored `om persona`, a badge session's `initialize` instructions end with `Operator's voice (room_draft_stage and room_post_as_operator text only; never room_post or replies to the operator):` and the persona digest. `session_grants` returns `operatorVoice`, `config_show` returns `mcp_operator_voice`, and `om persona show` ends with an `MCP clients:` row. No agent or MCP tool sets the key.
+- `refusal-bounds` (#2950, #2951, on main since `7c76c27440`): a refusal stops suggesting past a bound. An enum value of 64 characters or fewer gets a `Did you mean` list; a longer one gets the same refusal with none. An unknown-key refusal (indicator settings) suggests for its first 16 keys and names the rest bare. A chart write's `narration` and a drawing's `text` carry `maxLength: 2000` in `tools/list`, and a longer one is refused `narration is at most 2,000 characters; shorten it` (or `text is …`) before any chart call.
 
 ## How to get to it (user POV)
 
@@ -358,8 +361,17 @@ mirror coverage (`post_mode: "everywhere"` through a rooms account), and the
 (`Posting proposal filed: om agent grants approve <id> lets this badge post on its own.`),
 which would rewrite client configs.
 
+**Refusal bounds (#2950, #2951; driven 2026-12-07).** In one stdio session:
+
+1. `tools/call` `markets` `{"exchanges":["BINANCE_FUT"]}`: `invalid_arguments`, `"BINANCE_FUT" is not a valid exchange_id. Did you mean BINANCE_FUTURES, BINANCE? Call the enum tool with domain exchange_id.` The matcher is prefix and containment, so use a prefix, not a typo.
+2. The same with `"A"` repeated 70 times: the same sentence with no `Did you mean`.
+3. `tools/list`: `chart_view` shows `narration` as `{"type":"string","maxLength":2000}`. `chart_drawing_add`'s `narration` and `text` carry the same bound (read on the hosted rig 2026-12-07, not on stdio).
+4. `chart_view` with a 2,001-character `narration`: `invalid_arguments`, issue `narration: narration is at most 2,000 characters; shorten it`. `chart_drawing_add` with a 2,001-character `text`: `text is at most 2,000 characters; shorten it`. No workspace is needed: the schema refuses first.
+5. CLI: `control-om om -- chart view --start 1700000000 --end 1700086400 --narration <2,001 chars>` exits 2 with `{"error":"invalid_options","message":"Input validation failed: narration: narration is at most 2,000 characters; shorten it"}`. With exactly 2,000 characters it passes the check and stops at `no_active_workspace`.
+
 ## Gotchas
 
+- **`om markets --exchange` does not show the enum suggestion.** The CLI sends the value to the Data API and exits 2 with `OpenMarket API error Bad Request: … parsing list "exchange": "<value>" is not a valid value` (driven 2026-12-07). Drive the did-you-mean bound over MCP, where the action's schema runs.
 - **Invalid arguments never reach the gate.** `order_place` with a flat `size`
   or a `coin` field returns `invalid_arguments` (`asset: ... expected string`,
   `size: ... expected object`). That is the validation rewriter answering, not the
