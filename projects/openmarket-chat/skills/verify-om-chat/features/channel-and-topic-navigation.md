@@ -994,9 +994,27 @@ with empty text is not parsed by the runner.
 **From a peek or split composer.** A topic composer outside the active view
 sends through `sendToTarget(room, topicId, text)` (`lib/session.ts:14142`,
 `:14154`), which hands `/resolve` to `handleSlash` with that composer's room
-and topic as `explicitTarget` (`:41321-41328`). Typing into the peek composer
-cannot drive this on either fixture (see Gotchas: the shell blanks on the
-first character), so drive it at the session seam. On
+and topic as `explicitTarget` (`:41321-41328`). The peek composer itself sends
+through `sendToTargetDurably`, which passes a typed slash command to
+`handleSlash` the same way (`lib/session.ts:14219-14224`).
+
+*Typed in the peek (driven 2026-12-07, both hosts).* Open the peek
+(`shell-fixture.html?view=room&topics=on&peek=cpi-print-aug&alerts=quiet`; on
+`/rooms/` call `__om.openTopicPeek("ops","cpi-print-aug")` when the route opens
+no peek). Through the capture shim, make the fixture's draft setter silent
+(see Gotchas), assign `o.handleSlash = ChatSession.prototype.handleSlash`,
+`o.maybeAskNotificationPermission = () => {}` and a `sendToTargetDurably`
+wrapper that hands slash text to `ChatSession.prototype.sendToTargetDurably`
+and anything else to the fixture's own. Then type in the peek's textarea
+(placeholder "Message in CPI print — Aug"): text stays in the box and parks
+under `room:ops#cpi-print-aug`; `@` opens the member list inside the peek (ana
+first); `/resolve` shows the slash list, the first Enter completes it to
+`/resolve `, and the second sends `["ops","cpi-print-aug","/resolve"]`.
+**Resolve CPI print — Aug** opens with focus in its note, the active view stays
+`#ops`, and no toast fires. Block `n1207-peek-type-resolve` in
+`run-artifacts/vomc-tools/steps-n1207.txt`.
+
+*At the session seam.* On
 `shell-fixture.html?view=room&alerts=quiet`, with the channel active and no
 topic, assign `o.handleSlash = ChatSession.prototype.handleSlash` and
 `o.maybeAskNotificationPermission = () => {}` (the capture shim's `__om` is
@@ -1011,8 +1029,8 @@ topic". **Cache-seeded room:** with `topics.inboxFor` answering null and
 opens the prompt and toasts nothing (`lib/topic-resolve.ts:131-138`: no inbox,
 no standing check). Driven 2026-12-06 by the kept step runner on both hosts
 (`n1206-slash-resolve-target`, `n1206-slash-resolve-cache-seeded` in
-`run-artifacts/vomc-tools/steps-n1206.txt`). Not driven: the peek's own
-keyboard path and a split pane, and the resolve itself against a store.
+`run-artifacts/vomc-tools/steps-n1206.txt`). Not driven: a split pane, and the
+resolve itself against a store.
 
 ### Categories: order, move and alert mark (added 2026-11-19)
 
@@ -1509,20 +1527,22 @@ topic peek pane's chip (`TopicPeekPane.tsx:719-721`) was not driven.
 
 ## Gotchas
 
-- **Typing in the topic peek composer blanks the shell on both fixtures**
-  (found 2026-12-06). Open the peek (`/rooms/`
-  `shell-fixture.html?view=room&topics=on&peek=cpi-print-aug&alerts=quiet#/room/ops/topic/cpi-print-aug`,
-  or `__om.openTopicPeek("ops","cpi-print-aug")` on either host), focus the
-  textarea with placeholder "Message in CPI print — Aug" and type one
-  character: `#root` empties and the console reads "Maximum update depth
-  exceeded" from a `Composer.tsx` effect. It is the same at `5cf93422`, so the
-  delta did not cause it. Stubbing the unstubbed keys the peek reads per
-  render (`canvasDocsForLane`, `materializeCanvasChips`,
-  `sealedBatchItemsFor`, `hasProductCapability`, `pendingDocImports` and
-  others) did not stop it. Whether a real session loops too is not known.
-  Typing in the main composer with the peek open works. Until it is traced,
-  anything typed in the peek (sends, slash commands, the `@` list) stays
-  pending; drive peek-target behaviour at the session seam (`sendToTarget`).
+- **Typing in the topic peek composer blanks both fixtures unless the draft
+  setter is silenced** (found 2026-12-06, traced 2026-12-07). It is a fixture
+  loop, not a product bug. Both shell fixtures' `setComposerDraftText` calls
+  `emit()`, which bumps the fixture version and notifies every subscriber
+  (`tools/visual/shell-fixture.tsx:4339-4343`, `:1877-1880`; the `/chat/` twin
+  `apps/cloud/tools/visual/shell-fixture.tsx:2079`). The peek passes a new
+  `target` object on every render (`TopicPeekPane.tsx:933-942`), so Composer's
+  write-through effect (`Composer.tsx:2534-2576`) re-runs on every render, and
+  after the first keystroke it calls the setter again: "Maximum update depth
+  exceeded" and an empty `#root` on the first character (reproduced on both
+  hosts, block `n1207-peek-loop-repro`). The real `ChatSession`
+  `setComposerDraftText` only writes its map and schedules a save; it notifies
+  nobody (`lib/session.ts:41068-41092`, `:40809-40831`). Stub it after load
+  through the shim, before typing:
+  `const d=new Map();__om.setComposerDraftText=(k,t)=>{d.set(k,t)};__om.composerDraftText=k=>d.get(k)??"";__om.version=Number(__om.version)+1;__om.closeConfirm()`.
+  Typing in the main composer never looped: it passes no `target`.
 
 - **Empty states need `?policy=off`.** Under the default topics policy every
   room's inbox carries the fixture's unread topics, so the channel peek fills
@@ -1705,7 +1725,9 @@ topic peek pane's chip (`TopicPeekPane.tsx:719-721`) was not driven.
 
 ### Verification record
 
-**Last verified:** 2026-12-06 (nightly maintenance). **Product commit:** `d7dab2cd` (GitLab origin/main; rooms-client 0.127.0; unchanged since the 2026-12-05 pass). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-05 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. New on the kept runner (both hosts, blocks `n1206-slash-resolve-*`): `/resolve` with an explicit target, through the real `sendToTarget` with the channel active, opens **Resolve CPI print — Aug** with the note focused, and an empty topic toasts; a cache-seeded room (no inbox) opens the prompt with no standing check. Found: typing one character into the topic peek composer blanks the shell on both fixtures ("Maximum update depth exceeded"), the same at `5cf93422`. **Limitations:** anything typed in the peek composer, a split pane, and the resolve itself against a store are pending. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261206/r1/`.
+**Last verified:** 2026-12-07 (nightly maintenance). **Product commit:** `d7dab2cd` (GitLab origin/main; rooms-client 0.127.0; unchanged since the 2026-12-05 pass). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-06 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. New tonight (`n1207-peek-loop-repro`, `n1207-peek-type-resolve` in `steps-n1207.txt`, both hosts): the topic-peek blank traced to both fixtures' emitting `setComposerDraftText`; with it silenced through the shim, text, the `@` list and a typed `/resolve` (second Enter) work in the peek composer, and **Resolve CPI print — Aug** opens with the view left on `#ops`. **Limitations:** a split pane and the resolve itself against a store are not driven. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261207/r1/`.
+
+**Previous record:** 2026-12-06 (nightly maintenance). **Product commit:** `d7dab2cd` (GitLab origin/main; rooms-client 0.127.0; unchanged since the 2026-12-05 pass). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-05 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. New on the kept runner (both hosts, blocks `n1206-slash-resolve-*`): `/resolve` with an explicit target, through the real `sendToTarget` with the channel active, opens **Resolve CPI print — Aug** with the note focused, and an empty topic toasts; a cache-seeded room (no inbox) opens the prompt with no standing check. Found: typing one character into the topic peek composer blanks the shell on both fixtures ("Maximum update depth exceeded"), the same at `5cf93422`. **Limitations:** anything typed in the peek composer, a split pane, and the resolve itself against a store are pending. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261206/r1/`.
 
 **Previous record:** 2026-12-05 (nightly maintenance). **Product commit:** `d7dab2cd` (GitLab origin/main; rooms-client 0.127.0; six commits past `5cf93422`: `/resolve`, resolve-prompt and Add People focus from the topic menu, and badge posting with the auto-send switch removed). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (`/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-04 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. Live in Aside and by the kept runner (`n1205-slash-resolve`, `n1205-topic-menu-focus`, `n1205-stream-plus-focus`), both hosts: `/resolve` opens the prompt with the note focused and its three toasts; the resolve prompt and Add People keep focus when opened from the topic menu and hand it back on Escape. The `nav-scroll` block failed once in the stream and 1 of 3 alone; an A/B on `5cf93422` (18189) failed the same step, so it was a step fault (no settle after PageUp) and is fixed: 6 of 6 green on both trees. **Limitations:** `/resolve` from a peek or split composer, a cache-seeded room, and the resolve against a store are pending; the `/chat/` fixture draws no stream-bar **+**. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261205/r1/`.
 

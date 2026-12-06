@@ -1,0 +1,124 @@
+# Desktop crash screen and setup window
+
+Two desktop-only screens that appear instead of the chat.
+
+- **Crash screen:** when the interface throws while drawing, the desktop entry's
+  error boundary replaces it with a recovery card. It is
+  `packages/chat-ui/src/components/DesktopErrorBoundary.tsx`, wrapped around
+  `App` only in the rooms entry (`src/main.tsx:71`). The hosted `/chat/` app has
+  no such boundary.
+- **Setup window:** before the chat can open, the desktop app may show its own
+  setup window to find, install, build or repair the local OpenMarket service.
+  Main builds each state (`desktop/src/main.ts`, for example `:1181` and
+  `:1195`) and publishes it through `createSetupWindowController`
+  (`desktop/src/setup/setup-window.ts`). A small DOM script draws it
+  (`desktop/src/setup/setup-renderer.ts`) from `SETUP_HTML` and `SETUP_CSS`
+  (`setup-window.ts:43-92`).
+
+## Sub-features
+
+- **Automatic retry:** the first crash reloads the page once after 250 ms and
+  stamps `sessionStorage["om.desktop.render-recovery.v1"]`
+  (`DesktopErrorBoundary.tsx:18-30`, `:56-59`). A second crash within five
+  minutes shows the card instead.
+- **Crash card:** "OM Chat could not finish drawing this screen" and "OM Chat
+  already tried the interface again once. Your account, messages, and local
+  OpenMarket data are unchanged." (`:92`). Buttons:
+  - **Restart OM Chat** calls `omShell.restartApp()`, or reloads when the
+    bridge has none (`:118`).
+  - **Use Signed Bundled Interface** replaces Restart when the bridge reports
+    `usingLocalUi` and offers `requestBundledUiFallback` (`:106`). While the
+    request runs it reads **Returning...** and every button is disabled.
+  - **Try Interface Again** reloads (`:133`).
+  - **Quit OM Chat** appears only when the bridge has `quit` (`:148`).
+- **Setup window states:** a kicker, title and detail; an optional step list
+  (`done` ✓, `now` ●, `todo`); optional commands in code blocks; and action
+  buttons whose labels come from the renderer's table (for example
+  **Use my own OpenMarket…**, **Show manual steps**, **Back**, **Copy details
+  for support**, **Quit**). Pressing an action disables every button until the
+  request settles (`setup-renderer.ts:203`, `:218-222`). **Copy details for
+  support** reads **Copied** for two seconds (`:209`).
+- **Malformed state:** the window shows "Fixing things", "OM Chat setup state is
+  unavailable." and "Quit OM Chat and reinstall the signed application.", with
+  no buttons (`:162`).
+
+## How to get to it (user POV)
+
+- Crash screen: something in the desktop app fails to draw. The app reloads
+  once by itself. If it fails again, the recovery card appears.
+- Setup window: open the desktop app on a machine where OpenMarket is missing,
+  out of date or broken. The setup window asks what to do, shows progress, and
+  hands over to the chat when the service is ready.
+
+## Driving it with control-om-chat
+
+Neither screen has a fixture page. Both are driven on the `/rooms/` lane and
+prove the renderer only. Agents never launch a visible Electron window.
+
+**Crash screen.** Mount the boundary over any shell fixture page with the
+page's own React and a child that throws. Set `window.omShell` before mounting:
+the boundary reads the bridge when it renders. Seed the recovery key first, or
+the boundary reloads the page.
+
+```bash
+agent-browser open "$(control-om-chat url 'tools/visual/shell-fixture.html?view=room&alerts=quiet')"
+agent-browser eval '(async()=>{sessionStorage.setItem("om.desktop.render-recovery.v1",String(Date.now()));window.__shellCalls=[];window.omShell={restartApp:()=>window.__shellCalls.push("restart"),quit:()=>window.__shellCalls.push("quit")};const names=performance.getEntriesByType("resource").map(e=>e.name);const dep=k=>names.find(n=>n.includes("/node_modules/.vite/deps/"+k+".js"));const rs=names.find(n=>n.includes("/packages/chat-ui/src/"));const root=rs.slice(0,rs.indexOf("/packages/chat-ui/src/"));const React=(await import(dep("react"))).default;const RDC=await import(dep("react-dom_client"));const {DesktopErrorBoundary}=await import(root+"/packages/chat-ui/src/components/DesktopErrorBoundary.tsx");const host=document.createElement("div");host.style.cssText="position:fixed;inset:0;z-index:99999;display:flex";document.body.appendChild(host);function Thrower(){throw new Error("boom")}(RDC.createRoot||RDC.default.createRoot)(host).render(React.createElement("div",{style:{flex:1,display:"flex",flexDirection:"column"}},React.createElement(DesktopErrorBoundary,null,React.createElement(Thrower))));return "mounted"})()'
+agent-browser find role button click --name "Restart OM Chat"
+agent-browser eval 'JSON.stringify(window.__shellCalls)'   # ["restart"]
+```
+
+For **Use Signed Bundled Interface**, mount with
+`window.omShell = {usingLocalUi: true, requestBundledUiFallback: () => new Promise(() => {}), quit}`.
+To watch the automatic retry, remove the recovery key and delete
+`window.omShell` before mounting: the page reloads within about 250 ms and the
+key is set afterwards.
+
+**Setup window.** vite serves the renderer as a module
+(`/rooms/desktop/src/setup/setup-renderer.ts`) and the window source as text
+(`/rooms/desktop/src/setup/setup-window.ts?raw`). Open any same-origin `?raw`
+page, read `SETUP_HTML` and `SETUP_CSS` out of the source, and rewrite the
+document: inline the CSS in place of the `/setup.css` link, and in place of the
+`/setup-renderer.js` script put a `window.omSetup` stub followed by the module
+script. The stub is
+`{getState, onState(cb), request(value) => Promise<boolean>}`; keep `onState`'s
+callback to push later states. A state must carry exactly the keys
+`actionLabels, actions, commands, detail, kicker, note, phase, revision, steps, title, v`
+or the renderer shows the unavailable state (`setup-renderer.ts:66-117`).
+
+The kept step file `run-artifacts/vomc-tools/steps-n1207.txt` holds both
+recipes in full: blocks `n1207-desktop-crash-screen` and
+`n1207-desktop-setup-renderer` (host `rooms`).
+
+## Gotchas
+
+- **These prove the renderers, not the desktop.** The Chromium process crash
+  that main recovers, the setup window itself, its preload and IPC, and every
+  real install, build or repair action need the Electron shell
+  (`cd desktop && bun run probe` / `smoke`).
+- The setup states in the step file carry the real copy from `main.ts:1181`
+  and `:1195`, but the step list and the order of states are the recipe's own.
+- **The crash card's secondary buttons are unreadable on the dark theme
+  (product gap, found 2026-12-07).** **Try Interface Again** and **Quit OM
+  Chat** keep `.btn`'s `--on-brand` ink and only swap the fill to
+  `var(--bg-input)` (`DesktopErrorBoundary.tsx:128`, `:143`; `.btn` in
+  `styles.css`). On the default dark theme both are `rgb(8, 10, 13)`, so each
+  label draws at 1:1 contrast; on the light theme they read dark on
+  `rgb(241, 243, 246)`. `DaemonRecovery.tsx:64` (**Quit OM Chat**) uses the
+  same pattern; it was read from source, not driven.
+- **Buttons can stay disabled after an action (product gap, found
+  2026-12-07).** When a press is accepted, main publishes a state with no
+  actions, resolves the waiting decision, and only then answers the request
+  (`setup-window.ts:273-305`). A caller that shows its next state at once (for
+  example **Show manual steps** → the manual route, `main.ts:1195`) publishes
+  that state before the answer arrives, because `show()` publishes
+  synchronously. The renderer draws the new state while still pending, so its
+  buttons are disabled. When the answer arrives it re-renders only if the
+  current revision is still the one that was pressed (`setup-renderer.ts:220-222`),
+  so the new state's buttons stay disabled. On the lane, pushing revision 2
+  before answering revision 1 left all four buttons disabled; a later push
+  re-enabled them. The Electron message order was read from source, not
+  observed.
+
+### Verification record
+
+**Last verified:** 2026-12-07 (nightly maintenance). **Product commit:** `d7dab2cd` (GitLab origin/main; rooms-client 0.127.0; unchanged since the 2026-12-05 pass). **Scope:** `/rooms/` (18186). Crash screen (`n1207-desktop-crash-screen`): with the recovery key set, the card's text with **Restart OM Chat** and **Try Interface Again** and no reload; with a `restartApp`/`quit` bridge, **Restart OM Chat** and **Quit OM Chat** recorded `restart` and `quit`; with a local-UI bridge, **Use Signed Bundled Interface** → **Returning...** with all three buttons disabled; with no key, one automatic reload; on the dark theme the secondary buttons' text and fill both measured `rgb(8, 10, 13)` (product gap above). Setup window (`n1207-desktop-setup-renderer`): the dev-build decision (kicker, title, **Use my own OpenMarket…**, **Show manual steps**, **Quit**); a press disabled every button; the manual route with its steps and four commands; **Copy details for support** → **Copied** → back after two seconds; a malformed state → the unavailable copy; the stuck-disabled order above. **Limitations:** renderer only, no Electron; the screen-share control and the setup window's real states and actions are not driven. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261207/r1/`.
