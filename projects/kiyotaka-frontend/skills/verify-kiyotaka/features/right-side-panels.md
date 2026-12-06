@@ -966,7 +966,11 @@ an open panel.
   `notification-popover` with `notification-view-all-btn`; `08578e202d`)
   and, with `om-social-network`, the Board door (`nav-board-door`;
   `97f48efae4`); the footer Board seat is gone (`7a0abe3131`). On
-  2026-12-06 a no-session lane had neither.
+  2026-12-06 a no-session lane had neither. Since `1937e00b59` the bell's
+  popover opens only once its list code and rows are in: the bell reads
+  pressed with `aria-busy` meanwhile, hover or focus prefetches the code,
+  and a second press while it waits cancels the open (source, 2026-12-07
+  on `a9e024b20f`).
 
 - **An open panel width-folds the ticker bar.** With any of these panels open,
   every panel seat leaves the bar and `find testid tb-alerts-toggle-btn` fails.

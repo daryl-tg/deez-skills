@@ -4,7 +4,11 @@ The left toolbar holds the drawing tools: trend line, Fibonacci, patterns,
 positions, brush, shapes, arrows, text, emoji and the ruler. A user picks a tool,
 clicks the chart to place it, and gets a floating toolbar for colour, width,
 lock, settings and delete. A tool search (the `;` key or the magnifier at the
-top of the toolbar) finds a tool by name. Driven 2026-12-06 on `f3e42e8cc2`
+top of the toolbar) finds a tool by name. Source read, not driven,
+2026-12-07 on `a9e024b20f` (engine pin `1329.155`): the Elliott waves'
+`Line` switch (see `dt-elliott-line`), the settings window's layer under
+its own menus (see `dt-settings`) and a position's `Price labels` switch
+(see `dt-position-bar`). Driven 2026-12-06 on `f3e42e8cc2`
 (`origin/main`, 475 commits past `5e29a3a700`), lane `18124`, a no-session
 lane, through Aside's REPL: the gear now opens a tabbed settings window
 beside the drawing (`dt-settings`), a Fib's Levels tab takes `Add level`
@@ -236,6 +240,11 @@ the cancelled creation, the right-click menu and the magnet.
 - `dt-fib-trend-line` a Fibonacci Retracement, Fib Trend, Fib Time Zone or
   Fib Trend Time shows or hides its diagonal from `Show trend line`
   (`f402212c28`).
+- `dt-elliott-line` the five Elliott waves (Impulse, Correction, Triangle,
+  Double Combo, Triple Combo) carry a `Line` switch in their Lines
+  section: off hides the connecting lines and keeps the circled labels,
+  and `Reset` turns the lines back on (`d4fa6c4716`, engine `1329.153` or
+  newer; source).
 - `dt-place` a tool places a drawing on the chart.
 - `dt-toolbar` the floating toolbar appears for the selected drawing.
 - `dt-delete` the selected drawing is removed.
@@ -261,7 +270,11 @@ the cancelled creation, the right-click menu and the magnet.
   it was dragged to remembered on the device (`c0a0a98b58`, `67010bc33e`,
   `fe7ce76c9d`). A phone keeps the old unfurled card. Its menus (line
   style, text position) are ComboBoxes. A closed section row shows its
-  current values (`3108f7dad6`).
+  current values (`3108f7dad6`). The window sits on `--z-settings-window`
+  (980, shared with the indicator settings window): over the chart, the
+  docks and the quick bar, under every dialog, menu and tooltip, so its own
+  Templates menu and its controls' tooltips draw over it (`1e9eed53bf`;
+  before, at 9100, it covered them; source).
 - `dt-add-level` a Fibonacci, horizontal, vertical or Parallel Line level
   list ends in `Add level`: type a value and press `Return` to append an
   enabled level, which alone gets a `Remove level` button (`04fe475af0`).
@@ -288,7 +301,12 @@ the cancelled creation, the right-click menu and the magnet.
   signed-in trader also gets an order button and an alert. The result pill
   on the entry line and the TP and SL labels show only while the drawing is
   hovered or selected; the card's `Always show labels` keeps all three at
-  rest.
+  rest. A `Price labels` switch (`tool-position-price-labels-toggle`,
+  default on) keeps the target, entry and stop tags on the price axis
+  while the drawing is deselected; off shows them only while it is
+  selected alone, and `Reset` writes it back on (`6cc5affe6c`, engine
+  `1329.152` or newer; source). It is not the Trend Line's own
+  `priceLabels` switch.
 - `dt-ruler-shift` a Shift+click starts a Ruler at the price under the click,
   not the price where Shift went down (engine `1329.103`, `424010ef40`).
 - `dt-position-lock` under Lock all, a click inside a Long or Short Position

@@ -609,7 +609,24 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
   (`venue-panel-option-venues`, `role=tab` with `data-tab` `deribit`,
   `binance-options`, `okx-options`, `bybit`, `bullish`, `derive`), and Full
   chain, Enter and a row click open the picked exchange. Crypto options
-  need a session (`crypto-options-gate.util.ts`); source only.
+  need a session (`crypto-options-gate.util.ts`); source only. Since
+  `e4f9f31fe7` a search whose kinds are not all in holds one row-tall slot
+  under the kind rows (`asset-list-kind-rows-pending`, `aria-hidden`, no
+  keyboard stop): a late kind (ETH's Spot row) takes the slot in place and
+  files after the kinds already painted, so the block can read Perpetual,
+  Futures, Spot; when nothing more comes the slot stays as an empty row
+  with no skeleton until the next key. A first frame that was already
+  complete gets no slot. This replaces the 2026-11-27 advice to re-read the
+  rows after the Spot row lands (source, 2026-12-07 on `a9e024b20f`).
+- `sym-list-shape` clearing the box paints the landing list at that
+  keystroke on the legacy picker too, with no stale typed rows under it
+  (`4a0c90493f`; v2 already did); every row's price column sizes from one
+  figure track, so sparklines line up on one x (`7acea6beb0`); on the phone
+  and comparison pickers a typed All list is one flat run from the first
+  key, with no capped class preview, no `See all` and no regrouping when
+  the answer lands, and a query change closes a row that auto expand
+  opened (`6aaa69f60e`). Source, 2026-12-07 on `a9e024b20f`; the legacy
+  picker needs a phone viewport or a comparison chart.
 - `sym-light-logos` in Light, the symbol dialog's Views rail and exchange
   scope filter draw coloured files for Gate.io Futures, BitMEX, Binance
   Delivery and Binance Options, and Bybit draws its flat mark in both

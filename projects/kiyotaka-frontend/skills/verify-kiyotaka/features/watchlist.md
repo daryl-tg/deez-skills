@@ -106,6 +106,15 @@ UNVERIFIED, because this stack cannot be signed into by an agent — see Gotchas
 - `wl-ask-add` Ask can add the chart's market to a list or create a list
   (`src/ask/commands/rows/watchlist.ts`, `e973f00e50`); a guest gets the same
   wall. Source only.
+- `wl-formula-row` a chart whose series is a formula (`BTC/ETH`) adds to a
+  list as one row keyed `FORMULA|<formula>`, from Alt+W, the chart's
+  right-click row (`Add <formula> to watchlist`), the legend button and Ask
+  (`eb104af059`). The row shows price and 24h change only, and the other
+  columns show a dash. A key over 120 characters raises the
+  `formulaTooLong` toast, an alert on the row is refused (`alertNoFormula`),
+  and a leg on a gated venue, an economic series, cTrader, a prediction,
+  a DEX or Bitget leaves the row unpriced. Source only (2026-12-07,
+  `a9e024b20f`): every add door is behind the Watchlist wall for a guest.
 
 ## How to get to it (user POV)
 

@@ -68,8 +68,10 @@ lane's API to serve `GET {API}/share/om/<id>/om.json` with the server's
 - **A malformed id never asks the server.** It proves the private state on a
   lane with no backend, but proves nothing about the read; use a 24-hex id
   for the failed and loaded states.
-- **The client flag `public-om-pages` does not gate this page.** It only
-  changes Copy link and the composer's Everyone hint; whether a post is
-  public is the server's `social.publicOms`.
+- **No client flag gates this page.** Whether a post is public is the
+  server's `social.publicOms`. The client flag `public-om-pages` is deleted
+  since `69ad0343d3` (source, 2026-12-07 on `a9e024b20f`): Copy link on an
+  Everyone om always hands out the public share address, and the composer's
+  Everyone hint (`social-composer-audience-everyone-hint`) always shows.
 - **Signed in with `om-social-network` on, the same address opens Home's
   own post page,** so drive this page signed out.

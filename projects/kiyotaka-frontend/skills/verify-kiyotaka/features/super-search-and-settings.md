@@ -299,7 +299,10 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
 - `ss-formula` a ratio query such as `SPY / GLD` plots a formula chart.
 - `ss-settings` a `settings` query lists one `Settings` row that opens the
   Settings dialog, and a launch word (`open`, `go to`, `show`) before a name
-  finds the same rows.
+  finds the same rows. A ticker-shaped word is never a bare alias of a
+  settings or axis row, so `eth` leads with Ethereum, not `Extended hours
+  shading`: the aliases are now `eth session`, `rth session`, `mnq limit`
+  and `mes limit` (`8f0f28b377`; source, 2026-12-07 on `a9e024b20f`).
 - `set-shortcuts` `Meta+/` opens Settings on the Keyboard shortcuts page;
   keys print as Apple glyphs (`⌥ ⌘ H`) on a Mac (`74698522be`).
 - `set-appearance` the desktop Settings nav has its own `Appearance` page
@@ -311,7 +314,27 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
   notice a slow device gets when the preset turns itself on.
 - `set-notes` the Release notes page lists versions, and a release's
   Spotlight badge replays its spotlight. On a computer the selected
-  release's pane starts with the row's title (`2987c6990e`).
+  release's pane starts with the row's title (`2987c6990e`). Since
+  `eeb8dd81d9` the catalog's latest is `4.63.0` (no audience), so the page
+  should lead with `4.63.0 Latest` (source, 2026-12-07 on `a9e024b20f`).
+- `set-whats-new` the What's new window (`eeb8dd81d9`): a 940 px desktop
+  window (`release-notes-sheet`) with a list of the release's changes
+  (`release-notes-changes`, rows `release-notes-row` with `role=tab` and
+  `data-change`) beside the selected change (`release-notes-change`: its
+  clip `release-notes-clip`, title, body, `release-notes-try-btn`,
+  `release-notes-readmore-btn`, `release-notes-replay-btn`), a `More` pane
+  (`release-notes-more`) for changes with no clip, and a foot with Reach
+  out and `Share on X` (`release-notes-share-x-btn`, only on the viewer's
+  latest release). Share on X opens
+  `https://x.com/intent/tweet?text=…&url=https://openmarket.xyz/new/<slug>`
+  (the More pane shares `/new`). Settings > Release notes is NOT this
+  window. A guest reaches it through `?whatsnew=<slug|latest>`, read after
+  chart ready and then dropped from the address; the boot auto-open never
+  fires for a guest, and a phone gets `ReleaseNotesPhoneCard` instead.
+  Clip slugs: `delta-bubbles-pro`, `alert-sounds`, `notifications`,
+  `gex-levels`, `extended-hours`, `profile-delta`, `reverse-a-position`,
+  `fib-levels`. Source, 2026-12-07 on `a9e024b20f`; live verification
+  pending.
 - `ss-social` behind the `om-social-network` flag (`e5425d5a72`; off for
   everyone unless minted), Super Search lists the OM social network's rows:
   the Board panel and page, Messages, Notifications, Saved oms, Clans
