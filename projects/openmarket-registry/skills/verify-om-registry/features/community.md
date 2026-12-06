@@ -9,6 +9,18 @@ Watches page shows every listed watch pack as one creator row, newest activity f
 paper book's numbers when it has a trading record. A creator's OM Chat profile picture shows
 wherever the registry names a person.
 
+Re-driven 2026-12-07 on openmarket-registry `52176278` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lane 18134 with the stand-in people relay on 18136): the anonymous home and
+`/agents`, `/watches` with its four landmarks, the pictures (`IMG`, and `SPAN` for `@mandy`), the
+row pill "Install, 1 install" and "Popular today" after one versionless resolve (once the 60-second
+corpus cache turned over), the hover card and Escape, paging to "You’re all caught up",
+`?topic=macro`, the live book and its 400, `/?shelf=watches`, the signed-out Following tab, the
+Filters drawer with the Agent filter and `/surprise`. Signed in: Follow from a row's card
+("Following 1", the relay's `POST /chat/follows/bobby`), the Following tab, pin and unpin, Customize
+hiding and restoring "Authors to follow", Save ("Saved 1"), Not interested, Follow and Unfollow in
+the Author box, the manual-policy request and its cancel, the header picture, a comment with an
+attached image (`comment-images`, proved for the first time), a 4-star review, an upvote and a
+comment report. Save from a Related card was not offered on `/@acme/vol-bands` this run.
 Re-driven 2026-12-06 on openmarket-registry `5c7fcfd1` (fresh detached worktree, Bun 1.3.14, Aside's
 REPL; lane 18134 with the same env as below and the stand-in relay on 18136; 17 listed packages, 13
 of them watch packs). Scope: `/` and `/watches` anonymous; "Popular today" appearing after one
@@ -195,6 +207,14 @@ and the search judge were off.
   formatting buttons and "Comment". A posted comment shows on the anonymous page. Its author sees
   Reply, Quote, Share, Edit and Delete; others see "Upvote comment by @…", "Downvote comment by
   @…", Reply, Quote, Share and "Report comment by @…".
+- `comment-images`: with `OM_REGISTRY_COMMENT_IMAGE_DIR` set (default `./data/comment-images`;
+  from source, S3 when `S3_BUCKET` is set), the comment form is `multipart/form-data` with a file
+  input `name="image"` (`image/png`, `image/jpeg`, `image/webp`; from source, not driven: at most
+  4 a comment, 5 MB each and 30 an account a day). A posted image is re-encoded to webp and shown in the comment as
+  `/@scope/name/discussion/images/<22-character id>`, which answers 200 `image/webp` with an
+  `ETag` and `content-security-policy: default-src 'none'; sandbox`, to anyone who may read the
+  package; an unknown id answers 404. The file lands as `<id>.webp` in the directory
+  (`src/community/threads/attachments.ts`, `serveImage`).
 - `reviews`: `?tab=reviews` shows "What users say" and "Be the first to share what worked.". The
   "Write a review" form (combobox "Version", radios "1 star" to "5 stars", "Your experience in one
   line", "What worked? What could be better?", "Post review") appears only for an account with
@@ -317,6 +337,13 @@ Preconditions:
   "Post review". Second view: the anonymous reviews tab contains the title, "1 review" and "4.0".
 - **Save.** On `/@acme/vol-bands`, whose Related card shows "Save @acme/desk-tutor", click it; it
   reads "Unsave @acme/desk-tutor", and `/saved` shows the card. Unsave it again.
+- **Comment image.** In the same comment, attach a PNG to `input[type=file][name=image]` before
+  clicking "Comment". Aside's REPL takes a path, not a buffer: write the bytes with
+  `fs.writeFile('./artifacts/probe.png', …)` and pass that path to `setInputFiles`. The comment
+  shows an `img` whose `src` is `/@acme/desk-tutor/discussion/images/<id>` and whose
+  `naturalWidth` is the PNG's. Second view: an anonymous `curl -D -` of that URL answers 200
+  `image/webp` with the sandbox CSP, the file sits in `OM_REGISTRY_COMMENT_IMAGE_DIR`, and a made-up
+  id answers 404.
 - **Report.** Sign in as `dev-token` (sign out first). Click "Upvote comment by @acct-other"
   ("@bobby" on a lane with the people relay): the button's `aria-pressed` is `true`. Open
   `/@acme/desk-tutor?report=<comment id>#report`, keep "Spam or manipulation", click "Send report".
@@ -324,6 +351,13 @@ Preconditions:
 
 ## Gotchas
 
+- `/watches` reads a corpus snapshot cached for 60 seconds (`CORPUS_TTL_MS` in
+  `src/community/discover/index.ts`). A resolve made within a minute of the last load shows on
+  the row's install pill and in "Popular today" only after the cache turns over: reload until
+  `section[data-cm-section="popular"]` appears (on 2026-12-07 it took about a minute).
+- Through Aside's REPL the row's "⋯" menu (`article.ws-post summary`) answered once and then
+  timed out as "not ready" after a pin reloaded the page. Opening the row's `details` and clicking
+  the menu item from an `evaluate` (by its text, "Unpin" or "Not interested") works every time.
 - A review needs proof of use. Driven: an install receipt. From source
   (`src/community/reviews/participation.ts`): a follow receipt, a purchase grant or a subscription
   grant also count, and the scope owner never qualifies. Without one, the tab shows only the empty

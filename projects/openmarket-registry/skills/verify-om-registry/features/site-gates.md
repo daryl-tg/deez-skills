@@ -5,6 +5,11 @@ publisher to accept the current marketplace terms before a publish creates a lis
 gate refuses every write from a blocked country or region, while reads stay open. A `guest` tier
 account cannot publish unless the registry allows guest publishing.
 
+Re-driven 2026-12-07 on openmarket-registry `52176278` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lane 18138): `terms_required` for a web token until the terms are accepted, the
+publish handoff's terms checkbox and its 403 `terms_required` (proved for the first time),
+`region_blocked` for KP and UA-43, US-43 passing, reads open, a KP `PATCH` refused, and the guest
+tier's 401.
 Last verified 2026-12-06 on openmarket-registry `5c7fcfd1` (fresh detached worktree, Bun 1.3.14,
 curl; lane 18138 with `OM_REGISTRY_TERMS_GATE=on OM_REGISTRY_GEO_GATE=on OM_BLOCKED_COUNTRIES=KP`,
 SSO and web tokens, and the seed tokens `dev-token` (pro) and `guest-token` (guest)). Scope: an
@@ -23,7 +28,12 @@ terms gate's checkbox on the browser forms, `OM_BLOCKED_REGIONS` set by hand, an
   v2026-09-10 first (<origin>/marketplace/terms)") with `terms_version` and `terms_url`, for an
   ontology-pack as for an Indicator. `POST /v1/me/terms` with `{"version":"2026-09-10"}` answers
   200, and the same publish then answers 200 (`src/server/terms-gate.ts`). With the gate off
-  (every other lane) a publish needs no acceptance.
+  (every other lane) a publish needs no acceptance. A web token is gated the same way. The browser
+  publish handoff ([Publish a package](./publish-a-package.md) `web-publish-handoff`) shows the
+  checkbox `terms_version` (value `2026-09-10`) while the account owes the terms; a
+  `POST /publish/web` without it answers 403 with the payload `terms_required: accept the
+  marketplace terms v2026-09-10 (…) to publish`, and with it the acceptance is recorded and the
+  publish runs.
 - `geo-gate`: with `OM_REGISTRY_GEO_GATE=on` the boot log reads `geo gate ON: blocks countries KP
   and regions UA-43,UA-14,UA-09,UA-40 on writes`: with `OM_BLOCKED_REGIONS` unset the four regions
   are the default. A write whose `cf-ipcountry` is a blocked country, or whose `cf-ipcountry` and

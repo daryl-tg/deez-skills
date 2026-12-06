@@ -10,6 +10,13 @@ agent's own page lists the watches that use it. A priced pack shows its results 
 no recipe, no blanks, and a trading record cut down to closed trades. The catalog lists watch packs
 under their own "Watch packs" card, with a badge naming the account a trading pack uses.
 
+Re-driven 2026-12-07 on openmarket-registry `52176278` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lanes 18130 and 18134): the paper desk's record ("-$10.00", "(0.10%)", the Judged
+and Latest rows, the Performance group, "Trades 2", "Signals 2", the Signals tab, "Thesis", market
+links, "$" and 1D), the door's refusals, the receipts (`install_accounts` 1) and a follow receipt,
+the priced desk read anonymously, priced blanks shown to the owner only and relevance search, the
+composite pack anonymously and for its owner ("Used by 2 watches", "repaired 3 days ago" to "1
+Version"), the pin and repair refusals, `expect`, the delete and the drop on a kind change.
 Re-driven 2026-12-06 on openmarket-registry `5c7fcfd1` (fresh detached worktree, Bun 1.3.14, curl
 and Aside's REPL; lane 18130 with the community off and lane 18134 with it on, both with watch-pack
 kinds, a dummy topics service, an https share origin, `OM_REGISTRY_CHART_APP_URL`, the key door and

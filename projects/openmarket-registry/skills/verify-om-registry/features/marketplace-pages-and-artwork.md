@@ -4,6 +4,11 @@ Static pages explain how the marketplace works and its terms; the terms also rea
 artwork collection is public, and the service reports its health and metrics, including a count and
 a timing of every answer, pages included, by route family.
 
+Re-driven 2026-12-07 on openmarket-registry `52176278` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lane 18130): how-it-works (its h1 still reads "Two sides of every kScript"),
+`/marketplace/terms`, `/v1/terms`, `/policies` 308, `/v1/artwork` and `/artwork/v1/night.webp`, the
+css and js assets (gzip, immutable) and `/static/nope.css` 404, and `http_requests_total` for
+`/v1/search`, `unknown`, `preflight`, `/static/:file` and the `/guide` families.
 Re-driven 2026-12-06 on openmarket-registry `5c7fcfd1` (fresh detached worktree, Bun 1.3.14, curl
 and Aside's REPL; lane 18130): `/how-marketplace-works` (h1 "Two sides of every kScript"),
 `/marketplace/terms` (200), `/policies` (308 to the terms), `/v1/terms`, `/v1/artwork`, the css and

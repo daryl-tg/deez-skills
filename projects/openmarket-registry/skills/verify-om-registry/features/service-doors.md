@@ -5,6 +5,12 @@ catalog, the commerce service reads a seller's terms state and activates grants 
 ledger posts package stats, and the paint checker posts verdicts. Each door admits only the
 services on its own roster, and an Enterprise read carries the tenant it is for.
 
+Re-driven 2026-12-07 on openmarket-registry `52176278` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lanes 18130 and 18134): the catalog read with the `orange` key, without one (401)
+and with the mirror key (403), the support envelope at 2, 256, 257 and 1,024 settings, entitlement
+on a public row and a private one, the terms read, a tiers door's refusals (403, 403), the pinned
+agent's grant activated, mirrored and refunded, and on the community lane the buyer's agent tarball
+(403, 200, 403).
 Re-driven 2026-12-06 on openmarket-registry `5c7fcfd1` (fresh detached worktree, Bun 1.3.14, curl
 and Aside's REPL; lanes 18130 and 18134): the Enterprise catalog read with the `orange` key (200),
 without a key (401) and with the mirror key (403 `service_scope`), the entitlement of a private

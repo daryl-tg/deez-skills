@@ -5,6 +5,12 @@ package before publishing it, and manages what they published: yank and unyank a
 package's visibility, and delete a package for good. Every call is a `/v1` JSON route under
 `authenticate`, so a seed token drives all of it.
 
+Re-driven 2026-12-07 on openmarket-registry `52176278` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lane 18130): `/v1/me`, `/v1/me/packages`, the stale terms version (400) and the
+acceptance, an Indicator's `validate_only` (200, not stored), a 1.0.1, yank and unyank, unlisted and
+public again, a delete (410 on the read and on a republish), a plan with its four refusals (422,
+403, 422, 409), and boost and launch date on a mirror-claimed builtin with three refusals (403, 422,
+403).
 Re-driven 2026-12-06 on openmarket-registry `5c7fcfd1` (fresh detached worktree, Bun 1.3.14, curl
 and Aside's REPL; lane 18130): terms with a wrong (400) and the right version (200), `/v1/me`,
 `/v1/me/packages`, a 1.0.1, yank and unyank, unlisted and public again, a delete (410 on the read
@@ -94,7 +100,8 @@ Preconditions:
 - **Yank.** Publish 1.0.1, then
   `curl -sS -X POST $O/v1/packages/acme/btc-dip-alerts/1.0.0/yank -H "$H" -H 'content-type: application/json' -d '{"advisory":"probe"}'`.
   Second view: `GET /v1/packages/acme/btc-dip-alerts/1.0.0` carries `"yanked":true` and the
-  advisory. Restore with `…/1.0.0/unyank`.
+  advisory. Restore with `…/1.0.0/unyank`; the version read then carries no `yanked`, `advisory`
+  or `yanked_at` field at all, rather than `"yanked":false`.
 - **Visibility.** `curl -sS -X PATCH $O/v1/packages/acme/btc-dip-alerts -H "$H" -H 'content-type: application/json' -d '{"visibility":"unlisted"}'`.
   Second view: `GET /v1/me/packages` with the bearer lists the package with
   `"visibility":"unlisted"`; `…/summary` carries no visibility field. The package page still

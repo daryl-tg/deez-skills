@@ -6,6 +6,13 @@ straight in, or mint an access key for a bot that manages the list. People with 
 install the package; everyone else gets nothing. The owner also edits the listing's name and
 description, and reads how many people saw the Indicator.
 
+Re-driven 2026-12-07 on openmarket-registry `52176278` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lanes 18130 and 18138): private (404 anonymous, 403 for another account), a grant
+through the API and through the panel in the browser (grant and revoke), run access (204, 403, 204
+with a grant), the Access API, an access key (200, 403, 401), an ask-mode invite (card, a wrong
+code's 404, the request, the approval), join mode, rotation and the old code's 404, the sharing
+reads, a listing edit, seen marks and reach, and share notifications off (`skipped_disabled`) and on
+against a stub door (`share-notify`, proved for the first time).
 Re-driven 2026-12-06 on openmarket-registry `5c7fcfd1` (fresh detached worktree, Bun 1.3.14, curl
 and Aside's REPL; lanes 18130 and 18134): private (the anonymous page 404, another account's summary
 403), run access for the owner (204), another account with no grant (403 `not_entitled`), a public
@@ -67,6 +74,14 @@ younger than a UTC day.
   `{"package","listing":{…},"resolved":{…}}`; the summary, the page and search then carry the new
   text. Another account answers 403 `forbidden`; `keywords` on an Indicator answers 422
   `invalid_listing` ("only valid on kind 'agent-plugin'").
+- `share-notify`: `OM_REGISTRY_SHARE_NOTIFY` (`on`, `off` or unset; default off) sends the owner's
+  inbox notices for a share and an access request through tharamine's notify doors
+  (`src/server/sharing-kit.ts`). Off, every share or request counts
+  `om_registry_package_sharing_total{event="skipped_disabled"}` (5 after the grants, invites and
+  requests above). On, with `THARAMINE_INTERNAL_URL` and `THARAMINE_INTERNAL_SERVICE_KEY` at a stub
+  (the boot log reads `indicator sharing notifications ENABLED`), a grant posts once to
+  `/api/v2/internal/packages/notify/package-share` and `event="share_notice_sent"` reads 1. At
+  most 100 share notices go to one owner a UTC day (`share_notice_capped` after that).
 - `seen-and-reach`: with `OM_REGISTRY_REACH=on`, `POST …/seen` answers `{"recorded":true}` once a
   day per reader, `{"recorded":false}` after, and `{"recorded":false,"reason":"owner"}` for the
   owner. `GET …/reach` and `GET /v1/me/reach` are owner-only (others get 403 `owner_only`) and

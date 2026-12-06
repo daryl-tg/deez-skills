@@ -4,6 +4,14 @@ A publisher sends a package to the registry with `POST /v1/publish`: a manifest 
 `om-package.json` matches it, under a bearer the registry's verifier accepts. The answer names the
 package's page, and the version is then readable through the API and downloadable as a tarball.
 
+Re-driven 2026-12-07 on openmarket-registry `52176278` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lanes 18130, 18134 and 18138): an ontology-pack with its 503 refusals, the reads,
+the metadata `POST`, the alias miss and the tarball byte for byte; a wrun-indicator; the wrun-7
+sheet and its three refusals; 2, 256, 257, 1,024 and 1,025 settings and 128 and 129 inputs;
+agent-plugins; the bundle-engine agent refused (422) and published (200) and the per-platform
+refusal; watch packs (paper, priced, composite, `expect`, `last_repair`) and their refusals; a feed;
+a managed strategy; and two outcomes proved for the first time: `current-username` (the publishing
+name judged on the account's current username, new in `52176278`) and `web-publish-handoff`.
 Re-driven 2026-12-06 on openmarket-registry `5c7fcfd1` (fresh detached worktree, Bun 1.3.14, curl
 and Aside's REPL; lanes 18130 and 18134): an ontology-pack, a wrun-indicator, a wrun-7 strategy
 sheet and its `max_drawdown_percent:150` and `wrun-8` refusals, two agent-plugins, recipe-only,
@@ -79,6 +87,28 @@ scope is in [Scope review](./scope-review.md).
   [Watch pack page](./watch-pack-and-trading-record.md) `priced-no-recipe`.
 - `feed-publish`: a `live-series` manifest publishes once the relay names the publisher as the
   feed's owner ([Feeds](./feeds.md)).
+- `current-username`: a web session or web token carries the username it was minted with. When
+  such a caller publishes, validates or saves a draft into a scope nobody owns yet, the registry
+  asks tharamine's `user-by-username` door (`withCurrentUsername` in `src/server.ts`) on the direct
+  topology. If the account holds the requested name now, the publish claims it (200, the scope's
+  `owner_account_id` is the account). If the account no longer holds its minted name, the answer
+  is 403 `scope_not_username`, "this session cannot confirm the account's username; sign in again,
+  or publish from om". If the minted name is still the account's and the scope is a third name,
+  the answer is 403 "publishing name '@x' is not this account's username '@<minted>'". A door
+  outage answers 503 `username_unavailable` ("the registry could not confirm this account's
+  username; retry shortly"). A scope the caller already owns never asks the door, and publishes
+  even while the door is down. Without `THARAMINE_INTERNAL_URL` and
+  `THARAMINE_INTERNAL_SERVICE_KEY` there is no door and the minted name stands. A seed-token key
+  carries no session username, so this check does not apply to it.
+- `web-publish-handoff`: with `OM_REGISTRY_WEB_PUBLISH=on` (a strict word: `on`, `off` or unset;
+  `1` stops the boot) and SSO, `GET /publish/handoff?origin=<chart origin>` shows a signed-in
+  person h1 "Publish an Indicator" ("Open this page from the chart app's Publish button.") with a
+  form of `csrf`, `chart_origin`, `manifest`, a `tarball` file and, while the account owes the
+  marketplace terms, the checkbox `terms_version`. `POST /publish/web` from the registry's own
+  origin answers a result page whose `data-payload` is `{"ok":true,"name","version","url"}`, or
+  `{"ok":false,"error":"<code>: <message>"}` with the HTTP status (403 `terms_required` without
+  the checkbox, 403 `scope_not_username` for a stale minted name). The origins are
+  `OM_REGISTRY_WEB_PUBLISH_ORIGINS`, by default the chart app URL's origin.
 
 ## How to get to it (user POV)
 
@@ -140,6 +170,28 @@ Preconditions:
   non-negative integer index and a string name" before the cap is read. Override `params`
   (`{name:"p<i>",default:1}`) for 256, 257, 1,024 and 1,025 settings. The version read of the
   1,024 sheet lists every param.
+- **The publishing name (web token).** Use the SSO lane from [Sign-in and the account
+  page](./sign-in-and-account.md) and add `THARAMINE_INTERNAL_URL=http://127.0.0.1:<stub port>
+  THARAMINE_INTERNAL_SERVICE_KEY=<any>` (the boot log reads `tharamine topology = direct (…,
+  identity self-signed (dev))`). The same Bun stub that answers the SSO exchange also answers
+  `GET /api/v2/internal/packages/read/user-by-username/:name`: check `X-Internal-Service-Key`,
+  answer `{"user_id","username"}` for a held name, 404 `{"tag":"user_not_found"}` otherwise, and
+  503 while a mode file reads `down`. Hold `alice-new` for `u-alice` and not `alice`. Exchange a
+  web token for alice ([Sign-in](./sign-in-and-account.md) `web-tokens`), accept the terms with it
+  if the lane gates them, then publish an Indicator with it to `@alice/…` (403
+  `scope_not_username`), to `@alice-new/…` (200; `GET /v1/scopes/alice-new` names `u-alice`) and to
+  `@alice-new/…` again (200, and the stub's log shows no new `user-by-username` call). A second
+  token whose minted name the stub still holds, aimed at a third scope, gets the "is not this
+  account's username" 403. Set the mode to `down` and publish a fresh scope (503
+  `username_unavailable`) and an owned one (200). `/v1/publish/validate` refuses the same way.
+- **The browser handoff.** On that lane add `OM_REGISTRY_WEB_PUBLISH=on` and sign in through SSO in
+  the browser with a new account (a ticket letter the stub maps to `eve`, with `eve-2` held for
+  her). Open `/publish/handoff?origin=<the chart app URL's origin>` and save the pair. From that
+  page, `fetch('/publish/web', {method:'POST', body})` with a `FormData` of the page's `csrf`, the
+  chart origin, the manifest JSON and the tarball as a `Blob` (Aside's REPL embeds the base64
+  bytes): without `terms_version` it answers 403 and the payload `terms_required: …`; with the
+  checkbox's value and `@eve/…` 403 `scope_not_username: …`; with `@eve-2/…` 200
+  `{"ok":true,…,"url":"/@eve-2/web-bands"}`, and that page then answers 200.
 
 ## Gotchas
 
@@ -162,7 +214,16 @@ Preconditions:
   it with `OM_REGISTRY_NEW_NAME_BURST=20` (the boot log reads `name gate 20 new names, then 1 per
   10 min`), or publish the rest from `other-token` under another scope. A refused publish does not
   spend a name.
-- From source, not driven: with the marketplace terms gate enforced (`parseTermsGateEnv` in
-  `src/main.ts`), a publish from an account that has not accepted the terms answers 403
-  `terms_required`; accept them first through `POST /v1/me/terms`. A lane leaves the gate off.
+- With `OM_REGISTRY_TERMS_GATE=on`, a publish from an account that has not accepted the terms
+  answers 403 `terms_required`, a web token's included; accept them first through
+  `POST /v1/me/terms` ([Site gates](./site-gates.md)). A lane leaves the gate off.
 - The tarball comes back byte for byte: `cmp got.tgz pkg.tgz` is silent.
+- The boot line `WARNING publishing names are not checked against usernames (dev/test only)` is
+  about bearer keys. On the 2026-12-07 lane it printed, and the door still refused a web token's
+  stale name (`current-username`).
+- The handoff's `postMessage` exchange with a real chart window was not driven: the page's own
+  `fetch` stands in for the form submit. It carries the same `Origin` and
+  `Sec-Fetch-Site: same-origin` the route checks.
+- A draft under a stale name answers 422 `unsupported_kind` before the name is judged, because
+  drafts take only the retired kscript-indicator kind; only the publish and the validate show the
+  naming refusal.

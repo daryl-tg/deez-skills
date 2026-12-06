@@ -8,6 +8,13 @@ links to real watches built the same way; and a launch write-up at `/guide/whats
 watching to doing". The guide exists only where `OM_REGISTRY_GUIDE` is on;
 elsewhere every `/guide` path answers 404 and the header has no Guide link.
 
+Re-driven 2026-12-07 on openmarket-registry `52176278` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lane 18130): the header link, the hero, "Copied" on "Copy the prompt", "Copy for
+Codex" and the agent link, the write-up (3 videos, "What's new" current), the cookbook (both fonts
+loaded, the sidebar's 120px bottom padding), a recipe's copy button, the "Keep going" link, a
+chapter's navigations and video playback, the pager, the light theme, 10 chapter links, the cookbook
+and 16 recipes (200), three 404s, 67 media files with the font (200 each), ranges 206 and 416, the
+CSP and the metric families.
 Re-driven 2026-12-06 on openmarket-registry `5c7fcfd1` (fresh detached worktree, Bun 1.3.14, curl
 and Aside's REPL; lane 18130 with `OM_REGISTRY_GUIDE=1`): the header link, the hero ("Start with
 chapter 1 · 1:28", "Discover the cookbook", "+3Copy the guide for your agent" and "New From watching

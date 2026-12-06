@@ -4,6 +4,11 @@ The home catalog lists the publicly listed packages and lets a visitor search th
 description and filter by kind. The same search answers as JSON at `/v1/search`, and the Indicator
 store reads the same rows at `/v1/store/front` and `/v1/store/list`.
 
+Re-driven 2026-12-07 on openmarket-registry `52176278` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lane 18130): the home rows with "Paper trading", "5 USDC once" and a subscription
+badge, the page form's search to `/?q=btc` (the same rows as `/v1/search?q=btc`), the Indicators
+card to `?kind=wrun-indicator`, `?kind=agent-plugin` reading "Nothing published in this category
+yet." and the search API. The store list and front were not re-read.
 Re-driven 2026-12-06 on openmarket-registry `5c7fcfd1` (fresh detached worktree, Bun 1.3.14, curl
 and Aside's REPL; lane 18130): the home page with "Indicators 2 packages" and "Watch packs 4
 packages" and the rows' "Paper trading", "Hyperliquid", "Needs om with agents" and "5 USDC once"

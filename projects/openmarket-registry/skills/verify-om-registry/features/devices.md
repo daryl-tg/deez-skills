@@ -5,6 +5,10 @@ the person opens it signed in, sees which machine and key will publish as their 
 approves or denies. Their Devices page then lists every machine, where each one can be renamed or
 removed. om reads the same list over the API, and anyone can read a device's public key record.
 
+Re-driven 2026-12-07 on openmarket-registry `52176278` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lane 18130): two enrollments (201, the list still empty), "Approve" ("Device
+added", `"state":"approved"`), rename ("Renamed."), "Remove device" (`/devices?removed=…`,
+`revoked_at`) and "Deny" ("Not added", `"state":"denied"`).
 Re-driven 2026-12-06 on openmarket-registry `5c7fcfd1` (fresh detached worktree, Bun 1.3.14, curl
 and Aside's REPL; lane 18130): two enrollments (201, the list still empty), "Approve" on the first
 ("Device added"), the devices page and the device's page, "Rename" ("Renamed.", the list carries the

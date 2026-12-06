@@ -5,6 +5,12 @@ reaches what they own: their packages, the cover editor for a package's artwork,
 editor for an agent. Signing out ends the browser session and shows a signed-out page. On a box
 without SSO, the key door at `/login` is the only way in.
 
+Re-driven 2026-12-07 on openmarket-registry `52176278` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lanes 18130 and 18138): the key door in the browser and its refusals (403, 503,
+403, then 303 to `/devices`), the account page and "Search watches" ("Showing 5 watches"), both
+listing editors, the cover editor, sign-out; SSO over `curl` and in the browser, all four refusal
+pages, and web tokens (the exchange, its 400, 401 and 503, a bearer read, the CORS preflight from
+the chart origin and the revoke's 503).
 Re-driven 2026-12-06 on openmarket-registry `5c7fcfd1` (fresh detached worktree, Bun 1.3.14, curl
 and Aside's REPL; lanes 18130, 18134 and 18138): the key door to `/me`, the cover editor's library
 pick and "Cover saved." (summary `night-400.webp`, `library`), the agent listing's "Desk Tutor", the
@@ -79,7 +85,13 @@ pressed; the "My watches" Visibility and Sort comboboxes were left at their defa
   `{"error":"exchange_unavailable"}`. `DELETE /v1/auth/token` with the bearer answers 204, and the
   revoked token then answers 503 `verifier_not_configured` on a seed-token lane, like any unknown
   bearer (`src/server/routes/web-tokens.ts`). The boot log reads `web tokens ENABLED (POST
-  /v1/auth/exchange, ttl 3600s, bearer CORS for <chart app>)`.
+  /v1/auth/exchange, ttl 3600s, bearer CORS for <chart app>)`. A preflight `OPTIONS
+  /v1/me/packages` from the chart app's origin with `access-control-request-headers:
+  authorization` answers 204 with `access-control-allow-origin` set to that origin and
+  `authorization` among the allowed headers, and a bearer read from that origin carries the same
+  `access-control-allow-origin`. From another origin the preflight answers 204 with
+  `access-control-allow-origin: *`. A web token's publishing name is judged on the account's
+  current username ([Publish a package](./publish-a-package.md) `current-username`).
 
 ## How to get to it (user POV)
 

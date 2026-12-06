@@ -5,6 +5,9 @@ its limits, its fee and how it runs. A subscriber's billing activates a subscrip
 subscriber sets their size and venue address on it, and the provider's runner reads its roster of
 subscribers and the event log of every change. Nobody else reads a provider's roster.
 
+Re-driven 2026-12-07 on openmarket-registry `52176278` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lane 18130): the publish, activation by package name, the grant, the arm, the
+roster naming `acct-other`, another account's 403 and the events read.
 Last verified 2026-12-06 on openmarket-registry `5c7fcfd1` (fresh detached worktree, Bun 1.3.14,
 curl; lane 18130 with seed tokens and
 `OM_REGISTRY_SERVICE_KEYS="orange:svc-orange,…"`). Scope: the publish, the package read, the
