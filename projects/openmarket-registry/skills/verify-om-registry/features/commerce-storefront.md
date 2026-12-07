@@ -7,6 +7,11 @@ Charts", and a "Report this listing" form that files the report into the registr
 queue. `/seller/:id` and `/buy?scriptId=` redirect to the store pages when the listing names its
 seller's handle. Unknown sellers and listings get HTML 404 pages.
 
+Re-driven 2026-12-08 on openmarket-registry `3859a2f2` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lane 18168 with `OM_COMMERCE=1` from the first boot, against the same stub as SSO
+and tharamine): the six pages' answers (200, 200, two HTML 404s, two 301s), `/seller/:id` landing on
+the store in the browser, the listing page, and the listing report ("Report received", `putReport`
+at 1).
 Last verified 2026-12-07 on openmarket-registry `52176278` (fresh detached worktree, Bun 1.3.14,
 curl and Aside's REPL; lane 18138 with `OM_COMMERCE=1` against a Bun stub of orange's listing
 reads on 18140, plus SSO, web tokens and the site gates). Scope: `/store/@deskco`, the listing

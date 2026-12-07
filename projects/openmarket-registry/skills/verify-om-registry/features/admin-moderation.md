@@ -6,6 +6,10 @@ ships, and the admin dismisses, suspends, or suspends and bans, with a note for 
 community queue does the same for reported reviews and comments. Every decision lands in a
 record that is never edited. Clients read the package reports as JSON with an admin bearer.
 
+Re-driven 2026-12-08 on openmarket-registry `3859a2f2` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lanes 18160 and 18164): the queue page with both reported packages, a case's
+dismiss, a suspend read back as 403 `suspended` with its sentence, the audit with both, the JSON
+door and its 403, the anonymous 404, and the community queue's dismiss (open 0, closed 1).
 Re-driven 2026-12-07 on openmarket-registry `52176278` (fresh detached worktree, Bun 1.3.14, curl
 and Aside's REPL; lanes 18130 and 18134): the queue page with the report's details, the case's
 dismiss with its note, `/admin/audit`, the JSON door (`?status=new` empty and `?status=closed`

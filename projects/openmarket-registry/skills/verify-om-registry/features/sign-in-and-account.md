@@ -5,6 +5,13 @@ reaches what they own: their packages, the cover editor for a package's artwork,
 editor for an agent. Signing out ends the browser session and shows a signed-out page. On a box
 without SSO, the key door at `/login` is the only way in.
 
+Re-driven 2026-12-08 on openmarket-registry `3859a2f2` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lanes 18160 and 18168): the key door in the browser and its four `curl` answers
+(403, 403, 503, 303 with both cookies), `/me` with "My watches" and its search ("Showing 6 watches",
+`return_to` on each Edit), both listing editors read back, the cover editor's library pick, sign-out
+to `/signed-out`; SSO by `curl` (303 to the chart app, `/sso` to `/me` as alice, the four refusal
+pages) and in the browser (alice, the refusal page, sign-out); web tokens (exchange, a bearer read,
+the CORS preflight, the 400, 401 and 503, revoke and the revoked token's 503).
 Re-driven 2026-12-07 on openmarket-registry `52176278` (fresh detached worktree, Bun 1.3.14, curl
 and Aside's REPL; lanes 18130 and 18138): the key door in the browser and its refusals (403, 503,
 403, then 303 to `/devices`), the account page and "Search watches" ("Showing 5 watches"), both

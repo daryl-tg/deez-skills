@@ -6,6 +6,10 @@ registry holding its listing. Its page shows a FEED table that says how far to t
 cadence, units and value columns, the provider's check-in record, and a RECORD table with uptime and
 lag. Publishing one asks the relay whether the publisher owns the feed.
 
+Re-driven 2026-12-08 on openmarket-registry `3859a2f2` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lane 18160 with a relay stub on 18162): publish, the page's FEED rows ("source
+lagging") and RECORD, the provider-silent clock ("checked 20 days ago · … · provider silent"), and
+search by kind.
 Re-driven 2026-12-07 on openmarket-registry `52176278` (fresh detached worktree, Bun 1.3.14, curl
 and Aside's REPL; lane 18130 against a relay stub on 18132): the publish, the page's FEED rows
 (State, Provider, Text changes) and RECORD, the provider-silent clock ("checked 20 days ago · … ·

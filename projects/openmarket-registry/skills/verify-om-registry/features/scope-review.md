@@ -8,6 +8,11 @@ package gets. An admin approves it, which lists it, or denies it with a sentence
 which takes it down. Approved scopes stay approved; a later version that adds a new one is held
 again.
 
+Re-driven 2026-12-08 on openmarket-registry `3859a2f2` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lane 18164): holds for `money:trade` and `secret:binance`, the held reads, tarball
+and search, the held page matching a missing name, a tier-3 tool unheld, the owner's banner, the
+queue ("Held for review 3"), approve and deny with their reads and audit rows, the re-hold on
+`wallet:execute`, and the not-held 409.
 Re-driven 2026-12-07 on openmarket-registry `52176278` (fresh detached worktree, Bun 1.3.14, curl
 and Aside's REPL; lane 18134): holds for `money:trade` and `secret:binance`, a tier-3 tool not held,
 the held reads and tarball, search, the banner, the queue ("Held for review 3"), approve, deny

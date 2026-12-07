@@ -6,6 +6,12 @@ straight in, or mint an access key for a bot that manages the list. People with 
 install the package; everyone else gets nothing. The owner also edits the listing's name and
 description, and reads how many people saw the Indicator.
 
+Re-driven 2026-12-08 on openmarket-registry `3859a2f2` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lanes 18160 and 18168): private (anonymous 404, another account 403), the grants
+door with the summary and tarball, the owner's panel (Revoke, then "Grant access"), the Access API,
+an access key (200, 403 `insufficient_scope`, 401 after delete), ask mode with its request and
+approval, join mode, rotation, run access (204, 403, 404, 204), a listing edit read back, seen marks
+and reach, and share notifications on (`share_notice_sent` 1, the stub's `notify/package-share`).
 Re-driven 2026-12-07 on openmarket-registry `52176278` (fresh detached worktree, Bun 1.3.14, curl
 and Aside's REPL; lanes 18130 and 18138): private (404 anonymous, 403 for another account), a grant
 through the API and through the panel in the browser (grant and revoke), run access (204, 403, 204

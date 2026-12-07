@@ -4,6 +4,16 @@ A publisher sends a package to the registry with `POST /v1/publish`: a manifest 
 `om-package.json` matches it, under a bearer the registry's verifier accepts. The answer names the
 package's page, and the version is then readable through the API and downloadable as a tarball.
 
+Re-driven 2026-12-08 on openmarket-registry `3859a2f2` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lanes 18160, 18164 and 18168): an ontology-pack with its two 503s, the reads,
+`…/source` 404, the metadata `POST`, the alias miss, the tarball byte for byte and
+`om_registry_publishes_total`; a wrun-indicator; the wrun-7 sheet and its three refusals; 128 and
+129 inputs; 2, 256, 257, 1,024 and 1,025 settings; agent-plugins; the bundle-engine agent refused
+with the switch off (publish and validate) and published with it on, and the per-platform refusal;
+watch packs (paper, priced, subscription, haze, composite, `expect`); a feed; a managed strategy;
+`current-username` against the tharamine stub (the stale name, the current name, the owned scope
+asking nothing, a third scope, the door down for a fresh and an owned scope, the validate); and
+`web-publish-handoff` (`terms_required`, `scope_not_username`, then 200).
 Re-driven 2026-12-07 on openmarket-registry `52176278` (fresh detached worktree, Bun 1.3.14, curl
 and Aside's REPL; lanes 18130, 18134 and 18138): an ontology-pack with its 503 refusals, the reads,
 the metadata `POST`, the alias miss and the tarball byte for byte; a wrun-indicator; the wrun-7

@@ -5,10 +5,35 @@ Watches stream, a Saved shelf and a "Surprise me" door. Every listed package, ag
 public. A signed-in person can comment on a package and vote on comments, write a review once they
 have installed it, save packages for later, pin up to 20 packages to the top of each page, reorder
 or hide a page's sections, follow an author, and report a comment or a review for moderation. The
-Watches page shows every listed watch pack as one creator row, newest activity first, with its
-paper book's numbers when it has a trading record. A creator's OM Chat profile picture shows
-wherever the registry names a person.
+Watches page shows every listed watch pack as one creator row, the most popular first (who viewed,
+clicked, opened from outside, saved or installed it this week), with its paper book's numbers when
+it has a trading record; For you, Following and Saved are views of the same page that switch in
+place. The registry records what signed-in people do with watches (views, clicks, outside links,
+saves, installs) to rank them. A creator's OM Chat profile picture shows wherever the registry
+names a person.
 
+Re-driven 2026-12-08 on openmarket-registry `3859a2f2` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lane 18164 with the stand-in people relay on 18166 and four seed tokens with
+24-hex ids, and lane 18168 restarted with the community on against a tharamine stub on 18170). New
+in the nine commits since `52176278` and proved for the first time: the view beacon
+(`view-beacon`: the marker on a non-owner's watch page only, `ext` on a cross-site arrival, 204 for
+the beacon, its repeat and the owner, 403 for a bad `csrf`, and `om_registry_engagement_total` at
+view 3, click 1, link 1, save 1 and install 2), the beacon fired by the page itself (a row click
+raised view and click by one and took `?via=` out of the address bar), "Popular this week" with
+"@acme/desk 3 people this week" linking `?via=popular` on the first load, Popular as the default
+sort leading with that watch, an unknown sort reading as Popular, the three tabs with Saved
+(`?tab=saved` signed out, empty and with a saved watch; the rail's Saved link), views switching in
+place (sort, tab and Back without a new document), the mascot loading template and its PNG,
+"Authors to follow" leaving out the viewer, and signed-out pictures read from the public profile
+(`creator-pictures`). Re-driven on the same run: the four landmarks, the pictures and the letter
+"M", the hover card and Escape, paging to "all caught up", `?topic=macro`, the live book and its
+400, `/?shelf=watches`, the signed-out Following tab, the Filters drawer with the Agent filter,
+`/surprise`, follow from a row's card, the Following tab, pin and unpin with the shelf after a
+reload, Customize ("Pinned", "Watches", "Popular this week", "Authors to follow"), Save and Not
+interested, the Author box's follow, unfollow and manual-policy request and cancel with the relay's
+log, `/following` and `/following/authors`, a comment with an image, a 4-star review, an upvote, a
+comment report and the community queue's dismiss. Not re-driven: Save from a Related card (not
+offered to `other-token` on `/@acme/vol-bands`) and the `/agents` card pictures.
 Re-driven 2026-12-07 on openmarket-registry `52176278` (fresh detached worktree, Bun 1.3.14, curl
 and Aside's REPL; lane 18134 with the stand-in people relay on 18136): the anonymous home and
 `/agents`, `/watches` with its four landmarks, the pictures (`IMG`, and `SPAN` for `@mandy`), the
@@ -98,10 +123,10 @@ and the search judge were off.
   "Customize this page": "Drag a section, or use the arrows. Switch a section off to hide it.", one
   row per section with a switch named by the section and the arrow buttons "Move <Section> up" and
   "Move <Section> down" (disabled at the ends), then "Reset" and "Done". The main list's switch is
-  disabled. The sections are, on `/watches`, Pinned, Watches, Popular today and Authors to follow
-  (a stored `movers` reads as `popular`); on `/agents` Pinned, From OpenMarket and Community; on
-  `/saved` Pinned and Saved packages; on `/` Pinned and Packages. Switching "Authors to follow" off
-  and pressing Done drops that box, and it stays gone after a reload. The form is
+  disabled. The sections are, on `/watches`, Pinned, Watches, Popular this week and Authors to
+  follow (a stored `movers` reads as `popular`); on `/agents` Pinned, From OpenMarket and
+  Community; on `/saved` Pinned and Saved packages; on `/` Pinned and Packages. Switching "Authors
+  to follow" off and pressing Done drops that box, and it stays gone after a reload. The form is
   `action=page-sections` with `page`, the `revision`, `section` repeated in order and `shown` for
   each visible section; the JSON answer carries
   `"pages":{"watches":{"order":[…],"hidden":[…]}}`, and the same revision again answers 409
@@ -110,15 +135,50 @@ and the search judge were off.
   complementary "Browse watches" holds the navigation "Browse" ("For you", "Following", "Saved N")
   and the navigation "Topics": up to eight keywords that two or more watches carry, each a link with
   its count ("sol 6", "macro 3"); `?topic=<word>` keeps only those watches and names the current
-  link "Clear topic <word>". Signed in, the Pinned shelf sits there too. The middle holds h1
-  "Watches", the navigation "Which watches" (For you, Following), the navigation "Sort watches"
-  with the icon links "Active", "Newest" and "Popular" (`?sort=new` or `popular`; the current one
-  has `aria-current="page"`; an unknown value reads as Active), and the region "Watches" with up to
-  8 rows. The right complementary "Around the watches" holds "Popular today" (only when a watch had
-  a post or an install request today: one row per such watch, "@scope/name" and "1 install
-  today") and "Authors to follow": up to six rows, each the author's
-  picture or letter, the link "@scope", "N watches", a Follow control ("Sign in to follow @scope"
-  when signed out) and a whole-row link "Open @scope". There is no keys legend.
+  link "Clear topic <word>". Signed in, the Pinned shelf sits there too. The rail's "Saved N" links
+  to `/watches?tab=saved` (the header's Saved still goes to `/saved`). The middle holds h1
+  "Watches", the navigation "Which watches" (For you, Following, Saved; on 2026-12-08 it showed at
+  1000 px wide and not at 1440), the navigation "Sort watches" with the icon links "Popular" (the
+  default, a bare `/watches`), "Active" (`?sort=active`) and "Newest" (`?sort=new`); the current one
+  has `aria-current="page"`, and an unknown value reads as Popular. Then the region "Watches" with
+  up to 8 rows. Popular orders by the engagement score (`popularRankOf` in
+  `src/community/discover/watches-rail.ts`): watches that at least 3 people engaged with this week
+  lead by score, and every other watch follows by all-time install requests. The right
+  complementary "Around the watches" holds "Popular this week" and "Authors to follow". Popular
+  this week lists up to 5 watches, at most 2 per publisher, each "@scope/name" and "N people this
+  week" ("1 person"), linking to `/@scope/name?via=popular`; when fewer than 5 have 3 people, the
+  rest fill from install requests over the last 7 UTC days ("N installs this week"). Authors to
+  follow lists up to six authors, never the signed-in viewer's own scope, each the author's picture
+  or letter, the link "@scope", "N watches", a Follow control ("Sign in to follow @scope" when
+  signed out) and a whole-row link "Open @scope". There is no keys legend.
+- `watches-views`: every tab, sort link, Browse and Topics row and "See every watch" button carries
+  `data-ws-view`. With the script, a click fetches the view and swaps the stream, the navigation
+  and the empty state in the same document (the section is `aria-busy` meanwhile, and the mascot
+  shows after 300 ms), and pushes the URL; Back and Forward swap through `popstate`. Paging shows
+  the same mascot (`div.ws-loading`, cloned from `template[data-ws-loading]`, an image from
+  `/static/png-<hash>.png` or `gif-<hash>.gif`). Without the script each link is a plain page load.
+- `view-beacon`: with the community on, a watch page that a signed-in person who is not its owner
+  opens carries a hidden `span[data-cm-view="/@scope/name/view"][data-cm-view-csrf]`, plus
+  `data-cm-view-ext="1"` when the request's `Sec-Fetch-Site` was `cross-site` or `none` and it was
+  not a prerender. The page's script posts `csrf` and the URL's `via`, or `ext=1` with no `via`, to
+  `POST /@scope/name/view` with `Accept: application/json` once the page is shown (after
+  `prerenderingchange` for a prerender), then takes `via` out of the address bar. The route answers
+  204 for a first view, a repeat, the owner, a package that is not a watch pack and a signed-out
+  JSON post; a bad `csrf` answers 403 `form_not_verified`. It writes a `view` row, a `click` row too
+  when `via` is `watches`, `popular`, `pinned` or `profile`, or a `link` row when `ext=1`, one row
+  per person, watch and kind a UTC day, never for the owner. Every `/watches` row link carries
+  `?via=watches` (and "+ N more"), the Popular box `?via=popular`, a Pinned shelf card
+  `?via=pinned` and an author's works `?via=profile`.
+- `engagement`: the rows feed Popular this week and the Popular sort. A Save writes a `save` row and
+  an install receipt an `install` row (the receipt's `edge`, [Watch pack
+  page](./watch-pack-and-trading-record.md) `install-receipt`). Each new row counts in
+  `om_registry_engagement_total{kind}` (`view`, `click`, `link`, `save`, `install`, each listed at
+  0 from boot); failed writes count in `om_registry_engagement_write_failures_total{kind}`, and a
+  Popular read that hit its cap in `om_registry_engagement_read_capped_total`. Without
+  `OM_REGISTRY_MONGO_URL` the store is memory and empties on restart. From source
+  (`docs/features/engagement/README.md`): the score is `0.5·view + 3·click + 5·link + 8·save +
+  25·install` over `log1p` of each kind's people, and box-led views and clicks never count toward
+  it.
 - `watch-row`: a row is `article.ws-post`: a whole-card link "Open <title>", the creator's picture
   (`img.ws-ava`, or a letter), the handle link "@scope", the listed time ("just now", "5m ago", then
   a date), a bookmark "Save <title>" (a `/login?next=` link when signed out), "Copy link to <title>"
@@ -140,8 +200,10 @@ and the search judge were off.
   back to `/watches` restores the loaded rows and the scroll position (`om-ws-kept` in
   `sessionStorage`).
 - `watches-paging`: without the script the last row is followed by the link "Keep exploring" to
-  `/watches?after=<sort key>:<@scope/name>` (the sort key is the activity time for Active); that
-  page holds the next rows and ends in "You’re all caught up" (U+2019). With the script the link is
+  `/watches?after=<sort key>:<@scope/name>` (for Popular the score, or `-2^53` plus the install
+  requests for a watch below the engagement tier, as in `after=-9007199254740992%3A%40rival%2Fw6`;
+  for Active the activity time); that page holds the next rows and ends in "You’re all caught up"
+  (U+2019). With the script the link is
   gone and the next rows load as the reader nears the end. `&fragment=1` answers the same rows as a
   bare `div[data-ws-fragment]`. `/?shelf=watches` answers 303 to `/watches`.
 - `watches-following`: `?tab=following` signed out shows h2 "Watches from people you follow",
@@ -149,6 +211,11 @@ and the search judge were off.
   `next=%2Fwatches%3Ftab%3Dfollowing`. Signed in with no follows it reads "Nothing from your authors
   yet" and "Follow an author and their watches land here". After a follow it lists that author's
   watch packs, minus the ones marked Not interested, and the Browse rail reads "Following1".
+- `watches-saved`: `?tab=saved` lists the watch packs the viewer saved, in the current sort.
+  Signed out it shows h2 "Your saved watches", "Sign in to see the watches you saved." and a sign-in
+  link with `next=%2Fwatches%3Ftab%3Dsaved`; signed in with none it reads "Nothing saved yet",
+  "Save a watch with its bookmark and it lands here." and a "See every watch" button. The empty
+  states' "See every watch" buttons switch in place (`watches-views`).
 - `watches-live`: `GET /watches/live?names=@a/b,…` (at most 12 names) answers, with
   `cache-control: private, max-age=30`, an object per listed watch pack with something to say:
   `book`, and from source `series` and `last_post_at`. Without a relay a watch with no record is
@@ -157,7 +224,8 @@ and the search judge were off.
 - `watch-post-save`: the row's bookmark "Save <title>" posts to `/@scope/name/save`; the menu then
   offers "Unsave", and the left rail's "Saved N" moves without a reload. The JSON answer is
   `{"saved":true,"saved_count":<the viewer's saves>,"saved_by":<the package's saves>,"toast":"Saved
-  to your finds."}`.
+  to your finds."}`. Saving another account's watch pack also writes a `save` engagement row
+  (`engagement`).
 - `not-interested`: the menu's "Not interested" posts to `/@scope/name/hide`
   (`{"hidden":true,"toast":"You will see less like this."}`); the row leaves the stream and stays
   out after a reload.
@@ -181,9 +249,13 @@ and the search judge were off.
   (`ws-ava`), comments (`th-avatar`), reviews (`rv-avatar`), agent cards and an agent's publisher
   line (`ag-who`) and the agent listing editor. The pictures come from the relay's
   `POST /chat/rooms/profiles/bulk` with the viewer's key, or `OM_REGISTRY_PEOPLE_KEY` for a
-  signed-out page, and only from an origin on `OM_REGISTRY_AVATAR_IMAGE_ORIGINS` (every page's
-  `img-src` names them); a picture from any other origin, or none, draws the first letter instead
-  ("M"). An account id that is not 24 hex characters always draws the letter.
+  signed-out page. With neither key, on the direct tharamine topology (`THARAMINE_INTERNAL_URL`
+  and `THARAMINE_INTERNAL_SERVICE_KEY` with the service identity), a signed-out page reads each
+  owner's public profile, `GET <tharamine>/api/v2/users/profile/<id>` with no authorization, and
+  takes `data.profileUrl` (`readPublicProfile` in `src/community/people/graph.ts`). Pictures show
+  only from an origin on `OM_REGISTRY_AVATAR_IMAGE_ORIGINS` (every page's `img-src` names them); a
+  picture from any other origin, or none, draws the first letter instead ("M"). An account id that
+  is not 24 hex characters always draws the letter.
 - `catalog-filters`: under the sort links sits the disclosure "Filters" and "Showing N of N
   packages". Opening it turns its panel into a modal dialog (`role="dialog"`, `aria-modal`,
   label "Filters") with h2 "Filters", two "Close filters" buttons, a checkbox per kind with its
@@ -231,7 +303,9 @@ and the search judge were off.
   ([Admin moderation](./admin-moderation.md)).
 - Images, review reports, the 21st pin, drag reordering, and the Watches page's series and post
   heroes, "+ N more", "Open in charts", the back restore and the live numbers' flash: live
-  verification pending.
+  verification pending. So are the `pinned` and `profile` click sources, a prerendered page's
+  beacon, Popular this week's fill rows and per-publisher cap, its 10-minute rebuild, and the Mongo
+  engagement store.
 
 ## How to get to it (user POV)
 
@@ -289,10 +363,34 @@ Preconditions:
   desk's `book` only; `names=bad` answers 400; `curl -sI "$O/?shelf=watches"` answers 303 to
   `/watches`. `curl "$O/watches?tab=following"` reads "Sign in to see the watches of the authors
   you follow.".
-- **Popular today.** `curl -s $O/v1/packages/rival/w3` once (the versionless resolve), then reload
-  `/watches`: the right rail's `section[data-cm-section="popular"]` reads "Popular today
-  @rival/w3 1 install today", and that row's pill reads "Install, 1 install". A tarball download
-  (`/tarballs/rival/w2/1.0.0.tgz`) or an install receipt on another pack adds no row.
+- **The view beacon and Popular this week.** Give the lane a fourth seed token (`v1-token`,
+  `dddd…`) so three accounts besides the owner can engage with `@acme/desk`, and add it to the
+  relay's `keys`. Do this before anything loads `/watches` (see Gotchas). Sign each account in
+  through the key door with `curl` (GET `/login`, POST `key` and `login_csrf` with the login
+  cookie, keep the two `Set-Cookie` session values). As `other-token`, `GET /@acme/desk` and read
+  `data-cm-view-csrf`; as `mandy-token` send `-H 'sec-fetch-site: cross-site'` (the marker gains
+  `data-cm-view-ext="1"`); as `v1-token` send `same-origin` (no `ext`). The owner's page, an
+  anonymous page and an agent's page carry no marker. Then
+  `curl -s -o /dev/null -w '%{http_code}' -X POST $O/@acme/desk/view -H "cookie: <session>" --data-urlencode csrf=<token>`
+  with `via=watches` for `other-token`, `ext=1` for `mandy-token` and nothing more for `v1-token`:
+  each 204, and so are a repeat and the owner's post; `csrf=nope` with `Accept: application/json`
+  answers 403. Wait 300 ms for the queue. Second view:
+  `curl -s $O+1/metrics | grep ^om_registry_engagement_total` reads view 3, click 1, link 1. A Save
+  (`POST /@rival/w2/save` with `csrf`) raises `save`, an install receipt `install`. Now load
+  `/watches` for the first time: `section[data-cm-section="popular"]` reads "Popular this week
+  @acme/desk 3 people this week" with the link `/@acme/desk?via=popular`, the Sort navigation's
+  current link is "Popular" (`href="/watches"`), and the first row is `@acme/desk`.
+- **The beacon from the page.** In the browser, sign in as `v1-token` with `next=/watches` and
+  click a row's `a.ws-stretch` (`href="/@rival/w5?via=watches"`): the tab lands on `/@rival/w5`
+  with no `via`, and the metrics' `view` and `click` each rise by one.
+- **Views in place.** On `/watches` set `window.__probe` with an `evaluate`, click the Sort link
+  "Newest": the URL is `?sort=new`, the current link is "Newest" and `window.__probe` is still set.
+  `evaluate(() => history.back())` puts Popular back in the same document. At a 1000 px wide
+  viewport the navigation "Which watches" shows; its Saved link switches to `?tab=saved` in place.
+  Signed out that view reads "Your saved watches"; signed in as `v1-token` (who saved `@rival/w2`)
+  it lists that one watch, and as `mandy-token` it reads "Nothing saved yet".
+- **Authors to follow.** Read `[data-cm-section="authors"]` as `other-token` (owner of `@rival`):
+  it lists `@acme` and `@mandy` but not `@rival`; as `dev-token` it lists `@rival`.
 - **Hover card.** Hover the first row's `a.ws-handle[data-author-handle]` and wait about 0.7 s;
   read `document.querySelector(".ws-pcard.is-shown").innerText`. Press Escape: the card is gone.
 - **Follow from a row.** Signed in as `dev-token`, hover a `@rival` handle; the card's
@@ -344,6 +442,16 @@ Preconditions:
   `naturalWidth` is the PNG's. Second view: an anonymous `curl -D -` of that URL answers 200
   `image/webp` with the sandbox CSP, the file sits in `OM_REGISTRY_COMMENT_IMAGE_DIR`, and a made-up
   id answers 404.
+- **Signed-out pictures from the public profile.** A lane with no `OM_REGISTRY_PEOPLE_KEY`:
+  `OM_REGISTRY_COMMUNITY=1`, the watch-pack env, `OM_REGISTRY_PEOPLE_URL`,
+  `OM_REGISTRY_AVATAR_IMAGE_ORIGINS` and `THARAMINE_INTERNAL_URL` all at one Bun stub, with
+  `THARAMINE_INTERNAL_SERVICE_KEY`, `OM_REGISTRY_ORANGE_SERVICE_PRIVATE_KEY` (a throwaway ES256
+  key), `OM_REGISTRY_ORANGE_SERVICE_KID` and `OM_REGISTRY_SSO_ALLOW_SELF_SIGNED=1` (the boot log
+  reads `tharamine topology = direct`). The stub answers
+  `GET /api/v2/users/profile/<24 hex>` with `{"data":{"profileUrl":"http://127.0.0.1:<stub>/pic/b.svg","displayName":"…"}}`
+  and serves the picture. Publish a watch pack from a seed token whose account is that id, then
+  open `/watches` anonymously: the row's `img.ws-ava` names the stub's picture, the package page's
+  Author box shows it too, and the stub's log shows the profile read with no `Authorization`.
 - **Report.** Sign in as `dev-token` (sign out first). Click "Upvote comment by @acct-other"
   ("@bobby" on a lane with the people relay): the button's `aria-pressed` is `true`. Open
   `/@acme/desk-tutor?report=<comment id>#report`, keep "Spam or manipulation", click "Send report".
@@ -351,10 +459,19 @@ Preconditions:
 
 ## Gotchas
 
-- `/watches` reads a corpus snapshot cached for 60 seconds (`CORPUS_TTL_MS` in
-  `src/community/discover/index.ts`). A resolve made within a minute of the last load shows on
-  the row's install pill and in "Popular today" only after the cache turns over: reload until
-  `section[data-cm-section="popular"]` appears (on 2026-12-07 it took about a minute).
+- Popular this week and the Popular sort read one snapshot of the week's engagement per process,
+  built on the first `/watches` load and rebuilt in the background once it is 10 minutes old
+  (`POPULAR_SNAPSHOT_MS`). Any `/watches` load before the beacons, an anonymous one included,
+  freezes the box for 10 minutes: post every beacon first, or restart the lane.
+- `/watches` also reads a corpus snapshot cached for 60 seconds (`CORPUS_TTL_MS` in
+  `src/community/discover/index.ts`). A resolve made within a minute of the last load shows on the
+  row's install pill, and in a fill row of Popular this week, only after the cache turns over.
+- A signed-out post to `/@scope/name/view` answers 204 only with `Accept: application/json`, as the
+  page's script sends it; a plain form post answers the guard's 303 to `/login`.
+- The beacon's rows are one per person, watch and kind a UTC day, and the process remembers the
+  ones it queued: a second view the same day changes no counter.
+- After an in-place view switch Playwright's `goBack()` waits for a navigation that never comes;
+  call `history.back()` in an `evaluate` and wait for the URL instead.
 - Through Aside's REPL the row's "⋯" menu (`article.ws-post summary`) answered once and then
   timed out as "not ready" after a pin reloaded the page. Opening the row's `details` and clicking
   the menu item from an `evaluate` (by its text, "Unpin" or "Not interested") works every time.
@@ -384,9 +501,10 @@ Preconditions:
   and from source from every listing (`isListingEligible` in `src/server/listing-predicate.ts`).
 - The Watches page keeps every watch's trading-record headlines for 60 seconds, and a record PUT
   does not clear that cache: push the record before the first `/watches` load, or wait a minute.
-- A watch's place in the stream is its newest activity: its last fill (a priced watch: its last
-  closed trade), else its latest publish. A paper record two hours old therefore sorts below packs
-  published a minute ago, and the desk lands on the second page.
+- Under `?sort=active` a watch's place is its newest activity: its last fill (a priced watch: its
+  last closed trade), else its latest publish, so a paper record two hours old sorts below packs
+  published a minute ago. Under the default Popular sort, a lane with no engagement orders by
+  install requests, and ties fall back to the name.
 - The ⋯ menu is a closed `<details>` that a snapshot shows as an unnamed group; open it through
   its summary (`summary[aria-label^="More actions"]`), then click the item by its text.
 - Customize's Reset puts back the default order and leaves hidden sections hidden; switch them on
@@ -396,12 +514,15 @@ Preconditions:
 - From source (`src/community/discover/watches-page.ts`), the series and post heroes need a share
   with a public door and search v2 (`search.postsOf`); a lane with a dummy topics service shows only
   book and "Alerts when" heroes.
-- The `/watches` install pill and "Popular today" count install requests: `pkg.downloads`, which
-  the summary reports as `{"value","basis":"install_requests"}`, which the versionless resolve
-  `GET /v1/packages/:scope/:name` bumps (`incrementDownloads` in
-  `src/server/routes/packages.ts`). A tarball download and an install receipt leave both at 0,
-  while the receipt raises the package page's Installs row (see the README's product gaps). To
-  show "Popular today", `curl $O/v1/packages/<scope>/<name>` once.
+- The `/watches` install pill counts install requests: `pkg.downloads`, which the summary reports
+  as `{"value","basis":"install_requests"}`, which the versionless resolve
+  `GET /v1/packages/:scope/:name` bumps (`incrementDownloads` in `src/server/routes/packages.ts`).
+  An install receipt leaves the pill at 0 (on 2026-12-08 `@acme/desk` read "Install, 0 installs"
+  after one), while it raises the package page's Installs row and writes an `install` engagement
+  row (see the README's product gaps). Popular this week's fill rows count the same install
+  requests over 7 days.
+- In Aside's snapshot the review form's star radios are named with the star glyph ("4 stars★"); a
+  regex `^4` finds them.
 - On 2026-12-06, with 13 watch packs, the scripted `/watches` already held all 13 rows and "You’re
   all caught up" when first read, with no "Keep exploring" link, so the back restore could not be
   told from a fresh load (the navigation also reported `navigate`, not `back_forward`). Driving

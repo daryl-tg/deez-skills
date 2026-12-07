@@ -5,6 +5,11 @@ price and install command, the details and author cards, and Readme, Versions an
 Indicator's page adds its outputs, params and inputs. An agent-plugin is hidden from the public
 while the community is off.
 
+Re-driven 2026-12-08 on openmarket-registry `3859a2f2` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lanes 18160 and 18164): an ontology-pack with "2 Versions", the scope link, watch
+packs with records, the priced desk, the composite pack, a feed, an agent's anonymous 404 with the
+community off and 200 with it on, the owner's read, the held agent's page matching a missing name,
+and the package and scope cards after an anonymous render.
 Re-driven 2026-12-07 on openmarket-registry `52176278` (fresh detached worktree, Bun 1.3.14, curl
 and Aside's REPL; lanes 18130 and 18134): a package page with its radios and the "2 Versions" tab,
 the author link, the package card and `og:image`, the Indicator and strategy pages, the agent's

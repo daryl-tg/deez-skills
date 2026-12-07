@@ -4,6 +4,14 @@ Static pages explain how the marketplace works and its terms; the terms also rea
 artwork collection is public, and the service reports its health and metrics, including a count and
 a timing of every answer, pages included, by route family.
 
+Re-driven 2026-12-08 on openmarket-registry `3859a2f2` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lane 18160): `/how-marketplace-works` (h1 still "Two sides of every kScript"),
+`/marketplace/terms`, `/policies` 308 to `/marketplace/terms`, `/v1/artwork`, `/v1/health` with
+the new `receipt_retract`, `http_requests_total` for `/v1/search`, `unknown`, `/static/:file` and
+the `/guide` families, and, new in `3859a2f2` and proved for the first time, the site-wide Inter
+font (`/static/woff2-<hash>.woff2`, byte for byte against `guide-media/fonts/inter-latin.woff2`,
+identity, immutable; `document.fonts` reads Inter `loaded`), `font-src 'self'` in every page's
+CSP, the mascot PNG, and the empty 404 for an unknown woff2, png or gif hash.
 Re-driven 2026-12-07 on openmarket-registry `52176278` (fresh detached worktree, Bun 1.3.14, curl
 and Aside's REPL; lane 18130): how-it-works (its h1 still reads "Two sides of every kScript"),
 `/marketplace/terms`, `/v1/terms`, `/policies` 308, `/v1/artwork` and `/artwork/v1/night.webp`, the
@@ -36,17 +44,24 @@ account page](./sign-in-and-account.md).
 - `artwork`: `GET /v1/artwork` lists the collection (`"version":"v1"`, each with `id`, `title`,
   `alt`, `width`, `height`, `image_url`, `thumbnail_url`); the URLs are paths such as
   `/artwork/v1/night.webp`, served as `image/webp`.
-- `health`: `GET /v1/health` answers `{"ok":true,"contracts":"<version>","stream":…,"receipt_bases":[…]}`
-  (`"contracts":"5.80.0","stream":null,"receipt_bases":["install","follow"]` on the 2026-12-02
-  lane); metrics on the lane's metrics port at `/metrics`.
+- `health`: `GET /v1/health` answers `{"ok":true,"contracts":"<version>","stream":…,"receipt_bases":[…],"receipt_retract":["install"]}`
+  (`"receipt_bases":["install","follow"]` on every lane; `receipt_retract` while the engagement
+  store is wired, which a lane always is: [Watch pack page](./watch-pack-and-trading-record.md)
+  `receipt-retract`); metrics on the lane's metrics port at `/metrics`.
 - `request-metrics`: `http_requests_total{app,method,path,status_code}` and the histogram
   `http_request_duration_ms` count every answer, pages included; `path` is the route
   template (`/v1/search`, `/`, `/guide/:page`), not the raw URL. Every 404
   reads `path="unknown"`, and every OPTIONS request `path="preflight"`. There is no
   `om_registry_http_*` series any more.
-- `static-assets`: the hashed `/static/<name>-<hash>.css|js` files every page links answer before
-  the router with a precompressed body (`content-encoding: gzip` for a gzip-accepting client) and
-  a year-long immutable cache; an unknown file answers 404 (`serveAsset` in `src/main.ts`).
+- `static-assets`: the hashed `/static/<kind>-<16 hex>.<kind>` files answer before the router with
+  a year-long immutable cache and the hash as `ETag` (`serveAsset` in `src/server/assets.ts`). The
+  kinds are `css` and `js` (the bundles every page links, precompressed: `content-encoding: gzip`
+  or `zstd` for a client that accepts it), and `woff2`, `png` and `gif`, served as is with
+  `font/woff2`, `image/png` and `image/gif`. Every page's CSS carries an `@font-face` for "Inter"
+  at `/static/woff2-<hash>.woff2` and sets the body font to Inter, and every page's CSP holds
+  `font-src 'self'`. The Watches page's mascot is a `png` and a `gif`. An unknown hash of a css or
+  js file falls through to the router's JSON 404, while an unknown woff2, png or gif hash answers an
+  empty 404.
 - Every series carries `app="openmarket-registry"` first (from `METRICS_APP`).
 
 ## How to get to it (user POV)

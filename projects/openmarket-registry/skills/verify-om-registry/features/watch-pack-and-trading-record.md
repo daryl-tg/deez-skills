@@ -10,6 +10,17 @@ agent's own page lists the watches that use it. A priced pack shows its results 
 no recipe, no blanks, and a trading record cut down to closed trades. The catalog lists watch packs
 under their own "Watch packs" card, with a badge naming the account a trading pack uses.
 
+Re-driven 2026-12-08 on openmarket-registry `3859a2f2` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lanes 18160 and 18164): the paper desk's record with trades, signals, `markets`
+and `judged` ("TRADING RECORD", "Judged 20", "Latest", "-$10.00", "(0.10%)", "Trades 2", "Signals
+2", "Paper trading"), the door's 503, 403, 400 and three 422s, the Signals tab, a Thesis, the market
+links to the chart app, "$" and 1D; the priced desk anonymously ("Buyers get the recipe.", "Open
+positions are shown once they close.", no Thesis or SOURCES); priced blanks for the owner only and
+the relevance search; the composite pack's name-only card anonymously and linked card for the
+owner, "repaired 3 days ago", no "Needs om with agents", "Used by 2 watches", and the pin and
+repair refusals; `expect` byte for byte; and, new in `3859a2f2` and proved for the first time, the
+install receipt's `edge` and its retract door (`install-receipt`, `receipt-retract`). The kind
+change's drop and the record's delete were not re-driven.
 Re-driven 2026-12-07 on openmarket-registry `52176278` (fresh detached worktree, Bun 1.3.14, curl
 and Aside's REPL; lanes 18130 and 18134): the paper desk's record ("-$10.00", "(0.10%)", the Judged
 and Latest rows, the Performance group, "Trades 2", "Signals 2", the Signals tab, "Thesis", market
@@ -125,10 +136,23 @@ current kind yet." was not reachable (see Gotchas).
 - `catalog-watch-row`: the home page gains a "Watch packs N package(s)" card, and the row reads
   "@scope/name", "Paper trading", "watch pack", the version and the description.
 - `install-receipt`: `POST /v1/packages/@scope/name/<version>/install-receipt` under a bearer
-  answers `{"recorded":true,"install_accounts":1,"follows_granted":[]}`, then `"recorded":false`
-  for the same account, and `{"recorded":false,"reason":"owner",…}` for the scope owner. The
-  summary's `install_accounts` and the page's Installs row read 1. `…/follow-receipt` answers the
-  same shape without raising the count.
+  answers `{"recorded":true,"install_accounts":1,"follows_granted":[],"edge":"<32 hex>"}`, then
+  `"recorded":false` with the same `edge` for the same account while that edge is open, and
+  `{"recorded":false,"reason":"owner",…}` with no `edge` for the scope owner. A service key's
+  receipt carries no `edge`. Every non-owner receipt, an agent's on a community lane included,
+  writes an `install` engagement row ([Community](./community.md) `engagement`), counted once a
+  person, package and UTC day in `om_registry_engagement_total{kind="install"}`. The summary's
+  `install_accounts` and the page's Installs row read 1. `…/follow-receipt` answers the same shape
+  with no `edge`, without raising the count.
+- `receipt-retract`: `DELETE /v1/packages/@scope/name/<version>/install-receipt` with the header
+  `X-OM-Retract-Edge: <edge>` closes that install edge for the caller and answers 200
+  `{"retracted":true}`. The answer is the same for a missing or malformed header, an unknown edge
+  or another account's edge (nothing closes), so it is no oracle; the version in the path is not
+  checked. A service key answers 403 `owner_only` ("only your bearer token can retract your
+  install"); no bearer answers the lane's 503. A web token needs only the `read` scope. After a
+  retract the next receipt from that account answers a new `edge`. `GET /v1/health` lists
+  `"receipt_retract":["install"]` while the engagement store is wired (always, on a lane). The om
+  daemon retracts an install it removed only from a registry that lists it.
 - `follow-and-wanted`: on a recipe-only pack, `GET …/follow` answers 422 `follow_not_live` ("This
   package has no verified live signal."), and `POST …/wanted` with `{"blank":"city","answer":"kl"}`
   answers 400 `unknown_blank` ("@acme/desk has no blank city") because the recipe has no list-backed
@@ -232,7 +256,8 @@ Preconditions:
   (403 `forbidden`), with `-d x` (400), with `as_of` eleven minutes ahead (422) and with
   `step_id:"judge"` (422). PUT to `…/trading-record/btc-dip/judge` answers 422
   `not_a_trading_step`.
-- **What the judge passed on.** PUT a newer snapshot (a later `as_of`) that adds
+- **What the judge passed on.** PUT a newer snapshot whose `as_of` is at or after `latest_at`
+  (30 minutes ago; an `as_of` still two hours back is refused, see Gotchas) that adds
   `"judged":{"count":20,"since":<4 days ago, ms>,"latest_at":<1 hour ago, ms>,"latest_reason":"Fair sits near the bid"}`;
   the record shows the Judged and Latest rows above the tabs. The same on the priced pack shows
   "Judged 20 since <date>" only.
@@ -247,7 +272,15 @@ Preconditions:
   `$CR browser find text '$' click --exact` and "1D" the same way, and confirm with
   `$CR browser eval 'JSON.stringify([...document.querySelectorAll("#trading-record input[type=radio]")].map(r=>[r.labels?.[0]?.textContent.trim(),r.checked]))'`.
 - **Receipts.** `curl -sS -X POST $O/v1/packages/@acme/desk/1.0.0/install-receipt -H 'authorization: Bearer other-token'`
-  twice, then with `dev-token`. Second view: `GET …/summary` reads `"install_accounts":1`.
+  twice (the same `edge`), then with `dev-token` (no `edge`). Second view: `GET …/summary` reads
+  `"install_accounts":1`, and `om_registry_engagement_total{…,kind="install"}` on the metrics port
+  reads 1.
+- **Retract.** With `R=$O/v1/packages/@acme/desk/1.0.0/install-receipt`, `curl -sS -X DELETE $R`
+  with `other-token` and `-H 'x-om-retract-edge: zzz'`, then with no header: both 200
+  `{"retracted":true}`, and a receipt still answers the first `edge`. With
+  `-H 'x-om-service-key: svc-orange' -H 'x-om-account-id: acct-other'` (a lane with the service
+  keys): 403 `owner_only`. With `other-token` and the real edge: 200, and the next receipt answers a
+  new `edge`. `curl -s $O/v1/health` lists `"receipt_retract":["install"]`.
 - **Catalog.** `$CR browser open $O/` shows the link "Watch packs 1 package" and the row's "Paper
   trading" badge.
 - **Delete.** `curl -sS -X DELETE …/trading-record/btc-dip/book -H 'authorization: Bearer dev-token'`

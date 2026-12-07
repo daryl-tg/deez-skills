@@ -4,6 +4,9 @@ Anyone, signed in or not, can report a package from its page: pick a reason, add
 The page confirms the report and the package is queued for review. Clients send the same report as
 JSON, and each reporter gets a small budget of reports per minute.
 
+Re-driven 2026-12-08 on openmarket-registry `3859a2f2` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lane 18160): the form in the browser ("Report received", `putReport` at 1), the
+JSON door's 201, four 200s and the 429 (`upsertOpenReport` at 6 with the form's), and the 415.
 Re-driven 2026-12-07 on openmarket-registry `52176278` (fresh detached worktree, Bun 1.3.14, curl
 and Aside's REPL; lane 18130): the form in the browser ("Report received"), `op="putReport"` at 1,
 and the JSON door's 201, four 200s and 429, and its 415.

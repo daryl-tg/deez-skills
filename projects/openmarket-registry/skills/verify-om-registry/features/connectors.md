@@ -5,6 +5,12 @@ Each sync grants access to the members who hold a mapped role and have linked th
 account, and takes it away when they lose the role or the server is disconnected. Whop connects
 through a company API key instead. On a lane, fixture files stand in for both vendors.
 
+Re-driven 2026-12-08 on openmarket-registry `3859a2f2` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lanes 18160 and 18172): the Discord fixture's install (the callback's ticket, then
+`state_invalid`), confirm, the list, map and sync (403 then 200), `…/access` with `"via":"discord"`,
+`…/sources` with `"discord":1`, disconnect (403 again), the Whop start's 503 on the fixture lane;
+the Whop boot check's three lines over three boots and both sign-in failure lines against a local
+Whop stub, with the secret absent from the log.
 Re-driven 2026-12-07 on openmarket-registry `52176278` (fresh detached worktree, Bun 1.3.14, curl
 and Aside's REPL; lanes 18130 and 18144): the Discord fixture's install (the callback's ticket, then
 `error=state_invalid`), confirm, map, sync (403, then 200 `via:"discord"` and `"discord":1` in

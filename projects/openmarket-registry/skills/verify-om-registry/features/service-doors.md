@@ -5,6 +5,14 @@ catalog, the commerce service reads a seller's terms state and activates grants 
 ledger posts package stats, and the paint checker posts verdicts. Each door admits only the
 services on its own roster, and an Enterprise read carries the tenant it is for.
 
+Re-driven 2026-12-08 on openmarket-registry `3859a2f2` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lanes 18160 and 18164): the catalog read with the `orange` key, without one (401),
+with the mirror key (403), with an account header beside the context and with a foreign group (400);
+the support envelope at 2, 256, 257 and 1,024 settings and the one-package read; entitlement public,
+private for another account (403) and the owner; commerce terms; the stats and paint-verdict doors'
+admission (401, 403, 422); the pinned agent's grant activated, mirrored and refunded, and on the
+community lane the buyer's agent tarball 403, 200, 403; a mirror publish to `@om-core`; and, new in
+`3859a2f2`, a service key's install-receipt retract refused with 403 `owner_only`.
 Re-driven 2026-12-07 on openmarket-registry `52176278` (fresh detached worktree, Bun 1.3.14, curl
 and Aside's REPL; lanes 18130 and 18134): the catalog read with the `orange` key, without one (401)
 and with the mirror key (403), the support envelope at 2, 256, 257 and 1,024 settings, entitlement
@@ -55,6 +63,10 @@ agent pin was not driven on its own.
   `x-om-account-id` it answers `{"allow":true,"kind","visibility","yanked","sha256","wasm_sha256","execution","subjects"}`
   (`subjects` `["public"]` on a public row, `["owner"]` for the owner of a private one), and 403
   `not_entitled` for another account on a private row.
+- `retract-refused`: a service key may not retract an install:
+  `DELETE /v1/packages/@scope/name/<version>/install-receipt` with `x-om-service-key` answers 403
+  `owner_only`, and an install receipt under a service key carries no `edge`
+  ([Watch pack page](./watch-pack-and-trading-record.md) `receipt-retract`).
 - `commerce-terms`: `GET /v1/commerce/terms/:account` with the commerce key answers
   `{"required_version","accepted_version","url"}`; without a key, 401 ("the terms door is a service
   surface").

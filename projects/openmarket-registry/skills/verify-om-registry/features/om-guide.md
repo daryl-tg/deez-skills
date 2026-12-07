@@ -8,6 +8,14 @@ links to real watches built the same way; and a launch write-up at `/guide/whats
 watching to doing". The guide exists only where `OM_REGISTRY_GUIDE` is on;
 elsewhere every `/guide` path answers 404 and the header has no Guide link.
 
+Re-driven 2026-12-08 on openmarket-registry `3859a2f2` (fresh detached worktree, Bun 1.3.14, curl
+and Aside's REPL; lane 18160): the header link, the connect rows (Claude, ChatGPT and Grok as "Copy
+prompt" buttons with `data-copy-value` and no address; Claude Code, Codex and Cursor as "Copy"
+beside a code block), "Copy the prompt for Claude" turning to "Copied" (`is-done`), seven visible
+copy buttons on the index, the cookbook's 16 recipes and a recipe page, `/guide/whats-new` ("From
+watching to doing"), the light theme, the CSP (`font-src 'self'` and a closing `media-src 'self'`)
+and `/guide/media/fonts/inter-latin.woff2`. Not re-driven: the chapter pages' video and pager and
+the media ranges.
 Re-driven 2026-12-07 on openmarket-registry `52176278` (fresh detached worktree, Bun 1.3.14, curl
 and Aside's REPL; lane 18130): the header link, the hero, "Copied" on "Copy the prompt", "Copy for
 Codex" and the agent link, the write-up (3 videos, "What's new" current), the cookbook (both fonts
@@ -49,9 +57,10 @@ proved by the button's "Copied" and by `pbpaste` on the same machine.
   packages" boxes in snapshot order. The boot log prints
   `registry: the om guide ENABLED (OM_REGISTRY_GUIDE=1)`.
 - `guide-index`: `/guide` answers 200 HTML with `cache-control: no-store`, and its CSP ends
-  `media-src 'self'; font-src 'self'` (the guide's Inter and JetBrains Mono load from
-  `/guide/media/fonts/`). Above the label and the h1 sits the link "New From watching to doing"
-  (`a.guide-new`, accessible name "From watching to doing", to `/guide/whats-new`). It shows h1
+  `media-src 'self'`, after the `font-src 'self'` every page carries (the guide's Inter and
+  JetBrains Mono load from `/guide/media/fonts/`; the rest of the site loads its own Inter from
+  `/static/woff2-<hash>.woff2`). Above the label and the h1 sits the link "New From watching to
+  doing" (`a.guide-new`, accessible name "From watching to doing", to `/guide/whats-new`). It shows h1
   "Watches that keep going when you don't.", then three hero links (`.guide-action`) in order: "Start with chapter 1 · 1:28" (to `/guide/01-what-om-is`), "Discover the
   cookbook" (to `/guide/cookbook`, with the om mascot in a chef's hat,
   `/guide/media/icons/om-chef.svg`, as a decorative image) and the agent link (to
@@ -176,7 +185,8 @@ Preconditions:
 - **Pages.** Loop the eight slugs and `whats-new` with `curl -s -o /dev/null -w '%{http_code}' $O/guide/<slug>`,
   then `/guide/cookbook` and `/guide/cookbook/<recipe>` for the 16 recipes (200 each), then
   `/guide/nope`, `/guide/cookbook/nope` and `/guide/cookbook/a/b` (404). Check the CSP with
-  `curl -s -D - -o /dev/null $O/guide | grep -i content-security-policy` (ends `font-src 'self'`).
+  `curl -s -D - -o /dev/null $O/guide | grep -i content-security-policy` (holds `font-src 'self'`
+  and ends `media-src 'self'`).
 - **Cookbook.** On `/guide`, `$CR browser find role link click --name "Every recipe, with its result" --exact`;
   the URL is `/guide/cookbook`. Save `snapshot -c` and a screenshot. Prove the fonts with
   `$CR browser eval 'JSON.stringify([...document.fonts].map(f=>f.family+":"+f.status))'`
