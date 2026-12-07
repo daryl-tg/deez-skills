@@ -36,7 +36,7 @@ request metrics, and the sidebar's last link scrolled above the fold at 1280 by 
 the harness browser refused the clipboard write itself (`NotAllowedError: Write permission denied`),
 and the page shows the feedback only after a write succeeds, so `guide-copy` rests on the 2026-12-02
 pass on `afb1b7c4`. The "+3" circle's hover title was read from the DOM, not seen as a tooltip.
-Driven 2026-12-04 on branch `daryl/guide-copy-prompt` `88b7ea37` (unmerged that day; lane 18120,
+Driven 2026-12-04 on branch `daryl/guide-copy-prompt` `88b7ea37` (merged 2026-12-07 as !341, `6c3c4d9a` on main; lane 18120,
 base lane 18122 on `13fdcdf5`, Aside REPL, Bun 1.4.3). Scope: the connect rows on `/guide` and on
 the connect recipe, the "Copy prompt" buttons, "Copy for Codex" and "Copy for Claude Code", each
 proved by the button's "Copied" and by `pbpaste` on the same machine.
@@ -65,7 +65,7 @@ proved by the button's "Copied" and by `pbpaste` on the same machine.
   time ("Bet on who holds the top AI model 5 min"), and the link "Every recipe, with its result";
   then h2 "Connect om to your AI" with the button "Copy the prompt" and "Copy for Claude", "Copy
   for ChatGPT", "Copy for Grok", "Copy for Claude Code", "Copy for Codex", "Copy for Cursor" (from
-  `daryl/guide-copy-prompt` the first three are "Copy the prompt for Claude", "Copy the prompt for
+  !341 the first three are "Copy the prompt for Claude", "Copy the prompt for
   ChatGPT" and "Copy the prompt for Grok", shown as "Copy prompt" with no address beside them), h2
   "Chapters" (h3 "What om is", "Bring your own data", "Watches and AI steps", "om, Claude and your
   agents", "Share it", "Grok's computer"), h2 "Glossary" and h2 "How to use this guide". Most
@@ -109,7 +109,7 @@ proved by the button's "Copied" and by `pbpaste` on the same machine.
   paper trade"), "Related recipes" and "Keep going"; Variations and Related are optional. Code
   blocks carry "Copy" buttons. The two featured recipes draw "How it connects" as the figure "How
   it runs, top to bottom". `connect-om-in-your-ai` adds h3 "In each app" with the six "Copy for
-  <AI>" buttons (from `daryl/guide-copy-prompt`, three "Copy the prompt for <AI>" and three "Copy
+  <AI>" buttons (since !341, three "Copy the prompt for <AI>" and three "Copy
   for <AI>"). "Copy the prompt" turns to "Copied" with the class `is-done`, as on the index.
 - `guide-watches`: "Keep going" lists real watches as links to `/@dboon333/<name>` with the name,
   the address, one line and brand chips ("Weather kit @dboon333/weather-kit UV, rain, …"). The
@@ -121,7 +121,7 @@ proved by the button's "Copied" and by `pbpaste` on the same machine.
   `/guide/02-bring-your-own-data`.
 - `guide-copy`: a click on "Copy the prompt" turns the button's text to "Copied" and adds the class
   `is-done`; the accessible name stays "Copy the prompt". Each "Copy for <AI>" button does the
-  same. From `daryl/guide-copy-prompt`, a "Copy the prompt for <AI>" button (Claude, ChatGPT,
+  same. Since !341, a "Copy the prompt for <AI>" button (Claude, ChatGPT,
   Grok) copies the connect prompt, the text of the "Copy for your agent" box on `/guide`, which it
   carries in `data-copy-value`; it copies the same text on the connect recipe. The agent link (to `/guide/for-your-agent`) copies instead of navigating: the URL stays
   `/guide` and its label reads "Copied, paste it to your agent" (the link's `textContent` reads
