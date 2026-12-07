@@ -109,12 +109,39 @@ UNVERIFIED, because this stack cannot be signed into by an agent — see Gotchas
 - `wl-formula-row` a chart whose series is a formula (`BTC/ETH`) adds to a
   list as one row keyed `FORMULA|<formula>`, from Alt+W, the chart's
   right-click row (`Add <formula> to watchlist`), the legend button and Ask
-  (`eb104af059`). The row shows price and 24h change only, and the other
-  columns show a dash. A key over 120 characters raises the
-  `formulaTooLong` toast, an alert on the row is refused (`alertNoFormula`),
-  and a leg on a gated venue, an economic series, cTrader, a prediction,
-  a DEX or Bitget leaves the row unpriced. Source only (2026-12-07,
-  `a9e024b20f`): every add door is behind the Watchlist wall for a guest.
+  (`eb104af059`), and since `c410d7656c` from the list's own Add symbol
+  search and the empty list's `Add BTC/ETH`: there `/ * - + ( )` build the
+  formula, `BYBIT:ETH` names a leg's exchange, the formula row is ticked
+  with `asset-list-expression-checkbox` and Add writes it, and a refusal
+  reads under the row (`asset-list-expression-notice`, `The watchlist
+  can't price this formula yet: it has a futures contract, options,
+  economic or prediction part.`); a calculator button by the tabs starts
+  an empty formula, and the phone's Add sheet lists up to six formula rows.
+  Since `8dbc0d92e7` the row carries a pair mark (`watchlist-formula-mark`,
+  `formula-pair-mark`), a title such as `BTC / ETH` or the user's own name
+  (menu `Rename`, `watchlist-menu-rename-btn`, inline
+  `watchlist-formula-rename-input`, 24 characters, an empty name restores
+  the formula), a second line naming the legs' venues (`Binance Futures`,
+  `Bybit · Binance Futures`), and a Trend line from the legs' hourly
+  closes; the symbol panel lists the legs under `Markets`
+  (`watchlist-symbol-panel-legs`, `-leg`, `-leg-price`, `-rename-btn`).
+  Venue code and stats still show a dash. A key over 120 characters raises
+  the `formulaTooLong` toast, an alert on the row is refused
+  (`alertNoFormula`), and a leg on a gated venue, an economic series,
+  cTrader, a prediction, a DEX or Bitget leaves the row unpriced. Source
+  only (2026-12-08, `5affe8a380`): every add door is behind the Watchlist
+  wall for a guest.
+- `wl-figure-floor` a figure column (price, change and the rest) is never
+  narrower than its widest printed figure, so a number is never cut to an
+  ellipsis; the drag stops at that floor and the saved width is kept. Text
+  columns keep their ellipsis. The floor follows late decimals, a locale
+  change, broker quote cells and the second line (`f297654831`,
+  `2712945150`, `src/utility/watchlist/figure-floor.util.ts`). Source only
+  (2026-12-08).
+- `wl-socket-down-poll` while the live price socket is down, the poll
+  writes prices, so a row no longer holds its last print for the two
+  minute hold (`f98cf39773`, `marketTable.ts` `livePriceLaneDown`). No
+  visible string; source only (2026-12-08).
 
 ## How to get to it (user POV)
 

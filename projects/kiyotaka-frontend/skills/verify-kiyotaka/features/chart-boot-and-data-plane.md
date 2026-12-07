@@ -360,7 +360,14 @@ s). NOT driven: the process-suspend lane and a real machine sleep.
 - `boot-footer-session` on a market with extended hours, the footer's `RTH` /
   `ETH` word opens a menu of both sessions with their hours. A pane keeps
   its choice per session family: a stock left on ETH is still ETH after a
-  CME future and back (`6efae00f82`).
+  CME future and back (`6efae00f82`). Since `df2f515abb` US stocks trade
+  23/5 (Sunday 21:00 to Friday 20:00 New York, paused 20:00 to 21:00): a
+  stock's ETH row reads `ETH · 21:00 to 20:00 New York`, its tooltip says
+  Extended adds the overnight session from 21:00 the evening before, the
+  market status shows `Overnight` from 21:00 to 04:00, and a wrun night
+  bar carries session code 4 with its trade date (`24d26cd99e`). Source,
+  2026-12-08 on `5affe8a380`; the driven 2026-11-19 caption below is the
+  old `04:00 to 20:00`.
 - `boot-axis-menu-held` a row the price or time axis menu greys out shows
   no check mark, whatever its saved setting (`76e87ad4f6`).
 - `boot-guest-mode-btn` a guest-token session shows `Guest mode` as plain
@@ -444,6 +451,24 @@ s). NOT driven: the process-suspend lane and a real machine sleep.
   Strategy Tester end point, and the ticker bar's price and day change
   now write in place with no roll (the phone layout still rolls); the
   watchlist price flash ends in one step (source for those).
+- `boot-history-window` a background history page that lands after a small
+  drag recomputes the candle window at once, so candles, script lines and
+  the high and low labels no longer vanish for up to 2.5 s (`58b65e37a4`,
+  ring `leftPrependFill`); on a session market a cached paint mounts back
+  to the oldest drawing anchor, so drawings paint with the candles after a
+  timeframe round trip (`b88ed5cd45`, `perf:rollup.drawingsFirstPage`).
+  Source only (2026-12-08); proof is a frame-by-frame or perf-sentinel
+  read.
+- `boot-stored-edit-conflict` signed in, a layout edit kept on this device
+  from a last visit that the server can no longer take shows the conflict
+  bar (`workspace-save-banner`, `This workspace changed elsewhere.`, Save
+  anyway or `workspace-save-banner-reload-btn`) instead of dropping it;
+  dismissing asks again at the next boot (`6a3d5d5fa1`, `1534db6583`). A
+  settings save that meets a 5xx or no network is kept and sent again with
+  the newest value; after three tries one toast reads `Your change is not
+  saved yet. We keep trying.` with Retry (`7f618e53f6`, `149374b07b`), and
+  my-theme saves survive another device's write (`decb249960`,
+  `a74f390e3c`). Source only (2026-12-08): a guest has no server layout.
 
 ## How to get to it (user POV)
 

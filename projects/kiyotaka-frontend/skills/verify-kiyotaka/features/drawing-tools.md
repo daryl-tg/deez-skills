@@ -5,6 +5,12 @@ positions, brush, shapes, arrows, text, emoji and the ruler. A user picks a tool
 clicks the chart to place it, and gets a floating toolbar for colour, width,
 lock, settings and delete. A tool search (the `;` key or the magnifier at the
 top of the toolbar) finds a tool by name. Source read, not driven,
+2026-12-08 on `5affe8a380` (engine pin `1329.160`): the favourite tools
+bar's hide toast with `Undo` and its return on a new star (see
+`dt-favorites-hide`), a paste that selects its copies (see
+`dt-paste-select`), mouse selection in a drawing's text editor (engine
+`1329.159`) and the drawing save chain kept across a reload (see
+`dt-save-chain`). Source read, not driven,
 2026-12-07 on `a9e024b20f` (engine pin `1329.155`): the Elliott waves'
 `Line` switch (see `dt-elliott-line`), the settings window's layer under
 its own menus (see `dt-settings`) and a position's `Price labels` switch
@@ -330,6 +336,26 @@ the cancelled creation, the right-click menu and the magnet.
   and dims Position and Always show under `Stats are hidden: turn on a stat
   above to show them`; any chip on shows it again (`a0a973d0ea`, engine
   `1329.136`).
+- `dt-favorites-hide` hiding a shown favourite tools bar from any door (its
+  own Hide, the rail's star, `Alt+Shift+F`) raises a toast, `Favorite tools
+  bar hidden` / `Bring it back with the star at the foot of the tools rail`,
+  with `Undo` for 8 s; a newer hide replaces it, and showing the bar raises
+  none. Starring any tool lifts the hide and the bar returns (`eac33352c0`,
+  `userStore.addFavoriteTools`). Source only (2026-12-08, `5affe8a380`); a
+  guest may meet the `FAVORITES` wall at the star.
+- `dt-paste-select` a paste, `Duplicate` and `Reverse` select the new
+  copies, so the next drag, style change or Delete acts on them; an import
+  (a layout, a lesson, a social card) selects nothing. A paste made while
+  the selection helper loads selects its copies only when no newer paste
+  ran and the selection did not change (`16ca46cf4a`, `a6cdae553a`).
+  Source only (2026-12-08); reachable for a guest.
+- `dt-save-chain` every unsent drawing change goes to disk in order and is
+  sent again after a reload; a change that can never land is set aside
+  with a toast, `"{name}" is too large to save. It stays on this chart but
+  is not saved.` or `The server refused to save "{name}". It stays on this
+  chart; your other changes are saved.` Kill flag `tools-durable-chain`, on
+  unless minted off, guests included (`fe4421c75d`). Source only
+  (2026-12-08); the set-aside toasts need an oversized or refused save.
 
 ## How to get to it (user POV)
 
@@ -938,7 +964,8 @@ the top overlay cleared.
 - **Favourite tools reorder by drag (source, `38af41350d`).** A favourite row
   carries `data-favorite-tool`, lifts 4 px and drops through
   `userStore.reorderFavoriteTools` (`ToolsItemWidget.vue`). A guest meets the
-  `FAVORITES` wall first.
+  `FAVORITES` wall first. Hiding the bar now offers `Undo`, and a new star
+  brings it back (see `dt-favorites-hide`).
 - **Positions and defaults (source, `4e48acdc82`, `3ed1679add`).** A new
   position tool starts from the last account size and risk
   (`tool-style-memory.ts`). The settings card's "save as default" goes through
@@ -1055,7 +1082,8 @@ the top overlay cleared.
   **Paste lands where the pointer is (source).** A paste goes to the chart a
   menu names, else the chart under the pointer, else the active chart; with no
   pointer (Super Search, Ask) the drawing lands in the middle of the visible
-  frame. Copy takes the active chart's selection first. **Undo returns a
+  frame. Copy takes the active chart's selection first, and the pasted
+  copies come out selected (see `dt-paste-select`). **Undo returns a
   deleted drawing to its own Indicator pane**, and removing an Indicator takes
   its pane's drawings in one undo step without one step per drawing
   (source, `src/store/undo-step-hold.ts`).

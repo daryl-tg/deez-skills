@@ -304,12 +304,22 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
   shading`: the aliases are now `eth session`, `rth session`, `mnq limit`
   and `mes limit` (`8f0f28b377`; source, 2026-12-07 on `a9e024b20f`).
 - `set-shortcuts` `Meta+/` opens Settings on the Keyboard shortcuts page;
-  keys print as Apple glyphs (`⌥ ⌘ H`) on a Mac (`74698522be`).
+  keys print as Apple glyphs (`⌥ ⌘ H`) on a Mac (`74698522be`). Since
+  `d605846eee` Space is a second key of the replay play and pause row, and
+  the page no longer marks the Space pair as a clash; while a replay
+  session is on the chart the watchlist step keys (Space, Shift+Space and
+  the arrows) do nothing (`7e0e1cb83b`). Source only (2026-12-08,
+  `5affe8a380`); a replay needs a signed-in session.
 - `set-appearance` the desktop Settings nav has its own `Appearance` page
   (mode and chart colors); `Language` holds only the language list.
 - `set-layout-tab-keys` `⌘1` to `⌘8` (Ctrl elsewhere) bring the layout tab
   at that position to the front and `⌘9` the last one; the tab strip takes
-  the key even where no tab moves (`defcf26546`).
+  the key even where no tab moves (`defcf26546`). Since `dd353bf81c` a
+  tab's hover is a card: its name with its key (`workspace-tab-tooltip-key`,
+  `⌘3` on a Mac, `Ctrl+3` elsewhere; none past tab 8 but the last), the
+  market and interval, the frame with `N charts`, and `Edited <when>`;
+  no card while a tab is lifted or a menu is open. Source only
+  (2026-12-08); a guest's single tab should read `⌘1` or `Ctrl+1`.
 - `set-lite` the Performance page's Lite charts switch, its chip, and the
   notice a slow device gets when the preset turns itself on.
 - `set-notes` the Release notes page lists versions, and a release's
@@ -343,7 +353,12 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
   `My vibes` is gone since `ffc0e633ed`. Board settings is a dialog of
   grouped rows with folded push notification groups (`eae248b745`). Since
   `0654a60cb7` this flag is the Board's only flag (`om-board` is retired)
-  and the pages live under `/chart/home` (see `ss-social`).
+  and the pages live under `/chart/home` (see `ss-social`). Since
+  `9da27b8478` an `explore` row, `Explore the Board` (`Calls, indicators,
+  layouts, watchlists and articles people made`; aliases `board explore`,
+  `explore calls` and others), opens the Board's Explore place
+  (`/home/explore`); a bare `explore` still leads with the Layouts
+  window's templates row. Source only (2026-12-08).
 - `ss-alert-look` signed in, the Alert lines rows `Line`, `Tag` and
   `Hidden` (`alerts:look:*`) set how alert lines draw, the same choice as
   the chart menu's Alert lines submenu (`0dbfcddd80`; source, a guest gets
@@ -674,7 +689,10 @@ DS="document.querySelector('#tc-container-0').__vueParentComponent.setupState"
   `/chart/home?lens=clans` (`Academy`) selected the `Clans` tab and held
   `social-clans-home-loading`; `/chart/home/articles` (`SocialArticles`)
   showed `articles-place-failed`; `/chart/clan/test` (`AcademyCommunity`)
-  showed `social-clans-page-failed` (`This did not load`, `Try again`).
+  showed `social-clans-page-failed` (`This did not load`, `Try again`);
+  since `db95a641a1` that address sends a visitor without a session to
+  the clan guest page instead (`ClanGuest`, see the om page's
+  `omg-clan`; source, 2026-12-08).
   Each page's right column showed `social-suggested-failed`. The left rail
   reads Home, Notifications, Messages, Clans, Articles, Saved, Settings
   and `New om`. **The Clans tab's skeleton never clears on a no-session
@@ -1121,7 +1139,8 @@ DS="document.querySelector('#tc-container-0').__vueParentComponent.setupState"
   far back one test goes on a 1m chart, for a strategy added from
   Indicators.` / `50,000 candles`. The Plus card's key features list
   `console-subscription-plus-point-backtestCandles` `50,000 candles per
-  backtest`. A guest's page has one paid column (Plus); the source gives
+  backtest` (since `09696bf8e3` it reads `50,000 candles per strategy
+  backtest`; source, 2026-12-08). A guest's page has one paid column (Plus); the source gives
   Ultimate `100,000` and Free no line. A guest sees no `Custom intervals`
   row or card line: both follow `typed-interval-widths`, which reads off for
   a guest; a signed-in viewer sees the row on every plan since `7248dba544`

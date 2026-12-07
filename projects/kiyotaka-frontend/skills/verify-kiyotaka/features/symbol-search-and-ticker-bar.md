@@ -639,6 +639,22 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
   roles, so a guest sees nothing even with the flag on. The product's
   `AGENTS.md` still says never to name the broker; `cfd-otc.md` and the
   code name it.
+- `sym-script-keys` the search box takes letters of any script, digits and
+  combining marks typed key by key (`Привет`, `ú`), besides the operators
+  and `_ : . ! |`; before `6238c0b110` a non-Latin key was dropped
+  (`src/utility/symbol-search/search-keypress-allow.util.ts`). A driver
+  must press or type the keys: a `fill` skips the key filter. Source only
+  (2026-12-08, `5affe8a380`); reachable for a guest through
+  `symbol-selection-search-input`.
+- `sym-picker-chip` the chart's market chip shows only in the chart's own
+  search; the watchlist's Add symbol and the Scanner pickers hide it
+  (`7e11d59cd3`). Source only (2026-12-08); a guest can check the chart
+  search's chip, the pickers are walled.
+- `sym-favourites-prices` the favourites list prints each row's real
+  price (Bitcoin `47,285.9`, not `47.0`) from raw numbers
+  (`0c457ea5a8`, `src/utility/symbol-selection/symbol-row-numbers.util.ts`).
+  Source only (2026-12-08): a guest's star walls, so a guest has no
+  favourites to read.
 
 ## How to get to it (user POV)
 

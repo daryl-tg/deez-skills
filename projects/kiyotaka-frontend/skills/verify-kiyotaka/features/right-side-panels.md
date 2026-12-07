@@ -341,6 +341,18 @@ panels, which a guest is not offered.
   (`notification-alert-stop-ringing-btn`), and an alert may carry its own
   sound on this device (`alert-own-sound-field`). All source; a guest gets
   the sign-in card before any of it.
+  Source, 2026-12-08 on `5affe8a380`, all signed in: a broker CFD chart
+  (BlackBull, Fusion) takes price alerts only behind the dark
+  `cfd-alerts` flag (unminted, not a guest default; `5affe8a380`), and
+  reads `Alerts aren't available on CFD charts yet.` without it or
+  `CFD charts take price alerts only.` for an indicator alert; the same
+  gate runs at arm, delete Undo, restore, resume and refire. On a US
+  stock the ETH session hint reads `Evaluate every print, overnight,
+  pre-market and after-hours included.` (`c655d2b89c`). A rules write
+  carries the version it was built on; when another device changed the
+  alert and this change no longer applies, the toast reads `This alert
+  was changed on another device. Your change was not saved.`
+  (`4123e08cf9`, `e908906adc`).
 - `rp-tape-sound` a Tape's sound control (the prediction Tape's settings
   drawer; the `Tape settings` menu that the crypto and stock Tapes share,
   `StockTapeSettingsMenu` behind `stock-tape-view-btn`; the fallback

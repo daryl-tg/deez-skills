@@ -472,7 +472,14 @@ indicators were not driven.
 - `ind-gpu-shapes` behind the `gpu-shapes` flag, on Chrome with a hardware
   GPU, every script drawing (lines, boxes, labels) draws on the chart's
   WebGL canvas and 2D ink lies over it; a shed script keeps its marks
-  (`4c4e68689d`, `7056ee96ba`, `1f151e2f49`, engine `1329.125`).
+  (`4c4e68689d`, `7056ee96ba`, `1f151e2f49`, engine `1329.125`). Since
+  `c69cba1720` a guest has the flag on (`GUEST_DEFAULT_FLAGS`, read before
+  the guest session exists; a remote rate of 0 kills it), so a guest's
+  dump should no longer read `source: "flag"`, and SwiftShader still
+  stops it at `gpuClass`. Since `d0a07a57b3` Firefox has its own arm,
+  `gecko-gpu-shapes` (`kiyo:exp:gecko-gpu-shapes`, next load); a remote
+  stop of one arm never reaches the other. Source, 2026-12-08 on
+  `5affe8a380`.
 - `ind-wrun-panels` one wrun script may draw a dashboard in one cell: a
   `panel_layout` grid with wrapped cells and filled tiles (`448b829081`,
   kit `0.126` or later; source only, no fixture carries one).
@@ -493,6 +500,10 @@ indicators were not driven.
   Polymarket or HIP-4 id (case-sensitive) seeds the first period instead
   of starting it from zero sums (`d269552908`, `43b97b4e27`); on a formula
   chart each leg is seeded on its own session (`3d3367f346`, source).
+- `ind-venue-hover` the CVD, Funding Rate, Skew and Margin Rates legend
+  venue icons name a venue once: a Bybit spot leg hovers as `Bybit`, the
+  perp as `Bybit Futures` (`2aec28dc23`). Source only (2026-12-08,
+  `5affe8a380`); reachable for a guest only where the add is not walled.
 
 ## How to get to it (user POV)
 

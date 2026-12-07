@@ -28,12 +28,27 @@ were driven; a real public post was not, because the lane's API answered
   (`f3e42e8cc2`, `src/composables/om-guest/om-guest-head.ts`).
 - `omg-root` the page lives at the host root (`/home/post/<id>`), not under
   `/chart/`: `root-addresses` is on unless minted off (`701035cfc7`).
+- `omg-clan` a clan's address, `/clan/<slug>` (with an invitation's
+  `?via=@handle&i=<key>` or a drop's `?drop=<word>`), opens the clan's own
+  guest page, `ClanGuest`, for anyone not signed in with
+  `om-social-network` on, by the same twin rule (`db95a641a1`,
+  `src/router/clan-guest-routes.ts`, `src/pages/ClanGuestPage.vue`). It
+  reads `GET {API}/share/clan/<slug>/clan.json` and shows `Loading the
+  clan` (`clan-guest-loading`), then the clan from outside with `Sign in`,
+  `Create account` and `Not now`, `Take the seat` or `Take a seat` for an
+  invitation or drop, `Have a code?` (`clan-guest-code-field`, a miss
+  reads `No drop with that word`), and `<name> has no invites left`; a
+  failed read shows `The clan did not load.` with `Try again`
+  (`clan-guest-failed`, `clan-guest-retry-btn`). The invite key `i` is
+  redacted from analytics. Source only (2026-12-08, `5affe8a380`); a
+  bogus slug on a lane with no backend should show the failed state.
 
 ## How to get to it (user POV)
 
 - Open a shared post link, `/home/post/<id>`, or a card link,
   `/@<handle>/post/<id>` or `/@<handle>/c/<cardId>`, while signed out.
 - Press Sign in or Create account in the head, or `Open the chart`.
+- Open a clan link, `/clan/<slug>`, while signed out (see `omg-clan`).
 
 ## Driving it with control-kiyotaka
 
