@@ -1,5 +1,7 @@
 # Measuring the daemon's browser
 
+*Source note 2026-12-08 (nightly), tree `84fca79052` (origin/main): since #2954 the browser is whatever `computer.engine` names, and only the `om` engine needs `om computer setup`. A `chromium:<path>` engine took the test Chrome for Testing on a guest lane with no install and no tmux (live, see [daemon-computer.md](daemon-computer.md)), so these instruments may now run without a human terminal; that was not tried, and every instrument stays live verification pending.*
+
 *Source note 2026-12-05 (nightly), tree `33df98e9cb` (origin/main): since #2923 (`aa889e3a16`) om drives its own pinned Chromium over DevTools and agent-browser is gone, so the agent-browser process and `~/.agent-browser/namespaces/` checks below describe the old driver. `computer-stress.ts` and `computer-bench.ts` still ship; `om computer stats` was not re-run. Every instrument is live verification pending on the new driver: it needs om's Chromium, which `om computer setup` installs only from a human terminal.*
 
 *Re-checked 2026-11-22 (nightly), tree `01482928a5` (origin/main, v0.496.0+internal), guest lane on 18188 through `bootstrap.internal.ts`. `computer stats` printed `No browser step in the last 24h.` Not re-driven: the stress harness, the benchmark, `compare`, the eval area. (`cli/40-computer-stats.out`.) Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261122/r1/`*
