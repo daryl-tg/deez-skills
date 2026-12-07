@@ -978,6 +978,31 @@ were driven 2026-11-15 on both hosts. `/todo buy milk` + Enter appends a row
 reading "/todo buy milk" (rows 16 → 17) and clears the box, and a bare `!`
 opens no listbox. The `→ me` capture was not driven.
 
+**Legacy to-do data leaves the device.** `scrubLegacyTodoStorage`
+(`lib/legacy-todo-scrub.ts:49-52`, its only export) removes every localStorage key
+that starts with `om.chat.todos.v1.`, for every account (`:15`, `:35-46`), and
+deletes the IndexedDB database `om-chat-todo-folds` (`:14`, `:17-33`). It
+resolves even when another tab blocks the delete (`:28`). It runs on every
+`ChatSession.boot` (`lib/session.ts:6466`, not awaited), through the account
+scrub (`lib/account-scrub.ts:146`), and in the cloud sign-out purge
+(`apps/cloud/src/lib/user-data-purge.ts:223`). The fixtures never boot a
+session, so drive the module on a fixture page:
+1. Seed `om.chat.todos.v1.u1`, `om.chat.todos.v1.u1.ops`,
+   `om.chat.todos.v1.u2`, and the decoys `om.chat.todos.v2.u1` and
+   `om.chat.sidebarTodos`.
+2. Open and close `om-chat-todo-folds` and a decoy database. Close each
+   connection, or the delete waits for it.
+3. Import the module. Use `/rooms/packages/chat-ui/src/lib/legacy-todo-scrub.ts`
+   on `/rooms/`, and `/chat/@fs/<tree>/packages/chat-ui/src/lib/legacy-todo-scrub.ts`
+   on `/chat/`. Await `scrubLegacyTodoStorage()`.
+4. Read back `Object.keys(localStorage)` and `indexedDB.databases()`.
+
+Driven 2026-12-08 on both hosts by the kept step runner
+(`n1208-legacy-todo-scrub-rooms` and `-chat` in
+`run-artifacts/vomc-tools/steps-n1208.txt`). All three `v1` keys and
+`om-chat-todo-folds` were removed. Both decoy keys and the decoy database stayed.
+Not driven: the three callers (boot, the account scrub, the cloud purge).
+
 ### Esc steps back out (added 2026-11-16)
 
 With focus outside an editor, each Esc closes the topmost dismissable thing
@@ -1539,7 +1564,9 @@ imports, canvas chips, uploads in flight).
 
 ### Verification record
 
-**Last verified:** 2026-12-07 (nightly maintenance). **Product commit:** `d7dab2cd` (GitLab origin/main; rooms-client 0.127.0; unchanged since the 2026-12-05 pass). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-06 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261207/r1/`.
+**Last verified:** 2026-12-08 (nightly maintenance). **Product commit:** `86a37374` (GitLab origin/main; rooms-client 0.127.0). Its tree equals `d7dab2cd`, because `86a37374` reverts the 2026-12-07 redesign and its follow-ups. **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-07 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. New on the kept runner (both hosts, `n1208-legacy-todo-scrub-*` in `steps-n1208.txt`): the legacy to-do scrub module removes every `om.chat.todos.v1.*` key and the `om-chat-todo-folds` database and keeps the decoys. **Limitations:** the scrub's callers (boot, the account scrub, the cloud purge) are not driven; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261208/r1/`.
+
+**Previous record:** 2026-12-07 (nightly maintenance). **Product commit:** `d7dab2cd` (GitLab origin/main; rooms-client 0.127.0; unchanged since the 2026-12-05 pass). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-06 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261207/r1/`.
 
 **Previous record:** 2026-12-06 (nightly maintenance). **Product commit:** `d7dab2cd` (GitLab origin/main; rooms-client 0.127.0; unchanged since the 2026-12-05 pass). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-05 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261206/r1/`.
 

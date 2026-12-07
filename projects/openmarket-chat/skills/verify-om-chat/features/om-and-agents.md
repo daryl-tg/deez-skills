@@ -811,9 +811,63 @@ with the same seed drew the dock with no reason line and no switch (frames
 05-10 of `vomc-nightly-20261205/r1`). The `block`, `blocked-here` and
 no-line rows were driven 2026-12-06 on `/rooms/` (18186) by the kept step
 runner, blocks `n1206-badge-reason-*` in
-`run-artifacts/vomc-tools/steps-n1206.txt`. Not driven: the live push line for
-a pinned badge, a server-level block (the `parent` half of `postBlockOf`), and any of it
-against a real daemon.
+`run-artifacts/vomc-tools/steps-n1206.txt`.
+
+**A server-level block draws the same line.** A `postExclude` entry that equals
+the channel's server id marks the channel as blocked through its parent
+(`agent-policy-places.ts:45`), and the dock shows the room-level
+`blocked-here` line: "claude-code never posts in this channel", no button
+(`AgentDraftReason.tsx:12-21`, `:26`). The dock passes the server id from
+`Composer.tsx:5294-5298`; in the shell fixture `#ops` sits in `s1`
+(`spaceIdOfRoom("ops")` answers `"s1"`). Load
+`shell-fixture.html?view=room&alerts=quiet&mode=allow&postExclude=s1` with
+`init/open-badge.js`, seed the lane as above, and read
+`[data-agent-dock-reason]`. `&postExclude=s2` draws no line and the draft still
+shows. Driven 2026-12-08 on `/rooms/` (18186) by the kept step runner, blocks
+`n1208-server-post-block-s1` and `-s2` in
+`run-artifacts/vomc-tools/steps-n1208.txt`.
+
+**The push line for a pinned badge.** This is not a dock line. When a badge
+asks for access, `ChatSession.notifyAgentAsk` (`lib/session.ts:38076-38115`)
+raises an OS notification built by `agentAskPushPayload`
+(`lib/agent-ask-push.ts:190-208`). The title is "claude-code asks for access".
+For a whole-room ask on `#ops` the body follows the pinned send mode
+(`agent-deputy-policy.ts:164-181`):
+
+| `pinned_send_mode` | Body |
+|---|---|
+| `draft` | Read #ops (posts wait as drafts) |
+| `block` | Read #ops (posting is off) |
+| `allow` or absent | Read and post in #ops |
+
+The tag is `agent-grant:<request id>`, and the data is
+`{hash: "#/settings/agent-access", kind: "agent_grant"}`. The method raises nothing
+in four cases (`shouldNotifyAgentAsk`, `agent-ask-push.ts:227-242`): the same
+request id again, a focused window, the notify setting switched off, or a
+permission other than `granted`. A click calls `requestSettings("agent-access")`
+and closes the notification. `/rooms/` only: the cloud host sets
+`daemonFeatures = false` (`apps/cloud/src/lib/session-host.ts:3`), so the method
+returns at once there.
+
+The fixtures stub the session, so no knock reaches the method. Drive it in two
+parts on any `/rooms/` fixture page:
+- Payload: `await import("/rooms/packages/chat-ui/src/lib/agent-ask-push.ts")`, then
+  call `agentAskPushPayload({request_id, credential_id: "cred-claude",
+  credential_name: "claude-code", resources: [{kind: "room", resource: "ops"}],
+  requested_at, pinned_send_mode})`.
+- Raise: load the page with the init script `init/notify-recorder.js`. It
+  replaces `Notification` with a recording class whose permission is
+  `granted`, and makes `document.hasFocus()` read `window.__focused`. Import
+  `lib/session.ts`. Call `ChatSession.prototype.notifyAgentAsk.call(me, event)`
+  with `me = {quietHoursSetting: null, requestSettings: (t) => …}`. Then read
+  `window.__notes`.
+
+Driven 2026-12-08 on `/rooms/` by the kept step runner (blocks
+`n1208-ask-push-payload` and `n1208-ask-push-notify`). Every wording and all
+four suppressions matched, and the click asked for `agent-access`. Not driven:
+the knock reaching the method (`agentGrants.onKnock`, `Shell.tsx:1571-1576`, from an
+`agent_grant_requested` event on `/events/v1`), a real OS notification, and any
+of this against a real daemon.
 
 ### Keeping a channel or server out of Away coverage (added 2026-11-29)
 
@@ -1040,7 +1094,9 @@ agent-browser open "$(control-om-chat url 'tools/visual/shell-fixture.html?view=
 # click the LAST .agent-mention[data-handle=debugger]: the card reads "debugger AGENT agent", no door
 ```
 
-**Last verified:** 2026-12-07 (nightly maintenance). **Product commit:** `d7dab2cd` (GitLab origin/main; rooms-client 0.127.0; unchanged since the 2026-12-05 pass). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-06 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261207/r1/`.
+**Last verified:** 2026-12-08 (nightly maintenance). **Product commit:** `86a37374` (GitLab origin/main; rooms-client 0.127.0). Its tree equals `d7dab2cd`, because `86a37374` reverts the 2026-12-07 redesign and its follow-ups. **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-07 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. New on the kept runner (`/rooms/`, blocks `n1208-server-post-block-*`, `n1208-ask-push-*` in `steps-n1208.txt`): a server-level post block (`&postExclude=s1`) draws the `blocked-here` line and `s2` draws none; the ask notification's payload and `notifyAgentAsk` with a recording `Notification` (draft and block bodies, the four suppressions, the click to `agent-access`). **Limitations:** the knock reaching `notifyAgentAsk`, a real OS notification and any real daemon are pending; `/chat/` has no card, reason line, post block list or ask notification (cloud stubs, `daemonFeatures = false`). Evidence: `http://127.0.0.1:8098/vomc-nightly-20261208/r1/`.
+
+**Previous record:** 2026-12-07 (nightly maintenance). **Product commit:** `d7dab2cd` (GitLab origin/main; rooms-client 0.127.0; unchanged since the 2026-12-05 pass). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-06 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261207/r1/`.
 
 **Previous record:** 2026-12-06 (nightly maintenance). **Product commit:** `d7dab2cd` (GitLab origin/main; rooms-client 0.127.0; unchanged since the 2026-12-05 pass). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-05 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. New on the kept runner (`/rooms/` with `init/open-badge.js`, blocks `n1206-badge-reason-*`): the dock's `block` line ("claude-code is set to block posts" with **Let it post on its own**, which sends `postingPolicy: "allow"`), the `blocked-here` line (`&postExclude=ops`: "claude-code never posts in this channel", no button), and no line for `&mode=allow`. **Limitations:** the pinned badge's push line, a server-level post block and any real daemon are pending; `/chat/` has no card, reason line or post block list (cloud stubs). Evidence: `http://127.0.0.1:8098/vomc-nightly-20261206/r1/`.
 
