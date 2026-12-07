@@ -43,9 +43,7 @@ are GitLab. `openmarket-internal`, home of the daemon and
    set. **Never put the evidence URL in it.** That renderer lives on the
    operator's loopback, so the link is dead for every other reader. Describe
    what was driven and what it showed, and put the URL in the reply.
-8. **Announce** with the link and read the announcement back, per
-   **principle-announce-the-linked-review**.
-9. **Clean up** the worktree.
+8. **Clean up** the worktree.
 
 Opening a review does not start `playbooks/review-to-green.md`. Landing, where
 the family lands, is squash-merge **through the review request**. Never a local

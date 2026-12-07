@@ -1,6 +1,6 @@
 # 3. Principles
 
-Thirty-nine principles, each a leaf skill with one rule. Playbooks **cite** them;
+Thirty-eight principles, each a leaf skill with one rule. Playbooks **cite** them;
 they never restate them.
 
 ## The problem they solve
@@ -19,7 +19,6 @@ already asserted. The count of how many files asserted each is the evidence it w
 | `visual-approval-gates-delivery` | 14 |
 | `bind-assigned-ports` | 14 |
 | `planning-docs-live-outside-the-repo` | 12 |
-| `announce-the-linked-review` | 12 |
 | `feature-branch-isolation` | 11 |
 | `promote-to-the-main-worktree` | 11 |
 

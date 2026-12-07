@@ -1,6 +1,6 @@
 interface:
   display_name: "Visual Approval Gates Delivery"
-  short_description: "Apply before promoting, opening a review request, or announc"
+  short_description: "Apply before promoting or opening a review request"
 # Routed to explicitly, never matched. The Codex counterpart of
 # disable-model-invocation in the frontmatter.
 policy:

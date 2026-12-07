@@ -31,7 +31,7 @@ instead. This is one predicate, driven.
    changed and whether the predicate moved. A run with no trail cannot be
    audited or resumed. Before a planned compaction, update the resume note.
    Compaction is a continuation, not a pause.
-6. **Deliver nothing mid-run.** No push, no review request, no announcement.
+6. **Deliver nothing mid-run.** No push, no review request.
    Those need the operator, who is asleep.
 7. **Stop when the predicate is met.** A plateau is not a stop. Pivot the
    approach and push past it. Surface a real dead end rather than spinning, and

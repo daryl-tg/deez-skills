@@ -63,7 +63,7 @@ unread.
 - Measuring, or reporting or acting on a measured number →
   **principle-explain-the-number**, and **benchmark-checklist** for a
   performance number.
-- Before promoting, reviewing, or announcing →
+- Before promoting or opening a review →
   **principle-visual-approval-gates-delivery**.
 - Any server, port, or URL → **principle-bind-assigned-ports**.
 - Any spec, plan, or handoff → **principle-planning-docs-live-outside-the-repo**.
@@ -136,8 +136,7 @@ behind it means you skipped reading it.
 
 **Delivery.** How work reaches main.
 `rebase-pr-squash` · `one-commit-lands` · `feature-branch-isolation` ·
-`promote-to-the-main-worktree` · `announce-the-linked-review` ·
-`prove-every-host`
+`promote-to-the-main-worktree` · `prove-every-host`
 
 **Delegation.** Working with other agents.
 `delegate-implementation-review-stays-here` · `never-block-on-reversible-work` ·

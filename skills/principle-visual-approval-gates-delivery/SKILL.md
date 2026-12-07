@@ -1,12 +1,12 @@
 ---
 name: principle-visual-approval-gates-delivery
-description: "Apply before promoting, opening a review request, or announcing. Published evidence must exist and be approved first. Approval is the operator's, never inferred."
+description: "Apply before promoting or opening a review request. Published evidence must exist and be approved first. Approval is the operator's, never inferred."
 disable-model-invocation: true
 ---
 
 # Visual approval gates delivery
 
-Nothing is promoted, reviewed, or announced until evidence has been published
+Nothing is promoted or reviewed until evidence has been published
 and the operator has approved it.
 
 **Why:** approval is the one gate an agent cannot self-issue. Everything else in

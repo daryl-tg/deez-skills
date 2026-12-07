@@ -39,7 +39,7 @@ delegates drops context between them, and their parts stop agreeing.
      a context limit, the same handoff after a dropped connection, a different
      approach after a tool error. After two retries, drop the goal and replan
      around it.
-4. **Never deliver a goal.** No incremental push, review request, announcement,
+4. **Never deliver a goal.** No incremental push, review request,
    or promotion mid-loop. A partial candidate is not a deliverable.
 5. **When every goal is verified**, run the terminal gate once for the whole
    candidate, scoped per **principle-scope-checks-to-the-change**, then the

@@ -13,8 +13,8 @@ shutting down services. `playbooks/agentic-loop.md` already checkpoints per goal
    it. Never stop mid-edit in a known-broken state. Start nothing new. Cancel
    every delegate still running. A delegate that finishes into a dead session
    writes work nobody reads.
-2. **Do not cross an irreversible line to pause.** No push, no review request,
-   no announcement you did not already owe. Pausing is not delivering.
+2. **Do not cross an irreversible line to pause.** No push, no review request you did
+   not already owe. Pausing is not delivering.
 3. **Make the work durable.** Commit the tree as one `wip:` commit on the
    current branch so nothing lives only in your context. If it does not build,
    say so in the commit body in one line. The rebase before delivery squashes it

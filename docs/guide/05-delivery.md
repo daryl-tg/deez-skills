@@ -53,7 +53,7 @@ can step through.
 
 ## Approval comes first
 
-Nothing is promoted, reviewed, or announced before evidence is published and
+Nothing is promoted or reviewed before evidence is published and
 approved. Silence is not approval. A passing check is not approval. And any
 change that can affect rendering invalidates the current evidence revision, so
 publish a new one rather than pointing at a stale URL.

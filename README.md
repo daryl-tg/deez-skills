@@ -5,7 +5,7 @@ and Codex on every machine. Skills live here once and are symlinked into both
 runtimes, so there is no second copy to drift.
 
 The architecture is [pstack](https://github.com/cursor/plugins/tree/main/pstack),
-adapted for two runtimes instead of one. Thirty-nine principles, twenty-six
+adapted for two runtimes instead of one. Thirty-eight principles, twenty-six
 playbooks, one router.
 
 ```mermaid
@@ -26,7 +26,7 @@ flowchart TB
   subgraph work["what one request runs"]
     router["$clanker-mode<br/>the router. used from Claude Code"]
     pb["1 of 26 playbooks<br/>plain .md inside the router.<br/>its steps become the todo list, verbatim"]
-    prin["39 principles<br/>one rule each, cited by name.<br/>read the leaf or the citation is empty"]
+    prin["38 principles<br/>one rule each, cited by name.<br/>read the leaf or the citation is empty"]
     role["5 roles<br/>explore, executor, test-engineer,<br/>code-reviewer, verifier"]
     wrk["worker.md<br/>the operator's rules,<br/>read first by every delegate"]
     craft["craft skills<br/>design, test-first, review,<br/>unslop, teach, tutor, reframe, show-me"]
@@ -202,7 +202,7 @@ About half come from rules my own skills already asserted. The rest are
 adapted from pstack.
 
 <details>
-<summary>all thirty-nine principles</summary>
+<summary>all thirty-eight principles</summary>
 
 **Core**
 
@@ -237,7 +237,7 @@ adapted from pstack.
 | --- | --- |
 | `prove-on-the-real-surface` | Apply after any change, before declaring done. Verify in the running product on the surface the change touches. Tests … |
 | `explain-the-number` | Apply before you measure, and before you trust, report, or act on a number you measured: a speedup, a regression, a throughput, a latency, or … |
-| `visual-approval-gates-delivery` | Apply before promoting, opening a review request, or announcing. Published evidence must exist and be approved first. … |
+| `visual-approval-gates-delivery` | Apply before promoting or opening a review request. Published evidence must exist and be approved first. … |
 | `failing-test-first` | Apply before writing production code. Write the failing check first, at the fastest level that expresses the behavior,… |
 | `test-behavior-not-implementation` | Apply when writing, changing, or keeping a test. Call the code the way its users do and assert the observed result aga… |
 | `fix-root-causes` | Apply when debugging. Trace each symptom to its root cause and fix it there. Reproduce first, ask why until you reach … |
@@ -253,7 +253,6 @@ adapted from pstack.
 | `one-commit-lands` | Apply when delivering a branch. Exactly one commit reaches main, produced by squash at PR merge. Commit freely while i… |
 | `feature-branch-isolation` | Apply before starting any change. Work happens on daryl/<kebab-words> in its own worktree, never on main, never in the… |
 | `promote-to-the-main-worktree` | Apply after rebasing a finished feature. Check the branch out in the main worktree so the local dev stack runs it and … |
-| `announce-the-linked-review` | Apply at the end of any delivered change. Announce with the PR or MR link, then read the announcement back to confirm … |
 | `prove-every-host` | Apply when a change touches shared UI consumed by more than one application host. The change reaches every host at onc… |
 
 **Delegation**
@@ -383,7 +382,6 @@ description is not what makes a runtime truncate its catalogue; the total is.
 | `explore` |  | claude | Fast codebase search and file/symbol mapping. Read-only. Use when a task needs repo-local facts — where things live, how they connect, all usages of a symbol —… |
 | `maintain-formal-verification-skill` |  | claude, codex | Bring a project's formal verification back in line with changed code: read the commits that touched verified code, update the model or harness, rerun, and say … |
 | `maintain-verification-skill` |  | claude, codex | Periodic pass keeping a project-owned verification skill, feature map, and tracked control wrapper in the deez-skills hub honest: parallel source readers per f… |
-| `principle-announce-the-linked-review` | principle | claude, codex | Apply at the end of any delivered change. Announce as a title line, a body in the operator's /adhd voice, and the PR or MR link — nothing else — then read the … |
 | `principle-attack-the-premise` | principle | claude, codex | Apply when two or more fixes that share one premise have failed the same gate. Write the premise down, find an observation that would differ if it were false a… |
 | `principle-bind-assigned-ports` | principle | claude, codex | Apply whenever starting a server, choosing a port, or handing back a URL. Ports are assigned, never chosen. Bind 127.0.0.1 explicitly. Anything the operator op… |
 | `principle-boundary-discipline` | principle | claude, codex | Apply when wiring validation, error handling, or framework adapters. Concentrate guards at system boundaries; trust internal types and keep business logic pure. |
@@ -421,7 +419,7 @@ description is not what makes a runtime truncate its catalogue; the total is.
 | `principle-test-behavior-not-implementation` | principle | claude, codex | Apply when writing, changing, or keeping a test. Call the code the way its users do and assert the observed result against a literal value. A test that would s… |
 | `principle-todo-discipline` | principle | claude, codex | Apply to any multi-step task. A step you skip stays in the list with a stated reason. Silent omission is not allowed. |
 | `principle-type-system-discipline` | principle | claude, codex | Apply when designing types or a signature in any statically typed language. Make illegal states unrepresentable, brand semantic primitives, parse external data… |
-| `principle-visual-approval-gates-delivery` | principle | claude, codex | Apply before promoting, opening a review request, or announcing. Published evidence must exist and be approved first. Approval is the operator's, never inferre… |
+| `principle-visual-approval-gates-delivery` | principle | claude, codex | Apply before promoting or opening a review request. Published evidence must exist and be approved first. Approval is the operator's, never inferred. |
 | `reflect` |  | claude, codex | Mine a finished session for durable lessons and route each to a concrete skill edit, gated on approval. Use when the operator says reflect, or after a complex … |
 | `review` |  | claude, codex | Review a diff from the code, with findings sorted into act-on, consider, noted, and dismissed. Use for reviewing a branch, PR, or MR, dead-code checks, or 'wou… |
 | `super-clanker` |  | claude | Operate or extend super-clanker, the local Router that turns events into clanker-mode Workers. Load to ask it for work, read status, take over a Worker, or cha… |

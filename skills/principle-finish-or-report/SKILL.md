@@ -20,7 +20,7 @@ checking, and the next gap ships unnoticed.
   say explicitly what was left out and why.
 - **Local completion is not terminal** where the workflow defines a later gate.
   A run that stops at "the code is written" when the contract says
-  merged-and-announced is unfinished, not done.
+  merged is unfinished, not done.
 - **Report faithfully.** If tests fail, say so and show the output. If a step
   was skipped, say that. When something is genuinely done and verified, say so
   plainly without hedging.

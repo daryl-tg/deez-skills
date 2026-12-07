@@ -30,9 +30,8 @@ drove the change and watched it work.
    read it back with `gh pr view` or `glab mr view` and confirm the merged
    state and the target branch before touching the next. A queued merge or a
    requested auto-merge is not a merge.
-7. **Announce with the link** and read the announcement back, per
-   **principle-announce-the-linked-review**. Then run the family's completion
-   playbook once, and `playbooks/cleanup.md` for what the run created.
+7. **Run the family's completion playbook** once, and `playbooks/cleanup.md` for
+   what the run created.
 
 **Reply:** what landed with its SHA, what is still queued and why, what you
 sent back, and what needs the operator.

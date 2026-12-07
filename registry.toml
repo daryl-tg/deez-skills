@@ -75,11 +75,6 @@ runtimes = ["claude", "codex"]
 # One rule each. Cited by playbooks, never restated in them. Installed on BOTH
 # runtimes so a handoff citing one resolves on the Codex side too.
 
-[skills.principle-announce-the-linked-review]
-layer    = "principle"
-category = "core"
-runtimes = ["claude", "codex"]
-
 [skills.principle-bind-assigned-ports]
 layer    = "principle"
 category = "core"

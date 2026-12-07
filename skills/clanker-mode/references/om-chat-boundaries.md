@@ -134,7 +134,7 @@ layout-only work.
 
 Do not fetch, pull, merge, push local `main`, close a todo, deploy, or alter the
 local `main` branch. Completion pushes only the promoted feature branch, creates
-or reuses its review request, and announces that linked request.
+or reuses its review request.
 
 The final branch is **checked out in the primary worktree, not merged into
 main**. See **principle-promote-to-the-main-worktree**.
