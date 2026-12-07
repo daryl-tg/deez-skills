@@ -30,12 +30,12 @@ system Java, Homebrew or sudo. Exit status is 0 only when every configuration gi
 List what moved in each product checkout since the sync commits at the bottom:
 
 ```sh
-git -C ~/gitlab/openmarket-registry diff --stat d5225ff5..HEAD -- src/server.ts src/server/engagement.ts src/store/engagement-mongo.ts src/store/engagement.ts
+git -C ~/gitlab/openmarket-registry diff --stat ef29e1c1..HEAD -- src/server.ts src/server/engagement.ts src/store/engagement-mongo.ts src/store/engagement.ts
 git -C ~/github/openmarket-internal diff --stat 2e7d5346..origin/main -- packages/cli/src/runner/packages/use-receipts.ts packages/cli/src/runner/packages/retractions.ts packages/cli/src/runner/packages/receipts.ts packages/cli/src/runner/stream/registry-client.ts packages/cli/src/actions/packages/uninstall.ts packages/cli/src/runner/wrun/install.ts
 ```
 
 Only the functions in the coverage record matter. A diff elsewhere in those files does not. The
-registry commit `d5225ff5` is on the popularity branch until it merges.
+registry commit `ef29e1c1` is on the popularity branch until it merges.
 
 ## Properties
 
@@ -148,5 +148,5 @@ confirming the model describes the code at the new commits.
 
 | Repository | Sync commit | Files and functions |
 | --- | --- | --- |
-| openmarket-registry | `d5225ff5` (popularity branch) | `src/server.ts`: `installReceiptRoute`, `recordReceipt`, `captureInstall`, `retractInstallRoute`, health `receipt_retract`. `src/server/engagement.ts`: `retractEdgeOf`, `engagementRecorderOf`. `src/store/engagement-mongo.ts`: `openEdge`, `upsertOpenEdge`, `closeEdge`, `ensureIndexes` |
+| openmarket-registry | `ef29e1c1` (popularity branch, confirmed 2026-12-07 after the rebase onto 5ae923ba: the covered functions are unchanged from d5225ff5) | `src/server.ts`: `installReceiptRoute`, `recordReceipt`, `captureInstall`, `retractInstallRoute`, health `receipt_retract`. `src/server/engagement.ts`: `retractEdgeOf`, `engagementRecorderOf`. `src/store/engagement-mongo.ts`: `openEdge`, `upsertOpenEdge`, `closeEdge`, `ensureIndexes` |
 | openmarket-internal | `2e7d5346` (origin/main) | `runner/packages/use-receipts.ts`: `postPendingRetractions`, `retractReceipts`, `catchUpUseReceipts`, `storeEdge`. `runner/packages/retractions.ts`: `enqueueRetraction`, `settleRetraction`. `runner/stream/registry-client.ts`: `sendInstallReceipt`, `sendRetraction`, `RETRACT_EDGE_HEADER`. `actions/packages/uninstall.ts`: `retractRemoved`. `runner/wrun/install.ts`: `installReceiptRun` |
