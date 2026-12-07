@@ -446,6 +446,7 @@ description is not what makes a runtime truncate its catalogue; the total is.
 
 | Name | Layer | Runtimes | Description |
 | --- | --- | --- | --- |
+| `formal-install-edges` |  | claude, codex | Model-check the install-edge protocol between the om daemon and the registry (openEdge/closeEdge, install receipt, retraction queue). Use after a change to ins… |
 | `kolint` |  | claude, codex | YAML config audits against Go structs: schema, defaults, required fields, and unknowns. |
 | `kubectl-logs` |  | claude, codex | Kubernetes deployment pod log capture with the bundled kubectl-logs script. |
 | `logcli` |  | claude, codex | Live Loki log exports, per-pod splits, and saved Kubernetes or service log captures; not logs already on disk. |
@@ -545,5 +546,6 @@ description is not what makes a runtime truncate its catalogue; the total is.
 | `openmarket-chat` | [verify-om-chat](./projects/openmarket-chat/skills/verify-om-chat/SKILL.md) | [Feature map](./projects/openmarket-chat/skills/verify-om-chat/features/README.md) |
 | `openmarket-chat-app` | [verify-openfloor](./projects/openmarket-chat-app/skills/verify-openfloor/SKILL.md) | [Feature map](./projects/openmarket-chat-app/skills/verify-openfloor/features/README.md) |
 | `openmarket-internal` | [verify-om](./projects/openmarket-internal/skills/verify-om/SKILL.md) | [Feature map](./projects/openmarket-internal/skills/verify-om/features/README.md) |
+| `openmarket-registry` | [formal-install-edges](./projects/openmarket-registry/skills/formal-install-edges/SKILL.md) | — |
 | `openmarket-registry` | [verify-om-registry](./projects/openmarket-registry/skills/verify-om-registry/SKILL.md) | [Feature map](./projects/openmarket-registry/skills/verify-om-registry/features/README.md) |
 

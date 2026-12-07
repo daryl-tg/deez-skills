@@ -720,3 +720,8 @@ runtimes = ["claude", "codex"]
 category = "infra"
 runtimes = ["claude", "codex"]
 project = "openmarket-registry"
+
+[skills.formal-install-edges]
+category = "infra"
+runtimes = ["claude", "codex"]
+project = "openmarket-registry"

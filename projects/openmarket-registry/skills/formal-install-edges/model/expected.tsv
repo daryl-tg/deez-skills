@@ -1,0 +1,16 @@
+# config	expect	property
+unique_open	pass	UniqueOpen
+unique_open_without_index	violated	UniqueOpen
+close_own_account	pass	NoForeignClose
+close_own_account_without_check	violated	NoForeignClose
+open_answered	pass	OpenAnswered
+open_answered_without_retry	violated	OpenAnswered
+held_one_install	pass	RetractionNeverClosesHeld
+held_two_devices	violated	RetractionNeverClosesHeld
+held_reinstall	violated	RetractionNeverClosesHeld
+kept_one_install	pass	HeldStaysCovered
+kept_two_devices	violated	HeldStaysCovered
+kept_reinstall	violated	HeldStaysCovered
+leak_one_install	pass	NoLeak
+leak_lost_answer	violated	NoLeak
+leak_other_account	violated	NoLeak
