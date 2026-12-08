@@ -444,6 +444,7 @@ description is not what makes a runtime truncate its catalogue; the total is.
 
 | Name | Layer | Runtimes | Description |
 | --- | --- | --- | --- |
+| `formal-hosted-mcp` |  | claude, codex | Model-check the hosted om MCP face (om.mcp.openmarket.xyz) with TLA+: key and access checks, request and data slots, the day cap, daemon forwarding, trade retr… |
 | `formal-install-edges` |  | claude, codex | Model-check the install-edge protocol between the om daemon and the registry (openEdge/closeEdge, install receipt, retraction queue). Use after a change to ins… |
 | `formal-mcp-consent` |  | claude, codex | Model-check om's MCP consent protocols with TLA+: the carded assistant path (change, owner card, executor) and the MCP capital arm window. Use after a change t… |
 | `kolint` |  | claude, codex | YAML config audits against Go structs: schema, defaults, required fields, and unknowns. |
@@ -544,6 +545,7 @@ description is not what makes a runtime truncate its catalogue; the total is.
 | `kiyotaka-frontend` | [verify-kiyotaka-desktop](./projects/kiyotaka-frontend/skills/verify-kiyotaka-desktop/SKILL.md) | [Feature map](./projects/kiyotaka-frontend/skills/verify-kiyotaka-desktop/features/README.md) |
 | `openmarket-chat` | [verify-om-chat](./projects/openmarket-chat/skills/verify-om-chat/SKILL.md) | [Feature map](./projects/openmarket-chat/skills/verify-om-chat/features/README.md) |
 | `openmarket-chat-app` | [verify-openfloor](./projects/openmarket-chat-app/skills/verify-openfloor/SKILL.md) | [Feature map](./projects/openmarket-chat-app/skills/verify-openfloor/features/README.md) |
+| `openmarket-internal` | [formal-hosted-mcp](./projects/openmarket-internal/skills/formal-hosted-mcp/SKILL.md) | — |
 | `openmarket-internal` | [formal-mcp-consent](./projects/openmarket-internal/skills/formal-mcp-consent/SKILL.md) | — |
 | `openmarket-internal` | [verify-om](./projects/openmarket-internal/skills/verify-om/SKILL.md) | [Feature map](./projects/openmarket-internal/skills/verify-om/features/README.md) |
 | `openmarket-registry` | [formal-install-edges](./projects/openmarket-registry/skills/formal-install-edges/SKILL.md) | — |
