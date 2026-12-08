@@ -532,3 +532,14 @@ Preconditions:
   forgets a key makes the next request show "Your sign-in key no longer works.".
 - Pictures wait at most two seconds for the relay (`PICTURES_DEADLINE_MS`); past that the page
   draws letters.
+- A signed-out picture on registry-staging proves nothing alone: the profile cache keeps any
+  picture a signed-in visitor read for 10 minutes (`PROFILES_CACHE_TTL_MS`). Prove the keyless read
+  with control authors whose picture exists at `https://assets.openmarket.xyz/avatar/<id>_v<n>`
+  but whose signed-out `/@scope` shows the letter before the deploy (2026-12-08: `jensenkau`,
+  `justintg`, `prysm`, `ryanng0611`). After the deploy each shows `img.cm-avatar-xl` with its own
+  id.
+- The site reports no build. Confirm the rollout in Loki,
+  `https://logs.productionv2.int.tharamine.com` over plain HTTP: `/loki/api/v1/series` with
+  `match[]={namespace="user-service", pod=~"openmarket-registry.*"}` lists a new ReplicaSet within
+  about 25 minutes of the main pipeline's `task manifest Production`. A 3-day `query_range` times
+  out; ask for one hour at a time.
