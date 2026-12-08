@@ -44,6 +44,10 @@ record received yet." and a DELETE answering `"deleted":false`; the composite pa
 anonymously and linked card for the owner, "Used by 1 watch", "repaired 3 days ago" opening "1
 Version", the `dependency_unused` and `last_repair.at` refusals. The rest of the scope below was
 last driven on the date it names.
+Last verified 2026-12-08 for list consistency, on openmarket-registry `5b81309b` (!353, same rig
+with the 6-position book given 6 closed trades and 18 signals, Aside at 1280 and 390): every long
+tab's box 420px, every chip 20px with a 1px border, one chip row above a bold title on Polymarket
+and Hyperliquid rows. The rig's `key-login.ts` import is optional since main removed the key door.
 Last verified 2026-12-08 for the record lists only, on openmarket-registry `576653e7` (!351, Aside
 repl on a rig copied from `~/Documents/dev-notes/registry-feed-pins/rig` into
 `~/Documents/dev-notes/registry-positions-pill-scroll/rig`, port 18151, with a 4-position and a
@@ -108,8 +112,10 @@ current kind yet." was not reachable (see Gotchas).
   list is a region of the same name ("Trades", "Signals") holding a list of records; there are no
   column heads. A list of four rows or fewer is no scroll box, so a wheel over it scrolls the page.
   A longer list (`.tr-list-long`) scrolls in its own box with the site scrollbar and hands the
-  wheel to the page at either end; Positions caps at 420px, four rows and half of the fifth on a
-  desktop column. A Polymarket outcome chip (`.tr-pick`) sits on its own row above the question. A trade record reads the market's monogram icon ("B"),
+  wheel to the page at either end; every tab caps at `min(420px, 70vh)`, four positions and half
+  of the fifth on a desktop column. A record's chips (the Polymarket outcome `.tr-pick`, then
+  Long/Short or Buy/Sell `.tr-side`) share one 20px bordered shape in one row (`.tr-chips`)
+  above the market's name, and a question reads in the same ink as any other name. A trade record reads the market's monogram icon ("B"),
   the market with a "Long" or "Short" chip ("BTC Long"), "Closed 2026-12-01 16:01 UTC", "110.00 to
   90.00", then "-$20.00" over "-18.18%". A signal record reads the market, its time, the outcome
   word ("Closed", "Opened") and the reason words ("Stop hit") under it. Each record has a "Thesis"
