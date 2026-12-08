@@ -17,6 +17,7 @@ from deezlib import cli, memguard
 from deezlib.superclanker import config, daemon, router, workers
 from deezlib.superclanker import sweep as sweeping
 from deezlib.superclanker.domain import Strength, Trigger, trigger_id
+from deezlib.superclanker.sources import platform as platform_source
 from deezlib.superclanker.sources import terminal
 from deezlib.superclanker.store import Store, SuperError
 
@@ -943,6 +944,17 @@ class DaemonTest(unittest.TestCase):
         self.assertEqual(self.inbox().read_text(encoding="utf-8"), f"{pong.created_at}  pong\n")
         self.assertEqual([reply.id for reply in self.store.unsent_replies()], [elsewhere.id])
         self.assertEqual((first.replies_sent, second.replies_sent), (1, 0))
+
+    def test_a_reply_on_the_platform_thread_lands_in_its_inbox(self):
+        tick, _receipt = platform_source.ask(self.store, "Platform tick: start one platform ticket.")
+        self.store.ignore(tick.id, "answered inline")
+        noted = self.store.reply(tick.thread_id, "nothing to do today")
+
+        result = self.one_pass()
+
+        inbox = self.root / "inbox" / "platform-tick.log"
+        self.assertEqual(inbox.read_text(encoding="utf-8"), f"{noted.created_at}  nothing to do today\n")
+        self.assertEqual((self.store.unsent_replies(), result.errors), ([], ()))
 
     def run_daemon(self, passes=1):
         slept = []

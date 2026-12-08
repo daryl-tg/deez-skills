@@ -21,7 +21,7 @@ cannot silently drop it.
 
 ## What it routes to
 
-Twenty-six playbooks in `skills/clanker-mode/playbooks/`. Four are task-shaped
+Twenty-seven playbooks in `skills/clanker-mode/playbooks/`. Four are task-shaped
 (investigation, bug fix, feature, refactoring). Four are family-specific (OM
 Chat and OM Mobile, each with a feature and a completion playbook). Six widen
 the middle, where a plain feature is the wrong shape: prototype before the
@@ -31,7 +31,8 @@ for pixel work, feature plan when a feature needs a written plan before the one
 pass that builds it. Four run the loops, one predicate at a time (autonomous
 run), one metric (hillclimb), one plan of goals (agentic loop), or one
 experiment on the agent itself (eval). One films a feature as a continuous UI
-motion film (product video). The rest carry a change out the door, opening a
+motion film (product video). One is the platform team, making the next feature
+cheaper one convention at a time (platform). The rest carry a change out the door, opening a
 review, driving it green, landing it, cleaning up after it, plus skill authoring
 and the session pair of pause and pickup.
 

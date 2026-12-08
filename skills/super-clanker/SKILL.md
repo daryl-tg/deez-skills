@@ -41,6 +41,10 @@ path out; the daemon already does so for the Router and the Workers.
   Worker turn's result and stderr, or a wake's or tick's result.
 - `rules [<name>]` lists the policy rules or prints one.
 - `policy set <rule> --mode <off|observe|auto>` changes one rule's mode.
+  The Router and Workers (`DEEZ_SUPER_ROUTER` set) are refused `ask`, `tell`,
+  `policy`, `init` and `install`, so neither can mint the terminal request a
+  `merge --trigger` cites. These env-based refusals bind the Router; a Worker
+  with full Bash is trusted not to bypass them.
 - `ui [--state <dir>] [--no-tmux]` opens the board, a terminal screen that
   lists what needs you, every Ticket, memory by process tree and the peer
   Claude sessions. It acts through the verbs above. See "The board" in
@@ -106,6 +110,32 @@ A rule is `policy/rules/<name>.md`: a title line, then `mode: off`, `observe`
 or `auto`. Every rule starts in `observe`. Promote one to `auto` only after
 reading the `would accept` decisions it recorded.
 
+The `platform` rule carries the operator's standing merge grant. The daily
+tick asks on its own source, `platform` (bot `platform-tick`, a new
+`platform:<event>` thread per tick), which is admitted inferred, so the cited rule reaches the
+mandate and its mode applies; replies on that thread land in
+`inbox/platform-tick.log`. The Router may run `merge <ticket> --grant platform`
+with no terminal request; the CLI allows it only while the `platform` rule is
+`auto` and accept mode is not `off`, on a Ticket the tick's own ask started
+under `--rule platform`, whose newest report is `ready` with evidence `tier`
+`low` or `medium`, `local_tests` `pass`, `review` and `head`. The review must
+be open in openmarket-internal or openmarket-registry, into the default
+branch, from the Ticket's worktree branch, at that `head`, and recompute to
+the claimed tier; the merge pins `head`, and `--auto` is refused. A tick is
+never a terminal request, so `--trigger` refuses it. Only
+`deez platform setup --apply` places the rule and loads
+`com.dboon.platform-tick`, which runs `deez platform tick` daily at 03:00;
+`super-clanker install` leaves it alone and `--uninstall` removes it.
+
+A tick is dispatched only with `--rule platform`. Before any turn of a Ticket
+whose mandate carries that rule (launch, resume, revive, a retry's launch) the
+CLI runs the `deez platform usage --check` test; over budget, or with usage
+unknown, it starts nothing, files a one-line `failed` report for the Router and
+stops the Ticket as `platform-budget`. `deez platform gate -- <command>` runs
+one whole-repo gate under a machine-wide lock (`platform-gate.lock` in the state
+directory), waiting up to `--wait` seconds (default 1800) and refusing in one
+line if another gate still holds it.
+
 ## What never happens
 
 - A Worker never merges, pushes the default branch or posts. It carries a
@@ -117,7 +147,8 @@ reading the `would accept` decisions it recorded.
   before anything outward-facing, per **principle-never-block-on-reversible-work**.
 - The Router never edits code. It decides and dispatches.
 - Only the operator merges: with `merge`, or by asking on the terminal. The
-  Router's `merge` must cite that terminal request, and the CLI refuses any other.
+  Router's `merge` must cite that terminal request, and the CLI refuses any
+  other, except under the platform grant above.
 - Inferred work starts in observe mode.
 - A branch is never deleted. Removing an ended ticket's worktree leaves its branch.
 

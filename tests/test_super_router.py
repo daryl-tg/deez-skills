@@ -279,6 +279,15 @@ class RouterTest(unittest.TestCase):
 
         self.assertEqual(self.out.read_text(encoding="utf-8"), "1\n")
 
+    def test_router_never_carries_a_worker_assignment(self):
+        self.ask("fix the typo")
+        os.environ["DEEZ_SUPER_ASSIGNMENT"] = "a_0000000000"
+        self.router_runs(f'echo "${{DEEZ_SUPER_ASSIGNMENT:-unset}}" >> {self.out}')
+
+        self.wake()
+
+        self.assertEqual(self.out.read_text(encoding="utf-8"), "unset\n")
+
     def test_router_merges_only_for_a_terminal_ask(self):
         work = self.ask("fix the typo")
         ticket = self.store.accept(work.id, "typo", Strength.explicit, "s", [], "p", "asked")
@@ -583,6 +592,23 @@ class RouterTest(unittest.TestCase):
         self.assertEqual(routed, (2, "", f"route line 1: {refusal}\n"))
         self.assertEqual(elsewhere, (0, f"attached {report.id} → {other.id}\n", ""))
         self.assertNotIn(f"input trigger: {report.id}", summaries(self.store.show(own.id)))
+
+    def test_attach_refuses_a_platform_tick(self):
+        from deezlib.superclanker.sources import platform as platform_source
+
+        first = self.ask("fix the typo")
+        ticket = self.store.accept(
+            first.id, "fix-typo", "explicit", "terminal:default", [], "unset", "asked"
+        )
+        tick, _receipt = platform_source.ask(self.store, "Platform tick: start one platform ticket.")
+        refusal = f"{tick.id} is a platform tick; dispatch it with --rule platform or ignore it"
+
+        direct = self.deez("attach", tick.id, ticket.id)
+        routed = self.route(f"attach {tick.id} {ticket.id}\n")
+
+        self.assertEqual(direct, (2, "", f"deez: {refusal}\n"))
+        self.assertEqual(routed, (2, "", f"route line 1: {refusal}\n"))
+        self.assertNotIn(f"input trigger: {tick.id}", summaries(self.store.show(ticket.id)))
 
     def test_wake_records_permission_denials(self):
         request = self.ask("fix the typo")
