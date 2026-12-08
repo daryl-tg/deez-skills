@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+TLA_VERSION="v1.7.4"
+TLA_SHA256="936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88"
+JRE_RELEASE="jdk-21.0.13.1%2B2"
+JRE_VERSION="21.0.13.1_2"
+JRE_SHA256_MAC_ARM64="848feb1906c7de79de4f8391636042193fbd46eff86e26299506c4656f62c260"
+JRE_SHA256_LINUX_X64="18f44fab9065217f3ba61d0eef8a7b5f3c3713aa7293001b0d4ac10ede3850f0"
+
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cache="${FORMAL_OM_CACHE:-$HOME/.cache/formal-om}"
+workers="${FORMAL_WORKERS:-4}"
+only="${1:-}"
+
+sha256_of() { shasum -a 256 "$1" | cut -d' ' -f1; }
+
+fetch_verified() {
+  local url="$1" want="$2" dest="$3"
+  if [[ -f "$dest" && "$(sha256_of "$dest")" == "$want" ]]; then return; fi
+  rm -f "$dest.part"
+  curl -fsSL --retry 3 --max-time 300 -o "$dest.part" "$url"
+  local got
+  got="$(sha256_of "$dest.part")"
+  if [[ "$got" != "$want" ]]; then
+    rm -f "$dest.part"
+    echo "sha256 mismatch for $url: want $want, got $got" >&2
+    exit 2
+  fi
+  mv "$dest.part" "$dest"
+}
+
+mkdir -p "$cache"
+case "$(uname -s)-$(uname -m)" in
+  Darwin-arm64) jre_os=mac; jre_arch=aarch64; jre_sha="$JRE_SHA256_MAC_ARM64" ;;
+  Linux-x86_64) jre_os=linux; jre_arch=x64; jre_sha="$JRE_SHA256_LINUX_X64" ;;
+  *) echo "unsupported platform $(uname -s)-$(uname -m): macOS arm64 and Linux x64 only" >&2; exit 2 ;;
+esac
+
+jre_file="OpenJDK21U-jre_${jre_arch}_${jre_os}_hotspot_${JRE_VERSION}.tar.gz"
+jre_home="$cache/jre-$JRE_VERSION-$jre_os-$jre_arch"
+if [[ ! -x "$jre_home/bin/java" && ! -x "$jre_home/Contents/Home/bin/java" ]]; then
+  fetch_verified "https://github.com/adoptium/temurin21-binaries/releases/download/$JRE_RELEASE/$jre_file" "$jre_sha" "$cache/$jre_file"
+  rm -rf "$jre_home" "$jre_home.tmp"
+  mkdir -p "$jre_home.tmp"
+  tar -xzf "$cache/$jre_file" -C "$jre_home.tmp" --strip-components=1
+  mv "$jre_home.tmp" "$jre_home"
+fi
+java_bin="$jre_home/bin/java"
+[[ -x "$java_bin" ]] || java_bin="$jre_home/Contents/Home/bin/java"
+
+jar="$cache/tla2tools-$TLA_VERSION.jar"
+fetch_verified "https://github.com/tlaplus/tlaplus/releases/download/$TLA_VERSION/tla2tools.jar" "$TLA_SHA256" "$jar"
+
+work="$(mktemp -d "${TMPDIR:-/tmp}/formal-mcp-consent.XXXXXX")"
+trap 'rm -rf "$work"' EXIT
+cp "$here"/model/*.tla "$work"/
+
+status=0
+printf '%-34s %-9s %-36s %-9s %s\n' CONFIG EXPECT RESULT STATES SECONDS
+while IFS=$'\t' read -r name spec expect property; do
+  [[ -z "$name" || "$name" == \#* ]] && continue
+  [[ -n "$only" && "$only" != "$name" ]] && continue
+  cp "$here/model/$name.cfg" "$work/$name.cfg"
+  start=$SECONDS
+  log="$work/$name.log"
+  set +e
+  (cd "$work" && "$java_bin" -XX:+UseParallelGC -Xmx3g -cp "$jar" tlc2.TLC \
+    -workers "$workers" -deadlock -config "$name.cfg" -metadir "$work/states-$name" "$spec.tla") >"$log" 2>&1
+  set -e
+  states="$(grep -E 'distinct states found' "$log" | tail -1 | sed -E 's/.* ([0-9]+) distinct states found.*/\1/' || true)"
+  violated="$(grep -E '^Error: (Invariant|Temporal properties|Action property) .*(violated|were violated)' "$log" | head -1 || true)"
+  if [[ -n "$violated" ]]; then
+    got="$(grep -Eo 'Invariant [A-Za-z]+|Temporal properties were violated' <<<"$violated" | head -1 | sed 's/Invariant //')"
+    [[ "$got" == "Temporal properties were violated" ]] && got="$property"
+    result="VIOLATED $got"
+  elif grep -q 'Model checking completed. No error has been found' "$log"; then
+    result="PASS"
+  else
+    result="ERROR (see $log)"; cp "$log" "${TMPDIR:-/tmp}/formal-mcp-consent-$name.log"
+  fi
+  verdict=ok
+  if [[ "$expect" == pass && "$result" != PASS ]]; then verdict=MISMATCH
+  elif [[ "$expect" == violated && "$result" != "VIOLATED $property" ]]; then verdict=MISMATCH
+  fi
+  [[ "$verdict" == ok ]] || status=1
+  printf '%-34s %-9s %-36s %-9s %s %s\n' "$name" "$expect" "$result" "${states:-?}" "$((SECONDS - start))" "$([[ $verdict == ok ]] || echo '<-- MISMATCH')"
+  if [[ -n "$violated" && -n "${SHOW_TRACE:-}" ]]; then sed -n '/^Error:/,/^[0-9]* states generated/p' "$log"; fi
+done <"$here/model/expected.tsv"
+
+exit "$status"

@@ -720,3 +720,8 @@ project = "openmarket-registry"
 category = "infra"
 runtimes = ["claude", "codex"]
 project = "openmarket-registry"
+
+[skills.formal-mcp-consent]
+category = "infra"
+runtimes = ["claude", "codex"]
+project = "openmarket-internal"
