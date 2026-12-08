@@ -18,6 +18,12 @@ since `07dd64063f` the shell keeps that id on the payment-status address it open
 address loads draws a market-data bag's return on the page ground in one column, with no card
 (`payment-status-page--bag`); the plain Stripe states keep theirs. Since `c588843264` (after `1d1a3e1410`) the return
 page also ends a cTrader sign-in a packaged app started in the browser (`return-ctrader-page`, `ctrader-link-shell`).
+On 2026-12-09, on tree `e86b5bebe9` (`origin/main`), no page was read: the dev lane's backend host did not resolve
+again, as on every night since 2026-11-27. A source read against `src/locales/en.json` corrected three quoted lines
+that two 2026-12-02 copy commits reworded (`c00f65c3c5`, `82d92add1e`, both first on `main` in the 2026-12-06 tree):
+the failed password line is now "Couldn't sign in with that email and password. Try again.", the over-long password
+line "Use 60 characters or fewer", and the cancelled checkout return "Checkout canceled" (the payment-status page's
+cancelled title is "Payment canceled"). Dated live reads below keep the wording of their night.
 On 2026-11-27, on tree `78e0c2f534` (`origin/main`, 81 commits after `1d1a3e1410`), no page was read: the dev lane's
 backend host did not resolve (`getaddrinfo ENOTFOUND`, `ping` "Unknown host"), so `doctor` failed on three tries over
 13 minutes and the lane was not driven. The cTrader states, the refactored payload reader and
@@ -66,9 +72,9 @@ pass. That covered the return page valid and invalid, the four checkout-return s
 testids, the refusal line and the super-search command as the only result. The refusal drive needs a password the card
 accepts: `passwordRules()` then wanted 8 to 20 characters, and a 21-character password kept
 Log In disabled with no message. Since `058bc8ccc3` (after `511ce25e50`) it wants 8 to 60 (`PASSWORD_MIN_LENGTH` and
-`PASSWORD_MAX_LENGTH`, `src/helpers/inputRules.ts:50`), the range sign-up, reset and change already set, and the card
-checks the password untrimmed; an Enter on a longer one reads "Maximum password length is 60 characters" under the
-fields (source-read 2026-11-29 on `ae816e402e`, `tests/helpers/passwordRules.spec.ts` 21 of 21; not driven, the dev
+`PASSWORD_MAX_LENGTH`, `src/helpers/inputRules.ts:50` and `:51`), the range sign-up, reset and change already set, and the card
+checks the password untrimmed; an Enter on a longer one reads "Use 60 characters or fewer" under the
+fields (`validation.password.maxLength`; "Maximum password length is 60 characters" until `c00f65c3c5`; source-read 2026-11-29 on `ae816e402e`, `tests/helpers/passwordRules.spec.ts` 21 of 21; not driven, the dev
 lane's backend did not resolve). The shell's production capture showed the code card in a state never seen live
 before. Cloudflare drew its "Verify you are human" checkbox (`login-signup-turnstile`) under an address the console
 had typed (see the index's `capture` convention). `login-signup-field-message` read "Complete the security check
@@ -235,22 +241,26 @@ shell half of sign-in and checkout (the button, the waiting screen, the exchange
   5 s for a token (`TURNSTILE_WAIT_MS`, `src/composables/useTurnstile.ts:114`; `abcb149af8` made it 10 s and
   `1b5ad78f88` put it back), showing only the button's loading state, while Cloudflare retries an error every 2 s
   (`retry: 'auto'`). Since `4fe6fb323e` (after `27fb2d4621`) a code auth-service refuses for its bot check
-  (`LOGIN_CODE_HUMAN_CHECK_REQUIRED`, `src/components/dialogs/LoginCodePanel.vue:530`, `leaveForHumanCheck`) shows the error toast "We
+  (`LOGIN_CODE_HUMAN_CHECK_REQUIRED`, `src/components/dialogs/LoginCodePanel.vue:523`, `leaveForHumanCheck`) shows the error toast "We
   couldn't confirm you're human. Complete the check on the sign-in screen and request a new code." and returns to the
   address step, instead of "invalid code". Placement live in Chromium on the dev lane; the disabled state, the wait,
   the code step's check and the bot-check refusal need a sitekey that asks or a refusing auth-service, so they are
-  source-read only (2026-11-10, `c2c02b7b42`; the line moved, unchanged, on `c7d4eccfac`).
+  source-read only (2026-11-10, `c2c02b7b42`; the line moved, unchanged, on `c7d4eccfac`, and again by 2026-12-09 on
+  `e86b5bebe9`, where the function starts at `:523`).
 - `signin-refusal` a refused sign-in or account action reads in the app's own words (`c93de362ff`,
-  `src/utility/auth/auth-refusal.util.ts`): a failed password sign-in "Could not sign in with that email and password.
-  Try again." on `login-signup-failure-line`, a passkey that timed out "That took too long. Try your passkey again.",
+  `src/utility/auth/auth-refusal.util.ts`): a failed password sign-in "Couldn't sign in with that email and password.
+  Try again." on `login-signup-failure-line` ("Could not sign in ..." until `c00f65c3c5`, 2026-12-02, which gave the
+  sign-in and account errors one "Couldn't" pattern; `auth.errors.failedPasswordLogin` in `src/locales/en.json`,
+  source-read 2026-12-09 on `e86b5bebe9`), a passkey that timed out "That took too long. Try your passkey again.",
   and the code panel's send and create-account toasts (`LoginCodePanel.vue` `refusalLine`) "Too many tries. Try again
   in {time}." when a 429 names a wait. The password line is live 2026-11-14 on `c7d4eccfac` in Chromium on the dev
-  lane as a guest; the passkey, rate-limit and create-account lines are source-read.
+  lane as a guest, with the wording of that date; the passkey, rate-limit and create-account lines are source-read.
 - `checkout-return-page` `/desktop/checkout-return` reads "Payment received" (`?product=<p>&session_id=cs_...`),
-  "Checkout cancelled" (`?product=<p>`) or "Billing updated" (`?flow=portal`) with `desktop-checkout-return-open`, wipes
+  "Checkout canceled" (`?product=<p>`; "Checkout cancelled" until `82d92add1e`, 2026-12-02, which moved the English
+  bundle to American spelling) or "Billing updated" (`?flow=portal`) with `desktop-checkout-return-open`, wipes
   the query, and shows `desktop-checkout-return-invalid` with `desktop-checkout-return-chart` for anything else. Since
   `2bf8b7cd57` a market-data bag (`product=md-bag`) is paid only with its id, `&bag=<id>` of up to 64 letters, digits
-  and hyphens: with it the page reads "Payment received"; without it the page reads invalid; with no `session_id` it reads "Checkout cancelled" (live 2026-11-21 on
+  and hyphens: with it the page reads "Payment received"; without it the page reads invalid; with no `session_id` it reads the cancelled state ("Checkout cancelled" live 2026-11-21 on
   `92f4a841ef` and 2026-11-24 on `5a11c4970d`). The link the page then opens carries `bag` (`checkoutReturnLink`,
   source-read), and since `07dd64063f` the shell keeps it (live, see `checkout-shell`).
 - `checkout-shell` the shell's `openmarket://checkout` handling: it logs `desktop: checkout <kind>`, brings the window
@@ -338,7 +348,8 @@ Preconditions:
 - **The refusal line.** On the same card, click `login-signup-use-password-btn`, type an address that has no account
   (`nightly-refusal@example.com`) and a password of 8 to 60 characters (`passwordRules`, `src/helpers/inputRules.ts`; 8 to 20 before `058bc8ccc3`)
   with keystrokes (Playwright `pressSequentially`), press Log In (`login-signup-submit-btn`), and poll
-  `login-signup-failure-line` for "Could not sign in with that email and password. Try again."; type one more character
+  `login-signup-failure-line` for "Couldn't sign in with that email and password. Try again." ("Could not ..." until
+  `c00f65c3c5`; match on "sign in with that email and password" to read either); type one more character
   and read it empty. On 2026-11-14 a pass that set both fields with Playwright `fill()` left Log In disabled for 30 s
   (cause not isolated); the keystroke pass turned it on. One attempt per run: the address is a real auth-service call.
 - **Download door.** In Chromium, once the chart shows its guest button, close whatever overlay covers it (the

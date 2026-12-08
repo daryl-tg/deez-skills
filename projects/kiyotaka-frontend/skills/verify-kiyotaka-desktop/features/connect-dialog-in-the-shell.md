@@ -7,7 +7,11 @@ there. With no extension found it leads with "Extensions don't run in the deskto
 (`hl-connect-walletconnect`) first, then Sign in your browser (`hl-connect-desktop-handoff`), with the
 `hl-connect-signs-in-browser` line naming the browser approval and the in-app trading key. Choosing Sign in your browser
 opens a separate handoff screen (`hl-link-handoff`, "Finish in your browser, then come back here"). Choosing
-WalletConnect opens the pairing screen (`hl-link-pairing`, `hl-connect-wc-qr`). A browser window is unchanged. The
+WalletConnect opens the pairing screen (`hl-link-pairing`, `hl-connect-wc-qr`). A browser window keeps its extension
+rows; since `22b11ec723` (2026-12-08) its no-extension screen reads "No wallet in this browser" and leads with a "Use a
+wallet on your phone" button when WalletConnect is on offer, while the shell keeps "You need a wallet first", its own
+lead and its two rows (`src/utility/trading-link/link-no-wallet.util.ts`, where `useHLLinkSheet.ts` passes no phone
+lead inside the shell; source-read 2026-12-09 on `e86b5bebe9`, with the spec's two shell tests green). The
 signed-out step ("Turn on trading" reaching `signedOutStep` with `signInOffered`) was last proved by the parity sweep's
 `hl-enable` on `1570b59d69` (2026-10-12). On every sweep with steps since (2026-10-27 on `7290d33d10`, 2026-10-28,
 2026-10-29, 2026-10-31, 2026-11-02, 2026-11-04 on `8436920004`, and 2026-11-08 on `537639ebca` (`origin/main`), on a
@@ -24,7 +28,8 @@ wrapper; `tests/components/dialogs/HLConnectDialog.spec.ts` covers them.
 
 - `connect-signed-out` Turn on trading in the shell reaches the sheet's signed-out step, the same as in Chromium.
 - `connect-rows` signed in, with no extension: WalletConnect, then Sign in your browser, and no open-in-app, install or
-  rescan row.
+  rescan row. The screen's title stays "You need a wallet first"; the browser's phone-first variant ("No wallet in this
+  browser", `22b11ec723`) never shows in the shell.
 - `connect-foot` `hl-connect-signs-in-browser` names the browser approval and the in-app trading key.
 - `connect-handoff-screen` after choosing Sign in your browser, the `hl-link-handoff` screen reads "Finish in your
   browser, then come back here".
@@ -60,7 +65,7 @@ Preconditions:
   red, "offers the wallet this account last used here before the first one the browser lists", threw `Cannot read
   properties of undefined (reading 'setItem')` at its bare `localStorage.setItem`, alone and beside another file. The
   mini runs Node 26.6.0 and the repo pins 24.22.2 (`.node-version`); Node 25 and later define their own `localStorage`
-  global, the likely cause, not isolated. Read that red as the Node version until it fails on the pinned one. On 2026-12-02 on `2c7f921bfc` the file ran 87 of 88 under Node 26.6.0 with the same one red, both shell tests green; `4b7fafc3f4` dropped only the done step's Plus-for-volume offer and left the shell's rows alone (source-read). On 2026-12-03 on `9bee4fa4a1` (`HLConnectDialog.vue` and `useHLLinkSheet.ts` unchanged since) it ran 87 of 88 under Node 26.6.0 with the same one red, both shell tests among the 87. On 2026-12-04 on `395a5ed78f` (both files still unchanged) the same: 87 of 88, both shell tests green in a verbose run. On 2026-12-05 on `5e29a3a700` (both files still unchanged) the same: 87 of 88, both shell tests green in a verbose run. On 2026-12-06 on `f3e42e8cc2` the same: 87 of 88 under Node 26.6.0, both shell tests green in a verbose run; `HLConnectDialog.vue` lost one line, `HLLinkWalletStep.vue` and `HLWalletListPanel.vue` changed only their logo seats and header controls, with no desktop line added or removed. On 2026-12-07 on `a9e024b20f` (`HLConnectDialog.vue` and the spec unchanged in the range) the same: 87 of 88 under Node 26.6.0, both shell tests green in a verbose run. On 2026-12-08 on `5affe8a380` (both unchanged in the range) the same: 87 of 88 under Node 26.6.0, the red being "offers the wallet this account last used here before the first one the browser lists" on the bare `localStorage`, and both shell tests green in a verbose run.
+  global, the likely cause, not isolated. Read that red as the Node version until it fails on the pinned one. On 2026-12-02 on `2c7f921bfc` the file ran 87 of 88 under Node 26.6.0 with the same one red, both shell tests green; `4b7fafc3f4` dropped only the done step's Plus-for-volume offer and left the shell's rows alone (source-read). On 2026-12-03 on `9bee4fa4a1` (`HLConnectDialog.vue` and `useHLLinkSheet.ts` unchanged since) it ran 87 of 88 under Node 26.6.0 with the same one red, both shell tests among the 87. On 2026-12-04 on `395a5ed78f` (both files still unchanged) the same: 87 of 88, both shell tests green in a verbose run. On 2026-12-05 on `5e29a3a700` (both files still unchanged) the same: 87 of 88, both shell tests green in a verbose run. On 2026-12-06 on `f3e42e8cc2` the same: 87 of 88 under Node 26.6.0, both shell tests green in a verbose run; `HLConnectDialog.vue` lost one line, `HLLinkWalletStep.vue` and `HLWalletListPanel.vue` changed only their logo seats and header controls, with no desktop line added or removed. On 2026-12-07 on `a9e024b20f` (`HLConnectDialog.vue` and the spec unchanged in the range) the same: 87 of 88 under Node 26.6.0, both shell tests green in a verbose run. On 2026-12-08 on `5affe8a380` (both unchanged in the range) the same: 87 of 88 under Node 26.6.0, the red being "offers the wallet this account last used here before the first one the browser lists" on the bare `localStorage`, and both shell tests green in a verbose run. On 2026-12-09 on `e86b5bebe9` (`22b11ec723` changed `HLConnectDialog.vue`, `HLLinkWalletStep.vue`, `useHLLinkSheet.ts` and the spec for the browser's phone-first no-wallet screen; the spec's "offers the phone from the wallet-less screen only while a connector lists it" is now "leads the wallet-less screen with the phone while a connector lists it") the file ran 87 of 88 under Node 26.6.0 with the same one red, and both shell tests green in a verbose run.
 - **Proof.** The parity pair, plus the sheet's DOM order (`hl-connect-walletconnect` before
   `hl-connect-desktop-handoff`) when an account is available.
 
