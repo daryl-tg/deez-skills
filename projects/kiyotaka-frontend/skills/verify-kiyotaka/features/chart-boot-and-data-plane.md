@@ -441,7 +441,11 @@ s). NOT driven: the process-suspend lane and a real machine sleep.
   launched without WebGL).
 - `boot-pane-expanded` a double-clicked (expanded) price pane stays expanded
   across a tab switch, a reload and a market switch (`5b43233522`; source,
-  not driven).
+  not driven). Since `13e8b82c89` a reload with an indicator pane
+  expanded no longer draws the market name row over it
+  (`src/utility/chart/pane-maximize.util.ts`), and since engine
+  `1329.163` an expanded indicator pane draws its series under the GPU
+  drawer (source, 2026-12-09).
 - `boot-motion-rest` 30 s after the last input a desktop page enters motion
   rest and holds its endless CSS animations, and any click, key or pointer
   input ends it; agent runs, collab and voice control hold it awake
@@ -469,6 +473,33 @@ s). NOT driven: the process-suspend lane and a real machine sleep.
   saved yet. We keep trying.` with Retry (`7f618e53f6`, `149374b07b`), and
   my-theme saves survive another device's write (`decb249960`,
   `a74f390e3c`). Source only (2026-12-08): a guest has no server layout.
+- `boot-extended-label-seed` on a US stock's regular-session Trades chart
+  opened in pre-market or after hours, the `Pre` or `After` price line
+  shows at load, seeded from the tape over the whole phase so far, and a
+  live print replaces it (`6b1fd0c349`, `059d755b43`,
+  `src/utility/trades/extended-hours-label-seed.util.ts`). The price
+  scale menu's `Pre/post market price label` row
+  (`labels-pre-post-market`) is enabled only on NYSE, NASDAQ and CBOE
+  venues (`src/composables/chart/usePriceAxisSettings.ts`). Source only
+  (2026-12-09, `e86b5bebe9`); it needs New York extended hours.
+- `boot-popups-wait-menu` a pop-up that opens by itself (the guest signup
+  prompt, the weekly question banner, the release announcement) waits
+  while any menu is open (`05378fba32`, `src/store/dialog.ts` `autoOpenHeldBy`). Source
+  only (2026-12-09); reachable for a guest: hold the interval menu open
+  past the signup prompt's moment.
+- `boot-axis-ratio-zoom` a drag on the price or time scale zooms by
+  ratio, the same in both directions, and the engine prints numbers in
+  one locale (engine `1329.162`, `5d96d77b94`). The chart, price scale
+  and time scale right-click menus close one another, and the two scale
+  menus' last row reads `More settings…` (`97e3ce8dd8`,
+  `src/components/chart/ChartContextMenus.vue`). Source only
+  (2026-12-09); the drag needs a real pointer drag.
+- `boot-live-redial` a live feed lane whose server goes silent dials the
+  region's other host next, and a dial still connecting at 20 s is
+  dropped (`dfefe8bc6d`, `src/services/live-feed.service.ts`). No string;
+  the debug ring rows are `socket:silence-kill`, `livefeed-socket-redial`
+  and `livefeed-slow-recovery`. Source only (2026-12-09); it needs the
+  `qa/socket-kill` rig, which a verifier does not start.
 
 ## How to get to it (user POV)
 

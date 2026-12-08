@@ -504,6 +504,36 @@ indicators were not driven.
   venue icons name a venue once: a Bybit spot leg hovers as `Bybit`, the
   perp as `Bybit Futures` (`2aec28dc23`). Source only (2026-12-08,
   `5affe8a380`); reachable for a guest only where the add is not walled.
+- `ind-reset-colours` on a built-in script (Parabolic SAR, for one), the
+  settings Template menu's `Reset to original settings` writes the colours
+  a fresh add gets from the theme, and a reload keeps them (`cf4c8d7c2c`,
+  `src/utility/chart/indicator-factory-settings.util.ts`). Source only
+  (2026-12-09, `e86b5bebe9`); it needs a lane whose official catalog
+  serves, so the built-in can be added.
+- `ind-gex-lines` the GEX Profile's settings, signed in with options
+  data: `Abs GEX levels` (off by default, Metric Net GEX) numbers its
+  lines `G1` down and skips the Call wall and Put wall strikes while
+  those lines show; a numbered strike on another key level joins that
+  level's name (`Top ★ · G1`), draws no line and does not count toward
+  `Abs GEX count` (1 to 10, default 5) (`e86b5bebe9`, `4ce0cca51c`).
+  `Expected move` and `1σ range` (both off by default) draw `Move high`
+  and `Move low` solid and `1σ high` and `1σ low` dashed around the
+  prior close (`e52641f1f7`). `Label background` (on by default) shows
+  while `Level labels` is `Words`; off, a level's name draws with no box
+  (`e60682ff3c`). The board keeps the newest answer and prices it again
+  when the candles land, so a 1d chart no longer waits a day for its
+  lines (`61aad924c4`). Sources: `src/indicators/controls/options-gex/OptionsGexSettings.vue`,
+  `src/utility/indicators/options-gex.util.ts`. Source only (2026-12-09).
+- `ind-slow-pause-draw-all` on the legend card of a script the chart
+  paused for being slow (`legend-diagnostic-card`, `Paused by the
+  chart`), ticking `Always draw everything`
+  (`legend-diagnostic-card-draw-everything`) resumes the script and
+  closes the card (`0b27f01bd9`,
+  `src/utility/chart/kscript-perf-shed.util.ts`). Since engine
+  `1329.165` an indicator pane zoomed by hand keeps its picture when its
+  values re-base on a tab flip, a rerun or a history load
+  (`cf0d2b10bd`). Source only (2026-12-09); both need a script the chart
+  can pause or re-base, so no simple guest recipe.
 
 ## How to get to it (user POV)
 

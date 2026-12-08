@@ -342,17 +342,37 @@ panels, which a guest is not offered.
   sound on this device (`alert-own-sound-field`). All source; a guest gets
   the sign-in card before any of it.
   Source, 2026-12-08 on `5affe8a380`, all signed in: a broker CFD chart
-  (BlackBull, Fusion) takes price alerts only behind the dark
-  `cfd-alerts` flag (unminted, not a guest default; `5affe8a380`), and
-  reads `Alerts aren't available on CFD charts yet.` without it or
-  `CFD charts take price alerts only.` for an indicator alert; the same
-  gate runs at arm, delete Undo, restore, resume and refire. On a US
+  (BlackBull, Fusion) takes alerts only behind the dark `cfd-alerts`
+  flag (unminted, not a guest default; `5affe8a380`), and reads `Alerts
+  aren't available on CFD charts yet.` without it; the same gate runs at
+  arm, delete Undo, restore, resume and refire. Since `3cb7a82fa0`
+  (source, 2026-12-09) the flag admits price alerts and alerts on a
+  registry Indicator; a raw series, a script or a built-in reads `CFD
+  charts take price and Indicator alerts only.` (the 2026-12-08 wording
+  `CFD charts take price alerts only.` is gone), and an Indicator that
+  reads volume reads `This Indicator reads volume data, which CFD_OTC
+  does not provide.` On a US
   stock the ETH session hint reads `Evaluate every print, overnight,
   pre-market and after-hours included.` (`c655d2b89c`). A rules write
   carries the version it was built on; when another device changed the
   alert and this change no longer applies, the toast reads `This alert
   was changed on another device. Your change was not saved.`
   (`4123e08cf9`, `e908906adc`).
+  Source, 2026-12-09 on `e86b5bebe9`: a signed-out viewer (a guest token
+  counts as signed out) no longer reads `No alerts yet`. Both tabs show
+  `Sign in to see your alerts` with `Your alerts are saved to your
+  account.` (`alert-list-signed-out`) and a `Sign in` button
+  (`alert-list-sign-in-btn`) that raises the `alert` wall, and no alert
+  read goes out (`a6271752c0`, `src/components/alert/AlertListView.vue`).
+  Signed in, a failed first read shows `Couldn't load your alerts` with
+  `Retry` (`alert-list-load-failed`, `alert-list-retry-btn`), and a
+  failed first History page `Couldn't load alert history`
+  (`alert-list-history-load-failed`, `alert-list-history-retry-btn`); a
+  loaded empty list still reads `No alerts yet`. A fired alert shows its
+  toast in every visible tab while the fire is under 10 s old and rings
+  in one tab only; when every tab is hidden one tab presents it, and a
+  fire read elsewhere stops a waiting tab (`085405b9f6`, `4abf8d8003`,
+  `src/utility/kscript-alert-event-ledger.util.ts`).
 - `rp-tape-sound` a Tape's sound control (the prediction Tape's settings
   drawer; the `Tape settings` menu that the crypto and stock Tapes share,
   `StockTapeSettingsMenu` behind `stock-tape-view-btn`; the fallback
@@ -539,7 +559,11 @@ an open panel.
   times. The 2026-11-01 "blank SOL book" was that, not the gateway. Read
   `visibilityState` before any Orderbook assertion.
 - **`rp-alerts`.** `tb-alerts-toggle-btn` opened `Alerts` (`Active` and
-  `History` tabs, `No alerts yet`). Its handles are `alert-list-search-input`,
+  `History` tabs, `No alerts yet`). Since `a6271752c0` (source,
+  2026-12-09, not driven) a guest or no-session lane should read `Sign in
+  to see your alerts` there instead, on both tabs: assert
+  `[data-testid=alert-list-signed-out]`, no `No alerts yet` text, and
+  that `alert-list-sign-in-btn` raises the `alert` wall. Its handles are `alert-list-search-input`,
   `alert-list-create-btn`, `alert-list-select-mode-btn`,
   `alert-list-settings-btn` and `alert-list-tab-{active,history}-btn`.
   `alert-list-create-btn` opens an `ALERT ON` menu. Its `Price` item is

@@ -5,6 +5,11 @@ positions, brush, shapes, arrows, text, emoji and the ruler. A user picks a tool
 clicks the chart to place it, and gets a floating toolbar for colour, width,
 lock, settings and delete. A tool search (the `;` key or the magnifier at the
 top of the toolbar) finds a tool by name. Source read, not driven,
+2026-12-09 on `e86b5bebe9` (engine pin `1329.167`): a drawing older than
+the loaded candles placed by known candle times (see `dt-known-bars`),
+the Cypher pattern's own ratios (see `dt-cypher-ratios`) and the Board's
+call tools beside the drawing tools (see the settings guide's
+`ss-social`). Source read, not driven,
 2026-12-08 on `5affe8a380` (engine pin `1329.160`): the favourite tools
 bar's hide toast with `Undo` and its return on a new star (see
 `dt-favorites-hide`), a paste that selects its copies (see
@@ -356,6 +361,18 @@ the cancelled creation, the right-click menu and the magnet.
   chart; your other changes are saved.` Kill flag `tools-durable-chain`, on
   unless minted off, guests included (`fe4421c75d`). Source only
   (2026-12-08); the set-aside toasts need an oversized or refused save.
+- `dt-known-bars` on a market that closes (sessions, weekends), a drawing
+  placed before the oldest loaded candle sits at its real candle time
+  and stays there as history loads, also when it is older than every
+  candle the chart can read (`75224eea19`, `09d2b113b3`, `a8c1cfaabb`,
+  engine `1329.161` and `1329.164`,
+  `src/utility/chart/known-bar-times.util.ts`). Kill flag
+  `drawings-known-bars`, on unless minted off, guests included. Not for
+  24/7 markets, custom sizes, replay or cTrader. Source only (2026-12-09,
+  `e86b5bebe9`); a guest can open a US stock chart to try it.
+- `dt-cypher-ratios` a Cypher pattern prints its own leg ratios (B
+  against XA, C against XA from X, D against XC) since engine `1329.162`
+  (`5d96d77b94`). Source only (2026-12-09); reachable for a guest.
 
 ## How to get to it (user POV)
 

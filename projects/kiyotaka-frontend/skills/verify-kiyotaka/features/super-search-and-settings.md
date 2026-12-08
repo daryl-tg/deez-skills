@@ -358,7 +358,16 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
   layouts, watchlists and articles people made`; aliases `board explore`,
   `explore calls` and others), opens the Board's Explore place
   (`/home/explore`); a bare `explore` still leads with the Layouts
-  window's templates row. Source only (2026-12-08).
+  window's templates row. Source only (2026-12-08). Since `2afd8b6cc6`
+  three call tools list beside the drawing tools, only while the Board is
+  open for a signed-in account (`socialDoorState() === 'open'`): `Target`
+  (`Price gets here`), `Range` (`Price stays between`) and `Path` (`Here
+  first, then there`), found by `call`, `call target`, `call range` and
+  `call path` (`src/composables/superSearch/providers/tools.ts`). A row
+  arms the tool, and the next click on the main price pane opens the Call
+  form (`social-cards-call-form`); Escape or a second press disarms it.
+  Source only (2026-12-09, `e86b5bebe9`): a no-session lane under the
+  override reads the door as `guest`, so it should list no such row.
 - `ss-alert-look` signed in, the Alert lines rows `Line`, `Tag` and
   `Hidden` (`alerts:look:*`) set how alert lines draw, the same choice as
   the chart menu's Alert lines submenu (`0dbfcddd80`; source, a guest gets

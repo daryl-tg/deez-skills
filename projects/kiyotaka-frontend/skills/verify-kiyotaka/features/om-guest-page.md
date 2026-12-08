@@ -29,26 +29,41 @@ were driven; a real public post was not, because the lane's API answered
 - `omg-root` the page lives at the host root (`/home/post/<id>`), not under
   `/chart/`: `root-addresses` is on unless minted off (`701035cfc7`).
 - `omg-clan` a clan's address, `/clan/<slug>` (with an invitation's
-  `?via=@handle&i=<key>` or a drop's `?drop=<word>`), opens the clan's own
-  guest page, `ClanGuest`, for anyone not signed in with
-  `om-social-network` on, by the same twin rule (`db95a641a1`,
-  `src/router/clan-guest-routes.ts`, `src/pages/ClanGuestPage.vue`). It
-  reads `GET {API}/share/clan/<slug>/clan.json` and shows `Loading the
-  clan` (`clan-guest-loading`), then the clan from outside with `Sign in`,
-  `Create account` and `Not now`, `Take the seat` or `Take a seat` for an
-  invitation or drop, `Have a code?` (`clan-guest-code-field`, a miss
-  reads `No drop with that word`), and `<name> has no invites left`; a
-  failed read shows `The clan did not load.` with `Try again`
-  (`clan-guest-failed`, `clan-guest-retry-btn`). The invite key `i` is
-  redacted from analytics. Source only (2026-12-08, `5affe8a380`); a
-  bogus slug on a lane with no backend should show the failed state.
+  `?via=@handle&i=<key>`), opens the clan's own guest page, `ClanGuest`,
+  for anyone not signed in with `om-social-network` on, by the same twin
+  rule (`db95a641a1`, `src/router/clan-guest-routes.ts`,
+  `src/pages/ClanGuestPage.vue`). It reads
+  `GET {API}/share/clan/<slug>/clan.json` and shows `Loading the clan`
+  (`clan-guest-loading`), then the clan from outside (`clan-guest-page`)
+  under a head with `clan-guest-brand-link`, `Sign in`
+  (`clan-guest-sign-in-btn`) and `Create account`
+  (`clan-guest-create-account-btn`). An invitation shows a pass (`<handle>
+  saved you a seat` or `<handle> invited you`) with one seat button
+  (`clan-guest-take-seat-btn`) and `Not now` (`clan-guest-not-now-btn`).
+  The seat button reads `Take the seat` (`Take the seat · <price> a month`
+  on a paid clan), `Join the waitlist` on a full Open clan, or `Ask to
+  join` on a By approval or Invite only clan. With no invitation, or after
+  `Not now`, the page shows the clan's poster (`social-clans-page-poster`).
+  Every press that would join goes to sign-in and comes back to the same
+  address. A failed read shows `The clan did not load.` with `Try again`
+  (`clan-guest-failed`, `clan-guest-retry-btn`); a clan the server calls
+  not public sends the visitor to `/`. The invite key `i` is redacted from
+  analytics. Since `8db1e6c56e` drops are gone: an old link's
+  `?drop=<word>` is removed from the address before the read, and `Have a
+  code?` (`clan-guest-code-field`), `Take a seat` and `<name> has no
+  invites left` no longer exist. Since `291ca4544d` a clan's settings
+  address, `/clan/<slug>/settings` (`AcademyCommunitySettings`), sends the
+  same visitor to `/clan/<slug>` with the section, query and hash dropped.
+  Source only (2026-12-09, `e86b5bebe9`); a bogus slug on a lane with no
+  backend should show the failed state.
 
 ## How to get to it (user POV)
 
 - Open a shared post link, `/home/post/<id>`, or a card link,
   `/@<handle>/post/<id>` or `/@<handle>/c/<cardId>`, while signed out.
 - Press Sign in or Create account in the head, or `Open the chart`.
-- Open a clan link, `/clan/<slug>`, while signed out (see `omg-clan`).
+- Open a clan link, `/clan/<slug>`, or a clan's settings link,
+  `/clan/<slug>/settings`, while signed out (see `omg-clan`).
 
 ## Driving it with control-kiyotaka
 

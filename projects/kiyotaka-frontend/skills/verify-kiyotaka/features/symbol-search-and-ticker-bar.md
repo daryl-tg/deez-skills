@@ -635,10 +635,21 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
   instruments, the 27 crypto CFDs not charted) is named `BlackBull`
   everywhere a venue is named, wears BlackBull's icon, and its broker CFD
   row leads an index, commodity or pair group (`b82994d52c`,
-  `71e5fcc063`, `108fbf1572`). The gateway lists it only to internal
-  roles, so a guest sees nothing even with the flag on. The product's
-  `AGENTS.md` still says never to name the broker; `cfd-otc.md` and the
-  code name it.
+  `71e5fcc063`, `108fbf1572`). A guest sees nothing even with the flag
+  on (driven 2026-12-03). The reason given then, that the gateway lists
+  the venue only to internal roles, no longer holds: since 2026-12-07 the
+  gateway serves the broker venues' search rows and prices to every
+  signed-in account (`docs/features/data/cfd-otc.md`; source, 2026-12-09),
+  and a guest still reads both venue flags off. The 204 and 27 counts are
+  the built-in tables only: since `9e8de286e9` and `6cdc49fe96` a
+  signed-in session reads the server's venue list (`GET /v3/venue-catalog`,
+  kept in `localStorage['kiyo:venue-catalog:v1']`, applied at the next
+  boot; `src/utility/venue-catalog/venue-catalog-store.util.ts`), so a
+  known broker's new market lists with no release, and a new broker venue
+  shows with the server's label and a letters disc. A failed read is
+  silent, a guest never asks, and no flag gates the read. Source only
+  (2026-12-09, `e86b5bebe9`). The product's `AGENTS.md` still says never
+  to name the broker; `cfd-otc.md` and the code name it.
 - `sym-script-keys` the search box takes letters of any script, digits and
   combining marks typed key by key (`Привет`, `ú`), besides the operators
   and `_ : . ! |`; before `6238c0b110` a non-Latin key was dropped

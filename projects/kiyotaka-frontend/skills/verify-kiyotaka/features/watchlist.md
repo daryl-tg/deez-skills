@@ -142,6 +142,18 @@ UNVERIFIED, because this stack cannot be signed into by an agent — see Gotchas
   writes prices, so a row no longer holds its last print for the two
   minute hold (`f98cf39773`, `marketTable.ts` `livePriceLaneDown`). No
   visible string; source only (2026-12-08).
+- `wl-broker-meta` a cTrader broker row keeps its flag, note and custom
+  name (`7fb9c79473`, `src/store/watchlist-meta.ts`); before, the save
+  was refused without a word. A refused key leaves only its kind and
+  length in the error ring, never the key text (`935692eb18`). Source
+  only (2026-12-09, `e86b5bebe9`); behind the wall and a cTrader login.
+- `wl-settings-order` a pane setting changed twice quickly keeps the
+  newer value when the older save answers late (`0a2eee3c86`,
+  `src/store/watchlist-pane.ts`). In Table settings the `Density` and
+  `Coin logos` toggles lay their buttons on equal columns, so the lit
+  pill sits on its label (`a5a3658e7b`,
+  `src/components/watchlist/TableSettingsDialog.vue`). Source only
+  (2026-12-09); behind the wall.
 
 ## How to get to it (user POV)
 
