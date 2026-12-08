@@ -44,6 +44,12 @@ record received yet." and a DELETE answering `"deleted":false`; the composite pa
 anonymously and linked card for the owner, "Used by 1 watch", "repaired 3 days ago" opening "1
 Version", the `dependency_unused` and `last_repair.at` refusals. The rest of the scope below was
 last driven on the date it names.
+Last verified 2026-12-08 for the record lists only, on openmarket-registry `576653e7` (!351, Aside
+repl on a rig copied from `~/Documents/dev-notes/registry-feed-pins/rig` into
+`~/Documents/dev-notes/registry-positions-pill-scroll/rig`, port 18151, with a 4-position and a
+6-position paper Polymarket book): no scroll box at 4 rows and the page moves on a wheel, a 420px
+box with a 10px scrollbar at 6 rows that hands the wheel to the page at its end, and the pick chip
+above the question at 1280 and 390 wide.
 Last verified 2026-12-04 on openmarket-registry `9dddc92b` (fresh detached worktree, Bun 1.3.14,
 headless Playwright because Aside could not inspect its windows; lane 18120 with the community off
 and lane 18124 with it on, both with watch-pack kinds, a dummy topics service, an https share
@@ -99,8 +105,11 @@ current kind yet." was not reachable (see Gotchas).
   `decisions`) and "Fills N" (a real record only: `fillsList` in `src/trading-record-page.ts`
   lists no fills for a paper one). The first open tab is Positions when one is open, else Trades.
   Each
-  list is a region of the same name ("Trades", "Signals") holding a list of records that scrolls in
-  its own box; there are no column heads. A trade record reads the market's monogram icon ("B"),
+  list is a region of the same name ("Trades", "Signals") holding a list of records; there are no
+  column heads. A list of four rows or fewer is no scroll box, so a wheel over it scrolls the page.
+  A longer list (`.tr-list-long`) scrolls in its own box with the site scrollbar and hands the
+  wheel to the page at either end; Positions caps at 420px, four rows and half of the fifth on a
+  desktop column. A Polymarket outcome chip (`.tr-pick`) sits on its own row above the question. A trade record reads the market's monogram icon ("B"),
   the market with a "Long" or "Short" chip ("BTC Long"), "Closed 2026-12-01 16:01 UTC", "110.00 to
   90.00", then "-$20.00" over "-18.18%". A signal record reads the market, its time, the outcome
   word ("Closed", "Opened") and the reason words ("Stop hit") under it. Each record has a "Thesis"
@@ -344,6 +353,10 @@ Preconditions:
 - A list tab's label splits its name and count ("Signals" and a `span` "2"), so `find text
   "Signals 2"` and `find text "Signals" --exact` both find nothing. Click the label by its `for`:
   `label[for="tr-0-signals"]` (`tr-<watch index>-<list>`).
+- Headless Chromium (shell or full) does not reproduce a wheel trapped by a scroll box that fits
+  with `overscroll-behavior: contain`; Aside's browser does. Prove a wheel hand-off in Aside:
+  `page.mouse.move` over the list, `page.mouse.wheel(0, 250)`, then read `window.scrollY`, with a
+  control wheel over the list tabs. Seen 2026-12-08 (!351).
 - The ranges cut the same record: on a record younger than a day, "1D" and "All" read the same
   Performance cells.
 - "No record of this step's current kind yet." is hard to reach: a publish that changes a step's
