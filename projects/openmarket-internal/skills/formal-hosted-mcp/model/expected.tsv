@@ -21,8 +21,8 @@ daycap_late_load	HostedDayCap	violated	DayCapHolds
 daycap_hard_stop	HostedDayCap	violated	DayCapHolds
 daycap_refuse_unloaded	HostedDayCap	pass	DayCapHolds
 forward_no_stall	HostedCalls	pass	ForwardStoredOnce
-forward_with_id	HostedCalls	pass	ForwardStoredOnce
-forward_stall_without_id	HostedCalls	violated	ForwardStoredOnce
+forward_stall	HostedCalls	pass	ForwardStoredOnce
+forward_stall_without_content_dedupe	HostedCalls	violated	ForwardStoredOnce
 trade_with_key	HostedCalls	pass	OneOrderPerIntent
 trade_without_key	HostedCalls	violated	OneOrderPerIntent
 trade_scope	HostedCalls	pass	TradeNeedsTradeScope
