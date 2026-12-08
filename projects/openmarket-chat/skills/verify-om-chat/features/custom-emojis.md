@@ -124,7 +124,10 @@ behind a flag. Drawing them in messages and reactions was never gated.
   from the box puts `:name:` in `text/plain` and the links in
   `application/x-openmarket-draft`; pasting that payload binds the emojis again
   (`lib/custom-emoji/copy.ts`, `lib/composer-clipboard.ts:10`; `d957b125`). The
-  edit box uses the same candidates and drawing (`InlineMessageEditor.tsx:807`).
+  edit box uses the same candidates and drawing (`InlineMessageEditor.tsx:830`).
+  In a long edit the `:` list opens beside the caret's line, not off the box's
+  edge (`bf35e635`; [message-editing.md](message-editing.md), "The completion
+  list beside the caret").
 - The list is read after connect: `GET /users/emojis` (`sync.ts:144`), started
   from `lib/session.ts` through `bindCustomEmojis`.
 
@@ -346,12 +349,14 @@ The recipes are `run-artifacts/vomc-tools/steps-n1201.txt` (the
   emojis, a real OS clipboard, spoilered emojis and a custom emoji in a reply
   preview. These are unit-tested in `packages/chat-ui/test/settings/custom-emojis-page.test.tsx`,
   `test/message/custom-emoji*.test.ts(x)` and
-  `test/composer/custom-emoji-typed.test.tsx`.
+  `packages/chat-ui/test/composer/custom-emoji-typed.test.tsx`.
 - `/chat/` cannot reach any of this on its fixtures.
 
 ### Verification record
 
-**Last verified:** 2026-12-08 (nightly maintenance). **Product commit:** `86a37374` (GitLab origin/main; rooms-client 0.127.0). Its tree equals `d7dab2cd`, because `86a37374` reverts the 2026-12-07 redesign and its follow-ups. **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-07 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261208/r1/`.
+**Last verified:** 2026-12-09 (nightly maintenance). **Product commit:** `57781089` (GitLab origin/main; rooms-client 0.127.0; six commits past `86a37374`). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-08 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. Added: a pointer to the edit box's completion list, proved in message-editing.md. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261209/r1/`.
+
+**Previous record:** 2026-12-08 (nightly maintenance). **Product commit:** `86a37374` (GitLab origin/main; rooms-client 0.127.0). Its tree equals `d7dab2cd`, because `86a37374` reverts the 2026-12-07 redesign and its follow-ups. **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-07 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261208/r1/`.
 
 **Previous record:** 2026-12-07 (nightly maintenance). **Product commit:** `d7dab2cd` (GitLab origin/main; rooms-client 0.127.0; unchanged since the 2026-12-05 pass). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-06 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261207/r1/`.
 

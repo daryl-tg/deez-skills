@@ -117,7 +117,7 @@ Not proved: the rail **News** icon and its badge after the retry (see
 Gotchas); the daemon door's deadline that turns a stall into a throw, which
 needs a daemon-served rig. `/chat/` cannot show news at all: the hosted
 session answers every news read with `null`
-(`packages/chat-ui/src/lib/session.ts:4096-4103`).
+(`packages/chat-ui/src/lib/session.ts:4111-4118`).
 
 ## Gotchas
 
@@ -133,7 +133,7 @@ session answers every news read with `null`
   message with the chip attached was not driven.
 - **The Related story strip is unreachable.** Both fixtures answer
   `matchDraft: () => null`, and the seed above keeps that. The two-word and
-  rarity-weighted matching is covered by `test/ui/news-format.test.ts` only.
+  rarity-weighted matching is covered by `packages/chat-ui/test/ui/news-format.test.ts` only.
 - `lib/news.ts` holds a raw NUL byte, so plain `grep` reports no matches. Use
   `grep -a`.
 - **The rail icon did not appear after the retry.** `supported` turned true
@@ -143,7 +143,9 @@ session answers every news read with `null`
 
 ### Verification record
 
-**Last verified:** 2026-12-08 (nightly maintenance). **Product commit:** `86a37374` (GitLab origin/main; rooms-client 0.127.0). Its tree equals `d7dab2cd`, because `86a37374` reverts the 2026-12-07 redesign and its follow-ups. **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-07 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261208/r1/`.
+**Last verified:** 2026-12-09 (nightly maintenance). **Product commit:** `57781089` (GitLab origin/main; rooms-client 0.127.0; six commits past `86a37374`). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-08 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261209/r1/`.
+
+**Previous record:** 2026-12-08 (nightly maintenance). **Product commit:** `86a37374` (GitLab origin/main; rooms-client 0.127.0). Its tree equals `d7dab2cd`, because `86a37374` reverts the 2026-12-07 redesign and its follow-ups. **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-07 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261208/r1/`.
 
 **Previous record:** 2026-12-07 (nightly maintenance). **Product commit:** `d7dab2cd` (GitLab origin/main; rooms-client 0.127.0; unchanged since the 2026-12-05 pass). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-06 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261207/r1/`.
 

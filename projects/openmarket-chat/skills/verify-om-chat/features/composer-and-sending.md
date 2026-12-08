@@ -54,7 +54,7 @@ Read the gotchas for where the line now falls.
   (tab **Agents N**, `section: "agents"`) with `<owner> | <name>` rows, dimmed
   not-ready rows (`aria-disabled="true"`, the refusal reason in place of the
   detail) that cannot be committed, and an `om` router row
-  (`lib/composer-complete.ts:667-714`, `ComposerAutocomplete.tsx:284-337`).
+  (`lib/composer-complete.ts:667-714`, `ComposerAutocomplete.tsx:292-345`).
   A member flagged `isAgent` also sorts into AGENTS with an AGENT chip
   (`lib/composer-complete.ts:621`).
   Since `6395fe4b` an agent refused only for `no_grant` is no longer dimmed:
@@ -81,7 +81,7 @@ Read the gotchas for where the line now falls.
   Driven 2026-11-18 on both hosts: `=1` shows **Agents 1** (`argue`) and `@sco`
   lists nothing; `=offline` dims `argue` (and on `/rooms/` the `om` row,
   **Agents 2**), and Enter or Tab on `@arg` leaves the box reading `@arg`.
-  The message edit box offers the same list (`InlineMessageEditor.tsx:214-227`,
+  The message edit box offers the same list (`InlineMessageEditor.tsx:215-228`,
   `d08eb47d`): with `roleEdit=1&agentPicker=offline` on `/rooms/`, `@arg` in
   **Edit message** shows `argue` dimmed and Tab inserts nothing; with
   `agentPicker=1` Tab inserts `@argue `. The shared roster store
@@ -106,13 +106,13 @@ Read the gotchas for where the line now falls.
   `div.composer-autocomplete-tabs[role=group]` named like the listbox, holding
   one `button.composer-autocomplete-tab` per non-empty section: **Members N**,
   **Roles N**, **Agents N** (`Composer.tsx:382-386`,
-  `ComposerAutocomplete.tsx:50-59`, `:240`). Rows always run members, then
+  `ComposerAutocomplete.tsx:50-59`, `:248`). Rows always run members, then
   roles, then agents, with or without a query (`lib/composer-complete.ts:468`,
   `:663`, `:714`), under `div.composer-autocomplete-group[data-group]` eyebrows
-  MEMBERS / ROLES / AGENTS (`ComposerAutocomplete.tsx:284`). A tab click scrolls
+  MEMBERS / ROLES / AGENTS (`ComposerAutocomplete.tsx:292`). A tab click scrolls
   its eyebrow to the top and selects that section's first row; nothing is
-  hidden (`:202-211`). The active tab (`.is-active`, `aria-current="true"`)
-  follows the scroll (`:213-226`). Tabs take no focus (`tabIndex=-1`, mousedown
+  hidden (`:210-219`). The active tab (`.is-active`, `aria-current="true"`)
+  follows the scroll (`:221-234`). Arrowing keeps the selected row in view by scrolling the list alone, never the page behind it (`bf35e635`, `:189-203`). Tabs take no focus (`tabIndex=-1`, mousedown
   prevented), so Enter after a tab click inserts the selected row. A query
   re-counts the tabs and drops an empty section's tab.
 - Server-wide `@` search (`82390825`, `e56940c9`). In a server channel on the
@@ -216,6 +216,10 @@ Read the gotchas for where the line now falls.
   `composer-token` or a `[data-code-region]`.
 - The GIF picker: **Choose emoji or GIF** → **GIFs** opens dialog **Choose a GIF** with **Search KLIPY**; `?view=gif` is a standalone sizing harness (`/rooms/` only; the `/chat/` fixture has no GIF view).
 - **Invite card**, **opening-room queue**, **recovery nudge**, the printable-key focus handoff and the 28-entry slash list (each in its own section below, each with the stub it needs).
+- **A channel post over the cap is refused before it is queued** (`48046754`). The cap is 10,000 characters (`ROOM_MESSAGE_MAX_LENGTH`, `lib/dm-protocol.ts:13-16`). Every door into the room outbox runs the same check, `fitsSendCap` (`lib/session.ts:39188`): `postToRoom` (`:14389`), `postToRoomDurably` (`:14423`) and the two composer dispatchers (`:13889`, `:14241`, `:14253`). A longer post raises the toast "Too long for a message (10000 max)", paints no "sending" row and leaves the box as typed. Driven 2026-12-09 at the method level, see "Too-long and refused channel posts" below.
+- **A refused or too-long queued post stays failed and is never sent again by itself** (`2e381978`). A queued post over the cap is refused when a flush reaches it (`sendQueued`, `lib/session.ts:14667-14678`) and on **Retry** (`refireNow`, `:19478`). A server error that names a queued post marks it refused too (`:10343-10347`), except `NOT_IN_ROOM`, which is about the socket's membership (`:2103`). A refused post keeps its text across a reload, shows failed with **Retry** and **Delete**, and no reconnect flush wires it again (`refuseQueuedSend`, `:14768`). **Retry** clears the mark (`retrySend`, `:19557-19566`). Before, one 16,700-character post was re-sent on every reconnect with 70 posts stuck behind it.
+- **A socket that drops soon after reconnecting waits for the backoff** (`ff9cc630`). The first drop of a session, and a drop after the socket stayed up 30 s (`ROOM_IMMEDIATE_RECONNECT_STABLE_MS`, `lib/session.ts:1052`), redial at once; a quicker drop takes rooms-client's jittered backoff (`wireLifecycle`, `:6895-6915`). Driven 2026-12-09 at the method level.
+- **The + menu** (**Add attachment or action**, `UploadMenu.tsx:98-228`): **Upload a File**, **Create Thread**, **Create Poll**, **Create Canvas** (only with the `canvas` product capability), **Use Apps**, **Import as library doc**, **Capture chat to doc**, and **Mark attachments as spoiler** once a file is staged. A phone adds **Insert emoji**, **Summon om**, **Sealed mode: Off** and **Approval mode: Ask**. A DM offers **Upload a File** only (`Composer.tsx:6030-6080`). Driven 2026-12-09 on both hosts, see "The + menu" below.
 - **A DM send keeps words typed while it was in flight** (`62fcc01a`). A DM
   send resolves only after its outbox commit, so words typed in that window
   used to land after the sent text, and the box kept both. Now the sent prefix
@@ -393,7 +397,9 @@ Note the composer's emoji control is `"Choose emoji or GIF"` — `"Add reaction"
 is the message-row control and will not match in the composer.
 
 For anything on the **wire** — delivery states, a second identity receiving the
-message, reconnection — use the **daemon-pair lane**. Text entry and a local
+message, reconnection — use the **daemon-pair lane**. The cap, the refused mark and
+the reconnect rule are provable without it, by calling the session's own
+methods on a fixture page ("Too-long and refused channel posts"). Text entry and a local
 send no longer need it:
 
 ```bash
@@ -665,8 +671,8 @@ Typing `/` in the composer opens the command list from `SLASH_COMMANDS`
 `/follow`. Typing `/shr` narrows it to `/shrug` ("Appends ¯\_(ツ)_/¯ …").
 Settings → **Slash Commands** (`settings-fixture.html?host=user&page=slash-commands`)
 renders the guide page **Slash commands**. Running a command is pending: the
-real handler is `ChatSession.handleSlash` (`lib/session.ts:41098`, called at
-`:13609`, `:13827`, `:14154` and `:14220`), and the fixture's send only appends the text, so `/nick`,
+real handler is `ChatSession.handleSlash` (`lib/session.ts:41152`, called at
+`:13635`, `:13853`, `:14181` and `:14248`), and the fixture's send only appends the text, so `/nick`,
 `/status`, `/mute` and the daemon-bound verbs (`/chart`, `/capture`,
 `/summarize`, `/brief`, `/agent`, `/reset`, `/arm`, `/disarm`) need an
 authenticated or daemon rig. Driven 2026-10-30 on `/rooms/` (frame 51).
@@ -970,7 +976,7 @@ fixture.
 
 **The legacy to-do grammar is text off Projects.** In a channel that is not on
 a Projects server, `/todo`, `/nudge`, `/assign` and `/unassign` post exactly as
-typed (`CHANNEL_TODO_FORMS`, `lib/session.ts:1921`, used at `:41111`). The one
+typed (`CHANNEL_TODO_FORMS`, `lib/session.ts:1931`, used at `:41165`). The one
 exception is `/todo <text> → me|here`, which still files to an Inbox. Typing `!`
 offers no verb list there either (`lib/composer-complete.ts:1671-1728`): a 1:1
 DM offers only `!nudge`, and a Projects channel offers the ticket verbs. Both
@@ -983,7 +989,7 @@ opens no listbox. The `→ me` capture was not driven.
 that starts with `om.chat.todos.v1.`, for every account (`:15`, `:35-46`), and
 deletes the IndexedDB database `om-chat-todo-folds` (`:14`, `:17-33`). It
 resolves even when another tab blocks the delete (`:28`). It runs on every
-`ChatSession.boot` (`lib/session.ts:6466`, not awaited), through the account
+`ChatSession.boot` (`lib/session.ts:6481`, not awaited), through the account
 scrub (`lib/account-scrub.ts:146`), and in the cloud sign-out purge
 (`apps/cloud/src/lib/user-data-purge.ts:223`). The fixtures never boot a
 session, so drive the module on a fixture page:
@@ -1444,6 +1450,112 @@ The step block is `n1129-sealed-plaintext-refused` in
 `11-sealed-refused-rooms.png`. Not driven: the other staged kinds (doc
 imports, canvas chips, uploads in flight).
 
+### Too-long and refused channel posts, and the reconnect backoff (added 2026-12-09)
+
+The fixtures replace every send method, so these rules are proved by calling
+the real `ChatSession` methods on a fixture page. Open any shell route, import
+the page's own `lib/session.ts` (`/rooms/packages/chat-ui/src/lib/session.ts`;
+on `/chat/`, `/chat/@fs<tree>/packages/chat-ui/src/lib/session.ts`, where `<tree>`
+is the worktree's absolute path with its leading slash) and call
+`ChatSession.prototype.<method>.call(ctx, …)`. `ctx` is `Object.create(prototype)`
+behind a `Proxy` that serves recording stubs (`toast`, `outbox`, `pendingSends`,
+`persistOutbox`, `markFailed`, `client.send`, …) and logs every key read. The
+blocks are `n1209-cap-post-refused`, `n1209-queued-overcap-refused`,
+`n1209-server-refusal-flags` and `n1209-reconnect-backoff` (with `-chat` twins)
+in `run-artifacts/vomc-tools/steps-n1209.txt`.
+
+```text
+postToRoomDurably("ops", 10,001 chars)   false; toast "Too long for a message (10000 max)" (warn); outbox empty;
+                                         it read fitsSendCap and toast, nothing else
+postToRoomDurably("ops", 10,000 chars)   true; one outbox item; queueRoomSend called
+postToRoom("ops", 10,001 chars)          false; the same toast; outbox empty
+sendQueued(a queued 10,001-char item)    refused: true; persistOutbox, markFailed, the toast; no client.send
+sendQueued(the same item again)          markFailed only: no toast, no persist, no client.send
+retrySend(a refused in-cap item)         refused cleared; persistOutbox; refire
+refireNow(a 10,001-char item)            refused: true; persistOutbox, markFailed, the toast; no client.send
+refireNow(an in-cap item)                delivery "sending"; client.send; the ack timer armed
+onErrorFrame FORBIDDEN, a queued id      refused: true; persistOutbox, markFailed
+onErrorFrame NOT_IN_ROOM, a queued id    markFailed only; not refused
+onErrorFrame FORBIDDEN, an unknown id    nothing
+```
+
+The reconnect rule runs through the private static `ChatSession.wireLifecycle`
+with a fake client and a faked `Date.now`; count the `reconnectNow` calls:
+
+```text
+first drop of the session (attempt 1)             1
+drop 5 s after "reconnected"                      0
+drop 29,999 ms after "reconnected"                0
+drop 30,000 ms after "reconnected"                1
+attempt 2                                         0
+a quick drop, then a reconnect that lasts 31 s    1
+```
+
+Driven 2026-12-09 at `57781089` on `/rooms/` and `/chat/`; every row above was
+read on both. Not driven: the composer keeping its text after a refusal (the
+fixture's dispatchers are stubs), the failed row's **Retry** and **Delete**
+buttons on a refused post, the reload, the real redial timing, and whether the
+relay refuses the frame or closes the socket (the commit says this is unknown).
+
+### The + menu (added 2026-12-09)
+
+On `?view=room&alerts=quiet`, press **Add attachment or action**
+(`aria-expanded` turns `true`). The menu is `.upload-menu`, its rows
+`role=menuitem`:
+
+```text
+Upload a File | Create Thread | Create Poll | Use Apps | Import as library doc | ✦Capture chat to doc
+```
+
+- **Create Thread** closes the menu and opens the dialog **Create Thread in
+  #ops** ("Threads are focused conversations inside the channel; the stream
+  stays for everything else."), with the people list and a **Create Thread**
+  button. It is the Create Topic dialog under its thread wording
+  (`Composer.tsx:6127-6141`).
+- **Use Apps** opens the **APPS** list over the composer and focuses the
+  composer; on the fixture it reads "No app commands are available in this
+  channel." See "App commands" above for a channel that has some.
+- **Capture chat to doc** opens a popover: "✦ Capture chat to doc" with its
+  shortcut (⌥C), a focused box labelled `Scope: last 50 · since "ok new plan" ·
+  from @maya · thread 123`, a box labelled `Target path (optional):
+  plans/topic.md`, **Cancel** and **✦ Capture** (`Composer.tsx:622-676`). Type
+  `last 20` and press Enter: `session.captureToDoc("last 20", null)` and the
+  popover closes.
+- **Create Poll** calls `session.openPollComposer("ops")`
+  ([polls-and-reactions.md](polls-and-reactions.md)).
+- **Import as library doc** clicks a single-file input; **Upload a File** clicks
+  a multi-file input.
+- **Create Canvas** shows only when `session.hasProductCapability("canvas")` is
+  exactly `true`. Assign it through the shim and the row appears after **Create
+  Poll**; it calls `session.createCanvasInActiveRoom()`.
+
+Record the calls through the session-capture shim before pressing the rows:
+
+```bash
+agent-browser eval '(()=>{const o=window.__om;window.__rec=[];
+  o.captureToDoc=(s,p)=>{window.__rec.push(["captureToDoc",s,p])};
+  o.openPollComposer=(r)=>{window.__rec.push(["openPollComposer",r])};
+  o.hasProductCapability=(c)=>c==="canvas";
+  o.createCanvasInActiveRoom=()=>{window.__rec.push(["createCanvasInActiveRoom"]);return Promise.resolve()};
+  document.addEventListener("click",e=>{const t=e.target;if(t&&t.tagName==="INPUT"&&t.type==="file"){
+    e.preventDefault();window.__rec.push(["file-input",t.accept||"(any)",t.multiple])}},true);
+  o.version=Number(o.version)+1;o.closeConfirm();return 1})()'
+```
+
+On `?view=dm&dm=ana&alerts=quiet` the menu holds **Upload a File** alone. At
+390×844 the channel menu reads:
+
+```text
+Upload a File | Create Thread | Create Poll | Use Apps | Insert emoji | Summon om | Sealed mode: Off | Approval mode: Ask | Import as library doc | ✦Capture chat to doc
+```
+
+Driven 2026-12-09 at `57781089` on `/rooms/` and `/chat/`, identical on both
+(`n1209-plus-menu`, `n1209-plus-menu-dm`, `n1209-plus-menu-phone`). Not driven:
+**Mark attachments as spoiler** (needs a staged file), the four phone extras'
+actions, submitting **Create Thread**, a real capture or canvas, the picked
+file's conversion, and the menu inside a topic or a sealed composer (where
+thread, poll, apps, import and capture are withheld by source).
+
 ## Gotchas
 
 - **The connection strip waits out a grace delay.** `?connection=reconnecting`
@@ -1564,7 +1676,9 @@ imports, canvas chips, uploads in flight).
 
 ### Verification record
 
-**Last verified:** 2026-12-08 (nightly maintenance). **Product commit:** `86a37374` (GitLab origin/main; rooms-client 0.127.0). Its tree equals `d7dab2cd`, because `86a37374` reverts the 2026-12-07 redesign and its follow-ups. **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-07 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. New on the kept runner (both hosts, `n1208-legacy-todo-scrub-*` in `steps-n1208.txt`): the legacy to-do scrub module removes every `om.chat.todos.v1.*` key and the `om-chat-todo-folds` database and keeps the decoys. **Limitations:** the scrub's callers (boot, the account scrub, the cloud purge) are not driven; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261208/r1/`.
+**Last verified:** 2026-12-09 (nightly maintenance). **Product commit:** `57781089` (GitLab origin/main; rooms-client 0.127.0; six commits past `86a37374`). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-08 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. New on the kept runner (both hosts, `steps-n1209.txt`): `n1209-cap-post-refused`, `-queued-overcap-refused`, `-server-refusal-flags` and `-reconnect-backoff` call the real session methods on a fixture page (a post over 10,000 characters refused with its toast and no outbox entry; a queued too-long or refused post marked `refused` and never re-sent; **Retry** clearing the mark; an immediate redial only after 30 s of a stable socket); `n1209-plus-menu`, `-dm` and `-phone` drive the + menu (six channel rows, **Create Thread**, **Use Apps**, the capture popover, **Create Poll**, **Create Canvas**, the file inputs, the DM menu, the phone extras). **Limitations:** the composer, the failed row and a reload for a refused post need a real `ChatSession`; the real redial delay needs a relay that drops the socket; **Mark attachments as spoiler**, the phone extras' actions and submitting **Create Thread** are not driven; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261209/r1/`.
+
+**Previous record:** 2026-12-08 (nightly maintenance). **Product commit:** `86a37374` (GitLab origin/main; rooms-client 0.127.0). Its tree equals `d7dab2cd`, because `86a37374` reverts the 2026-12-07 redesign and its follow-ups. **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-07 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. New on the kept runner (both hosts, `n1208-legacy-todo-scrub-*` in `steps-n1208.txt`): the legacy to-do scrub module removes every `om.chat.todos.v1.*` key and the `om-chat-todo-folds` database and keeps the decoys. **Limitations:** the scrub's callers (boot, the account scrub, the cloud purge) are not driven; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261208/r1/`.
 
 **Previous record:** 2026-12-07 (nightly maintenance). **Product commit:** `d7dab2cd` (GitLab origin/main; rooms-client 0.127.0; unchanged since the 2026-12-05 pass). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-06 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261207/r1/`.
 

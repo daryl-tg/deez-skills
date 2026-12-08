@@ -431,6 +431,7 @@ card, **+ Wire an agent** and "server apps live in server settings →".
   from you), the next poll (every 5 s, `LIVE_POLL_MS`, `:18`) toasts "Away
   coverage ended. Your Activity recap is ready." and the Away indicator
   leaves.
+- **Server vault** (`components/roster/RosterVaultSection.tsx:363`, mounted by `AgentCenterSurface.tsx:407`): a collapsed panel at the foot of the Agents grid, beside Coding work. A **Server channel** select picks one of your server channels; with none it reads "Join a server channel to view its vault." A chosen channel shows up to three panels, each with its own refresh: **Vault map** (`roster/RosterVaultMapPanel.tsx:531-571`: how many contributions await review, then one row per public page with its path, kind, status, assignee, an **Open <title>** button and a **Warnings** disclosure), **Vault settings** and **Server catalog**. A panel that cannot reach the daemon's vault service reads "Vault service is unavailable." Driven 2026-12-09 on `/rooms/`, see "The Server vault panel" below.
 
 ## How to get to it (user POV)
 
@@ -828,7 +829,7 @@ shows. Driven 2026-12-08 on `/rooms/` (18186) by the kept step runner, blocks
 `run-artifacts/vomc-tools/steps-n1208.txt`.
 
 **The push line for a pinned badge.** This is not a dock line. When a badge
-asks for access, `ChatSession.notifyAgentAsk` (`lib/session.ts:38076-38115`)
+asks for access, `ChatSession.notifyAgentAsk` (`lib/session.ts:38130-38169`)
 raises an OS notification built by `agentAskPushPayload`
 (`lib/agent-ask-push.ts:190-208`). The title is "claude-code asks for access".
 For a whole-room ask on `#ops` the body follows the pinned send mode
@@ -928,6 +929,52 @@ The persona scene's toast writes `data-fixture-restore-toast`
 `n1129-away-ended-toast`. Driven 2026-11-29 on `/rooms/` (18186), frame
 `33-away-ended-rooms.png`. `/chat/` is not proved: it was not driven, and the
 cloud fixture has no away stub.
+
+### The Server vault panel (added 2026-12-09)
+
+`agent-center-fixture.html` mounts the real `RosterVaultSection` with the
+production vault client (`tools/visual/agent-center-fixture.tsx:865-876`), so
+without a stub every read fails closed. Press **Grid**, then click the summary
+"Server vault" (a closed `details`, after "Coding work"):
+
+```text
+Server channel: Choose a channel | Markets / alerts | Markets / ops | Markets / research | Markets / trading
+```
+
+`agent-browser select 'section[aria-label="Server vault"] select' r_ops` (the
+option values are room ids, `r_ops`; a label does not select). Three sections
+appear, `Vault map for r_ops`, `Shared vault for r_ops` (heading **Vault
+settings**) and `Server catalog for r_ops`. Each shows an alert "Vault service
+is unavailable." and a refresh button (**Refresh map**, **Refresh**,
+**Refresh**).
+
+For the loaded map, start the session with the kept init script
+`run-artifacts/vomc-tools/init/roster-vault-map.js`. It defines `window.fetch`
+as a getter/setter, so the fixture's own assignment lands inside it, and
+answers `GET /rpc/v1/roster/vault/map?room=…` with two pages. The client
+checks the answer strictly (`@openmarket/rooms-client/roster/vault-client`):
+the envelope is exactly `{ok, result}`, every path starts with `vault/`, and
+`totalUnverifiedCount` equals the sum of the pages' counts. A shape that fails
+reads "Vault response could not be verified."
+
+```text
+Vault map | Refresh map | 3 unverified contributions awaiting review. |
+Showing part of this vault. Refresh to check for changes. | 1 public page could not be verified. |
+Desk plan | vault/wiki/plan.md | Kind wiki | 2 unverified contributions |
+Rotate the relay keys | vault/tasks/rotate-keys.md | Kind task | Status open | Assignee ana | 1 unverified contribution | Warnings
+buttons: Refresh map, Open Desk plan, Open Rotate the relay keys
+```
+
+**Refresh map** reads the map again (`window.__vault.mapReads` 1 → 2) and
+redraws both rows.
+
+Driven 2026-12-09 at `57781089` on `/rooms/` (`n1209-server-vault-unavailable`,
+`n1209-server-vault-map`). Not driven: `/chat/`, **Open <title>**, the task
+status select and **Save status**, **Review sections**, the loaded **Vault
+settings** and **Server catalog** panels, **Chat guidance**, paging, and a
+real daemon. The fixture turns on the map and the catalog only
+(`mapSupported`, `catalogSupported`); task status, sections and chat guidance
+need their own flags.
 
 ## Gotchas
 
@@ -1094,7 +1141,9 @@ agent-browser open "$(control-om-chat url 'tools/visual/shell-fixture.html?view=
 # click the LAST .agent-mention[data-handle=debugger]: the card reads "debugger AGENT agent", no door
 ```
 
-**Last verified:** 2026-12-08 (nightly maintenance). **Product commit:** `86a37374` (GitLab origin/main; rooms-client 0.127.0). Its tree equals `d7dab2cd`, because `86a37374` reverts the 2026-12-07 redesign and its follow-ups. **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-07 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. New on the kept runner (`/rooms/`, blocks `n1208-server-post-block-*`, `n1208-ask-push-*` in `steps-n1208.txt`): a server-level post block (`&postExclude=s1`) draws the `blocked-here` line and `s2` draws none; the ask notification's payload and `notifyAgentAsk` with a recording `Notification` (draft and block bodies, the four suppressions, the click to `agent-access`). **Limitations:** the knock reaching `notifyAgentAsk`, a real OS notification and any real daemon are pending; `/chat/` has no card, reason line, post block list or ask notification (cloud stubs, `daemonFeatures = false`). Evidence: `http://127.0.0.1:8098/vomc-nightly-20261208/r1/`.
+**Last verified:** 2026-12-09 (nightly maintenance). **Product commit:** `57781089` (GitLab origin/main; rooms-client 0.127.0; six commits past `86a37374`). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-08 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. New on the kept runner (`/rooms/`, `steps-n1209.txt`): `n1209-server-vault-unavailable` and `-map` drive the Agents page's **Server vault** panel (the door, the channel select, "Vault service is unavailable." in all three panels, and with `init/roster-vault-map.js` the loaded **Vault map**: counts, two page rows, **Warnings**, **Refresh map** re-reading). **Limitations:** the vault's **Open <title>**, task status, **Review sections**, loaded **Vault settings** and **Server catalog**, **Chat guidance** and `/chat/` are not driven; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261209/r1/`.
+
+**Previous record:** 2026-12-08 (nightly maintenance). **Product commit:** `86a37374` (GitLab origin/main; rooms-client 0.127.0). Its tree equals `d7dab2cd`, because `86a37374` reverts the 2026-12-07 redesign and its follow-ups. **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-07 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. New on the kept runner (`/rooms/`, blocks `n1208-server-post-block-*`, `n1208-ask-push-*` in `steps-n1208.txt`): a server-level post block (`&postExclude=s1`) draws the `blocked-here` line and `s2` draws none; the ask notification's payload and `notifyAgentAsk` with a recording `Notification` (draft and block bodies, the four suppressions, the click to `agent-access`). **Limitations:** the knock reaching `notifyAgentAsk`, a real OS notification and any real daemon are pending; `/chat/` has no card, reason line, post block list or ask notification (cloud stubs, `daemonFeatures = false`). Evidence: `http://127.0.0.1:8098/vomc-nightly-20261208/r1/`.
 
 **Previous record:** 2026-12-07 (nightly maintenance). **Product commit:** `d7dab2cd` (GitLab origin/main; rooms-client 0.127.0; unchanged since the 2026-12-05 pass). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-06 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261207/r1/`.
 

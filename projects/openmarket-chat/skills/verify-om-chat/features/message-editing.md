@@ -6,20 +6,22 @@
 - An unchanged save closes the editor without a transport request or new edit timestamp.
 - Changing text and restoring it before saving also closes without an edit.
 - A previously edited message keeps its existing edit metadata on an unchanged save.
-- Escape cancels; Shift+Enter adds a newline. A completion menu consumes these keys first. With Vim mode on (`4f2accbc`), Escape enters NORMAL instead, **Shift+Escape** cancels, and Enter in normal or visual mode is a motion that neither saves nor closes. The hint then reads "shift+escape to cancel • enter to save" with the mode badge `.inline-edit-hint .composer-vim-mode[data-vim-mode]` in front (`InlineMessageEditor.tsx:347`, `:831-832`), and a `.vim-block-cursor` shows outside insert mode.
-- Saving an empty edit does not save: it opens the **Delete Message** confirm ("This removes the message for everyone in the channel and cannot be undone.", **Delete**) through `requestRoomMessageDelete` (`MessageRow.tsx:469-499`, `:2458-2464`; `d3aebbb5`). A **CharCounter** (`span.composer-char-counter`) shows within 200 characters of the cap and an over-cap save is refused (`InlineMessageEditor.tsx:561`, `:840-841`). In a DM the cap is 10,000 characters (`ChatPane.tsx:4381`): driven 2026-11-21, see "The DM edit cap" below. The room cap is source only.
+- Escape cancels; Shift+Enter adds a newline. A completion menu consumes these keys first. With Vim mode on (`4f2accbc`), Escape enters NORMAL instead, **Shift+Escape** cancels, and Enter in normal or visual mode is a motion that neither saves nor closes. The hint then reads "shift+escape to cancel • enter to save" with the mode badge `.inline-edit-hint .composer-vim-mode[data-vim-mode]` in front (`InlineMessageEditor.tsx:348`, `:854-855`), and a `.vim-block-cursor` shows outside insert mode.
+- Saving an empty edit does not save: it opens the **Delete Message** confirm ("This removes the message for everyone in the channel and cannot be undone.", **Delete**) through `requestRoomMessageDelete` (`MessageRow.tsx:469-499`, `:2458-2464`; `d3aebbb5`). A **CharCounter** (`span.composer-char-counter`) shows within 200 characters of the cap and an over-cap save is refused (`InlineMessageEditor.tsx:572`, `:863-864`). In a DM the cap is 10,000 characters (`ChatPane.tsx:4381`): driven 2026-11-21, see "The DM edit cap" below. The room cap is source only.
 - Topic labels return to canonical references on save. Empty poll captions stay empty; clearing a nonempty caption remains a real edit.
-- A role mention edits as a snug `@Name` chip (`f8baae2a`). The edit box binds the message's `om://role/<id>` references with the room, so the value reads `@Devops` rather than the URI, and the chip is as wide as its name. A colored role gets `composer-token-role-colored` and `--role-color`; since `6a118e07` the colour is read from the link's role, `session.roleByRefId(id).color` (`InlineMessageEditor.tsx:310-311`, painted through `DraftBackdrop.tsx:42`). A role name typed into the edit box paints no chip, and neither does a mention inside code: with `roleEdit=1`, appending `` @traders and `@ana` `` leaves the three seeded chips (`@Devops`, `@ana`, `@dax`) and adds none (driven 2026-11-20 on `/rooms/`). Saving sends the `om://role/…` URI again, and a role picked from the edit box's `@` menu binds the same way.
+- A role mention edits as a snug `@Name` chip (`f8baae2a`). The edit box binds the message's `om://role/<id>` references with the room, so the value reads `@Devops` rather than the URI, and the chip is as wide as its name. A colored role gets `composer-token-role-colored` and `--role-color`; since `6a118e07` the colour is read from the link's role, `session.roleByRefId(id).color` (`InlineMessageEditor.tsx:311-312`, painted through `DraftBackdrop.tsx:42`). A role name typed into the edit box paints no chip, and neither does a mention inside code: with `roleEdit=1`, appending `` @traders and `@ana` `` leaves the three seeded chips (`@Devops`, `@ana`, `@dax`) and adds none (driven 2026-11-20 on `/rooms/`). Saving sends the `om://role/…` URI again, and a role picked from the edit box's `@` menu binds the same way.
 - Since `ef005693` and `bc08428c` a person picked in the edit box's `@` menu is bound to their id and saves as `om://user/<id>`, as in the composer (source and unit tests; not driven).
-- Since `3387846a` a typed `@username` saves as its holder's link too, by the composer's rule ([composer-and-sending.md](composer-and-sending.md), "A typed username goes out as its holder's link"). The box paints `composer-token-mention` on a name that will convert. A ticket's text resolves among the server's people, a room message among the room's, a DM message among the DM's. An unchanged save converts nothing and writes the text back as it was (`603275fc`; `InlineMessageEditor.tsx:545-553`).
-- The edit box's `@` menu offers only your own agents and greys them while your om is off (`d08eb47d`; `InlineMessageEditor.tsx:214-227`). With `?view=room&alerts=quiet&roleEdit=1&agentPicker=offline` on `/rooms/`, type ` @arg` at the end of **Edit message**: one option, `argue`, "offline · your om is off", `aria-disabled="true"`, and Tab inserts nothing. With `agentPicker=1` the same Tab leaves `@argue ` (driven 2026-11-18).
-- A custom server emoji is drawn in the edit box as in the composer (`bc1b21f8`; `InlineMessageEditor.tsx:807`), and saving writes its link back, never the stand-in character (`outbound.ts`). Source and unit tests only (`packages/chat-ui/test/composer/custom-emoji-typed.test.tsx`); see [custom-emojis.md](custom-emojis.md).
+- Since `3387846a` a typed `@username` saves as its holder's link too, by the composer's rule ([composer-and-sending.md](composer-and-sending.md), "A typed username goes out as its holder's link"). The box paints `composer-token-mention` on a name that will convert. A ticket's text resolves among the server's people, a room message among the room's, a DM message among the DM's. An unchanged save converts nothing and writes the text back as it was (`603275fc`; `InlineMessageEditor.tsx:556-564`).
+- The edit box's `@` menu offers only your own agents and greys them while your om is off (`d08eb47d`; `InlineMessageEditor.tsx:215-228`). With `?view=room&alerts=quiet&roleEdit=1&agentPicker=offline` on `/rooms/`, type ` @arg` at the end of **Edit message**: one option, `argue`, "offline · your om is off", `aria-disabled="true"`, and Tab inserts nothing. With `agentPicker=1` the same Tab leaves `@argue ` (driven 2026-11-18).
+- A custom server emoji is drawn in the edit box as in the composer (`bc1b21f8`; `InlineMessageEditor.tsx:830`), and saving writes its link back, never the stand-in character (`outbound.ts`). Source and unit tests only (`packages/chat-ui/test/composer/custom-emoji-typed.test.tsx`); see [custom-emojis.md](custom-emojis.md).
+- The edit box's `:`, `@` and `#` list opens beside the line being typed, not off the edge of the whole box (`bf35e635`). The box grows with the whole message, so in a message taller than the chat both edges are off screen. The list hangs off a `.inline-edit-popover-anchor` band that spans the caret's line plus the box's inset (`InlineMessageEditor.tsx:432-464`, `:618-628`; `lib/caret-popover.ts:45-62`, the line measured by `textareaLineAt`, `:99`). It opens on the roomier side of that band, and the list is capped to the room there, between 120 and 490 px. On a first line the band starts at the box's top edge and on a last line it ends at the box's bottom edge, which is where the list always opened. Arrowing through the list scrolls only the list, never the chat (`ComposerAutocomplete.tsx:189-203`). At 768 px and narrower the painted text and the width measure take the textarea's 16 px floor (`inline-message-editor.css:127-132`). Driven 2026-12-09 on both hosts, see "The completion list beside the caret" below.
+- A topic's older messages open and save the editor (`57781089`). A busy channel's window holds only its newest rows, so a topic's older rows are held by its lane alone; **Edit**, the save, a checklist tick, delete, pin, link-preview removal and a poll vote all read and write the row wherever it is held (`findHeldRoomRow`, `replaceHeldRoomRow`, `lib/topic-lane.ts:97`, `:118`; `lib/session.ts:30700`, `:30771`). Before, **Edit** on such a row did nothing. Driven 2026-12-09 at the method level on both hosts, see "Editing a topic's older message" below.
 
 ## How to get to it (user POV)
 
 In a channel, click your message and choose Edit in its toolbar. In a DM, click your outgoing message, choose More, then Edit Message. The editor is named Edit message. Its hint buttons are named cancel and save.
 
-The empty composer also offers Arrow Up to edit your last message when the conversation is at the bottom and the composer is in the public plane.
+The empty composer also offers Arrow Up to edit your last message when the conversation is at the bottom and the composer is in the public plane. Inside a topic, Up picks your newest message among that topic's rows, its older lane-held rows included, not the channel's newest (`lib/session.ts:30710-30735`).
 
 ## Driving it with control-om-chat
 
@@ -116,8 +118,8 @@ their names typed, and `@nova` saves as typed with no chip. Re-driven
 Since `5cbe2a54` a role name typed in the edit box chips and saves as the
 role's link, by the composer's rule ([composer-and-sending.md](composer-and-sending.md),
 "A typed role name goes out as the role's link"). The edit box reads a room
-message's roles, and a DM message has none (`InlineMessageEditor.tsx:236-253`,
-the save at `:552`). On `?view=room&alerts=quiet&roleEdit=1` (`/rooms/` only),
+message's roles, and a DM message has none (`InlineMessageEditor.tsx:237-254`,
+the save at `:563`). On `?view=room&alerts=quiet&roleEdit=1` (`/rooms/` only),
 append ` with @traders now` to the box and press Enter:
 
 ```text
@@ -131,7 +133,7 @@ edit. Driven 2026-11-24 at `9c697d6e` on `/rooms/`.
 ### A pasted link in the edit box (added 2026-11-27)
 
 Since `82414b0d` the edit box binds a pasted user, role, topic or share link
-the way the composer does: `InlineMessageEditor.tsx:656-685` calls
+the way the composer does: `InlineMessageEditor.tsx:679-708` calls
 `boundPasteInto`, and the link lands as its name, bound to the link it saves
 as. Before this, the edit box bound nothing. On `?view=room&alerts=quiet`, with
 the session-capture shim, open the editor with `__om.beginEdit(104)`, put the
@@ -145,6 +147,74 @@ Driven 2026-11-27 at `5acbd605` on `/rooms/`. A pasted user link needs the
 user-resolver stub from [composer-and-sending.md](composer-and-sending.md),
 "A pasted link lands as the name it reads as". The save of a pasted link was
 not driven. `/chat/` has no working `beginEdit`.
+
+### The completion list beside the caret (added 2026-12-09)
+
+On `?view=room&alerts=quiet` with the session-capture shim, append an 80-line
+message of your own and open it in the editor. Copy an ordinary post as the
+template and assign a new array:
+
+```bash
+agent-browser eval '(()=>{const o=window.__om,r=o.rooms.get("ops"),t=r.entries.find(e=>e.seq===104);
+  const text=Array.from({length:80},(_,i)=>"line "+i+" of a long message").join("\n");
+  r.entries=[...r.entries,{...t,seq:900,ts:Date.now(),text,reactions:undefined}];
+  o.version=Number(o.version)+1;o.closeConfirm();
+  o.beginEdit(900);o.version=Number(o.version)+1;o.closeConfirm();return 1})()'
+```
+
+The box (`#msg-ops-900 textarea`) is 1650 px tall in a 785 px tape. Scroll the
+tape so line 40 is mid-screen, insert `:smi` after "line 40 " through the
+native value setter, set the caret after it and dispatch `input`:
+
+```text
+.inline-edit-popover-anchor   style top: 825px; height: 40.625px   (the box is 1670 px)
+.composer-autocomplete        10 rows, wholly inside the tape; the box's top and bottom edges are both off screen
+ArrowDown x3                  row 3 selected and inside the list; the tape's scrollTop is unchanged (1874 before and after)
+```
+
+A short edit keeps the old placement. Open seq 104 (two lines), centre the row
+and append ` :smi`: the band is `top: 21px; height: 40px` in a 61 px box, so it
+ends at the box's bottom edge, and the list sits 8 px from the band. Replace
+the text with `hi :smi`: `top: 0px`, the band starts at the box's top edge.
+
+At 390×844, with seq 104 open: the textarea, `.inline-edit-backdrop` and
+`.inline-edit-measure` all compute `font-size: 16px`.
+
+Driven 2026-12-09 at `57781089` on `/rooms/` and `/chat/` (blocks
+`n1209-edit-caret-popover`, `n1209-edit-caret-short`, `n1209-edit-backdrop-phone`
+and their `-chat` twins in `run-artifacts/vomc-tools/steps-n1209.txt`). On
+`/chat/` assign a working `beginEdit` first (Gotchas). Not driven: the list's
+own scroll (ten rows fit), `@` and `#` lists (same anchor), and a comparison
+with the tree before `bf35e635`.
+
+### Editing a topic's older message (added 2026-12-09)
+
+No fixture builds a topic lane, and both fixtures replace `beginEdit` and
+`commitEdit`, so this is proved by calling the real functions on a fixture
+page. Import the page's own modules (`/rooms/packages/chat-ui/src/lib/topic-lane.ts`
+and `lib/session.ts`; on `/chat/` the path is `/chat/@fs<tree>/packages/chat-ui/src/lib/…`,
+where `<tree>` is the worktree's absolute path with its leading slash)
+and call `ChatSession.prototype.<method>.call(ctx, …)` on a small object whose
+room window lacks seq 50 and whose lane (`topicLanes`, key
+`topicLaneKey("ops","t1")`, `olderRows`) holds it:
+
+```text
+findHeldRoomRow        window row first; the lane's row for seq 50; undefined for another room's seq
+replaceHeldRoomRow     swaps the lane copy and replaces the array; true, and false for an unknown seq
+beginEdit(50)          editingSeq 50 and one "timeline" emit; null for another user's row and for a deleted row
+beginEditLast()        in the topic: 50 (the lane row, not the window's 200); in the channel: 200
+commitEdit("new text", {room:"ops",seq:50}) with a send that throws
+                       the lane row reads "new text" at the send, then the prior row object is back;
+                       toast "Edit failed: relay closed" (warn); the window is untouched
+```
+
+Driven 2026-12-09 at `57781089` on both hosts (`n1209-held-row-module`,
+`n1209-topic-older-edit`, `n1209-topic-older-save` and their `-chat` twins).
+The save ran through `commitEdit`'s tick form, which skips the typed-mention
+rewrite and `cancelEdit`. Not driven: the editor's own save on a lane row,
+delete, pin, link-preview removal and a poll vote on a lane row (the same two
+helpers; unit-tested in `packages/chat-ui/test/ui/optimistic-message-verbs.test.ts`),
+and anything on the wire.
 
 ### The DM edit cap (added 2026-11-21)
 
@@ -201,11 +271,32 @@ Full server persistence and other clients receiving the edit require the local a
 - **`/chat/` cannot open the editor in the fixture.** The cloud shell fixture
   stubs `beginEdit` as `noop` (`apps/cloud/tools/visual/shell-fixture.tsx:2010`),
   so **Edit** on `/chat/` does nothing there. That is a harness limit, not a
-  product failure.
+  product failure. Through the session-capture shim,
+  `o.beginEdit=(q)=>{o.editingSeq=q;o.closeConfirm()}` (and `cancelEdit` the
+  same way) opens the real editor there (driven 2026-12-09).
+- **On `?policy=off` the editor never mounts on either fixture.** `ChatPane`
+  hands its rows a `rowRevision` whenever `typeof session.roomDomainStore ===
+  "function"` (`ChatPane.tsx:2612`), and a row with a `rowRevision` repaints
+  only when that number moves (`MessageRow.tsx:725`). The fixtures leave
+  `roomDomainStore` out, the autofill proxy answers a truthy function, and the
+  revision never moves: `editingSeq` reads 104 after a real **Edit** click and
+  no textbox appears. Use `?view=room`, or assign `__om.roomDomainStore =
+  undefined` through the shim before `beginEdit` (driven 2026-12-09: the
+  textbox **Edit message** then mounts).
+- **The edit box does not shrink on the fixtures.** Both shell fixtures add
+  `reduced-motion` to `<html>` (`tools/visual/shell-fixture.tsx:110`,
+  `apps/cloud/tools/visual/shell-fixture.tsx:57`), and under that class the box
+  keeps its tallest height when text is removed (a product gap, reported
+  2026-12-09: 1650 px stays 1650 px after the text becomes "hi"; block
+  `n1209-edit-box-reduced-motion` shows 619 px staying 619 px on both hosts). Remove the
+  class (`document.documentElement.classList.remove("reduced-motion")`) before
+  a proof that needs the box to shrink; it then reads 21 px.
 
 ### Verification record
 
-**Last verified:** 2026-12-08 (nightly maintenance). **Product commit:** `86a37374` (GitLab origin/main; rooms-client 0.127.0). Its tree equals `d7dab2cd`, because `86a37374` reverts the 2026-12-07 redesign and its follow-ups. **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-07 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261208/r1/`.
+**Last verified:** 2026-12-09 (nightly maintenance). **Product commit:** `57781089` (GitLab origin/main; rooms-client 0.127.0; six commits past `86a37374`). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-08 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. New on the kept runner (both hosts, `steps-n1209.txt`): `n1209-edit-caret-popover`, `-short` and `-backdrop-phone` prove the edit box's completion list beside the caret (a one-line anchor band at `top: 825px` in a 1650 px edit, the list in view with both box edges off screen, three ArrowDowns leaving the tape's scroll unchanged, the last-line and first-line cases, 16 px fonts at 390); `n1209-held-row-module`, `-topic-older-edit` and `-topic-older-save` prove the lane helpers, `beginEdit`, `beginEditLast` and `commitEdit`'s optimistic swap and rollback on a lane-held row, by calling the real methods on a fixture page. **Limitations:** a real topic view with an older row (no fixture builds a topic lane), the `@` and `#` lists in the edit box and the list's own scroll are not driven; with Reduce motion on, the edit box does not shrink when text is removed (product gap, `n1209-edit-box-reduced-motion`, both hosts); otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261209/r1/`.
+
+**Previous record:** 2026-12-08 (nightly maintenance). **Product commit:** `86a37374` (GitLab origin/main; rooms-client 0.127.0). Its tree equals `d7dab2cd`, because `86a37374` reverts the 2026-12-07 redesign and its follow-ups. **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-07 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261208/r1/`.
 
 **Previous record:** 2026-12-07 (nightly maintenance). **Product commit:** `d7dab2cd` (GitLab origin/main; rooms-client 0.127.0; unchanged since the 2026-12-05 pass). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-06 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261207/r1/`.
 
@@ -271,6 +362,6 @@ Full server persistence and other clients receiving the edit require the local a
 
 **Previous record (channel path):** 2026-10-28 (nightly maintenance). **Product commit:** `2dd7aad1` (origin/main). **Scope:** On `/rooms/`, kyle's `msg-ops-104` → **Edit** opened the **Edit message** textbox; a changed value plus **save** closed the editor, and the row read "edited by nightly 1028 (edited)". The first `hover` plus 0.6 s plus `find role button --name Edit --exact` reported no **Edit**, although `.msg-toolbar` held `button[title="Edit"]` and the row had grown to 81 px. A second hover succeeded. **Limitations:** The DM path and `/chat/` were not re-driven; this is local fixture edit state only. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261028/r1/` (frame 32).
 
-**Previous record (DM path):** 2026-10-27 (maintenance re-drive). **Product commit:** `6c15b0fb286e9dc1b6cb130c9c97cd7e0afa9254` (origin/main). **Scope:** On `/rooms/` `?view=dm&dm=ana`, hovering kyle's last bubble → **More** → menuitem **Edit Message** → textbox **Edit message** → **save** replaced the text and closed the editor. **Open question, not yet a product finding:** no `edited` label rendered on the DM bubble. The fixture's `commitDmEdit` sets top-level `message.editedAt` (`tools/visual/shell-fixture.tsx:4259`), and the bubble label is gated on `flags.bubbles && entry.editedAt` (`MessageRow.tsx:3090`). The session's real DM edit paths write `metadata.editedAt` instead (`lib/session.ts:11758`, `:12137`). Whether a real edited DM shows the label was not traced; prove it on the daemon-pair lane before reporting it. Evidence: `http://127.0.0.1:8098/verify-om-chat-maint-20261027/r1/` (frame 15).
+**Previous record (DM path):** 2026-10-27 (maintenance re-drive). **Product commit:** `6c15b0fb286e9dc1b6cb130c9c97cd7e0afa9254` (origin/main). **Scope:** On `/rooms/` `?view=dm&dm=ana`, hovering kyle's last bubble → **More** → menuitem **Edit Message** → textbox **Edit message** → **save** replaced the text and closed the editor. **Open question, not yet a product finding:** no `edited` label rendered on the DM bubble. The fixture's `commitDmEdit` sets top-level `message.editedAt` (`tools/visual/shell-fixture.tsx:4259`), and the bubble label is gated on `flags.bubbles && entry.editedAt` (`MessageRow.tsx:3090`). The session's real DM edit paths write `metadata.editedAt` instead (`lib/session.ts:11784`, `:12163`). Whether a real edited DM shows the label was not traced; prove it on the daemon-pair lane before reporting it. Evidence: `http://127.0.0.1:8098/verify-om-chat-maint-20261027/r1/` (frame 15).
 
 **Previous record:** verified 2026-10-27. **Product commit:** `6c15b0fb286e9dc1b6cb130c9c97cd7e0afa9254` (origin/main). **Scope:** On `/rooms/`, kyle's `msg-ops-108` **Edit** showed **Loading message editor**, then the **Edit message** textbox; `save` closed it, and the row read the new text plus `(edited)`. On `/chat/`, **Edit** was a no-op (fixture `beginEdit: noop`). **Limitations:** The DM **More** → **Edit Message** path was not re-driven. Local fixture edit state only; relay persistence and other viewers are pending. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261027/r01/` (frames 18-19, 40). Previous record: 2026-10-26 at `5820fbea`.
