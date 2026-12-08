@@ -725,3 +725,8 @@ project = "openmarket-registry"
 category = "infra"
 runtimes = ["claude", "codex"]
 project = "openmarket-internal"
+
+[skills.formal-hosted-mcp]
+category = "infra"
+runtimes = ["claude", "codex"]
+project = "openmarket-internal"

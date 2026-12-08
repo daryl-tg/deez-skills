@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+base="${1:-https://om.mcp.openmarket.xyz}"
+status=0
+want() {
+  local label="$1" expected="$2" got="$3"
+  if [[ "$got" == "$expected" ]]; then printf 'ok    %-44s %s\n' "$label" "$got"
+  else printf 'FAIL  %-44s want %s, got %s\n' "$label" "$expected" "$got"; status=1; fi
+}
+code() { curl -s -A formal-probe -o /dev/null -w '%{http_code}' --max-time 15 "$@"; }
+init='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"formal-probe","version":"0"}}}'
+post=(-X POST -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' --data "$init")
+
+want "GET /healthz" 200 "$(code "$base/healthz")"
+want "GET /mcp (dark host)" 404 "$(code "$base/mcp")"
+want "GET / (dark host)" 404 "$(code "$base/")"
+want "POST /mcp without a bearer" 401 "$(code "${post[@]}" "$base/mcp")"
+want "POST /mcp with an unknown bearer" 401 "$(code "${post[@]}" -H 'authorization: Bearer formal-probe-not-a-key' "$base/mcp")"
+want "POST /directory (dark host)" 404 "$(code "${post[@]}" "$base/directory")"
+challenge="$(curl -s -A formal-probe -D - -o /dev/null --max-time 15 "${post[@]}" "$base/mcp" | tr -d '\r' | grep -i '^www-authenticate:' || true)"
+want "WWW-Authenticate names four scopes" yes "$([[ "$challenge" == *'scope="mcp:read mcp:chart mcp:trade mcp:alerts"'* ]] && echo yes || echo "$challenge")"
+meta="$(curl -s -A formal-probe --max-time 15 "$base/.well-known/oauth-protected-resource/mcp")"
+want "resource metadata scopes" yes "$([[ "$meta" == *'"scopes_supported":["mcp:read","mcp:chart","mcp:trade","mcp:alerts"]'* ]] && echo yes || echo "$meta")"
+exit "$status"
