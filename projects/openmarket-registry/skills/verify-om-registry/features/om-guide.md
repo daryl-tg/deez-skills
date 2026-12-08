@@ -8,6 +8,13 @@ links to real watches built the same way; and a launch write-up at `/guide/whats
 watching to doing". The guide exists only where `OM_REGISTRY_GUIDE` is on;
 elsewhere every `/guide` path answers 404 and the header has no Guide link.
 
+Re-driven 2026-12-09 on openmarket-registry `caeca839` (fresh detached worktree, Bun 1.3.14; HTTP
+only, with Bun `fetch` scripts and no browser, because Aside reported a newer CLI and the update is
+the operator's call; lane 18160): the header link, the CSP, the hero's links, the connect rows'
+markup, the six numbered chapters, the write-up with its three videos, the cookbook and its 16
+recipes (all 200), three 404s, every media URL the pages name, the font, the 206 and 416 ranges, the
+six metric families and "Keep going" linking a seeded watch. Not driven: `for-your-agent` and
+`reference`, the copy controls, playback and anything rendered.
 Re-driven 2026-12-08 on openmarket-registry `3859a2f2` (fresh detached worktree, Bun 1.3.14, curl
 and Aside's REPL; lane 18160): the header link, the connect rows (Claude, ChatGPT and Grok as "Copy
 prompt" buttons with `data-copy-value` and no address; Claude Code, Codex and Cursor as "Copy"

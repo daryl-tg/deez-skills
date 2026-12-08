@@ -1,10 +1,25 @@
 # Sign-in and the account page
 
-A person signs in to the registry with their om key, lands on their account page, and from there
-reaches what they own: their packages, the cover editor for a package's artwork, and the listing
-editor for an agent. Signing out ends the browser session and shows a signed-out page. On a box
-without SSO, the key door at `/login` is the only way in.
+A person signs in to the registry with their OpenMarket account: "Sign in" goes to the chart app,
+which sends the browser back with a one-use ticket. They land on their account page, and from there
+reach what they own: their watches and agents, the cover editor for a package's artwork, and the
+listing editors. Signing out ends the browser session and shows a signed-out page. SSO is the only
+way in: the key door at `/login` was deleted in `34ba4c34`, and a box without SSO has no sign-in.
 
+Re-driven 2026-12-09 on openmarket-registry `caeca839` (fresh detached worktree, Bun 1.3.14; HTTP
+only, with Bun `fetch` scripts that send cookies by hand; lanes 18160, 18164, 18168 and 18172
+against an orange stub on 18170). No browser was driven: Aside reported a newer CLI and the update
+is the operator's call, so nothing below was checked as a rendered page this run. Proved for the
+first time: the key door is gone (`key-door-removed`: `OM_REGISTRY_KEY_LOGIN=1` is ignored, `POST
+/login` answers 404, a stale key cookie is cleared, and a lane without SSO answers 404 for `/login`
+and `/me`), the fifth refusal page (an orange 409, "started in another tab or window") and the
+follows grant (`follows-grant`: its boot lines, the boot refusal beside web tokens, the 503 for an
+exchange with no grant, a renewal, the dead grant's "Your sign-in ended." and the revoke on
+sign-out). Re-driven: `/login` to the chart app and `/sso` to `/me` with the cookies' attributes,
+the five refusal pages, the account page for a plain and an internal session, "Search watches"
+("Showing 5 watches", `return_to` on each Edit), both listing editors and the cover editor's
+library pick by form post, sign-out to `/signed-out`, and web tokens (exchange, the 400, 401 and
+503, a bearer read, the CORS preflight, revoke and the revoked token's 503).
 Re-driven 2026-12-08 on openmarket-registry `3859a2f2` (fresh detached worktree, Bun 1.3.14, curl
 and Aside's REPL; lanes 18160 and 18168): the key door in the browser and its four `curl` answers
 (403, 403, 503, 303 with both cookies), `/me` with "My watches" and its search ("Showing 6 watches",
@@ -38,52 +53,81 @@ pressed; the "My watches" Visibility and Sort comboboxes were left at their defa
 
 ## Sub-features
 
-- `key-door`: with `OM_REGISTRY_KEY_LOGIN=1` and SSO off, the header shows "Sign in". `/login`
-  shows h1 "Sign in with your OM key", the textbox "Your OM key (OM_API_KEY, or the active key in
-  ~/.openmarket/accounts/<name>/credentials.json)" and the button "Sign in". A seed token is a key.
-  Success answers 303 to `next` (default `/me`) and sets `__Host-om_registry_session` and
-  `__Host-om_registry_key` (`HttpOnly; Secure; SameSite=Lax`, 30 days).
-- `key-refused`: a CSRF mismatch or a foreign `Origin` answers 403; a key the verifier does not
-  know answers 503 on a seed-token lane (the same `verifier_not_configured` gap as the API).
-- `account-page`: `/me` shows h1 "@scope" (or the account id when it owns no scope), "View public
-  profile", the "Account details" disclosure and "YOUR PACKAGES" with each package's row and its
-  `om install` line. An owner of a watch pack also gets the region "My watches" (searchbox "Search
-  watches", "Apply", comboboxes "Visibility" and "Sort", and per pack "View @scope/name", "Edit"
-  and "View"); an owner of an agent gets the region "My agents" with "Edit" and "View" per agent.
-  Anonymous, `/me` answers 302 to `/login`.
-- `cover-editor`: an owner's package page shows "Edit artwork", which opens
-  `/@scope/name/artwork`: h1 "Cover artwork", radios "Automatic", "Choose artwork" and "Upload",
-  "Shuffle", "Cancel" and "Save cover". "Choose artwork" shows h2 "The artwork collection" with a
-  radio per artwork ("Night Shift", "Glass Whale", …). Saving lands on `…/artwork?saved=1` with
-  the status "Cover saved."; anonymous, the editor answers 302 to `/login?next=…`.
+- `key-door-removed`: there is no key form. `OM_REGISTRY_KEY_LOGIN=1` is ignored (the lane boots
+  and logs no `key sign-in door` line), `POST /login` answers the JSON 404 `not_found`, and a
+  browser that still holds `__Host-om_registry_key` gets it cleared (`Max-Age=0`) on its next
+  sign-in. Without `OM_REGISTRY_SSO` the header shows no "Sign in", and `/login` and `/me` answer
+  404.
+- `sso-sign-in`: with `OM_REGISTRY_SSO=1` (and its all-or-none config, which now includes
+  `OM_REGISTRY_PUBLIC_URL`; the wrapper sets it), the header shows "Sign in". `/login?next=/me`
+  answers 303 to `<chart app>/registry-sso?challenge=<43 chars>&registry=<the registry's origin>`
+  and sets `__Host-om_registry_sso` (`HttpOnly; Secure; SameSite=Lax; Max-Age=600`). The chart app
+  sends the browser back to `/sso?ticket=<43 chars>`; the registry posts `{ticket, verifier}` to
+  orange's `POST /api/v1/internal/marketplace/sso-exchange` (with `X-Service-Token`), and on 200
+  `{"userId","username",…}` answers 303 to `next` (default `/me`), sets
+  `__Host-om_registry_session` (`HttpOnly; Secure; SameSite=Lax`, 30 days) and clears the
+  transaction cookie. `/login` with a live session answers 302 to `next`; anonymous, `/me` answers
+  302 to `/login` (`handleLogin`, `handleSso` in `src/server.ts`; `src/sso-login.ts`). The boot log
+  reads `web login enabled (chart-session SSO via <chart app>, exchange <orange>, identity
+  self-signed (dev))`.
+- `sso-refused`: every refusal is a "Sign-in did not complete" page with "Try again" and "Back to
+  the registry": a ticket that is not 43 characters answers 400 "This sign-in link is not valid."
+  without calling orange; an orange 404 or 410 answers 403 "This sign-in link expired or was
+  already used."; an orange 409 answers 403 "This sign-in was started in another tab or window;
+  start again."; an orange 500 answers 503 "The sign-in service is temporarily unavailable; try
+  again in a moment."; a good ticket with no `__Host-om_registry_sso` cookie answers 400 "This
+  sign-in did not start in this browser, or it took longer than ten minutes."
+- `follows-grant`: with `OM_REGISTRY_SSO_FOLLOWS_GRANT` on (`1`, `true` or `on`) and its three
+  companions (`OM_REGISTRY_SESSION_TOKEN_KEY`, a base64 key of 32 bytes;
+  `OM_REGISTRY_SESSION_TOKEN_KEY_ID`; `OM_REGISTRY_FOLLOWS_AUTH_URL`), each SSO session holds a
+  follow-only token that never reaches the browser. The exchange must answer
+  `"follows":{"accessToken","accessExpiresAt","refreshToken","refreshExpiresAt"}`; an exchange
+  without it answers the 503 refusal page and sets no session. The registry sends the access token
+  as the bearer on the person's own people-graph calls ([Community](./community.md) `follow`),
+  renews it with `POST <auth URL>/api/v2/chat-voucher/follows/renew` (`{"refreshToken"}`,
+  `X-Service-Token`) when the graph answers 401, and revokes it with `…/follows/revoke` on
+  sign-out. A renewal the auth service refuses (401) ends the session: 303 to
+  `<next>?notice=session-ended`, the session cookie cleared, and the page reads "Your sign-in
+  ended. Sign in again.". A renewal that gets no answer shows a 503 page, "Temporarily
+  unavailable", "The sign-in service did not answer. Try again in a moment.", and keeps the
+  session. The boot log reads `follows grant ENABLED (each SSO session holds a follow-only token,
+  renewed at <auth URL> as the SSO service identity, sealed under kid <id>.<hash>)` and `grant
+  revoke sweep on (every <OM_REGISTRY_GRANT_REVOKE_SWEEP_MS, default 60000>ms: follows grants
+  whose revoke did not go through)`. The grant refuses to boot beside web tokens:
+  `OM_REGISTRY_SSO_FOLLOWS_GRANT=1 refuses OM_REGISTRY_WEB_TOKENS=on: a web token is a bearer the
+  browser holds, and the grant registry keeps every credential server-side`
+  (`src/follows-grant.ts`).
+- `account-page`: `/me` shows "Your profile", h1 with the username (or the account id when the
+  session has none), "Your published watches and agents, all in one place.", "View public
+  profile", the "Account details" disclosure ("Account <id>", "Sign out"), the region "My watches"
+  ("Manage what you share.", searchbox "Search watches", "Apply", comboboxes for visibility and
+  sort, "Showing N watches", and per pack "Edit" and "View →") and the region "My agents" with
+  "Edit" and "View" per agent. Only an internal session (the exchange answered `"internal":true`)
+  also gets "YOUR PACKAGES" with each package's `om install` line and "(used by om access grant)"
+  beside the account id. Anonymous, `/me` answers 302 to `/login`.
+- `cover-editor`: an owner's package page shows the link "Edit" (`a.pk-edit-artwork`,
+  `aria-label="Edit artwork"`), which opens `/@scope/name/artwork`: h1 "Cover artwork", radios
+  "Automatic", "Choose artwork" and "Upload", "Shuffle", "Cancel" and "Save cover". "Choose
+  artwork" shows h2 "The artwork collection" with a radio per artwork ("Night Shift", "Glass
+  Whale", …). Saving (`mode=library`, `artwork_id=<id>` and `csrf`) answers 303 to
+  `…/artwork?saved=1` with the status "Cover saved."; anonymous, the editor answers 302 to
+  `/login?next=…`.
 - `agent-listing-editor`: `/me/agents/@scope/name/edit` shows h1 "Edit listing" with "Name",
   "Tagline", "Tags", "What it does", "Save changes" and a "How the card looks now" preview. Saving
-  returns to `/me`.
+  (a POST of `csrf`, `display_name`, `keywords`, `description` and `jobs`) returns to `/me`.
 - `watch-listing-editor`: a watch's "Edit" in "My watches" opens
   `/me/watches/<scope>/<name>/edit?return_to=%2Fme`: h1 "Edit listing", a link to the package, the
-  textboxes "Title" and "Description", "Edit cover", "Cancel" and "Save changes". Saving returns to
-  the `return_to` page (`/me`, or the searched `/me?watch_q=…` when the Edit came from a search),
-  and the package summary carries the new description.
+  textboxes "Title" and "Description", "Edit cover", "Cancel" and "Save changes". Saving (a POST of
+  `csrf`, `return_to`, `display_name` and `description`) returns to the `return_to` page (`/me`,
+  or the searched `/me?watch_q=…` when the Edit came from a search), and the package summary
+  carries the new description.
 - `my-watches-search`: "Search watches" and "Apply" land on
   `/me?watch_q=<term>&watch_visibility=all&watch_sort=newest`, list only the packs whose title or
   description holds the term (`src/server/routes/commerce.ts`), and add a "Clear" link.
-- `sign-out`: "Sign out" posts `/logout` with the session's CSRF and lands on `/signed-out`: h1
-  "Signed out", "Your registry session on this browser has ended.", links "Sign in again" and
-  "Browse packages". `/me` then answers with the sign-in page again.
-- `sso-sign-in`: with `OM_REGISTRY_SSO=1` (and its all-or-none config), `/login?next=/me` answers
-  303 to `<chart app>/registry-sso?challenge=<43 chars>` and sets `__Host-om_registry_sso`. The
-  chart app sends the browser back to `/sso?ticket=<43 chars>`; the registry posts the ticket to
-  orange's `POST /api/v1/internal/marketplace/sso-exchange` (with `X-Service-Token`), and on 200
-  `{"userId","username",…}` answers 303 to `next` with `__Host-om_registry_session`. `/me` then
-  reads h1 "alice" (the username) and "Account u-alice". "Sign out" lands on `/signed-out`, and
-  the old session's `/me` answers 302 to `/login` (`handleLogin`, `handleSso` in `src/server.ts`;
-  `src/sso-login.ts`).
-- `sso-refused`: every refusal is a "Sign-in did not complete" page with "Try again": a ticket that
-  is not 43 characters answers 400 "This sign-in link is not valid." without calling orange; an
-  orange 404 answers 403 "This sign-in link expired or was already used."; an orange 500 answers
-  503 "The sign-in service is temporarily unavailable; try again in a moment."; a good ticket with
-  no `__Host-om_registry_sso` cookie answers 400 "This sign-in did not start in this browser, or it
-  took longer than ten minutes."
+- `sign-out`: "Sign out" posts `/logout` with the session's CSRF (a wrong one answers 403) and
+  lands on `/signed-out` (303): h1 "Signed out", "Your registry session on this browser has
+  ended.", links "Sign in again" and "Browse packages". The old session's `/me` then answers 302
+  to `/login`.
 - `web-tokens`: with `OM_REGISTRY_WEB_TOKENS=on` and SSO, `POST /v1/auth/exchange` with
   `{"ticket","verifier"}` (43 base64url characters each) answers
   `{"token","expires_in":3600,"account":{"id","username","internal"}}`; the token is a bearer for
@@ -102,37 +146,60 @@ pressed; the "My watches" Visibility and Sort comboboxes were left at their defa
 
 ## How to get to it (user POV)
 
-- Select "Sign in" in the header, paste the om key and press "Sign in".
-- With SSO, "Sign in" goes to the chart app, which signs the person in with their OpenMarket
-  account and sends them back to the registry.
-- On the account page, follow a package; as its owner, select "Edit artwork". For an agent, select
-  "Edit" beside it.
+- Select "Sign in" in the header. The chart app signs the person in with their OpenMarket account
+  and sends them back to the registry.
+- On the account page, select "Edit" beside a watch or an agent. On a package they own, select
+  "Edit" on the cover.
 - Open the header's account controls and select "Sign out".
 
 ## Driving it with control-om-registry
 
 Preconditions:
 
-- A lane started with
-  `OM_REGISTRY_KEY_LOGIN=1 REGISTRY_WRUN_KINDS=on OM_REGISTRY_STATIC_TOKENS='{"dev-token":{"account_id":"acct-dev","tier":"pro"},"other-token":{"account_id":"acct-other","tier":"pro"}}' $CR up`,
-  with `OM_REGISTRY_SSO` unset. The boot log prints `key sign-in door ENABLED`.
+- A Bun stub on a free agent port that answers `POST /api/v1/internal/marketplace/sso-exchange`
+  from the ticket's first letter (`D` 404, `G` 410, `M` 409, `U` 500, `N` 200 with no `username`,
+  `I` 200 with `"internal":true`, anything else 200
+  `{"userId":"u-alice","username":"alice","email":"alice@example.invalid","internal":false}`). Give
+  one letter the `userId` of a seed token's account (`acct-dev`): that web session is then the same
+  account as the bearer and owns what the bearer published.
+- A throwaway key in the scratch directory:
+  `openssl ecparam -name prime256v1 -genkey | openssl pkcs8 -topk8 -nocrypt > es256.pem`. Delete it
+  at cleanup.
+- A lane started with `OM_REGISTRY_SSO=1
+  OM_REGISTRY_CHART_APP_URL=http://127.0.0.1:<unused port>/chart
+  OM_REGISTRY_ORANGE_URL=http://127.0.0.1:<stub port>
+  OM_REGISTRY_ORANGE_SERVICE_PRIVATE_KEY="$(cat es256.pem)" OM_REGISTRY_ORANGE_SERVICE_KID=k1
+  OM_REGISTRY_SSO_ALLOW_SELF_SIGNED=1 REGISTRY_WRUN_KINDS=on` and both seed tokens. Add
+  `OM_REGISTRY_WEB_TOKENS=on` for web tokens, or the four grant names for `follows-grant`, never
+  both.
 - `@acme/vol-bands` published with `dev-token` ([Publish a package](./publish-a-package.md)); for
-  the agent editor, the agent-plugin too.
+  the editors, the agent-plugin and a watch pack too.
 - `$CR doctor` passes.
 
-- **Sign in.** `$CR browser open $O/me`; the URL becomes `/login`. Fill the key textbox by its ref
-  with `dev-token`, click "Sign in" by its ref; the URL is `/me`. Save the pair.
-- **Refusals.** `curl -c jar $O/login` and read `login_csrf` from the form. Then `POST /login` with
-  `-H "Cookie: __Host-om_registry_login=<csrf>"`, `--data-urlencode key=…` and
-  `--data-urlencode login_csrf=…`: a wrong `login_csrf` or `-H 'Origin: https://evil.example'`
-  answers 403, `key=nope` answers 503, and `key=dev-token` with `next=/devices` answers 303 to
-  `/devices` with both session cookies.
-- **Cover editor.** On `/@acme/vol-bands`, click "Edit artwork". Click the "Choose artwork" text
-  with `find text "Choose artwork" click --exact`, then `find text "Night Shift" click --exact`.
-  Confirm with an `eval` that the checked radios read `mode=library` and `artwork_id=night`.
-  Click "Save cover". The status reads "Cover saved.". Second view:
+- **Sign in.** With `curl`: `GET /login?next=/me` (303 to the chart app; keep the
+  `__Host-om_registry_sso` cookie), then `GET /sso?ticket=<a letter plus 42 characters>` with that
+  cookie (303 to `/me`, session cookie), then `/me` with the session cookie (200). In a browser:
+  `goto $O/login?next=/me` (the chart app's port refuses the connection, but the cookie is set),
+  then `goto $O/sso?ticket=…`: the tab lands on `/me` as "alice". Save the pair.
+- **Refusals.** Repeat `/sso` with a 10-character ticket, with `D`, `G`, `M` and `U` tickets, and
+  with a good ticket and no cookie; read the status and the sentence of each page. `curl -X POST
+  $O/login -d key=dev-token` answers 404.
+- **Follows grant.** On a community lane with the four grant names, let the stub mint a grant per
+  exchange and register its access token with the people relay
+  ([Community](./community.md)). Read the two boot lines. Sign in with a letter whose exchange
+  carries no `follows`: the 503 refusal page. Make the relay forget the access token, follow
+  someone: the stub's log shows one `follows/renew` and the follow lands. Stop the stub's renew
+  answer and follow again: the 503 page. Make renew answer 401: 303 with `notice=session-ended`
+  and the session cookie cleared. Sign out with another session: the log shows `follows/revoke`
+  with that session's refresh token. Start a lane with the grant and `OM_REGISTRY_WEB_TOKENS=on`:
+  it exits with the refusal line.
+- **Cover editor.** On `/@acme/vol-bands`, click the cover's "Edit". Click the "Choose artwork"
+  text, then "Night Shift". Confirm that the checked radios read `mode=library` and
+  `artwork_id=night`. Click "Save cover". The status reads "Cover saved.". Second view:
   `GET /v1/packages/acme/vol-bands/summary` reads `"artwork_url":"/artwork/v1/night-400.webp"`
   and `"artwork_mode":"library"`, and the package page's `img.pk-cover` names `night-400.webp`.
+  Over HTTP, post the editor's form (`csrf`, `mode=library`, `artwork_id=night`) with the session
+  cookie, `Origin: $O` and `sec-fetch-site: same-origin`.
 - **Agent listing.** Open `/me/agents/@acme/desk-tutor/edit`, fill "Name" with "Desk Tutor", click
   "Save changes". Second view: the owner's `GET …/desk-tutor/summary` reads
   `"display_name":"Desk Tutor"`.
@@ -145,25 +212,7 @@ Preconditions:
   (`@acme/desk`, `@acme/desk-paid` when the priced desk is published, and `@acme/combo`, whose
   description reads "Composite dip desk"). Its "Edit" links carry the search as
   `return_to`.
-- **Sign out.** `$CR browser find role button click --name "Sign out" --exact`; the URL is
-  `/signed-out`. Save the pair.
-
-- **SSO.** A lane of its own, against a Bun stub on a free agent port that answers
-  `POST /api/v1/internal/marketplace/sso-exchange` from the ticket's first letter (`D` 404, `U`
-  500, `N` 200 with no `username`, anything else 200
-  `{"userId":"u-alice","username":"alice","email":"alice@example.invalid","internal":false}`).
-  Generate a throwaway key in the scratch directory with
-  `openssl ecparam -name prime256v1 -genkey | openssl pkcs8 -topk8 -nocrypt > es256.pem`, then
-  start the lane with `OM_REGISTRY_SSO=1 OM_REGISTRY_CHART_APP_URL=http://127.0.0.1:<unused port>
-  OM_REGISTRY_ORANGE_URL=http://127.0.0.1:<stub port>
-  OM_REGISTRY_ORANGE_SERVICE_PRIVATE_KEY="$(cat es256.pem)" OM_REGISTRY_ORANGE_SERVICE_KID=k1
-  OM_REGISTRY_SSO_ALLOW_SELF_SIGNED=1 OM_REGISTRY_WEB_TOKENS=on` and a seed token. The boot log
-  reads `web login enabled (chart-session SSO via …, exchange …, identity self-signed (dev))`.
-  With `curl`: `GET /login?next=/me` (keep the `__Host-om_registry_sso` cookie), then
-  `GET /sso?ticket=<A plus 42 characters>` with that cookie (303 to `/me`, session cookie), then
-  `/me` with the session cookie (200). In the browser: `goto $O/login?next=/me` (the chart app's
-  port refuses the connection, but the cookie is set), then `goto $O/sso?ticket=…`: the tab lands
-  on `/me` as "alice". Repeat with a `D` ticket for the refusal page. Delete the key at cleanup.
+- **Sign out.** Click the button "Sign out"; the URL is `/signed-out`. Save the pair.
 - **Web tokens.** `POST /v1/auth/exchange` with
   `{"ticket":"<A…>","verifier":"<43 characters>"}`, then `GET /v1/me/packages` with
   `authorization: Bearer <token>`, `DELETE /v1/auth/token` with it, and the same read again.
@@ -177,12 +226,14 @@ Preconditions:
 - With the community on, the header's "Sign out" sits in a closed menu. Click
   `details.ui-menu > summary` (named "Open account menu") first; the menu's summary is not in
   `snapshot -i`.
-- Opening `/login` while signed in skips the form and goes to `next`. Sign out first to change
-  accounts.
-- The key door turns itself off when `OM_REGISTRY_SSO` is set, and refuses to boot under
-  `NODE_ENV=production`.
-- Signed in, the header also shows "Devices" when the share origin is https
-  ([Devices](./devices.md)).
+- Opening `/login` while signed in skips the chart app and goes to `next` (302). Sign out first to
+  change accounts.
+- A form post needs the page's `csrf`, the session cookie, `Origin` equal to the lane's origin and
+  `sec-fetch-site: same-origin`; without them the answer is 403.
+- The header shows "Devices" only to an internal session, and the account page's own header shows
+  neither "Guide" nor "Devices" ([Devices](./devices.md)).
+- A seed-token lane has no real follows token. The stub must register each minted access token
+  with the people relay, or every follow answers 401 and the session ends at the first renewal.
 - Aside's REPL `fetch()` does not share the tab's cookies: start the SSO sign-in by navigating the
   tab to `/login`, not with `fetch`, or `/sso` answers "This sign-in did not start in this
   browser".

@@ -5,6 +5,14 @@ the person opens it signed in, sees which machine and key will publish as their 
 approves or denies. Their Devices page then lists every machine, where each one can be renamed or
 removed. om reads the same list over the API, and anyone can read a device's public key record.
 
+Re-driven 2026-12-09 on openmarket-registry `caeca839` (fresh detached worktree, Bun 1.3.14; HTTP
+only, with Bun `fetch` scripts and no browser, because Aside reported a newer CLI and the update is
+the operator's call; lane 18160 with an SSO session): enroll (201, 503 with no bearer, 400 for a bad
+id), the approval page's redirect to `/login` when anonymous, approve and deny posted as the page's
+form (`decision=approve` or `deny`, answered by the result page), the reads, the devices page, a
+device's page, rename (302 to `?renamed=1`) and remove (302 to `/devices?removed=<id>`). Drift
+fixed: the header's "Devices" link shows only to an internal session. Not driven: the pages as
+rendered.
 Re-driven 2026-12-08 on openmarket-registry `3859a2f2` (fresh detached worktree, Bun 1.3.14, curl
 and Aside's REPL; lane 18160): enroll (201) with an empty list, approve in the browser ("Device
 added"), the device page, rename ("Renamed."), remove to `/devices?removed=…` with `revoked_at` read
@@ -56,16 +64,16 @@ not waited for.
 ## How to get to it (user POV)
 
 - om prints the approval link after `om init`; the person opens it in a signed-in browser.
-- Signed in, select "Devices" in the header.
+- Signed in, open `/devices`. Only an internal session gets a "Devices" link in the header.
 
 ## Driving it with control-om-registry
 
 Preconditions:
 
-- A lane started with `OM_REGISTRY_KEY_LOGIN=1 OM_REGISTRY_ALERT_SHARE_ORIGIN=https://registry-lane.invalid`
-  and the seed tokens, and a browser signed in as `dev-token`
-  ([Sign-in and the account page](./sign-in-and-account.md)). `dev-token` owns `@acme` after its
-  first publish.
+- A lane started with SSO, `OM_REGISTRY_ALERT_SHARE_ORIGIN=https://registry-lane.invalid` and the
+  seed tokens, and a browser signed in through SSO as the identity whose `userId` is `acct-dev`
+  ([Sign-in and the account page](./sign-in-and-account.md) `sso-sign-in`). `dev-token` owns
+  `@acme` after its first publish.
 - `$CR doctor` passes. Below, `H='authorization: Bearer dev-token'` and `DEV=0a1b2c3d4e5f`.
 
 - **Enroll.** `curl -sS -X POST $O/v1/devices/$DEV/enrollments -H "$H" -H 'content-type: application/json' -d '{"signer_address":"0x1111111111111111111111111111111111111111","label":"Nightly mini"}'`

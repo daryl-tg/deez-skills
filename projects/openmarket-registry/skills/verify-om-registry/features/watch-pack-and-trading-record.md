@@ -1,7 +1,8 @@
 # Watch pack page and trading record
 
-A watch pack's page shows its watches: the market rules it watches, the steps each one runs, and for
-a watch whose steps trade, a "Trading record" section. The creator's om pushes the record, and the
+A watch pack's page shows its watches: a "When / Then" section that names the sources it listens
+to, each with its site's logo, and the steps it runs, and for a watch whose steps trade, a "Trading
+record" section above it. The creator's om pushes the record, and the
 page draws it as an account curve with a performance panel per range, then scrolling lists of open
 positions, closed trades with their profit or loss, the signals behind them and the fills, and
 how many times the judge was asked and how many of those it traded. A pack
@@ -10,6 +11,22 @@ agent's own page lists the watches that use it. A priced pack shows its results 
 no recipe, no blanks, and a trading record cut down to closed trades. The catalog lists watch packs
 under their own "Watch packs" card, with a badge naming the account a trading pack uses.
 
+Re-driven 2026-12-09 on openmarket-registry `caeca839` (fresh detached worktree, Bun 1.3.14; HTTP
+only, with Bun `fetch` scripts; lane 18160 with the watch-pack env, the `orange` and `mirror` keys
+and SSO). No browser was driven: Aside reported a newer CLI and the update is the operator's
+call, so the page was read as served markup and nothing was measured or clicked. Proved for the
+first time: When / Then (`when-then`: the heading and sentence for the paper desk, a real-money
+step, a pack with no steps and a composite; the "Sources" and "Steps" labels; the bundled logos
+for a Binance source and for reuters.com, the favicon URL for an unknown host and the monogram
+for a timer; source names linking their site; the `img-src` for the favicon service) and its
+absence on a priced pack. Re-driven: the record door and its eight refusals, the paper record's
+headline, panel values, the Trades and Signals lists with their chart links, the Judged rows, a
+six-trade list carrying `tr-list-long` beside a two-row list without it, the delete, the kind
+change and the dropped record, receipts with their `edge` and the retract, the follow and wanted
+refusals, the priced desk's results-only record and rail, owner-only blanks, relevance search,
+the composite page with its name-only agent card and the four pin and repair refusals, a recipe's
+`expect`, and the pinned agent's grant for a buyer. Not driven: the curve's hover, the ranges,
+the tabs' clicks, the lists' scrolling and the logos' rendered sizes.
 Re-driven 2026-12-08 on openmarket-registry `3859a2f2` (fresh detached worktree, Bun 1.3.14, curl
 and Aside's REPL; lanes 18160 and 18164): the paper desk's record with trades, signals, `markets`
 and `judged` ("TRADING RECORD", "Judged 20", "Latest", "-$10.00", "(0.10%)", "Trades 2", "Signals
@@ -83,9 +100,31 @@ current kind yet." was not reachable (see Gotchas).
 
 - `watch-page`: breadcrumb "@scope / name", the pack name, its account badge ("Paper trading";
   a real-money step reads its venue, "Hyperliquid"),
-  radios "Overview", "N Version(s)" and "Contents", then SOURCES ("1 market rule", the rule) and
-  STEPS ("2 steps · 1 chain"). The Watch pack card's Permissions fact reads "Paper trades only, no
-  venue orders" for paper steps and "Real venue orders, once you arm it" for an order step.
+  radios "Overview", "N Version(s)" and "Contents", then the "Trading record" panel for a pack
+  whose steps trade, then When / Then (`when-then`). The SOURCES ("1 market rule") and STEPS ("2
+  steps · 1 chain") headings are gone since `caeca839`. The Watch pack card's Permissions fact
+  reads "Paper trades only, no venue orders" for paper steps and "Real venue orders, once you arm
+  it" for an order step.
+- `when-then`: `section#when-then` (`src/watch-pack-page.ts`) opens with a heading and one
+  sentence. A watch with steps reads "This watch works in 2 steps" and "It listens to 1 source,
+  runs 1 AI step, then keeps a paper book." (a real-money step: "then trades real money."); a
+  watch with no steps reads "What this watch listens to" and "It listens to 2 sources.". Under
+  the label "Sources" (`p.wt-word`) a card leads with a stack of logos and "1 source has something
+  new" ("2 sources have something new"), then a row per source: its logo, its name and its rule
+  ("BINANCE_FUTURES:BTCUSDT", "price < 60000 on BINANCE_FUTURES/BTCUSDT"). A page source's name
+  links its site. Under the label "Steps" each step is numbered: "1 judge", "AI · answers with a
+  paper trade" and its prompt; "2 book", "Paper book · places the paper trade". An order step
+  reads "Real money · places the trade", and a judge with choices "AI · answers with one of buy,
+  sell, none". The section ends "Installs disarmed. Arm it when you are ready:" and `om watch arm
+  <watch> <step>`. From source, a composite with no recipe reads "The author's sources have
+  something new.".
+- `source-logos`: every source mark is `img.lg` with an empty `alt`, 20 px in the stack and 16 px
+  in a row (`src/ui/site-logos.ts`). A venue or a host the registry bundles a logo for (Binance,
+  reuters.com) names `/static/png-<hash>.png`, which answers 200 `image/png` with an immutable
+  cache and an ETag. Any other host names
+  `https://www.google.com/s2/favicons?domain=<host>&sz=40` (`sz=32` in a row), and every page's
+  `img-src` allows `https://www.google.com` and `https://*.gstatic.com`. A source with no site (a
+  timer) draws a letter instead ("T").
 - `record-empty`: a trading pack with no record shows h2 "TRADING RECORD", the badge, "Reported by
   the creator's om" and "No record received yet."
 - `record-hidden`: from source (`src/trading-record-page.ts` `HIDDEN_WORDS`), a stored record that
@@ -178,12 +217,13 @@ current kind yet." was not reachable (see Gotchas).
   delay note and the address row. In place of the open positions it reads "Open positions are shown
   once they close.", whether or not one is open (`LISTED_IN.results` and `OPEN_HELD_WORDS` in
   `src/trading-record-page.ts`). Driven anonymously; from source the owner sees the same.
-- `priced-no-recipe`: a priced pack's page has no SOURCES, STEPS, Blanks or "Contents" tab
+- `priced-no-recipe`: a priced pack's page has no When / Then section, Blanks or "Contents" tab
   (driven anonymously; from source, for every viewer). A one-time price reads "Buyers get the recipe." and a subscription "Subscribers get the
   recipe." (`RECIPE_GOES_TO` in `src/pages.ts`). The rail reads "5 USDC once" with "Buy · $5 once"
   or "9 USDC / mo" with "Subscribe · $9 / month", then `om buy @scope/name`. The catalog row carries
   the badge "9 USDC / month" (or "5 USDC once") and "Takes your answers" when it has blanks. The
-  free twin still shows its sources, the blank "Alert above" and BLANKS.
+  free twin still shows its sources ("What this watch listens to", "It listens to 1 source."), the
+  blank "Alert above" and Blanks ("2 blanks").
 - `priced-blanks`: `GET …/summary` and `POST /v1/packages/metadata` leave `blanks` out of a priced
   pack for an anonymous caller and another account, and carry them for the owner
   (`blanksShownTo` in `src/server/routes/packages.ts`). A search row of a priced pack keeps
@@ -192,9 +232,10 @@ current kind yet." was not reachable (see Gotchas).
   and not the priced one; a word in their shared description finds both (`searchDocOf` in
   `src/search/corpus.ts`). Without `rank=relevance` (and with `OM_REGISTRY_SEARCH_V2` unset) the
   plain search reads no recipe words, so it finds neither.
-- `watch-parts`: a pack whose manifest carries `parts` shows, under its sources, STEPS ("2 steps":
-  "judge" with "AGENT DIP-THESIS", "book" with "PAPER MONEY · READS JUDGE"), AGENT and PAPER BOOK
-  ("desk-paper", "PAPER ACCOUNT · STEP BOOK") (`watchPartsSection` in `src/pages.ts`). The page
+- `watch-parts`: a pack whose manifest carries `parts` shows, in When / Then, its steps ("1
+  judge" with "Agent dip-thesis", "2 book" with "Paper book · places the paper trade"), then
+  "Agent" with a card per agent, "Paper book" ("desk-paper", "paper account · step book") and
+  "Installs with @acme/dip-thesis@1.0.0" (`watchPartsSection` in `src/pages.ts`). The page
   head carries no agents pill. Each agent is a card (`watchAgentCard`; `agentCardsOf` in
   `src/server.ts`). For a viewer who may open the agent's page it is a link to `/@scope/agent`
   named by its whole text: the agent's picture, title ("dip-thesis"), type ("Chat"), tagline, then
@@ -254,6 +295,12 @@ Preconditions:
 - **Page before the record.** `$CR browser open $O/@acme/desk`; `get text main` reads "TRADING
   RECORD", "Reported by the creator's om" and "No record received yet.", and the Permissions fact
   "Paper trades only, no venue orders". Save the pair.
+- **When / Then.** On the same page read `section#when-then`: the heading "This watch works in 2
+  steps", the sentence, the labels "Sources" and "Steps" and the arm line. `curl -s $O/@acme/desk |
+  grep -o '<img[^>]*class="lg[^>]*>'` lists the logos; fetch a `/static/png-<hash>.png` one (200
+  `image/png`). For the other marks publish a pack whose watch has page sources on reuters.com and
+  on a host with no bundled logo, and one with a timer source: the first names a bundled PNG, the
+  second the favicon URL, the third a letter. `curl -sI` the page and read `img-src`.
 - **Push a paper record.** Write a `TradingRecordSnapshot` (`watch:"btc-dip"`, `step_id:"book"`,
   `basis:"paper"`, `venue:"market_data"`, `currency:"USD"`, `delay_s:0`, `marks:[]`, `as_of` two
   hours in the past, one run with `equity` points and four fills: a buy and a sell at a profit, then
@@ -309,7 +356,7 @@ Preconditions:
   `{"model":"subscription","monthly_usd":9}`. No commerce env is needed to publish it. Publish the
   paper desk above under another name and watch slug (`@acme/desk-paid`, `eth-dip`), push the
   same kind of record, and read the page anonymously: "Buyers get the recipe.", "Open positions are
-  shown once they close.", "Trades 2" and no Positions, Signals, "Thesis" or SOURCES.
+  shown once they close.", "Trades 2" and no Positions, Signals, "Thesis" or When / Then.
 - **Priced blanks and search.** From the driven worktree build a recipe with `hazeRaw()` from
   `test/haze-fixture.ts`, change `sources[0].instruction.user_goal` to a rare word ("zebrafish
   counts"), and build the manifest with `hazeManifest({name, description, keywords, blanks:
@@ -327,8 +374,8 @@ Preconditions:
   and
   `"parts":{"sources":[{"watch":"combo-dip","name":"price","kind":"condition"}],"steps":[{"watch":"combo-dip","id":"judge","kind":"ai","agent":"dip-thesis"},{"watch":"combo-dip","id":"book","kind":"money","money":"paper","reads":{"watch":"combo-dip","step":"judge"}}],"agents":[{"watch":"combo-dip","step":"judge","agent":"dip-thesis","package":"@acme/dip-thesis","version":"1.0.0"}],"books":[{"watch":"combo-dip","step":"book","account":"desk-paper"}]}`,
   with `"last_repair":{"at":"<ISO time three days ago>"}`. Open `/@acme/combo` anonymously, then
-  signed in as `dev-token` through the key door
-  ([Sign-in and the account page](./sign-in-and-account.md)): the anonymous AGENT card is a
+  signed in as the owner through SSO ([Sign-in](./sign-in-and-account.md) `sso-sign-in`): the
+  anonymous AGENT card is a
   `div.wp-agent` with the name and "Runs the judge step · v1.0.0"; the owner's is a link
   (`a.wp-agent`) that also carries "Chat", the tagline and "@acme". Read it with
   `$CR browser eval 'document.querySelector(".wp-agents").outerHTML'` or a snapshot of the list.
@@ -391,8 +438,10 @@ Preconditions:
 - From source, not driven: `OM_REGISTRY_TRADING_RECORD_VENUE_CHECKS` is on when unset, so a
   Polymarket record's PUT asks Gamma for its markets' facts; without network the PUT still
   succeeds and the page shows the outcome chips without market links.
-- The parts section draws STEPS from `parts` only when no recipe member has steps of its own; give
-  the composite pack's member no `actions`, or the STEPS heading comes from the member instead.
+- The parts section draws its steps from `parts` only when no recipe member has steps of its own;
+  give the composite pack's member no `actions`, or the steps come from the member instead.
+- A page source copied from the haze fixture keeps its `blanks` and `open_sources`; publish it
+  without them or the answer is 422 `invalid_watch_pack`.
 - From source, not driven: a priced pack's page is the same for its owner; the recipe goes to
   buyers at install, never to the page.
 - An agent pinned by a pack is internal-only while the community is off, so anonymous readers and

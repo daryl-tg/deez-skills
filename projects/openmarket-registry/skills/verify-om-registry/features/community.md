@@ -12,6 +12,29 @@ place. The registry records what signed-in people do with watches (views, clicks
 saves, installs) to rank them. A creator's OM Chat profile picture shows wherever the registry
 names a person.
 
+Re-driven 2026-12-09 on openmarket-registry `caeca839` (fresh detached worktree, Bun 1.3.14; HTTP
+only, with Bun `fetch` scripts that send cookies by hand; lane 18164 with SSO and the follows
+grant against an orange and auth stub on 18170, the stand-in people relay on 18166 and four seed
+tokens with 24-hex ids; restarted once with no people key). No browser was driven: Aside reported
+a newer CLI and the update is the operator's call. Proved for the first time: follows that ride
+the session's follows grant (the relay's log shows the grant's token on every follow call and the
+registry's own key only on the bulk picture read), a renewal after the relay refused the token,
+the 503 page while the auth service is down, the dead grant's "Your sign-in ended. Sign in
+again." with the session cookie cleared, the Popular catalog order (`/?catalog=1&sort=installs`
+led by the watch three people engaged with), the pin JSON's 404 for a missing package and the
+composer's refusal of a file that is not an image. Re-driven from the served pages and by form
+post: the view beacon's marker rules, its 204s and 403 and the five counters (view 3, click 1,
+link 1, save 1, install 2), "Popular this week" with "@acme/desk 3 people this week", the four
+landmarks, the three sorts and an unknown sort, paging to "all caught up", `?topic=macro`, the
+live book and its 400, `/?shelf=watches`, the signed-out Following and Saved views and the Saved
+view for two accounts, "Authors to follow" without the viewer, the row pictures and the letter
+"M", `/`, `/agents`, `/surprise`, follow, unfollow and a manual-policy request and its cancel with
+the relay's log, `/following` and `/following/authors`, the pin and unpin JSON with the Pinned
+shelf after a reload, Save and Not interested, a comment with an image, a 4-star review, an
+upvote, a comment report, the community queue's dismiss, and signed-out pictures from the public
+profile. Not driven, because each needs a browser: the beacon fired by the page, views switching
+in place, the hover card, the Filters drawer, Customize, the card menu's own clicks and every
+screenshot.
 Re-driven 2026-12-08 on openmarket-registry `3859a2f2` (fresh detached worktree, Bun 1.3.14, curl
 and Aside's REPL; lane 18164 with the stand-in people relay on 18166 and four seed tokens with
 24-hex ids, and lane 18168 restarted with the community on against a tharamine stub on 18170). New
@@ -96,7 +119,9 @@ and the search judge were off.
   are on, Saved, Following), the searchbox "Search OpenMarket", h1 "Discover", "Surprise me", the
   "Shelf" navigation (All, Watches, Indicators), the "Sort packages" navigation (Latest, Popular)
   and a card per package with "Install @scope/name, N installs" and a ⋯ menu. Empty, it reads "NO
-  PACKAGES FOUND".
+  PACKAGES FOUND". "Popular" (`/?catalog=1&sort=installs`) ranks by the Popular-this-week score
+  since `ff7e05d7`: a package at least three people engaged with this week leads by that score,
+  and the rest follow by installs (`popularRankOf` in `src/community/discover/index.ts`).
 - `card-menu`: every card, catalog row, agents card, Watches post, Saved card, package-page trail
   card and author-page card carries a ⋯ menu (`cardActionsMenu` in `src/community/card-menu.ts`), a
   `<details>` whose summary is labelled "More actions for <title>". Open, it holds the buttons "Pin
@@ -238,7 +263,16 @@ and the search judge were off.
   @mandy" back. With script the control swaps in place; a form post answers 303 to `next` with
   `?notice=followed|requested|unfollowed|request-cancelled` (and an Undo after an unfollow). From
   source, `Accept: application/json` answers `{"ok":true,"state":{"account","username","state"}}`,
-  and a relay 5xx answers 503 "The people graph did not answer.".
+  and a relay 5xx answers 503 "The people graph did not answer.". Since `34ba4c34` the person's
+  own graph calls carry the session's follows grant, not a key the browser holds
+  ([Sign-in](./sign-in-and-account.md) `follows-grant`): the relay sees `Authorization: Bearer
+  <the grant's access token>` on `POST /chat/follows/<username>`, the deletes, the relationship
+  and following reads and the viewer's own profile read. When the relay answers 401 the registry
+  renews the token once and repeats the call. A renewal the auth service refuses ends the
+  session (303 to `<next>?notice=session-ended`, "Your sign-in ended. Sign in again."); one that
+  gets no answer shows the 503 page "The sign-in service did not answer. Try again in a moment.".
+  From source, a session with no grant reads "Follows are not available for this sign-in. Sign
+  out and sign in again to follow people here.".
 - `following-pages`: `/following` has the navigation "Following sections" with "New releases" and
   "Authors you follow N". `/following/authors` reads "YOUR PEOPLE", the searchbox "Search followed
   authors", sort "Recently followed" and "Name", one row per followed author ("bobby", "@rival",
@@ -248,8 +282,11 @@ and the search judge were off.
   (`img.cm-avatar`), the Author box, the author page, the `/watches` rows and "Authors to follow"
   (`ws-ava`), comments (`th-avatar`), reviews (`rv-avatar`), agent cards and an agent's publisher
   line (`ag-who`) and the agent listing editor. The pictures come from the relay's
-  `POST /chat/rooms/profiles/bulk` with the viewer's key, or `OM_REGISTRY_PEOPLE_KEY` for a
-  signed-out page. With neither key, on the direct tharamine topology (`THARAMINE_INTERNAL_URL`
+  `POST /chat/rooms/profiles/bulk` with `OM_REGISTRY_PEOPLE_KEY`, which since `34ba4c34` does
+  nothing else; a signed-in viewer's own picture is also read with their follows grant (`GET
+  /chat/rooms/profiles/<id>`). From source, a bulk read the relay refuses with 401 answers 502
+  "The people graph refused the registry's own key.". With no people key, on the direct tharamine
+  topology (`THARAMINE_INTERNAL_URL`
   and `THARAMINE_INTERNAL_SERVICE_KEY` with the service identity), a signed-out page reads each
   owner's public profile, `GET <tharamine>/api/v2/users/profile/<id>` with no authorization, and
   takes `data.profileUrl` (`readPublicProfile` in `src/community/people/graph.ts`). Pictures show
@@ -321,7 +358,9 @@ and the search judge were off.
 Preconditions:
 
 - A lane started with
-  `OM_REGISTRY_COMMUNITY=1 OM_REGISTRY_KEY_LOGIN=1 OM_REGISTRY_ADMIN_ACCOUNTS=acct-dev REGISTRY_WRUN_KINDS=on`,
+  `OM_REGISTRY_COMMUNITY=1 OM_REGISTRY_ADMIN_ACCOUNTS=acct-dev REGISTRY_WRUN_KINDS=on`, the SSO
+  env against an orange stub ([Sign-in](./sign-in-and-account.md) `sso-sign-in`; the stub maps a
+  ticket letter to each seed token's account id, so each web session is that account),
   `OM_REGISTRY_COMMENT_IMAGE_DIR` pointed at a scratch directory, and both seed tokens. The boot log
   prints `discovery and community ENABLED` and `community stores = memory`.
 - `@acme/vol-bands` and the agent-plugin `@acme/desk-tutor` published with `dev-token`
@@ -342,7 +381,11 @@ Preconditions:
   `OM_REGISTRY_PEOPLE_URL=http://127.0.0.1:<relay port>`,
   `OM_REGISTRY_PEOPLE_KEY=<a key in relay.keys>` and
   `OM_REGISTRY_AVATAR_IMAGE_ORIGINS=http://127.0.0.1:<relay port>`, and give the seed tokens 24-hex
-  account ids (`"dev-token":{"account_id":"aaaaaaaaaaaaaaaaaaaaaaaa","tier":"pro"}`, `bbbb…` for
+  account ids. For follows add the four grant names of [Sign-in](./sign-in-and-account.md)
+  `follows-grant`; the stub mints `follows` tokens per exchange, adds each access token to the
+  relay's `keys` (as that person) and `followsKeys`, and answers `…/follows/renew` and
+  `…/follows/revoke`. The ids are
+  (`"dev-token":{"account_id":"aaaaaaaaaaaaaaaaaaaaaaaa","tier":"pro"}`, `bbbb…` for
   `other-token`, `cccc…` for a third token that owns `@mandy`); point
   `OM_REGISTRY_ADMIN_ACCOUNTS` at the admin's hex id. The boot log reads `community stores =
   memory (people graph at http://127.0.0.1:<relay port>)`.
@@ -366,8 +409,8 @@ Preconditions:
 - **The view beacon and Popular this week.** Give the lane a fourth seed token (`v1-token`,
   `dddd…`) so three accounts besides the owner can engage with `@acme/desk`, and add it to the
   relay's `keys`. Do this before anything loads `/watches` (see Gotchas). Sign each account in
-  through the key door with `curl` (GET `/login`, POST `key` and `login_csrf` with the login
-  cookie, keep the two `Set-Cookie` session values). As `other-token`, `GET /@acme/desk` and read
+  through SSO with `curl` (GET `/login`, keep the transaction cookie, GET `/sso?ticket=<that
+  account's letter plus 42 characters>`, keep the `Set-Cookie` session value). As `other-token`, `GET /@acme/desk` and read
   `data-cm-view-csrf`; as `mandy-token` send `-H 'sec-fetch-site: cross-site'` (the marker gains
   `data-cm-view-ext="1"`); as `v1-token` send `same-origin` (no `ext`). The owner's page, an
   anonymous page and an agent's page carry no marker. Then
@@ -528,8 +571,9 @@ Preconditions:
   told from a fresh load (the navigation also reported `navigate`, not `back_forward`). Driving
   the restore needs more watch packs than the first load pulls in.
 - The people graph caches every profile, picture or none, for ten minutes with no flush: set the
-  relay's `avatars` before the first page view, and keep the relay running, since a relay that
-  forgets a key makes the next request show "Your sign-in key no longer works.".
+  relay's `avatars` before the first page view, and keep the relay running: a relay that forgets
+  a session's follows token answers 401, the registry asks the auth service to renew it, and a
+  stub that refuses ends the session with "Your sign-in ended. Sign in again.".
 - Pictures wait at most two seconds for the relay (`PICTURES_DEADLINE_MS`); past that the page
   draws letters.
 - A signed-out picture on registry-staging proves nothing alone: the profile cache keeps any

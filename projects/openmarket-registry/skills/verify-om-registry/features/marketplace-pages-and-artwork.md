@@ -4,6 +4,11 @@ Static pages explain how the marketplace works and its terms; the terms also rea
 artwork collection is public, and the service reports its health and metrics, including a count and
 a timing of every answer, pages included, by route family.
 
+Re-driven 2026-12-09 on openmarket-registry `caeca839` (fresh detached worktree, Bun 1.3.14; HTTP
+only, with Bun `fetch` scripts and no browser, because Aside reported a newer CLI and the update is
+the operator's call; lane 18160): how-it-works, the terms, the `/policies` redirect, `/v1/artwork`,
+health, the request metrics, and the static assets with the two bundled logo PNGs
+(`/static/png-<hash>.png`, 200 `image/png`, immutable) and the empty 404s.
 Re-driven 2026-12-08 on openmarket-registry `3859a2f2` (fresh detached worktree, Bun 1.3.14, curl
 and Aside's REPL; lane 18160): `/how-marketplace-works` (h1 still "Two sides of every kScript"),
 `/marketplace/terms`, `/policies` 308 to `/marketplace/terms`, `/v1/artwork`, `/v1/health` with
@@ -36,9 +41,9 @@ account page](./sign-in-and-account.md).
 
 ## Sub-features
 
-- `how-it-works`: `/how-marketplace-works`, h1 "Two sides of every kScript" with "you're buying"
-  (Browse listings, Check out, Run it) and "you're selling" (List a kScript, Set your price, Get
-  paid).
+- `how-it-works`: `/how-marketplace-works`, h1 "Two sides of every kScript" with "you’re buying"
+  (Browse listings, Check out, Run it) and "you’re selling" (List a kScript, Set your price, Get
+  paid); the page writes the apostrophe as U+2019, so match it that way.
 - `terms`: `/marketplace/terms` (200, h1 "OpenMarket Marketplace Terms"); `GET /v1/terms` answers
   `{"version","url","summary":[…]}`; `/policies` redirects (308) to `/marketplace/terms`.
 - `artwork`: `GET /v1/artwork` lists the collection (`"version":"v1"`, each with `id`, `title`,

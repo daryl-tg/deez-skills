@@ -5,6 +5,12 @@ catalog, the commerce service reads a seller's terms state and activates grants 
 ledger posts package stats, and the paint checker posts verdicts. Each door admits only the
 services on its own roster, and an Enterprise read carries the tenant it is for.
 
+Re-driven 2026-12-09 on openmarket-registry `caeca839` (fresh detached worktree, Bun 1.3.14; HTTP
+only, with Bun `fetch` scripts and no browser, because Aside reported a newer CLI and the update is
+the operator's call; lane 18160): the catalog read with its four refusals, the support envelope up
+to and past 256 settings, the one-package read, the commerce terms door, the admission checks of the
+stats, paint-verdict and mirror doors, and the pinned agent's grant activated, mirrored and
+refunded.
 Re-driven 2026-12-08 on openmarket-registry `3859a2f2` (fresh detached worktree, Bun 1.3.14, curl
 and Aside's REPL; lanes 18160 and 18164): the catalog read with the `orange` key, without one (401),
 with the mirror key (403), with an account header beside the context and with a foreign group (400);

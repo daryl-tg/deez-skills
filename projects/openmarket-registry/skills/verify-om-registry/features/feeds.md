@@ -6,6 +6,12 @@ registry holding its listing. Its page shows a FEED table that says how far to t
 cadence, units and value columns, the provider's check-in record, and a RECORD table with uptime and
 lag. Publishing one asks the relay whether the publisher owns the feed.
 
+Re-driven 2026-12-09 on openmarket-registry `caeca839` (fresh detached worktree, Bun 1.3.14; HTTP
+only, with Bun `fetch` scripts and no browser, because Aside reported a newer CLI and the update is
+the operator's call; lane 18160 against the relay stub on 18162): a feed's publish, 422
+`feed_missing` for a feed the relay does not hold (driven for the first time), the page's State row,
+facts, Provider, Text changes and Record rows, the provider-silent clock after the stub's head
+changed, and the search row.
 Re-driven 2026-12-08 on openmarket-registry `3859a2f2` (fresh detached worktree, Bun 1.3.14, curl
 and Aside's REPL; lane 18160 with a relay stub on 18162): publish, the page's FEED rows ("source
 lagging") and RECORD, the provider-silent clock ("checked 20 days ago · … · provider silent"), and

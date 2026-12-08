@@ -4,6 +4,12 @@ The home catalog lists the publicly listed packages and lets a visitor search th
 description and filter by kind. The same search answers as JSON at `/v1/search`, and the Indicator
 store reads the same rows at `/v1/store/front` and `/v1/store/list`.
 
+Re-driven 2026-12-09 on openmarket-registry `caeca839` (fresh detached worktree, Bun 1.3.14; HTTP
+only, with Bun `fetch` scripts and no browser, because Aside reported a newer CLI and the update is
+the operator's call; lane 18160): the empty catalog, the rows and badges, the kind filter, the
+`/?q=` page, the search API and the store API, read from the served pages. From source only: the
+card action buttons' one-line rule (`.card .actions .btn` holds `white-space: nowrap` and
+`min-width: max-content` in the served stylesheet; the layout was not measured).
 Re-driven 2026-12-08 on openmarket-registry `3859a2f2` (fresh detached worktree, Bun 1.3.14, curl
 and Aside's REPL; lane 18160): the home page with 16 rows and the "Paper trading", "5 USDC once" and
 "Needs om with agents" badges, the page form's search to `/?q=btc`, the Indicators card to

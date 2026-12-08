@@ -8,6 +8,14 @@ package gets. An admin approves it, which lists it, or denies it with a sentence
 which takes it down. Approved scopes stay approved; a later version that adds a new one is held
 again.
 
+Re-driven 2026-12-09 on openmarket-registry `caeca839` (fresh detached worktree, Bun 1.3.14; HTTP
+only, with Bun `fetch` scripts and no browser, because Aside reported a newer CLI and the update is
+the operator's call; lane 18164 restarted with scope review on, an SSO admin session): holds for
+`money:trade` and `secret:binance`, a tier-3 tool unheld, the held reads (403 `under_review`, owner
+200), search leaving it out, the anonymous page equal to a missing name, the owner's banner, another
+session's 404, the queue ("Held for review 3"), approve and deny posted as the row's form
+(`action=review_approve` or `review_deny`, `note`, `reason_shown`), the audit, the re-hold on
+`wallet:execute` and the 409 for a package that is not held.
 Re-driven 2026-12-08 on openmarket-registry `3859a2f2` (fresh detached worktree, Bun 1.3.14, curl
 and Aside's REPL; lane 18164): holds for `money:trade` and `secret:binance`, the held reads, tarball
 and search, the held page matching a missing name, a tier-3 tool unheld, the owner's banner, the
@@ -95,9 +103,10 @@ driven 2026-12-05), the Mongo store and the switch turned off over a stored hold
 
 Preconditions:
 
-- A lane with `OM_REGISTRY_SCOPE_REVIEW=on OM_REGISTRY_ENGINE_BUNDLE=on OM_REGISTRY_KEY_LOGIN=1
-  OM_REGISTRY_ADMIN_ACCOUNTS=acct-dev` and both seed tokens; add `OM_REGISTRY_COMMUNITY=1` so the
-  agents are public once approved. `$CR doctor` passes.
+- A lane with `OM_REGISTRY_SCOPE_REVIEW=on OM_REGISTRY_ENGINE_BUNDLE=on
+  OM_REGISTRY_ADMIN_ACCOUNTS=acct-dev`, SSO ([Sign-in](./sign-in-and-account.md) `sso-sign-in`,
+  with an identity whose `userId` is the admin account) and both seed tokens; add
+  `OM_REGISTRY_COMMUNITY=1` so the agents are public once approved. `$CR doctor` passes.
 - A held fixture: `withEngineTools(engineAgentFolder("@acme/sweep-trader"), [{name:"sweep_params",
   scopes:{base:["market:read"], mayAdd:["money:trade"]}}])` from `test/agent-fixtures.ts`,
   published with `agentFolderTarball(folder)` and `dev-token` (200). A second one under another

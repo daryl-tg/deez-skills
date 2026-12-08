@@ -6,6 +6,13 @@ straight in, or mint an access key for a bot that manages the list. People with 
 install the package; everyone else gets nothing. The owner also edits the listing's name and
 description, and reads how many people saw the Indicator.
 
+Re-driven 2026-12-09 on openmarket-registry `caeca839` (fresh detached worktree, Bun 1.3.14; HTTP
+only, with Bun `fetch` scripts and no browser, because Aside reported a newer CLI and the update is
+the operator's call; lanes 18160 and 18168): private reads, run access (204, 403, 204, 404, 503),
+entitlement, grants, the owner page's Access panel with its grant and revoke posted as the panel's
+forms, the 404 for another signed-in account, the Access API, access keys, an invite in ask and join
+mode with rotation, the sharing hub, `skipped_disabled`, a listing edit and its refusals, seen marks
+and reach, and one share notice sent with share notifications on.
 Re-driven 2026-12-08 on openmarket-registry `3859a2f2` (fresh detached worktree, Bun 1.3.14, curl
 and Aside's REPL; lanes 18160 and 18168): private (anonymous 404, another account 403), the grants
 door with the summary and tarball, the owner's panel (Revoke, then "Grant access"), the Access API,
@@ -110,9 +117,10 @@ younger than a UTC day.
 
 Preconditions:
 
-- A lane with `OM_REGISTRY_KEY_LOGIN=1 REGISTRY_WRUN_KINDS=on OM_REGISTRY_REACH=on` and both seed
-  tokens, `@acme/vol-bands` published with `dev-token`, and a browser signed in as `dev-token`
-  ([Sign-in and the account page](./sign-in-and-account.md)).
+- A lane with SSO, `REGISTRY_WRUN_KINDS=on OM_REGISTRY_REACH=on` and both seed tokens,
+  `@acme/vol-bands` published with `dev-token`, and a browser signed in through SSO as the
+  identity whose `userId` is `acct-dev`
+  ([Sign-in and the account page](./sign-in-and-account.md) `sso-sign-in`).
 - `$CR doctor` passes. Below, `P=$O/v1/packages/acme/vol-bands`, `H` is the `dev-token` bearer
   header and `X` the `other-token` one.
 

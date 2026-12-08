@@ -5,6 +5,12 @@ price and install command, the details and author cards, and Readme, Versions an
 Indicator's page adds its outputs, params and inputs. An agent-plugin is hidden from the public
 while the community is off.
 
+Re-driven 2026-12-09 on openmarket-registry `caeca839` (fresh detached worktree, Bun 1.3.14; HTTP
+only, with Bun `fetch` scripts and no browser, because Aside reported a newer CLI and the update is
+the operator's call; lanes 18160 and 18164): the served page for each kind, the share cards, the
+Indicator and strategy blocks, the permissions row, the JSON 404s, and an internal-only agent
+(anonymous 404, the owner's bearer and SSO session 200, an internal session 200, another session
+404, public with the community on). Not driven: the pages as rendered.
 Re-driven 2026-12-08 on openmarket-registry `3859a2f2` (fresh detached worktree, Bun 1.3.14, curl
 and Aside's REPL; lanes 18160 and 18164): an ontology-pack with "2 Versions", the scope link, watch
 packs with records, the priced desk, the composite pack, a feed, an agent's anonymous 404 with the
@@ -126,8 +132,8 @@ Preconditions:
   Click the visible label text with `find text "<label>" click --exact`.
 - A new package gets a generated cover; the image is not the package's own artwork.
 - The page reads only the browser session. With the community off, the owner's bearer opens an
-  internal-only agent's `/v1` reads and tarball (200) but its page still answers 404; sign in on a
-  key-door lane to see the page as the owner.
+  internal-only agent's `/v1` reads and tarball (200) but its page still answers 404; sign in
+  through SSO as the owner's account to see the page.
 - On a lane with `OM_REGISTRY_GUIDE=1` the site header gains a "Guide" link; it is not part of the
   package page.
 - `find role link --name "Report"` without `--exact` matches the footer's "Report abuse".

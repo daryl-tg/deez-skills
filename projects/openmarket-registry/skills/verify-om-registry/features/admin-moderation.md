@@ -6,6 +6,14 @@ ships, and the admin dismisses, suspends, or suspends and bans, with a note for 
 community queue does the same for reported reviews and comments. Every decision lands in a
 record that is never edited. Clients read the package reports as JSON with an admin bearer.
 
+Re-driven 2026-12-09 on openmarket-registry `caeca839` (fresh detached worktree, Bun 1.3.14; HTTP
+only, with Bun `fetch` scripts and no browser, because Aside reported a newer CLI and the update is
+the operator's call; lane 18160 with an SSO admin session, lane 18164 for the community queue): both
+queues closed to anonymous and to another session (404), the queue page's text, the JSON door (200,
+403, 400), a case page, a dismiss and a suspend posted as the page's own form (`action`, `note`,
+`reason_shown`), the 400 "Sentence required", the suspended package's 403 with its sentence, the
+audit, and the community queue's row and dismiss (`POST /admin/community/moderate`). Not driven: the
+pages as rendered, a ban, and the keyboard path.
 Re-driven 2026-12-08 on openmarket-registry `3859a2f2` (fresh detached worktree, Bun 1.3.14, curl
 and Aside's REPL; lanes 18160 and 18164): the queue page with both reported packages, a case's
 dismiss, a suspend read back as 403 `suspended` with its sentence, the audit with both, the JSON
@@ -77,9 +85,10 @@ review](./scope-review.md).
 
 Preconditions:
 
-- A lane with `OM_REGISTRY_KEY_LOGIN=1 OM_REGISTRY_ADMIN_ACCOUNTS=acct-dev` and the seed tokens;
-  add `OM_REGISTRY_COMMUNITY=1` for the community queue. A browser signed in as `dev-token`
-  ([Sign-in and the account page](./sign-in-and-account.md)).
+- A lane with SSO, `OM_REGISTRY_ADMIN_ACCOUNTS=acct-dev` and the seed tokens; add
+  `OM_REGISTRY_COMMUNITY=1` for the community queue. A browser signed in through SSO as the
+  identity whose `userId` is `acct-dev`
+  ([Sign-in and the account page](./sign-in-and-account.md) `sso-sign-in`).
 - A package published and reported: the JSON door in [Report a package](./report-a-package.md)
   with a distinct `cf-connecting-ip`. For the community queue, a comment reported from the package
   page ([Community](./community.md)).

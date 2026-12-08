@@ -5,6 +5,10 @@ up. Each saved watch is a versioned record: a create, then updates that name the
 change, then a delete that leaves a tombstone. Each account also has one stable salt that its om
 clients share. Both are the account's own: no other account can read them.
 
+Re-driven 2026-12-09 on openmarket-registry `caeca839` (fresh detached worktree, Bun 1.3.14; HTTP
+only, with Bun `fetch` scripts and no browser, because Aside reported a newer CLI and the update is
+the operator's call; lane 18160): the salt, create, read and list, another account's 404 and empty
+list, the conflict, an `If-Match` update, the stale 409, both 422s and the delete's tombstone.
 Re-driven 2026-12-08 on openmarket-registry `3859a2f2` (fresh detached worktree, Bun 1.3.14, curl
 and Aside's REPL; lane 18160): the salt (stable per account), create, another account's 404, the
 409, the `If-Match` update and its stale 409, and delete with `deleted_at` in the list.

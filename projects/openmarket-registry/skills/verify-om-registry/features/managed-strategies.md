@@ -5,6 +5,11 @@ its limits, its fee and how it runs. A subscriber's billing activates a subscrip
 subscriber sets their size and venue address on it, and the provider's runner reads its roster of
 subscribers and the event log of every change. Nobody else reads a provider's roster.
 
+Re-driven 2026-12-09 on openmarket-registry `caeca839` (fresh detached worktree, Bun 1.3.14; HTTP
+only, with Bun `fetch` scripts and no browser, because Aside reported a newer CLI and the update is
+the operator's call; lane 18160 with the `orange` key): publish, the read and the page, activation,
+the arm, the roster with its ten fields, the 403 for another account and the roster events. Settled:
+the arm succeeds with no earlier grant from the provider.
 Re-driven 2026-12-08 on openmarket-registry `3859a2f2` (fresh detached worktree, Bun 1.3.14, curl
 and Aside's REPL; lane 18160): publish, activation by package name, the grant, the arm, the roster,
 another account's 403 and the events.
@@ -77,4 +82,4 @@ Preconditions:
 - The activation call needs no bearer; the service key is the caller. The test sends
   `x-om-account-id` too; the lane accepted the call with `orange-outbox` there.
 - On 2026-12-06 the provider also granted the subscriber the package (`POST …/grants`) before
-  the arm; whether the arm needs that grant was not isolated.
+  the arm. On 2026-12-09 the arm answered 200 with no grant before it, so it needs none.
