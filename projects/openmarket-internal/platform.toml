@@ -1,0 +1,62 @@
+path = "~/github/openmarket-internal"
+branch = "main"
+review = "github.com/openmarket-xyz/openmarket-internal"
+shared = [
+  'harness-budgets\.json',
+  'docs/TOOLS\.md',
+  'stdio-catalog/',
+  'action-loaders\.generated',
+  'coverage-manifest\.ts',
+  'action-error-kinds\.ts',
+  'actions/index\.ts',
+  'surface-goldens',
+  'schemas\.golden\.json',
+  'answer-source-baseline',
+  'answer-vocabulary-baseline',
+]
+high = [
+  "**/AGENTS.md",
+  "**/CLAUDE.md",
+  "skills/**",
+  "packages/cli/harness-budgets.json",
+  "scripts/**",
+  ".github/**",
+  ".githooks/**",
+  "**/package.json",
+  "**/bunfig.toml",
+  "**/tsconfig*.json",
+  "biome.json",
+  "**/bun.lock",
+  "renovate.json",
+  "**/*baseline*.json",
+  "packages/contracts/fixtures/**",
+  "packages/cli/src/execution/**",
+  "packages/cli/src/actions/capital.ts",
+  "packages/cli/src/mcp/capital-gate.ts",
+  "packages/cli/src/agent/risk-tiers.ts",
+  "packages/cli/src/plugin/floors.ts",
+  "packages/cli/src/agent/runtime.ts",
+  "packages/cli/src/runner/index.ts",
+  "packages/cli/test/actions-coverage.test.ts",
+  "packages/cli/test/harness-budgets.test.ts",
+  "packages/cli/test/action-dispatch-invariant.test.ts",
+  "packages/cli/test/layer-imports.test.ts",
+  "packages/cli/test/capital-parity.test.ts",
+  "packages/cli/test/mcp-capital-gate.test.ts",
+  "packages/cli/test/watch-chain-authority.test.ts",
+  "packages/cli/test/risk-tiers.test.ts",
+  "packages/cli/test/capital-arm.test.ts",
+]
+spread = "packages/*/src/*"
+importer_limit = 20
+source_suffixes = [".ts", ".tsx"]
+suppressions = ["@ts-expect-error", "@ts-ignore", "biome-ignore", "eslint-disable"]
+largest = 10
+largest_exclude = ['\.generated\.', '/fixtures/']
+ratchets = [
+  { file = "packages/cli/test/action-dispatch-invariant.test.ts", name = "NOT_YET_ROUTED" },
+  { file = "packages/cli/test/round-door.test.ts", name = "NOT_YET_ROUTED" },
+  { file = "packages/cli/test/tui-icons-gate.test.ts", name = "INLINE_GLYPH_BURN_DOWN" },
+  { file = "packages/cli/test/reply-contract-two-cell.test.ts", name = "KEPT_PERSONA_RESIDUE" },
+  { file = "packages/cli/src/actions/capital.ts", name = "AGENT_LANE_UNCARDED" },
+]
