@@ -22,8 +22,7 @@ Plan: `~/Documents/dev-notes/om-watch-compose-usefulness/2026-12-08-harness-plan
 
 ## Run
 
-The harness lives in openmarket-internal. Before branch `daryl/compose-usefulness` merges, set
-`REPO` to its worktree (`~/github/openmarket-internal-compose-usefulness`).
+The harness lives in openmarket-internal on `main` since #2972 (`7c1800c67e`).
 
 ```sh
 REPO=${REPO:-~/github/openmarket-internal}
@@ -148,7 +147,7 @@ the plan and per watch, and in a quarter of the cases a search block pace. P4 on
 one to three home channels, a plan delivery naming a channel, a cadence or silence, and a pick of
 `each` or `daily`.
 
-Typed subject references (`subject_refs`, PR on `daryl/compose-usefulness`) are covered outside the
+Typed subject references (`subject_refs`, #2972) are covered outside the
 properties: `test/subject-refs.test.ts` (each kind, each refusal, picks are the read's own names),
 `test/data-owner.test.ts` (the reads that return the person's own data), `test/agent-request-binding.test.ts`
 (binding on the chat lane, read only inside the turn's reach, never named on a refusal) and the live journey "own positions" in `test/evals/compose/journeys.test.ts`.
