@@ -1,5 +1,7 @@
 # Watch lifecycle from the CLI
 
+*Re-driven 2026-12-10 (nightly), `watch-description` only, tree `bec52bac16` (origin/main, v0.510.0+internal; the commit is `376131b83a`), guest lane on 18160 through `bootstrap.internal.ts` with a fake openai-compatible model on 18162 (`OPENMARKET_LLM_PROVIDER=openai-compatible`, `OPENMARKET_LLM_BASE_URL`, `OPENMARKET_LLM_MODEL=fake` on the lane and on every CLI call) that answers the naming prompt with fixed JSON. First live proof of the description: see `watch-description` below. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261210/r1/cli/23`–`26`.*
+
 *Re-driven 2026-12-04 (nightly), `watch-arm-refused` only, tree `f72a2c13b9` (origin/main, v0.508.1+internal), bare lane on 18154 through `bootstrap.internal.ts` with a scratch fake model. First live proof of #2881: an arm refused with `watching_action_destination_unresolved` left the watch file's sha1 unchanged and recorded version `arm refused`. Source only: the paper account an arm made is taken back, and a feed counts as stopped for a repair only after a quiet day (#2877). Not driven: everything else in this guide.*
 
 *Re-driven 2026-12-03 (nightly), tree `ea78ecf6a4` (origin/main, v0.505.0+internal), guest lane on 18152 through `bootstrap.internal.ts`. First live proofs of #2862 and #2844 (`watch-disarm`, `watch-verify-versions` below): on a watch with two `ai` steps naming an `agent create` agent, `watch disarm` with no set is `watching_disarm_target_ambiguous`, `disarm <w> brief` answers `{watch, chain_id, steps, arm_command, status}`, again is `watching_disarm_not_armed`, a later `watch edit --label` lists the chain `declined: true` and arms nothing, and `watch arm` brings it back; `--expect max_age=8d` shows `Expects: at most 8 days old`, `cadence=7d` `Expects: a reading weekly, at most 14 days old`, two refusals, `max_age=` clears it; `watch versions` (JSON and text), `watch revert` (with its `Undo:` line) and `watch_version_not_found`; `watch verify` `No findings on 3 watches`; the four `watch.repairs*` settings. `news.history.vendors fictitious` is now refused with `gdelt, web-search` only. Source only: the repairs themselves, `delivered_by`, the `first_run` block. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261203/r1/` (`cli/d2-*`, `cli/e1-*`, `cli/cfg-*`).*
@@ -80,6 +82,24 @@ whole lifecycle is provable on a guest lane.
 - `watch-create` makes a watch on one source (`--inbound`, `--condition`,
   `--every`, `--upstream`, `--stream-ref`).
 - `watch-list` shows one row per watch with status and last fire.
+- `watch-description` (`376131b83a`; live on main 2026-12-10): a create asks the
+  naming judge (`You name and describe one watch …`, user message
+  `Sources:\n- <name>: <goal>\n\nName: <slug>`) for one sentence and stores it as
+  `description` on the watch file and in the create's JSON.
+  - `watch create vomdesc --inbound --goal "chip export rules"` stored the
+    model's sentence.
+  - A plain `--inbound` create with no goal still asks: the source's goal is the
+    slug (`- vomnowords: vomnowords`).
+  - A 43-word answer was cut to 25 words ending `word24…` (190 characters).
+  - An answer that is not JSON saves the watch with `description: null`.
+  - A `--condition` watch made no naming call and has no description.
+  - `watch share <w> --dry-run` on a watch with none asks once, stamps the sentence
+    on the stored watch and uses it as the listing `description`.
+  - `watch list`, `watch show` and the dashboard Watches row do not show it; the
+    dashboard row still shows the goal.
+  - Source only: the 20 s deadline, `OM_WATCH_DESCRIBE=0` (read where the create
+    runs), the label-and-description ask for an unnamed watch of two or more
+    sources.
 - `watch-show` reads one watch: status per part, steps, sources, channel.
 - `watch-held-muted` (#2834, merged `4b559bff2e`; live on main 2026-12-02): a watch om chat made held (notify off plus a `watch_hold:<id>` settings row) or a muted one says so instead of naming its channel. Card: header `<w> · working · held`, row `channel   held · nothing goes to desk until you turn sending on → om watch unmute <w>` (muted: `muted · nothing goes to desk`; a step whose route is the watch's: `only step answers go to <ch>`, since step answers send whatever the switch says). List: `working · held · om watch unmute <w>`, unless a fault outranks it. Overview row: `sending` (`on|held|muted|off`) and `would_send_to`; `POST /rpc/v1/watch/unmute {id_or_slug}` answers `held_first_read: true, sending_to` and drops the hold row. Recipe: mute the watch, insert the `watch_hold:` row in the lane's `settings`, then `watch show`, `watch list` and the overview RPC (Bearer from `accounts/guest/desktop.token`). Seed a channel without a bot as a `webhook` row with `allow_private_network`, or run `setup webhook --webhook-url http://127.0.0.1:<sink>/hook --allow-private-network --name desk --default` against a loopback sink that answers 200. On main (2026-12-02) a new `--inbound` watch's row reads `channel   desk`; `watch mute hm` gives `channel   muted · nothing goes to desk → om watch unmute hm`; the hold row `{"reason":"all_good","muted_by_hold":true,"held_at":<ms>,"channel":"desk","cohort":null}` gives the `held` row and JSON `code: channel_held`; `watch unmute hm` answers `held_first_read: true, sending_to: "desk"` and the row reads `desk` again. `watch mute hm --for 2h` on a muted watch answered `deadline_dropped: "notify_off"` and the row did not change.
 - `polymarket-close-note` (#2819, live 2026-12-02): a new rule over Polymarket markets only, with no `--expires`, adds one note naming the market's forecast close: `watch create fedpm --condition '{"metric":"price","selector":{"exchange":"POLYMARKET","symbol":"<conditionId>","interval":"HOUR"},"op":"crosses_above","value":0.99}' --format json` answers `notes: ["Runs until Polymarket resolves it; expected by 2026-12-09."]` and stores no `expires_at`. The text form prints no notes, so the line shows only in JSON and tool results (README, Known product gaps). It needs the live source check (`OM_SOURCE_CHECK` not `0`) and every market open with a future close. Take a live `conditionId` from `https://gamma-api.polymarket.com/markets?active=true&closed=false&limit=3&order=volume24hr&ascending=false`.
@@ -365,6 +385,9 @@ at 09:00 UTC`. Pick an anchor that falls on one of the cron's days.
 
 ## Gotchas
 
+- A fake model for the naming judge must return the JSON object as the whole
+  message content (`{"label": …, "description": …}`); anything else saves the
+  watch with no description and no error.
 - `om alert` does not exist. Both alerting kinds are `om watch` now; the
   dashboard's nav item is labelled Watches, at the unchanged route `/alerts`.
 - `--classifier-mode` is **not** on `watch create`; it is on `watch edit`,
