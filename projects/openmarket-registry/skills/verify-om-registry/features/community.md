@@ -312,8 +312,8 @@ and the search judge were off.
   with its type, name, tagline, scope, installs and ⋯ menu.
 - `surprise`: `/surprise` answers 303 to a package page with `?found=fresh` (to `/` when nothing
   is listed).
-- `discussion`: a package page shows h2 "Comments N" with the line "Ask the author a question or share what worked. Votes sort comments; they never change the rating.", the textbox "Write a comment" with
-  formatting buttons and "Comment". A posted comment shows on the anonymous page. Its author sees
+- `discussion`: a package page shows h2 "Comments N" and the sort, then the avatar beside a one-line textbox "Write a comment"
+  ("Add a comment…") that opens into the box with formatting buttons and "Comment" on click. A posted comment shows on the anonymous page. Its author sees
   Reply, Quote, Share, Edit and Delete; others see "Upvote comment by @…", "Downvote comment by
   @…", Reply, Quote, Share and "Report comment by @…".
 - `comment-images`: with `OM_REGISTRY_COMMENT_IMAGE_DIR` set (default `./data/comment-images`;
