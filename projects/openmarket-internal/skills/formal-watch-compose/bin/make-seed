@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-live="${OM_SEED_FROM:-$HOME/.openmarket/accounts/dboon333}"
-signins="${OM_SEED_SIGNINS:-$HOME/.openmarket/llm}"
-repo="${REPO:-$HOME/github/openmarket-internal-compose-usefulness}"
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+repo="${REPO:-$HOME/github/openmarket-internal}"
 dest="${1:-}"
 
 if [ -z "$dest" ]; then
@@ -28,18 +27,8 @@ fi
 mkdir -p "$dest"
 chmod 700 "$dest"
 
-(cd "$repo/packages/cli" && OM_SEED_DEST="$dest" bun -e 'const { openDb } = await import("./src/runner/db.ts"); openDb({ home: process.env.OM_SEED_DEST }).close();')
-rows="$(sqlite3 "file:$live/om.sqlite?mode=ro" "SELECT 'INSERT OR REPLACE INTO vault_secrets (name, ciphertext, created_at) VALUES (' || quote(name) || ', ' || quote(ciphertext) || ', ' || quote(created_at) || ');' FROM vault_secrets WHERE name IN ('llm:auth-profiles', 'llm:lane-salt:v2');")"
-sqlite3 "$dest/om.sqlite" "$rows"
-cp "$live/vault.key" "$dest/vault.key"
-chmod 600 "$dest/vault.key"
-
-mkdir -p "$dest/llm"
-chmod 700 "$dest/llm"
-signin_rows="$(sqlite3 "file:$signins/om.sqlite?mode=ro" "SELECT 'INSERT OR REPLACE INTO vault_secrets (name, ciphertext, created_at) VALUES (' || quote(name) || ', ' || quote(ciphertext) || ', ' || quote(created_at) || ');' FROM vault_secrets WHERE name IN ('llm:auth-profiles', 'llm:folded-from-homes:v1');")"
-sqlite3 "$dest/llm/om.sqlite" "CREATE TABLE vault_secrets (name TEXT PRIMARY KEY, ciphertext BLOB NOT NULL, created_at INTEGER NOT NULL) STRICT; $signin_rows"
-cp "$signins/vault.key" "$dest/llm/vault.key"
-chmod 600 "$dest/llm/vault.key" "$dest/llm/om.sqlite"
+(cd "$repo/packages/cli" && env -u OM_VAULT_KEY OM_SEED_DEST="$dest" OM_SEED_CLI="$PWD" bun "$here/seed-vaults.ts")
+chmod -R go-rwx "$dest"
 
 echo "seed: $dest"
 sqlite3 "$dest/om.sqlite" "SELECT 'vault row: ' || name FROM vault_secrets ORDER BY name;"

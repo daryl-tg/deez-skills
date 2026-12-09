@@ -9,9 +9,10 @@ description: "Property checks and a real-ask usefulness eval for om's watch_comp
 watches it builds are often of no use: names dropped or respelled, chart asks answered with news,
 paid searches every 30 minutes, watches that never send. This skill checks the composer two ways.
 
-1. **Properties (layer 1, free).** Seeded generated inputs run through the real code, 500 cases per
-   property. TypeScript has no verifier that reaches this code, so the check is generated inputs on
-   the real functions, never a hand model. A pass covers the generator's input space at 500 cases.
+1. **Properties (layer 1, free).** Seeded generated inputs run through the real code, 50 cases per
+   property from a fixed seed by default, 500 for a full sweep. TypeScript has no verifier that
+   reaches this code, so the check is generated inputs on the real functions, never a hand model. A
+   pass covers the generator's input space at the cases it ran.
 2. **Usefulness eval (layer 2, paid).** A private corpus of the operator's real asks through the real
    parse (tier A) or a whole dry-run compose with research (tier B), scored by checks written from
    the usefulness audit.
@@ -21,18 +22,20 @@ Plan: `~/Documents/dev-notes/om-watch-compose-usefulness/2026-12-08-harness-plan
 
 ## Run
 
-The harness lives in openmarket-internal. Until branch `daryl/compose-usefulness` merges, run it
-from that worktree; after the merge, from `~/github/openmarket-internal`.
+The harness lives in openmarket-internal. Before branch `daryl/compose-usefulness` merges, set
+`REPO` to its worktree (`~/github/openmarket-internal-compose-usefulness`).
 
 ```sh
-REPO=~/github/openmarket-internal-compose-usefulness
+REPO=${REPO:-~/github/openmarket-internal}
 cd "$REPO/packages/cli"
 
-# Layer 1, every attempt. P1 and P2 take about 1 s. P3 and P4 stop at their first
-# counterexample while they are findings (about 1 s); once green they take about 110 s and 160 s.
+# Layer 1, every attempt: 50 cases per property from a fixed seed, silent when it passes.
+# P1 and P2 take about 1 s. P3 and P4 stop at their first counterexample while they are findings
+# (about 1 s); once green they take about 110 s and 160 s at 500 cases, a tenth of that at 50.
 bun test test/compose-properties.test.ts
+COMPOSE_PROPERTY_CASES=500 bun test test/compose-properties.test.ts                # full sweep
+COMPOSE_PROPERTY_RANDOM=1 bun test test/compose-properties.test.ts                 # new seeds
 COMPOSE_PROPERTY_SEED=1461281381 bun test test/compose-properties.test.ts -t P3   # replay one case
-COMPOSE_PROPERTY_CASES=50 bun test test/compose-properties.test.ts                 # quick loop only
 
 # Layer 2 offline: the scorer pins, the plan stage, and the corpus file's shape. Free.
 OM_COMPOSE_USEFULNESS_CORPUS=~/Documents/dev-notes/om-watch-compose-usefulness/corpus/real-asks.json \
@@ -42,11 +45,14 @@ OM_COMPOSE_USEFULNESS_CORPUS=~/Documents/dev-notes/om-watch-compose-usefulness/c
 Paid tiers need a seed home: a copy holding only the LLM sign-in, never the wallet, venue or channel
 secrets. Since 2026-11-30 the sign-in lives in the machine's store `~/.openmarket/llm/` (its own
 `om.sqlite` and `vault.key`), not in the account vault, whose `llm:auth-profiles` is a stale copy with
-a rotated refresh token. Make the seed with this skill's script. It reads both stores read-only and
-copies the account vault rows `llm:auth-profiles` and `llm:lane-salt:v2` with `vault.key`, plus the
-machine store's `llm:auth-profiles` and fold marker into `<seed>/llm/` with that store's key, and no
-`credentials.json`. `copySeedHome` puts `<seed>/llm/` where the copied home reads it
-(`llmVaultHome`):
+a rotated refresh token. Make the seed with this skill's script. Through the product's own vault code
+(`readVaultSecretReadOnly`, `withLlmVault`, `VaultStore`) it reads the active home's account vault
+rows `llm:auth-profiles` and `llm:lane-salt:v2` and the machine store's `llm:auth-profiles` and fold
+marker read-only, holding the live keys in memory only, and writes them into the seed sealed under
+fresh keys: `<seed>/vault.key` and `<seed>/llm/vault.key` are new, never a copy of a live master key,
+which also opens the live wallet and venue secrets. No `credentials.json`. `OM_SEED_FROM` and
+`OM_SEED_SIGNINS` override the two live stores. `copySeedHome` puts `<seed>/llm/` where the copied
+home reads it (`llmVaultHome`):
 
 ```sh
 S=~/.claude/skills/formal-watch-compose
@@ -86,7 +92,7 @@ let that output or the corpus land in a repository: the corpus is the operator's
 ## Does my change touch the verified code?
 
 ```sh
-git -C ~/github/openmarket-internal diff --stat 66af4c2c0e..origin/main -- \
+git -C ~/github/openmarket-internal diff --stat b05fdc7785..origin/main -- \
   packages/cli/src/actions/watch/_subject-resolve.ts \
   packages/cli/src/actions/watch/_compose-plan.ts \
   packages/cli/src/actions/watch/_compose-plan-exec.ts \
@@ -145,7 +151,7 @@ one to three home channels, a plan delivery naming a channel, a cadence or silen
 Typed subject references (`subject_refs`, PR on `daryl/compose-usefulness`) are covered outside the
 properties: `test/subject-refs.test.ts` (each kind, each refusal, picks are the read's own names),
 `test/data-owner.test.ts` (the reads that return the person's own data), `test/agent-request-binding.test.ts`
-(binding on the chat lane) and the live journey "own positions" in `test/evals/compose/journeys.test.ts`.
+(binding on the chat lane, read only inside the turn's reach, never named on a refusal) and the live journey "own positions" in `test/evals/compose/journeys.test.ts`.
 The usefulness corpus carries the referential asks and a subject-quality check (a clause is not a name).
 
 Not covered: the parse prompt's judgement (layer 2 measures it, it is not a property), the run
@@ -227,7 +233,7 @@ separate asks, which one compose cannot see.
 ## A real bug, or a model or eval error?
 
 - A property counterexample is deterministic. Replay it with `COMPOSE_PROPERTY_SEED`, read the
-  printed input, and check it is a wire the parse contract allows. P1 and P2 count every refusal
+  input in the assertion's diff, and check it is a wire the parse contract allows. P1 and P2 count every refusal
   as a failure; if a change adds a deliberate typed refusal (`watch_compose_bad_wire`) for a shape
   the generator makes, teach the generator that shape with the reason in the commit, never loosen
   the assertion.
@@ -243,9 +249,12 @@ separate asks, which one compose cannot see.
 
 ## Keeping it in step
 
-Sync commit: openmarket-internal `66af4c2c0e` (the merge base of `daryl/compose-usefulness`). The
-coverage record was confirmed at that commit; the mutation checks above ran at `8de512d2ad`, and the
-covered functions did not change between the two except the parse's new Watchlist line.
+Sync commit: openmarket-internal `b05fdc7785` (the merge base of `daryl/compose-usefulness` at its
+review). The coverage record was confirmed at `b05fdc7785`: from `66af4c2c0e` to it only
+`agent/runtime.ts` moved among the covered files, in its compaction code, none of P4's functions.
+Layer 1 ran as recorded at the branch head `654a2c2b36`. The mutation checks above ran at
+`8de512d2ad`, and the covered functions did not change between it and `66af4c2c0e` except the
+parse's new Watchlist line.
 
 When a change touches the coverage record, run layer 1, and tier A when the parse or the plan stage
 moved. If a property's covered code changed shape (a function renamed, a seam moved), update the
