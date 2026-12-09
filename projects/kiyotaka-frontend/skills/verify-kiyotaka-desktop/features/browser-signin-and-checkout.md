@@ -18,6 +18,18 @@ since `07dd64063f` the shell keeps that id on the payment-status address it open
 address loads draws a market-data bag's return on the page ground in one column, with no card
 (`payment-status-page--bag`); the plain Stripe states keep theirs. Since `c588843264` (after `1d1a3e1410`) the return
 page also ends a cTrader sign-in a packaged app started in the browser (`return-ctrader-page`, `ctrader-link-shell`).
+Since `f4bb7f889b` (after `e86b5bebe9`) every dead end of the return, checkout-return, signin and sign pages fills the
+window with the shared state page (`src/components/common/StatePage.vue`): the mascot, an `h1`, an optional detail
+line and one pill, on the page ground with no card and `role="alert"`. Its root keeps the page's old testid and adds
+`<id>-mark`, `-title`, `-detail` and `-action`; the working states keep their card.
+On 2026-12-10, on tree `a73b7098c5` (`origin/main`, 160 commits after `e86b5bebe9`), Aside's Chromium on the dev lane
+read the page states below, although the lane's backend host still did not resolve and `doctor`
+failed on it. These pages call no backend: the lane's only proxy errors were the token refresh, the service notices
+and the live-feed server list. It read the return page valid, the NinjaTrader and cTrader handoff and `cancelled`
+states (cTrader's first live read), and the new invalid state page for a non-app target and for a bad attempt id; the
+checkout-return page paid, canceled, portal, invalid, and a paid bag with and without its id; the signin page signed
+out, landing on `/chart/auth?redirect=/desktop/signin`; and super search's one "desktop app" result over a chart with
+live candles. Evidence: `nightly-20261210-desktop/chromium-pages/` under the maintenance run artifacts.
 On 2026-12-09, on tree `e86b5bebe9` (`origin/main`), no page was read: the dev lane's backend host did not resolve
 again, as on every night since 2026-11-27. A source read against `src/locales/en.json` corrected three quoted lines
 that two 2026-12-02 copy commits reworded (`c00f65c3c5`, `82d92add1e`, both first on `main` in the 2026-12-06 tree):
@@ -160,8 +172,10 @@ shell half of sign-in and checkout (the button, the waiting screen, the exchange
 - `signin-return-page` `/desktop/return#to=<openmarket://oauth/callback...>` reads "Signed in. Open OpenMarket to
   finish" (`desktop-return-title`) and "If OpenMarket didn't open by itself, click the button." (`desktop-return-desc`)
   with `desktop-return-open`, and wipes the hash. Only that callback and a NinjaTrader or cTrader return record pass
-  (`src/utility/desktop/return-target.util.ts`; cTrader since `c588843264`); any other `#to` shows
-  `desktop-return-invalid` "This sign-in link isn't valid. Start again from the app."
+  (`src/utility/desktop/return-target.util.ts`; cTrader since `c588843264`); any other `#to` shows the state page
+  `desktop-return-invalid`: `-title` "This sign-in link is not valid", `-detail` "Start the sign-in again from the
+  desktop app." and `-action` "Open the chart", a plain link to `/chart/` (live 2026-12-10, `a73b7098c5`; until
+  `f4bb7f889b` one line in the card, "This sign-in link isn't valid. Start again from the app.")
 - `return-ninjatrader-page` `/desktop/return#to=<openmarket://return?id=ninjatrader.<32 hex>&payload=<base64url>>`
   (`a2c0975b7b`). A payload of `{"handoff":"<43 characters>"}` reads "Signed in to NinjaTrader. Open OpenMarket to
   finish linking" and "Press Open OpenMarket within 2 minutes. After that, connect again from the app." A payload of
@@ -230,7 +244,12 @@ shell half of sign-in and checkout (the button, the waiting screen, the exchange
   `NinjaTraderConnectDialog.vue`). Live verification pending: it needs a signed-in account with futures trading and
   the NinjaTrader flag on, a packaged build, and a NinjaTrader account.
 - `signin-start-page` `/desktop/signin` reads "Sign in to the OpenMarket app" and "Checking your sign-in…" while it
-  checks the account, then sends a signed-out visitor to `/auth?redirect=/desktop/signin`.
+  checks the account, then sends a signed-out visitor to `/auth?redirect=/desktop/signin` (live 2026-12-10,
+  `a73b7098c5`). Since `b81c907799` the route holds the boot splash until the page decides to stay, so a signed-out
+  visit never paints the page (source-read). Since `f4bb7f889b` its two dead ends are state pages with the pill "Open the chart":
+  `desktop-signin-expired` "This sign-in link has expired" ("It may have been started in another browser. Start the
+  sign-in again from the desktop app.") and `desktop-signin-refused` "This page cannot finish the sign-in" ("Start the
+  sign-in again from the desktop app."); both are source-read, since they need a signed-in browser.
 - `signin-no-passkey` the shell's sign-in screen has no Passkey pill; Chromium's does (`login-signup-passkey-btn`).
   Both halves live 2026-11-12 on `74ccd3cdcc`: the shell frame `shell-login-prod.png` (one card, Google and X only) and
   Chromium's card on the dev lane.
@@ -259,6 +278,8 @@ shell half of sign-in and checkout (the button, the waiting screen, the exchange
   "Checkout canceled" (`?product=<p>`; "Checkout cancelled" until `82d92add1e`, 2026-12-02, which moved the English
   bundle to American spelling) or "Billing updated" (`?flow=portal`) with `desktop-checkout-return-open`, wipes
   the query, and shows `desktop-checkout-return-invalid` with `desktop-checkout-return-chart` for anything else. Since
+  `f4bb7f889b` that is the state page: `-invalid-title` "This link is not valid" and the pill "Go to the chart", a link
+  to `/chart/`, with no detail line (live 2026-12-10, `a73b7098c5`). Since
   `2bf8b7cd57` a market-data bag (`product=md-bag`) is paid only with its id, `&bag=<id>` of up to 64 letters, digits
   and hyphens: with it the page reads "Payment received"; without it the page reads invalid; with no `session_id` it reads the cancelled state ("Checkout cancelled" live 2026-11-21 on
   `92f4a841ef` and 2026-11-24 on `5a11c4970d`). The link the page then opens carries `bag` (`checkoutReturnLink`,
@@ -293,28 +314,31 @@ shell half of sign-in and checkout (the button, the waiting screen, the exchange
 
 Preconditions:
 
-- Baseline from the [index](./README.md): `lane up`, `doctor` exit `0`. The pages run in plain Chromium; no account.
+- Baseline from the [index](./README.md): `lane up`, and the lane served from this checkout. The pages run in plain
+  Chromium with no account and call no backend, so `doctor`'s backend line may fail without blocking them (2026-12-10).
+  On this machine the operator drives browser pages with Aside (`aside repl`); the reads below are the same.
 
 - **Return and checkout pages.** For each URL, `control-kiyotaka-desktop browser --session <s> open about:blank`, then
   `open <url>`, then wait for `#skeleton-loader` to go (re-front with `browser --session <s> tab t1` between waits), then
   read every `[data-testid^=desktop-]` and `location.href`:
   - `http://127.0.0.1:<port>/chart/desktop/return#to=` plus `encodeURIComponent('openmarket://oauth/callback?code=x&state=y')`:
     `desktop-return-title`, `desktop-return-open`, and an href with no hash.
-  - `.../desktop/return#to=https%3A%2F%2Fevil.example`: `desktop-return-invalid` "This sign-in link isn't valid."
+  - `.../desktop/return#to=https%3A%2F%2Fevil.example`: `desktop-return-invalid`, `-title` "This sign-in link is not
+    valid", `-action` "Open the chart"
   - `.../desktop/checkout-return?product=plus&session_id=cs_test_1`: "Payment received".
-  - `.../desktop/checkout-return?product=plus`: "Checkout cancelled".
+  - `.../desktop/checkout-return?product=plus`: "Checkout canceled".
   - `.../desktop/checkout-return?flow=portal`: "Billing updated".
   - `.../desktop/checkout-return?kind=bogus`: `desktop-checkout-return-invalid` "This link is not valid".
   - `.../desktop/checkout-return?product=md-bag&session_id=cs_test_1&bag=0b1c2d3e-aaaa-bbbb-cccc-1234567890ab`:
     "Payment received". The same URL without `&bag=...`: `desktop-checkout-return-invalid`. `?product=md-bag` alone:
-    "Checkout cancelled".
+    "Checkout canceled".
   - `.../desktop/return#to=` plus `encodeURIComponent('openmarket://return?id=ninjatrader.0123456789abcdef0123456789abcdef&payload=<p>')`,
     with `<p>` the unpadded base64url of one-key JSON: `{"handoff":"<43 of A-Z a-z 0-9 _ ->"}` reads
     `desktop-return-title` "Signed in to NinjaTrader. Open OpenMarket to finish linking"; `{"code":"cancelled"}`
     (`eyJjb2RlIjoiY2FuY2VsbGVkIn0`) reads "NinjaTrader wasn't linked" with its line on `desktop-return-desc`. Swap the
     code for `region_unavailable`, `expired`, `disabled`, `paused`, `unavailable` or an unknown one. An id of `XYZ`
     reads `desktop-return-invalid`.
-  - The same with `id=ctrader.0123456789abcdef0123456789abcdef` (`return-ctrader-page`, not yet driven): a handoff
+  - The same with `id=ctrader.0123456789abcdef0123456789abcdef` (`return-ctrader-page`, handoff and `cancelled` live 2026-12-10): a handoff
     payload reads "Signed in to cTrader. Open OpenMarket to finish connecting"; `{"code":"cancelled"}` reads "cTrader
     wasn't connected" with its line on `desktop-return-desc`. Swap the code for `region_blocked`, `expired`,
     `wrong_user`, `disabled`, `unavailable` or an unknown one.
@@ -375,7 +399,12 @@ Preconditions:
 - A page that opens the app on mount draws late in headless Chromium. On 2026-11-21 the first Playwright screenshot of
   every valid return and checkout-return state was a 4.7 KB white frame, taken two seconds after its testids read
   correctly with the tab visible; a second screenshot three seconds later drew the card. The invalid states, which
-  open nothing, drew on the first shot. Shoot those pages twice and open the PNG.
+  open nothing, drew on the first shot. Shoot those pages twice and open the PNG. The same held in Aside on 2026-12-10:
+  every card state shot 1.2 s after its testids was a 6.8 KB white frame, a shot 4 s later drew the card, and the
+  state pages drew at once.
+- `tests/pages/desktop/checkout-return.page.spec.ts` "shows the cancelled and the portal card" fails on `a73b7098c5`:
+  it still expects "Checkout cancelled", unchanged since `43525bfa6e`, while the page reads "Checkout canceled" since
+  `82d92add1e`. The page is right; the spec is stale.
 - The checkout-return page reads `flow`, `product`, `session_id` and, for `product=md-bag`, `bag`, not `kind`; `kind` exists only on the
   `openmarket://checkout` link the page builds. `?kind=portal` alone is invalid.
 - `open` of the same route with only a new hash does not remount the page. Go through `about:blank` between URLs.

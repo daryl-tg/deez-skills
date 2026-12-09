@@ -2,7 +2,9 @@
 
 Some behavior differs between Electron and Chrome by construction. In those places the shell is built to act as
 Chrome does. Keys run the same app command and fire no native menu item. Alt+click on the plot copies the bar's time,
-and Shift+click starts the ruler. A file dropped on the chart never navigates the window, and the image dialog's picker
+and Shift+click starts the ruler. A file dropped on the chart never navigates the window (since `6c9d78cc43` the page's
+own stray-drop guard, `src/utility/dom/stray-file-drop.util.ts`, cancels it first in both hosts, and the shell's
+`will-navigate` guard stays the backstop; source-read 2026-12-10, `a73b7098c5`), and the image dialog's picker
 and drop zone take a PNG. A field (on the chart page too, since `12906d4136`) and selected text get a native edit or
 copy menu, while the plot keeps the app's own. `readText` reads text copied in another app, and `navigator.share` is
 undefined. A service worker
@@ -71,6 +73,10 @@ to the operator's real account. Windows and Linux are unprobed.
   passes were judged against that. Live 2026-11-04 on `8436920004`, all five rows passing in both hosts.
 - `gaps-files` a file dropped on the chart leaves the window on the chart. The image dialog's picker opens a file
   chooser, and its drop zone previews a dropped PNG (rows `drop-chart`, `upload-image-picker`, `drop-image-dialog`).
+  Since `6c9d78cc43` the page cancels a file drop anywhere that takes no file (file inputs and the code editor still
+  take theirs), so `drop-chart` passing no longer says which layer held: the page's guard or the shell's
+  `will-navigate` guard. File fields and drop zones answer before the window-level guard; confirm the dialog rows on
+  the next gaps run.
 - `gaps-platform` `readText` returns text copied in another app. `navigator.share` is undefined. A service worker
   activates, and the offline and online events fire (rows `clipboard-text-read`, `navigator-share`, `service-worker`,
   `online-offline`, `device-pixel-ratio`).

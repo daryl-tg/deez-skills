@@ -98,7 +98,7 @@ Preconditions:
   `navigationStayedOnChart`, `navigationOpenedInBrowser`, `windowOpenDocs`, `windowOpenSign`,
   `windowOpenChartInPlace`, `updateCheckSkippedUnpackaged`, `darwinStaysOpenWithNoWindow`,
   `darwinSecondInstanceReopens` and `darwinActivateReopens`. It saves `unit-02-external-link.png`.
-- **Known red since 2026-10-27 (last 2026-12-09).** The scenario clicks "Got it" on the "Draw by holding" tip, then clicks `chart-watermark-link`.
+- **Known red since 2026-10-27 (last 2026-12-10, `a73b7098c5`, 63 s; the scratch mirror not repeated).** The scenario clicks "Got it" on the "Draw by holding" tip, then clicks `chart-watermark-link`.
   A `.dialog-overlay` (the guest signup prompt, `guest-signup-modal-close-btn`) intercepts the click and Playwright times out after 30 s at
   `launch.mjs:237` (`:234` until the leave lane's lines went in above it), so no summary prints. Until the lane dismisses that dialog, report every links sub-feature as
   pending and quote the timeout. The parity sweep closes the same prompt itself.
