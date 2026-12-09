@@ -21,6 +21,14 @@ A watch sends a major fire at once. Routine items wait for one summary a day. Of
 - `step-card-yes`: a yes arms the chain. **Pending** on a lane: `om approve` from an agent harness answers `Answer it on its card`. Test `chain-card-drain.test.ts` covers it through the approval host.
 - `step-card-messenger`: the card's copy in a paired Discord, Telegram or Slack chat. **Pending**: needs a real bot pairing.
 - `step-terminal-line`: a money chain or a tool-calling step opens no card and sends `Waiting on you: <step> on <watch>` once. **Pending** on a lane.
+- `missed-major-overnight`: a major row left unsent for more than 6 hours is still sent while the fire is under 24 hours old, and its `Late:` row gives the fire's age, not the time in the queue. **Pending** on a lane; `watch-engine-notify.test.ts` covers it.
+- `judged-at-once`: a watch on a send cadence, or one om holds quiet, is judged at once. Only a watch the person switched off waits up to 30 minutes for a bigger batch. **Pending** on a lane; `watch-engine-held-gather.test.ts` and `watch-engine-shared-gather.test.ts` cover it.
+- `step-answer-summary`: a step's answer on a routine item of a summary watch waits for 08:00. On a major item it sends at once. **Pending** on a lane; `step-hold.test.ts` covers it.
+- `mute-ends-hold`: `om watch mute` on a watch om holds quiet removes the hold, so its major fires stop until `om watch unmute`. **Pending** on a lane; `watch-mute-folder.test.ts` covers it.
+- `judge-fault-line`: a model fault the person must fix (refused credential, no model, a model the plan does not serve, an unread store) sends one line for the whole home, then `<watch>: the model is judging updates again` once. Quota, unreachable, slow and malformed stay in `om notis list`. **Pending** on a lane beyond the first line, which the bare lane's dummy key already shows; `watch-engine-judge-fault-notice.test.ts` covers it.
+- `housekeeping-quiet`: a new om build, the archive sweep, the library mirror, the relay outage card, a start after an unclean stop and alerts paused or resumed are recorded and sent nowhere. A crash is still sent. **Pending** on a lane; `notice-reach.test.ts` and `lifecycle-notifier.test.ts` cover it.
+- `repair-told-once`: a repair that needs the person is told once while its fault stands, and again only when the fault cleared and came back. **Pending** on a lane; `watch-repairs.test.ts` covers it.
+- `step-card-resume`: pausing a watch withdraws its pending step card, and resuming opens one again. A declined card is not asked again. **Pending** on a lane; `chain-card-drain.test.ts` covers it.
 
 ## How to get to it (user POV)
 
