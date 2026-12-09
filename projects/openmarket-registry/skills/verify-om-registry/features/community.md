@@ -312,7 +312,7 @@ and the search judge were off.
   with its type, name, tagline, scope, installs and ⋯ menu.
 - `surprise`: `/surprise` answers 303 to a package page with `?found=fresh` (to `/` when nothing
   is listed).
-- `discussion`: a package page shows h2 "The conversation N", the textbox "Write a comment" with
+- `discussion`: a package page shows h2 "Comments N" with the line "Ask the author a question or share what worked. Votes sort comments; they never change the rating.", the textbox "Write a comment" with
   formatting buttons and "Comment". A posted comment shows on the anonymous page. Its author sees
   Reply, Quote, Share, Edit and Delete; others see "Upvote comment by @…", "Downvote comment by
   @…", Reply, Quote, Share and "Report comment by @…".
@@ -471,7 +471,7 @@ Preconditions:
   while it is open and after it closes.
 - **Comment.** Sign in as `other-token` (on 2026-12-05 `dev-token` commented on its own agent the
   same way). On `/@acme/desk-tutor`, fill "Write a comment" by its ref,
-  click "Comment". The URL gains `?sort=new#comment-<id>` and "The conversation 1". Second view: an
+  click "Comment". The URL gains `?sort=new#comment-<id>` and "Comments 1". Second view: an
   anonymous `curl` of the page contains the comment's text.
 - **Review.** `POST /v1/packages/@acme/desk-tutor/1.0.0/install-receipt` with `other-token`. Open
   `?tab=reviews`, click "Write a review", check "4 stars" by its ref, fill the two textboxes, click
