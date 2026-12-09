@@ -152,6 +152,7 @@ state, commands, and observable proof.
 - [Import another agent's setup](./migrate-from-other-agents.md) — new 2026-11-06 (#2366): `om migrate hermes|openclaw|grok-bot` with `--dry-run` and `--yes`
 - [Watches with blanks](./watches-with-blanks.md) — on main since `d2c5f0c4e` (v0.497.0); `om want` and `om watch blank` re-read live on main 2026-11-25; the recipe was driven on branches only, and stream follow, registry install and search are pending proof on main
 - [A watch step that wakes a roster agent](./watch-agent-step.md) — author, arm, fire
+- [The all-good card on the om chat main page](./watch-all-good-card.md) — new 2026-12-09 (branch daryl/all-good-card, unmerged): start sweep, y, t, release withdraws; the after-first-read path and owner-DM copy are pending
   and read an `ai` step that names `agent` and your `ask`; on main since #2287, keyless-lane path proven 2026-11-04
 - [Morning desk: a default-on brief of what mattered overnight](./morning-desk.md) — on main since #2467 (`cdfcf43d5e`); coverage levels on main since #2468 (`4a2a046195`), driven 2026-11-12:
   seeding, the brief in the home chat and in `om chat`, `/desk`, `om watch brief`; the Slack plain-message form is pending proof
