@@ -730,3 +730,8 @@ project = "openmarket-internal"
 category = "infra"
 runtimes = ["claude", "codex"]
 project = "openmarket-internal"
+
+[skills.formal-watch-compose]
+category = "infra"
+runtimes = ["claude", "codex"]
+project = "openmarket-internal"
