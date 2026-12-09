@@ -4,6 +4,9 @@ Anyone, signed in or not, can report a package from its page: pick a reason, add
 The page confirms the report and the package is queued for review. Clients send the same report as
 JSON, and each reporter gets a small budget of reports per minute.
 
+Re-driven 2026-12-10 on openmarket-registry `f87db906` (fresh detached worktree, Bun 1.3.14; HTTP
+only, with Bun `fetch` scripts; no browser, since Aside still reported a newer CLI). Lane 18160: the
+JSON door's 201, a repeat's 200 `"updated":true`, the 415, and `putReport` on the metrics port.
 Re-driven 2026-12-09 on openmarket-registry `caeca839` (fresh detached worktree, Bun 1.3.14; HTTP
 only, with Bun `fetch` scripts and no browser, because Aside reported a newer CLI and the update is
 the operator's call; lane 18160): the form posted as the page's own fields, the JSON door (201, four

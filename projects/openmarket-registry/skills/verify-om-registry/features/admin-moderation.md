@@ -6,6 +6,10 @@ ships, and the admin dismisses, suspends, or suspends and bans, with a note for 
 community queue does the same for reported reviews and comments. Every decision lands in a
 record that is never edited. Clients read the package reports as JSON with an admin bearer.
 
+Re-driven 2026-12-10 on openmarket-registry `f87db906` (fresh detached worktree, Bun 1.3.14; HTTP
+only, with Bun `fetch` scripts; no browser, since Aside still reported a newer CLI). Lanes 18160 and
+18164 with an SSO admin session: the queue page listing a fresh report, a non-admin session's 404,
+and the held section listing a `money:trade` hold. No case was acted on.
 Re-driven 2026-12-09 on openmarket-registry `caeca839` (fresh detached worktree, Bun 1.3.14; HTTP
 only, with Bun `fetch` scripts and no browser, because Aside reported a newer CLI and the update is
 the operator's call; lane 18160 with an SSO admin session, lane 18164 for the community queue): both

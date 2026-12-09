@@ -12,6 +12,23 @@ place. The registry records what signed-in people do with watches (views, clicks
 saves, installs) to rank them. A creator's OM Chat profile picture shows wherever the registry
 names a person.
 
+Re-driven 2026-12-10 on openmarket-registry `f87db906` (fresh detached worktree, Bun 1.3.14; HTTP
+only, with Bun `fetch` scripts; lane 18164 with the community, watch packs, scope review, SSO and
+four seed tokens, and lane 18168 with 24-hex account ids for the follow control; no people relay).
+Aside still reported a newer CLI, so no browser ran. Proved: the Comments section after !355 (h2
+"Comments N", the sort select "Sort comments", no "The conversation" and no footnote; signed out a
+read-only "Add a comment…" line ending in "Sign in to comment"; signed in the one-line composer
+`textarea#th-draft-root` "Write a comment" with the placeholder "Add a comment…"); a comment posted
+by form (303 to `?sort=new&notice=comment-posted#comment-<id>`) and read anonymously; a 4-star
+review by form after an install receipt, read anonymously; an upvote with `aria-pressed="true"`; a
+comment report with "A moderator will take a look"; new, the follow control's link-out (an icon link
+named "Follow @rival on OpenMarket"); the view beacon's marker rules, four 204s and the 403, view 3,
+click 1, link 1; "Popular this week @acme/desk 3 people this week" with `?via=popular`, `@acme/desk`
+first on `/watches` and on the catalog's Popular sort; `?sort=new`, `?topic=macro`, the live book
+and its 400, the signed-out Following tab, `/?shelf=watches`; `/`, `/agents`, `/surprise`; a pin and
+an unpin by JSON with the Pinned shelf after a reload; the agent public with the community on. Not
+re-driven: follows through the relay and the follows grant, creator pictures, comment images,
+Customize, Save, Not interested and paging.
 Re-driven 2026-12-09 on openmarket-registry `caeca839` (fresh detached worktree, Bun 1.3.14; HTTP
 only, with Bun `fetch` scripts that send cookies by hand; lane 18164 with SSO and the follows
 grant against an orange and auth stub on 18170, the stand-in people relay on 18166 and four seed
@@ -273,6 +290,14 @@ and the search judge were off.
   gets no answer shows the 503 page "The sign-in service did not answer. Try again in a moment.".
   From source, a session with no grant reads "Follows are not available for this sign-in. Sign
   out and sign in again to follow people here.".
+- `follow-link-out`: with no `OM_REGISTRY_PEOPLE_URL` (the boot log reads "no people URL: Follow
+  links out") and `OM_REGISTRY_CHART_APP_URL` set, a signed-in viewer sees the Author box's and
+  the author page's Follow as an icon link with no visible text:
+  `a.cm-follow-out` with `aria-label="Follow @rival on OpenMarket"`, `title="Follow on
+  OpenMarket"` and an add-friend mark, to `<chart app>/chart/user/<username>` (since `1e43a6fc`;
+  it read "Follow on OpenMarket" before). It shows only when the author's account id is a 24-hex
+  id and the registry has cached the author's username, which a comment or review by that author
+  does; otherwise there is no control. Signed out, the link is "Sign in to follow @rival".
 - `following-pages`: `/following` has the navigation "Following sections" with "New releases" and
   "Authors you follow N". `/following/authors` reads "YOUR PEOPLE", the searchbox "Search followed
   authors", sort "Recently followed" and "Name", one row per followed author ("bobby", "@rival",
@@ -312,10 +337,15 @@ and the search judge were off.
   with its type, name, tagline, scope, installs and ⋯ menu.
 - `surprise`: `/surprise` answers 303 to a package page with `?found=fresh` (to `/` when nothing
   is listed).
-- `discussion`: a package page shows h2 "Comments N" and the sort, then the avatar beside a one-line textbox "Write a comment"
-  ("Add a comment…") that opens into the box with formatting buttons and "Comment" on click. A posted comment shows on the anonymous page. Its author sees
-  Reply, Quote, Share, Edit and Delete; others see "Upvote comment by @…", "Downvote comment by
-  @…", Reply, Quote, Share and "Report comment by @…".
+- `discussion`: a package page shows h2 "Comments N" (`h2#the-conversation`) and the sort select
+  "Sort comments" (Best, New, Top), with no intro line or footnote under them. Signed in, the
+  avatar sits beside a one-line textbox "Write a comment" ("Add a comment…") that opens into the
+  box with formatting buttons and "Comment" on click; signed out, the same line is read-only and
+  ends in the link "Sign in to comment". The form posts `multipart/form-data` to
+  `/@scope/name/discussion` with `csrf`, `next`, `parent`, `client_id`, `body` and `action=post`,
+  and answers 303 to `?sort=new&notice=comment-posted#comment-<id>`. A posted comment shows on
+  the anonymous page. Its author sees Reply, Quote, Share, Edit and Delete; others see "Upvote
+  comment by @…", "Downvote comment by @…", Reply, Quote, Share and "Report comment by @…".
 - `comment-images`: with `OM_REGISTRY_COMMENT_IMAGE_DIR` set (default `./data/comment-images`;
   from source, S3 when `S3_BUCKET` is set), the comment form is `multipart/form-data` with a file
   input `name="image"` (`image/png`, `image/jpeg`, `image/webp`; from source, not driven: at most
@@ -349,7 +379,10 @@ and the search judge were off.
 - Open the registry's home; pick Discover, Agents, Watches or Saved in the header.
 - Open a card's ⋯ menu to pin, save, copy or hide it; "Customize this page" orders and hides the
   page's sections.
-- On a package page, write in "Write a comment", or open Reviews and select "Write a review".
+- On a package page, write in "Write a comment", or open Reviews and select "Write a review". On a
+  follow-only watch page (watch page v2) there are no tabs: its rail's Reviews section shows the
+  average and five "Rate N stars" links that open the review form (from source, `renderReviewsSide`;
+  live verification pending, it needs a followable share).
 - On a package page's Author box, select "Follow @<username>"; open Following in the header to see
   the people you follow.
 
@@ -471,11 +504,17 @@ Preconditions:
   while it is open and after it closes.
 - **Comment.** Sign in as `other-token` (on 2026-12-05 `dev-token` commented on its own agent the
   same way). On `/@acme/desk-tutor`, fill "Write a comment" by its ref,
-  click "Comment". The URL gains `?sort=new#comment-<id>` and "Comments 1". Second view: an
-  anonymous `curl` of the page contains the comment's text.
+  click "Comment". The URL gains `?sort=new&notice=comment-posted#comment-<id>` and "Comments 1".
+  Second view: an anonymous `curl` of the page contains the comment's text.
 - **Review.** `POST /v1/packages/@acme/desk-tutor/1.0.0/install-receipt` with `other-token`. Open
   `?tab=reviews`, click "Write a review", check "4 stars" by its ref, fill the two textboxes, click
   "Post review". Second view: the anonymous reviews tab contains the title, "1 review" and "4.0".
+- **Follow link-out.** On a community lane with no people URL, `OM_REGISTRY_CHART_APP_URL` set and
+  seed tokens whose account ids are 24-hex, let the orange stub give the same ids to two SSO
+  identities. Publish `@rival/w1` with the second token, sign in as that author and post one
+  comment on it (this caches the username), then sign in as the first and read `/@rival/w1` and
+  `/@rival`: each holds `a.cm-follow-out` named "Follow @rival on OpenMarket". Before the
+  comment, neither page has a Follow control.
 - **Save.** On `/@acme/vol-bands`, whose Related card shows "Save @acme/desk-tutor", click it; it
   reads "Unsave @acme/desk-tutor", and `/saved` shows the card. Unsave it again.
 - **Comment image.** In the same comment, attach a PNG to `input[type=file][name=image]` before

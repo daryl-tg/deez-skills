@@ -4,6 +4,11 @@ Static pages explain how the marketplace works and its terms; the terms also rea
 artwork collection is public, and the service reports its health and metrics, including a count and
 a timing of every answer, pages included, by route family.
 
+Re-driven 2026-12-10 on openmarket-registry `f87db906` (fresh detached worktree, Bun 1.3.14; HTTP
+only, with Bun `fetch` scripts; no browser, since Aside still reported a newer CLI). Lane 18160:
+how-it-works (h1 still "Two sides of every kScript"), the terms page, `/policies` 308,
+`/v1/artwork`, the Inter font named by the stylesheet (200 `font/woff2`), an unknown woff2 404, and
+the publish, request, engagement and report metrics.
 Re-driven 2026-12-09 on openmarket-registry `caeca839` (fresh detached worktree, Bun 1.3.14; HTTP
 only, with Bun `fetch` scripts and no browser, because Aside reported a newer CLI and the update is
 the operator's call; lane 18160): how-it-works, the terms, the `/policies` redirect, `/v1/artwork`,

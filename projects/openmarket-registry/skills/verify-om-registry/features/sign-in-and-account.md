@@ -6,6 +6,13 @@ reach what they own: their watches and agents, the cover editor for a package's 
 listing editors. Signing out ends the browser session and shows a signed-out page. SSO is the only
 way in: the key door at `/login` was deleted in `34ba4c34`, and a box without SSO has no sign-in.
 
+Re-driven 2026-12-10 on openmarket-registry `f87db906` (fresh detached worktree, Bun 1.3.14; HTTP
+only, with Bun `fetch` scripts; no browser, since Aside still reported a newer CLI). Lane 18160
+against the orange stub: `/login` 303 to the chart app, `/sso` 303 to `/me` with a session, `/me`
+("Your profile", "My watches"), the refusals for orange 404, 410 and 409 (403) and 500 (503), `POST
+/login` 404, the cover editor's library pick (303 to `?saved=1`, the summary naming
+`night-400.webp`), both listing editors' pages (not saved), `/me?q=desk`, the sign-out's 403 on a
+wrong `csrf` and 303 to `/signed-out`.
 Re-driven 2026-12-09 on openmarket-registry `caeca839` (fresh detached worktree, Bun 1.3.14; HTTP
 only, with Bun `fetch` scripts that send cookies by hand; lanes 18160, 18164, 18168 and 18172
 against an orange stub on 18170). No browser was driven: Aside reported a newer CLI and the update

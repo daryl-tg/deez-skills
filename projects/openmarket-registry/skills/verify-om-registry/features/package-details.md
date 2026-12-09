@@ -5,6 +5,10 @@ price and install command, the details and author cards, and Readme, Versions an
 Indicator's page adds its outputs, params and inputs. An agent-plugin is hidden from the public
 while the community is off.
 
+Re-driven 2026-12-10 on openmarket-registry `f87db906` (fresh detached worktree, Bun 1.3.14; HTTP
+only, with Bun `fetch` scripts; no browser, since Aside still reported a newer CLI). Lanes 18160 and
+18164: an agent anonymously 404 with the community off and 200 with it on; a missing name answering
+JSON; "2 Versions" on an ontology-pack; the package card (`image/jpeg`) after an anonymous render.
 Re-driven 2026-12-09 on openmarket-registry `caeca839` (fresh detached worktree, Bun 1.3.14; HTTP
 only, with Bun `fetch` scripts and no browser, because Aside reported a newer CLI and the update is
 the operator's call; lanes 18160 and 18164): the served page for each kind, the share cards, the

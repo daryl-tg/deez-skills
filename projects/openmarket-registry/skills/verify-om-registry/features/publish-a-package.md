@@ -4,6 +4,13 @@ A publisher sends a package to the registry with `POST /v1/publish`: a manifest 
 `om-package.json` matches it, under a bearer the registry's verifier accepts. The answer names the
 package's page, and the version is then readable through the API and downloadable as a tarball.
 
+Re-driven 2026-12-10 on openmarket-registry `f87db906` (fresh detached worktree, Bun 1.3.14; HTTP
+only, with Bun `fetch` scripts; no browser, since Aside still reported a newer CLI). Lane 18160: an
+ontology-pack 1.0.0 and 1.0.1, the 503 with no bearer and with an unknown one, the package, summary
+and version reads, `…/source` 404, the metadata `POST`, the tarball byte for byte, an Indicator, the
+`wrun-8` refusal (422 `invalid_wrun_metadata`), an agent-plugin, a bundle-engine agent with the
+switch on (200), watch packs, and `/v1/publish/validate` (multipart, 200 `"validate_only":true`,
+nothing stored).
 Re-driven 2026-12-09 on openmarket-registry `caeca839` (fresh detached worktree, Bun 1.3.14; HTTP
 only, with Bun `fetch` scripts and no browser, because Aside reported a newer CLI and the update is
 the operator's call; lanes 18160, 18164 and 18168): every listed kind, the 503s, the reads, the

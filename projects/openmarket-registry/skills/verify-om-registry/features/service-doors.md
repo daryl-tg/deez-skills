@@ -5,6 +5,12 @@ catalog, the commerce service reads a seller's terms state and activates grants 
 ledger posts package stats, and the paint checker posts verdicts. Each door admits only the
 services on its own roster, and an Enterprise read carries the tenant it is for.
 
+Re-driven 2026-12-10 on openmarket-registry `f87db906` (fresh detached worktree, Bun 1.3.14; HTTP
+only, with Bun `fetch` scripts; no browser, since Aside still reported a newer CLI). Lane 18160: the
+catalog with the `orange` key and an enterprise context, its 401 with no key and 403 `service_scope`
+with the mirror key; entitlement on a public row (another account reads `"subjects":["public"]`, the
+owner `["owner","public"]`), on a private row (403 for another account, `["owner"]` for its owner);
+the terms read; a service key's retract (403 `owner_only`).
 Re-driven 2026-12-09 on openmarket-registry `caeca839` (fresh detached worktree, Bun 1.3.14; HTTP
 only, with Bun `fetch` scripts and no browser, because Aside reported a newer CLI and the update is
 the operator's call; lane 18160): the catalog read with its four refusals, the support envelope up
@@ -67,8 +73,8 @@ agent pin was not driven on its own.
 - `entitlement`: `GET /v1/packages/:scope/:name/:version/entitlement` is a service surface (401
   "the entitlement surface is a service surface" with no key). With `svc-orange` and
   `x-om-account-id` it answers `{"allow":true,"kind","visibility","yanked","sha256","wasm_sha256","execution","subjects"}`
-  (`subjects` `["public"]` on a public row, `["owner"]` for the owner of a private one), and 403
-  `not_entitled` for another account on a private row.
+  (`subjects` `["public"]` on a public row, `["owner","public"]` when its owner asks, `["owner"]`
+  for the owner of a private one), and 403 `not_entitled` for another account on a private row.
 - `retract-refused`: a service key may not retract an install:
   `DELETE /v1/packages/@scope/name/<version>/install-receipt` with `x-om-service-key` answers 403
   `owner_only`, and an install receipt under a service key carries no `edge`

@@ -11,6 +11,21 @@ agent's own page lists the watches that use it. A priced pack shows its results 
 no recipe, no blanks, and a trading record cut down to closed trades. The catalog lists watch packs
 under their own "Watch packs" card, with a badge naming the account a trading pack uses.
 
+Re-driven 2026-12-10 on openmarket-registry `f87db906` (fresh detached worktree, Bun 1.3.14; HTTP
+only, with Bun `fetch` scripts; lane 18160 with the watch-pack env, the service keys and SSO).
+Aside still reported a newer CLI, so no browser ran and nothing was measured or clicked. Proved
+from the served page and stylesheet after !355 and !356: the record's title is the text "Trading
+record" and the served rule `.pk section.tr .tr-top h2` sets 22px with `text-transform: none`,
+so it now renders in sentence case (it read "TRADING RECORD" in a browser before); the same rule
+covers "This watch works in 2 steps", "Paper book", Blanks, "Make it yours" and the follow-only
+Details title; no rail holds "Place on a chart" or a `?place=` link; the rail is wrapped in
+`div.pk-sidecol > div[data-ui-side-column]`. Re-driven: the record-empty page, When / Then and the
+paper Permissions fact, the record door and its four refusals, `not_a_trading_step`, the Judged
+rows, "-$10.00", "(0.10%)", "Thesis" and the chart links, the delete, the receipts with their
+`edge`, the retract (a wrong edge, the service key's 403 and the 503 first), `receipt_retract` in health, the priced desk's
+results-only page, the composite page's "Paper book", name-only agent card and "repaired 3 days
+ago", and the pin refusal `dependency_ref_unknown_watch`. Not re-driven: the kind change's drop,
+priced blanks and search, `expect` and the logos' second view.
 Re-driven 2026-12-09 on openmarket-registry `caeca839` (fresh detached worktree, Bun 1.3.14; HTTP
 only, with Bun `fetch` scripts; lane 18160 with the watch-pack env, the `orange` and `mirror` keys
 and SSO). No browser was driven: Aside reported a newer CLI and the update is the operator's
@@ -105,7 +120,10 @@ current kind yet." was not reachable (see Gotchas).
   steps · 1 chain") headings are gone since `caeca839`. The Watch pack card's Permissions fact
   reads "Paper trades only, no venue orders" for paper steps and "Real venue orders, once you arm
   it" for an order step.
-- `when-then`: `section#when-then` (`src/watch-pack-page.ts`) opens with a heading and one
+  No rail carries "Place on a chart" or a `?place=` link (removed in `1e43a6fc`). Every section
+  title (Trading record, This watch works in N steps, Paper book, Blanks, Make it yours, Series,
+  Latest posts, Comments) has one 22px sentence-case size.
+- `when-then`: `section#when-then` (`src/pages.ts` `whenThenSection`) opens with a heading and one
   sentence. A watch with steps reads "This watch works in 2 steps" and "It listens to 1 source,
   runs 1 AI step, then keeps a paper book." (a real-money step: "then trades real money."); a
   watch with no steps reads "What this watch listens to" and "It listens to 2 sources.". Under
@@ -125,7 +143,8 @@ current kind yet." was not reachable (see Gotchas).
   `https://www.google.com/s2/favicons?domain=<host>&sz=40` (`sz=32` in a row), and every page's
   `img-src` allows `https://www.google.com` and `https://*.gstatic.com`. A source with no site (a
   timer) draws a letter instead ("T").
-- `record-empty`: a trading pack with no record shows h2 "TRADING RECORD", the badge, "Reported by
+- `record-empty`: a trading pack with no record shows h2 "Trading record" (sentence case in the
+  served CSS since `f87db906`; a browser read "TRADING RECORD" before), the badge, "Reported by
   the creator's om" and "No record received yet."
 - `record-hidden`: from source (`src/trading-record-page.ts` `HIDDEN_WORDS`), a stored record that
   no longer fits the step reads "No record of this step's current kind yet.", and a real record
@@ -258,9 +277,13 @@ current kind yet." was not reachable (see Gotchas).
   `manifest_mismatch` ("last_repair: posted null but tarball has …").
 - `expect-block`: a recipe member may carry `expect`, keyed by source name, with `cadence` and
   `max_age`; it publishes (200), and the member in the tarball comes back unchanged.
-- `series-block`: from source, a live share whose manifest names a `feed` shows a Series block with
-  the trust line ("checked 2 hours ago · data as of 21 Nov · source lagging"), the chart (one
-  reading draws as a point with its value and date), the provider record and "Open on charts". Live
+- `series-block`: from source, a live share whose manifest names a `feed` shows a Series block,
+  `section.wt#series` with h2 "Series" and, since `f87db906`, one recessed `div.wp-series-panel`
+  holding in order the series title with its interval (`div.wp-series-head`), the trust line
+  ("checked 2 hours ago · data as of 21 Nov · source lagging"), the chart flush in the panel (one
+  reading draws as a point with its value and date), the facts as divided rows
+  (`table.feed-facts`: Read by, Range, Cadence, Values and the provider rows) and last a full-width
+  "Open on charts" outline button with the OpenMarket mark (`a.wp-series-open`). Live
   verification pending: it needs a followable share. The same words on a feed's page are proved in
   [Feeds](./feeds.md).
 - Real-money records, followable packs, share links and a wanted list: live verification pending.
@@ -292,8 +315,8 @@ Preconditions:
   `om-package.json` and `watches/btc-dip.json`.
 - **Publish.** The publish `curl` from [Publish a package](./publish-a-package.md) answers 200 with
   `"listing_url":"…/@acme/desk"`.
-- **Page before the record.** `$CR browser open $O/@acme/desk`; `get text main` reads "TRADING
-  RECORD", "Reported by the creator's om" and "No record received yet.", and the Permissions fact
+- **Page before the record.** `$CR browser open $O/@acme/desk`; `get text main` reads "Trading
+  record", "Reported by the creator's om" and "No record received yet.", and the Permissions fact
   "Paper trades only, no venue orders". Save the pair.
 - **When / Then.** On the same page read `section#when-then`: the heading "This watch works in 2
   steps", the sentence, the labels "Sources" and "Steps" and the arm line. `curl -s $O/@acme/desk |

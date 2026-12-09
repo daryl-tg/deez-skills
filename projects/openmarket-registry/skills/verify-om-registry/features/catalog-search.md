@@ -4,6 +4,12 @@ The home catalog lists the publicly listed packages and lets a visitor search th
 description and filter by kind. The same search answers as JSON at `/v1/search`, and the Indicator
 store reads the same rows at `/v1/store/front` and `/v1/store/list`.
 
+Re-driven 2026-12-10 on openmarket-registry `f87db906` (fresh detached worktree, Bun 1.3.14; HTTP
+only, with Bun `fetch` scripts; no browser, since Aside still reported a newer CLI). Lane 18160: the
+empty catalog; the rows with "Watch packs", "Paper trading" and "5 USDC once"; `/?q=desk`;
+`?kind=wrun-indicator` and an empty `?kind=agent-plugin`; the search API, `/v1/store/front` and
+`/v1/store/list`; the served stylesheet's `.card .actions .btn` with `white-space: nowrap`. An
+ontology-pack is not listed, so `/?q=btc` finds no `@acme/btc-dip-alerts`.
 Re-driven 2026-12-09 on openmarket-registry `caeca839` (fresh detached worktree, Bun 1.3.14; HTTP
 only, with Bun `fetch` scripts and no browser, because Aside reported a newer CLI and the update is
 the operator's call; lane 18160): the empty catalog, the rows and badges, the kind filter, the
