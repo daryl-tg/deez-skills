@@ -353,12 +353,15 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
   `My vibes` is gone since `ffc0e633ed`. Board settings is a dialog of
   grouped rows with folded push notification groups (`eae248b745`). Since
   `0654a60cb7` this flag is the Board's only flag (`om-board` is retired)
-  and the pages live under `/chart/home` (see `ss-social`). Since
-  `9da27b8478` an `explore` row, `Explore the Board` (`Calls, indicators,
-  layouts, watchlists and articles people made`; aliases `board explore`,
-  `explore calls` and others), opens the Board's Explore place
-  (`/home/explore`); a bare `explore` still leads with the Layouts
-  window's templates row. Source only (2026-12-08). Since `2afd8b6cc6`
+  and the pages live under `/chart/home` (see `ss-social`). The `explore`
+  row (`Explore the Board`, added in `9da27b8478`) is removed since
+  `3f3ed5918c` together with the Board's Explore place: `/home/explore`
+  now redirects to Home for everyone, and the Board's left menu lists the
+  viewer's own clans instead (`social-page-clans`,
+  `social-page-clan-<clanId>`, `social-page-clans-more`). A bare `explore`
+  still leads with the Layouts window's templates row. Source only
+  (2026-12-10, `bf129a8550`; `src/composables/superSearch/providers/social.ts`,
+  `src/router/routes.ts`). Since `2afd8b6cc6`
   three call tools list beside the drawing tools, only while the Board is
   open for a signed-in account (`socialDoorState() === 'open'`): `Target`
   (`Price gets here`), `Range` (`Price stays between`) and `Path` (`Here
@@ -428,6 +431,43 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
 - `set-highlights` the chart's `Highlights` switch calms volume bars and bar
   indicators unless a bar stands far above its usual size; the palette row and
   the On Screen page row toggle it.
+- `set-parity-rows` (`3f6a42a157`) every Chart settings group is a card of
+  one-line rows, and the pages gain the TradingView parity rows. Appearance
+  shows rows per chart type (Candles: `Color by`, `Body`, `Borders`,
+  `Wicks`; Bars: `HLC bars`, `Thin bars`; Line, Area and Baseline: `Price
+  source`; Baseline: `Base level` and its four colours) and the Chart group
+  gains `Grid style`, `Axis text size` and `Axis lines`. Scales and spacing
+  gains `Previous day close`, `High and low`, `Bid and ask`, a `Price line`
+  style row and their colour dots (`Previous day close color` and the
+  rest). Trading hours gains `Date format`, `Day of week` and the event
+  rows; on a daily bar the session rows are held with `Needs an intraday
+  chart interval. A daily or longer bar holds the whole session.` (a held
+  row shows `chart-settings-held-tip` on hover). On screen gains the
+  legend's `Title`, `Logo`, `Prices`, `Change` and `Background` rows and
+  `Scale buttons`. Each new row is a Super Search row of its own
+  (`src/composables/superSearch/providers/chartStyleKeys.ts`, ids
+  `toggle:<key>` and `chart-style:<key>`, desktop only); a held row keeps
+  its row with the reason as the subtitle. Source only (2026-12-10,
+  `bf129a8550`; product doc `docs/features/chart/chart-settings-rows.md`).
+  Guest-reachable: open Chart settings, switch the chart type, and search
+  `grid style`, `bid color` or `date format`.
+- `set-state-pages` (`f4bb7f889b`) a missing, failed or empty page is one
+  state page (`StatePage`). An unknown address under `/chart/` shows
+  `error-404`: `This page is not here` (`error-404-title`), `The address
+  may be wrong, or the page has moved.` (`error-404-detail`) and `Open the
+  chart` (`error-404-home-btn`, to `/`). The old `Page Not Found` and
+  `Return home` text is gone. The public post, clip and clan pages use the
+  same state page (see [om page](./om-guest-page.md) and
+  [clip page](./clip-guest-page.md)). Source only (2026-12-10); a guest
+  reaches it at `/chart/zzz-nope`.
+- `auth-password-fallback` (`92ca064cb7`) the retired password sign-in
+  fallback is gone: the password pane (`login-signup-use-password-btn`)
+  stays, and an account that only had the old password now reads `This
+  account signs in with a code, a passkey, or a linked provider.` and `Use
+  a sign-in code to continue.` Since `f07dc9b132` `/auth` on a lapsed
+  account session waits behind the start screen instead of painting the
+  form and reloading. Source only (2026-12-10); the lapsed case needs a
+  signed-in browser whose token has expired.
 - `plans-page` `/chart/plans` (moved from `/chart/plus`, which redirects,
   `7e88ad6552`) shows the plans, the live exchange data add-ons (CME
   futures, US stocks with a monthly or yearly switch, US options) with
@@ -1035,7 +1075,11 @@ DS="document.querySelector('#tc-container-0').__vueParentComponent.setupState"
   2, crosshairWidth: 1`. Super Search's settings rows gained keywords for
   both rows (source). Not driven: a reload. The `Reset style` button is gone
   (`9a42f868bc`); the head's glyph `overlay-settings-reset-defaults-btn`
-  resets the page.
+  resets the page. Since `c1a5606ddd` the glyph shows only on Appearance,
+  Scales and spacing, Trading hours and On screen (none on Trading or
+  Indicators), and it resets every row of that page, the Advanced fold
+  included, as one undo step (`PAGE_RESETS` in
+  `src/components/dialogs/ChartSettingsPages.vue`; source, 2026-12-10).
 - **`set-session-breaks` (driven 2026-11-30 on `51a3af0e08`; `74c76cdca6`,
   BINANCE.F BTCUSDT 1h).** `chart-settings-page-hours-btn`, then the
   `Session breaks` switch (an `on-off-toggle-btn` beside the label; it is
@@ -1148,8 +1192,10 @@ DS="document.querySelector('#tc-container-0').__vueParentComponent.setupState"
   far back one test goes on a 1m chart, for a strategy added from
   Indicators.` / `50,000 candles`. The Plus card's key features list
   `console-subscription-plus-point-backtestCandles` `50,000 candles per
-  backtest` (since `09696bf8e3` it reads `50,000 candles per strategy
-  backtest`; source, 2026-12-08). A guest's page has one paid column (Plus); the source gives
+  backtest` (since `09696bf8e3` it read `50,000 candles per strategy
+  backtest`, and since `0fa8c09509` it reads `50,000 1m candles per
+  Strategy Tester backtest`, the interval from
+  `DEEP_RUN_OFFERED_INTERVALS_LABEL`; source, 2026-12-10 on `bf129a8550`). A guest's page has one paid column (Plus); the source gives
   Ultimate `100,000` and Free no line. A guest sees no `Custom intervals`
   row or card line: both follow `typed-interval-widths`, which reads off for
   a guest; a signed-in viewer sees the row on every plan since `7248dba544`

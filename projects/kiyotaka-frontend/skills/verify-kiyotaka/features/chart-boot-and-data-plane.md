@@ -473,15 +473,35 @@ s). NOT driven: the process-suspend lane and a real machine sleep.
   saved yet. We keep trying.` with Retry (`7f618e53f6`, `149374b07b`), and
   my-theme saves survive another device's write (`decb249960`,
   `a74f390e3c`). Source only (2026-12-08): a guest has no server layout.
-- `boot-extended-label-seed` on a US stock's regular-session Trades chart
-  opened in pre-market or after hours, the `Pre` or `After` price line
-  shows at load, seeded from the tape over the whole phase so far, and a
-  live print replaces it (`6b1fd0c349`, `059d755b43`,
-  `src/utility/trades/extended-hours-label-seed.util.ts`). The price
-  scale menu's `Pre/post market price label` row
-  (`labels-pre-post-market`) is enabled only on NYSE, NASDAQ and CBOE
-  venues (`src/composables/chart/usePriceAxisSettings.ts`). Source only
-  (2026-12-09, `e86b5bebe9`); it needs New York extended hours.
+- `boot-extended-label-seed` on a US stock's regular-session chart opened
+  in pre-market or after hours, the `Pre` or `After` price line shows the
+  same price as the watchlist row's second line. Since `0d95ccc187` one
+  writer (`src/services/extended-hours-tag.service.ts`) reads the market
+  table's row price for any regular-session US stock view with no formula
+  and no replay: it writes in the pre and after phases, clears in the
+  regular session, and holds its last value at night, on a weekend or
+  with no price. The tape seed (`6b1fd0c349`, `059d755b43`,
+  `extended-hours-label-seed.util.ts`) is deleted. The price scale
+  menu's `Pre/post market price label` row (`labels-pre-post-market`) is
+  enabled only on NYSE, NASDAQ and CBOE venues
+  (`src/composables/chart/usePriceAxisSettings.ts`). Source only
+  (2026-12-10, `bf129a8550`); it needs New York extended hours. Check:
+  the tag's value equals the watchlist row's second line.
+- `boot-late-tick-close` (`6879b49183`) a late, out-of-order quote no
+  longer flips a forming candle's close; its high, low and volume still
+  apply. It covers panes the OpenMarket feed writes; broker-session panes
+  and formula charts keep arrival order
+  (`src/utility/chart/live-tick-order.util.ts`). Source only (2026-12-10);
+  a late copy is rare, so prove it with a perf-sentinel scenario through
+  `verify-chart-fix`, not by hand.
+- `boot-history-buckets` (`50a0de5e4c`, `b1eee3fc80`) a left pan that
+  exposes two or more history buckets asks for them as one round of
+  250-bar buckets (the `user-pages` experiment, on for everyone;
+  `localStorage['kiyo:exp:user-pages']` `on` or `off`, read once per page),
+  and a history prefetch that a pan joins is kept while it is on the wire.
+  Source only (2026-12-10); the lazy-load dump
+  (`__dumpKiyoLazyLoadDebug()`) shows one round against several on a
+  guest lane.
 - `boot-popups-wait-menu` a pop-up that opens by itself (the guest signup
   prompt, the weekly question banner, the release announcement) waits
   while any menu is open (`05378fba32`, `src/store/dialog.ts` `autoOpenHeldBy`). Source

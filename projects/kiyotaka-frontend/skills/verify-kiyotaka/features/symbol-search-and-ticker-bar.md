@@ -649,7 +649,18 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
   shows with the server's label and a letters disc. A failed read is
   silent, a guest never asks, and no flag gates the read. Source only
   (2026-12-09, `e86b5bebe9`). The product's `AGENTS.md` still says never
-  to name the broker; `cfd-otc.md` and the code name it.
+  to name the broker; `cfd-otc.md` and the code name it. Since
+  `1046bfab78` a third flag, `cfd-deriv`, opens two more broker venues:
+  `CFD_OTC_3` (`Deriv`, 46 markets: forex pairs, metals and indices on the
+  forex session day) and `CFD_OTC_4` (`Deriv Synthetics`, 47 synthetic
+  indices on UTC days with weekend bars, such as `VOLATILITY75` and
+  `BOOM1000`). Search takes the `DERIV` and `SYNTHETICS` scopes, the venues
+  wear the letter discs `DE` and `DS`, serve no Book or DOM, print each
+  market's own decimals, and take alerts only with `cfd-alerts` too. Unlike BlackBull and Fusion,
+  the gateway hides both from anyone but testers until their release, and
+  a non-tester with the flag on is refused with `venue is not released
+  yet`. A guest reads all three flags off. Source only (2026-12-10,
+  `bf129a8550`; `packages/wrun-chart-host/src/utility/chart/cfd-otc.leaf.ts`).
 - `sym-script-keys` the search box takes letters of any script, digits and
   combining marks typed key by key (`Привет`, `ú`), besides the operators
   and `_ : . ! |`; before `6238c0b110` a non-Latin key was dropped

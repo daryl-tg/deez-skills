@@ -534,6 +534,15 @@ indicators were not driven.
   values re-base on a tab flip, a rerun or a history load
   (`cf0d2b10bd`). Source only (2026-12-09); both need a script the chart
   can pause or re-base, so no simple guest recipe.
+- `ind-legend-row-mode-gate` (`a0f6a6a5ff`) a hidden indicator keeps its
+  legend row, with its eye, when a mode gate sets and lifts (a CME chart
+  moved to a seconds interval and back, or a perpetual to a spot pair and
+  back); before it the row went missing and the indicator could not be
+  shown again (`src/utility/chart/chart-mode.util.ts`,
+  `restoreIndicatorFromMode`). Source only (2026-12-10, `bf129a8550`);
+  reachable for a guest: hide Volume or VWAP with its legend eye, switch to
+  a mode that gates it off, switch back, and assert the row and its eye
+  are still there.
 
 ## How to get to it (user POV)
 

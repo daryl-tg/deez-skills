@@ -92,7 +92,15 @@ override still lands on the chart home.
 ## Sub-features
 
 - `clip-private` a clip that is not public, or an id that is not a clip, shows
-  the private state with a way back to the chart.
+  the private state with a way back to the chart. Since `f4bb7f889b` it is
+  the shared state page: the title `This clip is not public` gains the
+  detail `It may be private or deleted, or the link may be wrong.`
+  (`clip-guest-private-detail`) and `Open the chart`
+  (`clip-guest-home-link`) is its action button, so the body text no longer
+  reads `This clip is not public Open the chart` in one run. A failed read
+  is the state page `The clip did not load` with `Check your connection,
+  then try again.` (`clip-guest-failed`, `clip-guest-retry-btn`). Source
+  only (2026-12-10, `bf129a8550`; `src/pages/ClipGuestPage.vue`).
 - `clip-play` a public clip plays as a video with its title, author, market and
   Copy link (live verification pending: needs a published clip id).
 - `clip-signin-doors` Open on my chart and Reply send a guest to the sign-in
@@ -121,7 +129,10 @@ boot is needed; the page is its own route.
   text `This clip is not public Open the chart`, and the dialog store's
   `isAuthenticationDialogOpen` `false`. A malformed id is answered without a
   network call (source: `src/pages/ClipGuestPage.vue`,
-  `src/services/academy-guest.service.ts`).
+  `src/services/academy-guest.service.ts`). On the 2026-12-10 tree assert
+  `clip-guest-private-title` and `clip-guest-private-detail` instead of
+  the one-run body text (source; the detail line sits between the title
+  and the link).
 - **`clip-play`.** With a real public id, poll `clip-guest-title`,
   `clip-guest-author` and `clip-guest-market`; `clip-guest-copy-link-btn`
   copies the link. The player is `clip-video-player` around a `clip-video`
@@ -134,9 +145,16 @@ boot is needed; the page is its own route.
 - **`clip-signin-doors`.** `clip-guest-open-chart-btn` (only when the clip has
   a `snapshotUrl`) and `clip-guest-reply-btn` (hidden on a clip that is itself
   a reply) push the `Auth` route with `redirect` set to the clip's Board path
-  (`AcademyClip`, `clips/:id`); that is where a guest stops. A signed-in
-  visitor is sent straight to that Board path. `clip-guest-take-over-btn` no
-  longer exists (0 source matches on `87a325f4ab`). Source only.
+  (`AcademyClip`, `clips/:id`); that is where a guest stops. Since the
+  2026-12-10 tree (`bf129a8550`) both doors render only while signed out,
+  and a signed-in visitor is moved to the Board path by the route guard
+  `clipGuestBeforeEnter` before the page paints, and only when Home
+  (`om-social-network`) and `chart-clips` are both on; a signed-in visitor
+  with clips off stays on the guest page with no doors (`src/router/routes.ts`,
+  `src/pages/ClipGuestPage.vue`). The Board's `clips` and `clips/:id`
+  routes now carry `clipWallGuard`, which sends a viewer with clips off to
+  Home. `clip-guest-take-over-btn` no longer exists (0 source matches on
+  `87a325f4ab`). Source only.
 - **The Board is not a guest door.** Since `0654a60cb7` the wall is
   `/chart/home/clips` (and `clips/:id`, `setup/:key` under `/home`), behind
   `om-social-network` AND `chart-clips` (`isChartClipsOn()`; the `om-board`

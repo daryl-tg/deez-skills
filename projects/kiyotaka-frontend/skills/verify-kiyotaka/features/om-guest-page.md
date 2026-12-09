@@ -19,7 +19,14 @@ were driven; a real public post was not, because the lane's API answered
   `Sign in to see it if it was shared with you.`, a Sign in button and
   `Open the chart`.
 - `omg-failed` a well-formed id whose read fails shows `The post did not
-  load.` with `Try again`.
+  load` with `Try again`. Since `f4bb7f889b` both states are the shared
+  state page (`StatePage`): the title has no closing period, the failed
+  state adds the detail `Check your connection, then try again.`, and each
+  state carries `<id>-title`, `<id>-detail` and `<id>-mark` beside its own
+  id. A signed-in reader on the not-available state gets `Open the chart`
+  (`om-guest-chart-link`) as the action and no sign-in button. Source
+  only (2026-12-10, `bf129a8550`; `src/pages/OmGuestPage.vue`,
+  `src/components/common/StatePage.vue`).
 - `omg-om` a public post shows its author with Follow, the text, a quote or
   picture, Copy link, the first replies with More replies, and a reply door
   that asks the reader to sign in (source: `src/components/om-guest/OmGuestOm.vue`).
@@ -37,25 +44,42 @@ were driven; a real public post was not, because the lane's API answered
   (`clan-guest-loading`), then the clan from outside (`clan-guest-page`)
   under a head with `clan-guest-brand-link`, `Sign in`
   (`clan-guest-sign-in-btn`) and `Create account`
-  (`clan-guest-create-account-btn`). An invitation shows a pass (`<handle>
-  saved you a seat` or `<handle> invited you`) with one seat button
-  (`clan-guest-take-seat-btn`) and `Not now` (`clan-guest-not-now-btn`).
-  The seat button reads `Take the seat` (`Take the seat · <price> a month`
-  on a paid clan), `Join the waitlist` on a full Open clan, or `Ask to
-  join` on a By approval or Invite only clan. With no invitation, or after
-  `Not now`, the page shows the clan's poster (`social-clans-page-poster`).
-  Every press that would join goes to sign-in and comes back to the same
-  address. A failed read shows `The clan did not load.` with `Try again`
-  (`clan-guest-failed`, `clan-guest-retry-btn`); a clan the server calls
-  not public sends the visitor to `/`. The invite key `i` is redacted from
+  (`clan-guest-create-account-btn`). Since `aaadba5fda` and `f50530df4d`
+  an invitation key replaces the whole page with an invitation of its own
+  (`social-clan-invitation`, with its own bar: `social-clan-invitation-brand`
+  and `social-clan-invitation-bar-sign-in`; `clan-guest-page` is absent).
+  Its card (`social-clan-invitation-card`) opens on a kick line (`An
+  invitation`, `A private invitation` or `A personal invitation`,
+  `social-clan-invitation-kick`), the sender (`-from`), `How you get in`
+  (`-how`), the seats (`-seats`), `Inside` (`-inside`), one seat button
+  (`social-clan-invitation-go`) and `Not now`
+  (`social-clan-invitation-not-now`). The seat button reads `Take the seat`
+  (a priced clan names the price) on an Open clan or a by-name invitation,
+  or the waitlist or ask-to-join words otherwise
+  (`src/components/academy/social/clans/invite/clan-invitation.ts`). A
+  press that would join moves the card to its account step (`data-step`
+  `account`: `One step`, `An account`, `You come back to this invitation
+  from <handle>.`) with `-create` and `-sign-in`. The old pass handles
+  `clan-guest-take-seat-btn` and `clan-guest-not-now-btn` are gone. With
+  no invitation, or after `Not now`, the page shows the clan's poster
+  (`social-clans-page-poster`) and, under it, the clan's About block. A
+  failed read shows the state page `The clan did not load` (no period)
+  with `Check your connection, then try again.` and `Try again`
+  (`clan-guest-failed`, `clan-guest-retry-btn`); with an invitation key
+  the failure is the invitation's own (`social-clan-invitation-retry`) and
+  `clan-guest-failed` is absent. `Loading the clan` shows only after a
+  short delay. A clan the server calls not public sends the visitor to
+  `/`. The invite key `i` is redacted from
   analytics. Since `8db1e6c56e` drops are gone: an old link's
   `?drop=<word>` is removed from the address before the read, and `Have a
   code?` (`clan-guest-code-field`), `Take a seat` and `<name> has no
   invites left` no longer exist. Since `291ca4544d` a clan's settings
   address, `/clan/<slug>/settings` (`AcademyCommunitySettings`), sends the
   same visitor to `/clan/<slug>` with the section, query and hash dropped.
-  Source only (2026-12-09, `e86b5bebe9`); a bogus slug on a lane with no
-  backend should show the failed state.
+  Source only (2026-12-09, `e86b5bebe9`; the invitation and state page
+  2026-12-10, `bf129a8550`); a bogus slug on a lane with no backend should
+  show `clan-guest-failed`, and the same slug with `?via=@x&i=abc` should
+  show `social-clan-invitation-loading`, then `social-clan-invitation-retry`.
 
 ## How to get to it (user POV)
 
@@ -83,7 +107,9 @@ lane's API to serve `GET {API}/share/om/<id>/om.json` with the server's
 - **`omg-failed` (driven 2026-12-06, the backend unreachable).**
   `/chart/home/post/0123456789abcdef01234567` showed `om-guest-failed`
   (`The post did not load.`) and `om-guest-retry-btn` (`Try again`) under
-  the same head.
+  the same head. Since `f4bb7f889b` (source) the title reads without the
+  period and `om-guest-failed-detail` reads `Check your connection, then
+  try again.`; assert `om-guest-failed-title` rather than the old text.
 - **`omg-om` (source).** Handles: `om-guest-om`, `om-guest-author`,
   `om-guest-follow-btn`, `om-guest-text`, `om-guest-quote`,
   `om-guest-copy-link-btn`, `om-guest-picture`, `om-guest-replies` (an `h2`),

@@ -373,6 +373,20 @@ the cancelled creation, the right-click menu and the magnet.
 - `dt-cypher-ratios` a Cypher pattern prints its own leg ratios (B
   against XA, C against XA from X, D against XC) since engine `1329.162`
   (`5d96d77b94`). Source only (2026-12-09); reachable for a guest.
+- `dt-copy-forms` (`667dba7c55`) copying one Image drawing also writes the
+  picture (`image/png`), so another app pastes the picture rather than the
+  word `Image`; copying one text drawing (Text, Note, Callout) writes its
+  words as `text/plain`; a multi-selection keeps the old label. A browser
+  that refuses the picture still copies the other parts
+  (`src/composables/chart/useChartClipboard.ts`,
+  `src/utility/chart/image-src-png.util.ts`). Source only (2026-12-10,
+  `bf129a8550`); reachable for a guest with a Text drawing and a user
+  gesture (the clipboard write needs one). Since `2c61456cf8` a fixed-range
+  volume profile's colours keep their theme owner in templates and saved
+  defaults (`src/composables/settings/useFrvpProfileDoor.ts`). Engine
+  `1329.169` (`8bc53eaabc`) folds only the forming bar into fixed-range
+  profiles, anchored VWAP and the span tools on each tick; no visible
+  change is expected.
 
 ## How to get to it (user POV)
 

@@ -379,12 +379,91 @@ panels, which a guest is not offered.
   `CEXTradesStream`) opens the shared
   `SoundPicker` for a line: 44 sounds in 7 group tabs, a 3x2 tile grid
   with page dots, an extras footer, and a fixed size (`0dbfcddd80`).
+- `rp-alert-sentence` (`90d42f7944`, `ce5bbfce69`) signed in with Ask's
+  `pick` lane open, the Alerts panel has a box `Alert me when...`
+  (`alert-sentence-box`, `alert-sentence-input`) above its search, the
+  quick alert window has one under its `Alert me when` lead
+  (`alert-dialog-sentence`), and Super Search lists `Type an alert in
+  your own words`. A read shows a card (`alert-sentence-card`: `Alert:
+  <what>`, the terms line, `Set alert` `alert-sentence-set-btn`,
+  `alert-sentence-edit-btn`, `Create manually`) with a `Preview` line on
+  the chart, a refusal (`There is no alert for that yet` and others), or
+  `Could not read that just now` with `Try again`. An empty list shows
+  `Suggested for this chart` (`alert-suggested`) in place of `No alerts
+  yet`. Since `40e6117d25` a single level that already holds shows
+  `<condition> now, so this alert fires as soon as it is set.`
+  (`alert-create-already-met-hint`, `alert-dialog-already-met-hint`).
+  Since `a6f655b023`, `8a945fbd3f`, `77a6c21179` and `46f0281b53` a fired
+  alert names what it measured (`RSI crosses above 32.84`), its note sits
+  on a line of its own in the toast, a coin amount names the market's
+  coin (`95,210.12 BTC`), and a fired History row keeps its value in view.
+  Source only (2026-12-10, `bf129a8550`; `src/components/alert/sentence/`;
+  product doc `docs/features/alerts/alert-sentences.md`). A guest gets
+  none of it: a check that `type an alert` lists no such row and that
+  `alert-list-signed-out` shows with no `alert-sentence-box` is the guest
+  half. Never press `Set alert` against production.
 - `rp-objects` the Objects panel opens for a guest; a guest can put drawings
   in a folder, and a collapsed folder stays folded across a panel close, a
   tab switch and a reload.
-- `rp-etf` the ETF screener opens with its column sets.
+- `rp-etf` the ETF screener opens with its column sets. Since `961829dda2`
+  and `2a86fdf129` it is the Screener, one panel for every market (stocks,
+  ETFs, crypto coins, CEX pairs, DEX pairs and wrun, plus heatmaps of
+  stocks, ETFs and coins). The stored type, the pin and the Panels row
+  keep their names (`EtfScreener`, `tb-panels-row-etfScreener`), but the
+  title reads `Screener` and the panel opens on the last view
+  (`localStorage['kiyo.screener.view.v1']`), so `etf-screener-panel` shows
+  only on the ETFs market. Other markets use `screener-panel`,
+  `screener-body`, `screener-filters-btn`, `screener-columns-btn`,
+  `screener-interval-btn`, `screener-tab-<id>-btn`,
+  `screener-screen-<id>-btn`, `screener-sort-<key>-btn`,
+  `screener-row-<id>`, `screener-count`, and the heatmap
+  `screener-heatmap` with `screener-heatmap-tile-<id>`. A guest opens it
+  (`available: always`). New doors: the top bar's `Products` button
+  (`nav-products-door`, desktop only) opens `nav-products-menu` with
+  `Screeners` (`screener-market-<market>-btn`), `Heatmaps`
+  (`screener-heatmap-<market>-btn`) and, signed in only, `Tools` with
+  `Options` (`nav-products-options-btn`); Super Search lists `Screener:
+  <market>`, `Heatmap: <market>` and each ready-made screen (desktop
+  only). The docked header's `Open as a page` (`screener-open-page-btn`)
+  opens `/screener/<market>` or `/heatmap/<market>` (`screener-page`,
+  `screener-page-back`); bare `/screener` opens the last view, bare
+  `/heatmap` opens `/heatmap/coins`, any other tail its bare form, and a
+  phone goes to `/`. A row on the page opens the chart with the panel
+  docked. Source only (2026-12-10, `bf129a8550`;
+  `src/components/screener/`, `src/pages/screener/ScreenerPage.vue`,
+  `src/components/GlobalNav/NavProductsDoor.vue`; product doc
+  `docs/features/search/screener.md`). The page routes carry
+  `authorized: true`; the guard source lets a guest stay, but that is not
+  driven.
 - `rp-heatmap` the heatmap seat opens an on and off switch.
 - `rp-options` the Options button opens the Options panel (signed-in).
+  Since `2d36de9553` and `dbb88b9bd5` an arrow beside it,
+  `tb-options-desk-arrow` (`Open the Options page`, not in compact mode),
+  opens the Options desk. `/options` (alias `/options/chain`, route
+  `OptionsChain`) is now the Options main page with no `symbol` in the
+  query (`options-main-page`: `Search a stock, a future or a coin`, the
+  chips All, Stocks and ETFs, Futures and Crypto, `Recent` and `Popular`
+  tiles `options-main-tile-<venue>-<root>`) and the desk with one
+  (`options-desk-page`: Strategy, Levels, Volatility and Flow,
+  `options-desk-back`, `options-desk-see-on-chart`). The old full chain
+  moved to `/options/all-expiries` (`OptionsChainAll`). Super Search adds
+  `Options` (signed in) and `Options desk` (while the chart's market has
+  options). A guest gets the Error404 page at `/options` (the route guard
+  reads the signed-in session) and the guest gate from the arrow. Source
+  only (2026-12-10, `bf129a8550`; `src/pages/options/OptionsEntryPage.vue`,
+  `src/router/guards/option-chain.guard.ts`; product doc
+  `docs/features/search/options-desk.md`).
+- `rp-calendars` (`4688168592`) the `Events` panel is now `Calendars`, one
+  panel with `Economic`, `Earnings`, `Dividends` and `IPOs` tabs
+  (`calendars-panel`, `calendars-tab-<econ|earn|div|ipo>`, `calendars-list`,
+  `calendars-row`, `calendars-search` (`Search events`),
+  `calendars-filter-btn`, `calendars-week-prev` and `-next`). The old
+  Earnings panel and its `earnings` seat are gone. Super Search rows
+  `Economic calendar`, `Earnings calendar`, `Dividend calendar` and `IPO
+  calendar` open the panel on their tab. Signed in only: a guest is not
+  offered it. Source only (2026-12-10, `bf129a8550`;
+  `src/components/calendars/CalendarsPanel.vue`; product doc
+  `docs/features/news/calendars.md`).
 - `rp-tape` the Tape opens on the chart's market: live prints with a venue
   glyph and a tag icon, a Heatmap view, a markets menu, and a docked
   Liquidations section with Prints and Levels views. It is the one tape for
@@ -446,8 +525,8 @@ an open panel.
 - **Open by seat or row.** `find testid tb-<id>-toggle-btn click` for a pinned
   seat, or `find testid tb-panels-trigger-btn click` then
   `find testid tb-panels-row-<id> click`. Read the open panel's header text: the
-  panel title (`Orderbook`, `Alerts`, `Objects`, `ETF screener`) is the first
-  text in the right-side header.
+  panel title (`Orderbook`, `Alerts`, `Objects`, `Screener`; `ETF screener`
+  before `961829dda2`) is the first text in the right-side header.
 - **An open panel adds a `-on` node to its row (driven 2026-11-07).** With
   the Tape open, `[data-testid^=tb-panels-row-]` matched 18 nodes: the 17 rows
   and `tb-panels-row-tape-on` inside the Tape row (`TBPanelsMenu.vue` marks
