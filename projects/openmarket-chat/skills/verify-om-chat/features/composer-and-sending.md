@@ -163,8 +163,19 @@ Read the gotchas for where the line now falls.
 - The formatting toolbar and its selection clearance.
 - Delivery states: sending, delivered, *"Delivery could not be confirmed"*
   recovery, and the cross-tab draft lease.
+- **The cross-tab draft lease** (`fb8c4b33`, `2a3353f1`). The box locks only
+  while ANOTHER tab holds a live 10 s lease on the same draft
+  (`lib/offline-cache.ts:291`, `:413-424`). A lease stamped more than one
+  lease ahead of the clock counts as expired. Other refused saves (access
+  fence, degraded cache, quota) no longer lock the box. While locked, the
+  textarea is read-only and a banner reads *"This draft is open in another
+  tab."* with **Type here instead** (`Composer.tsx:5462-5498`). That button
+  takes the draft over (`lib/session.ts:40969`, `takeOver`), fills the box
+  with it, and leaves the other tab's next save refused. Only edits renew the
+  lease: re-saving identical text is skipped (`lib/session.ts:40926`). See
+  "The cross-tab draft lease" below.
 - Send disabled while empty; Enter-to-send versus newline. The **Send message**
-  button renders when `isMobile || showSendButton` (`Composer.tsx:7383`). The
+  button renders when `isMobile || showSendButton` (`Composer.tsx:7413`). The
   ordinary room and DM composer is therefore phone-width only, and desktop
   sends with Enter. Panes that pass `onSubmitText` (`ChatPane.tsx:446`) and the
   remote-control pane (`RemoteControlPane.tsx:384`) also show it on desktop,
@@ -194,7 +205,7 @@ Read the gotchas for where the line now falls.
   its unit tests; the recipe below drives a subset of them.
   The mode badge is
   `<span class="composer-vim-mode" data-vim-mode="normal|insert|visual|visual-line">`
-  (`VimModeLine.tsx`, mounted at `Composer.tsx:7474`) reading NORMAL / INSERT / VISUAL / VISUAL LINE, with
+  (`VimModeLine.tsx`, mounted at `Composer.tsx:7504`) reading NORMAL / INSERT / VISUAL / VISUAL LINE, with
   a pending operator in `.composer-vim-pending`. Enter sends only in insert
   mode. Escape belongs to Vim, so it no longer cancels a reply. Outside insert
   mode a block cursor `span.vim-block-cursor[aria-hidden]` sits on the caret
@@ -216,10 +227,10 @@ Read the gotchas for where the line now falls.
   `composer-token` or a `[data-code-region]`.
 - The GIF picker: **Choose emoji or GIF** → **GIFs** opens dialog **Choose a GIF** with **Search KLIPY**; `?view=gif` is a standalone sizing harness (`/rooms/` only; the `/chat/` fixture has no GIF view).
 - **Invite card**, **opening-room queue**, **recovery nudge**, the printable-key focus handoff and the 28-entry slash list (each in its own section below, each with the stub it needs).
-- **A channel post over the cap is refused before it is queued** (`48046754`). The cap is 10,000 characters (`ROOM_MESSAGE_MAX_LENGTH`, `lib/dm-protocol.ts:13-16`). Every door into the room outbox runs the same check, `fitsSendCap` (`lib/session.ts:39188`): `postToRoom` (`:14389`), `postToRoomDurably` (`:14423`) and the two composer dispatchers (`:13889`, `:14241`, `:14253`). A longer post raises the toast "Too long for a message (10000 max)", paints no "sending" row and leaves the box as typed. Driven 2026-12-09 at the method level, see "Too-long and refused channel posts" below.
-- **A refused or too-long queued post stays failed and is never sent again by itself** (`2e381978`). A queued post over the cap is refused when a flush reaches it (`sendQueued`, `lib/session.ts:14667-14678`) and on **Retry** (`refireNow`, `:19478`). A server error that names a queued post marks it refused too (`:10343-10347`), except `NOT_IN_ROOM`, which is about the socket's membership (`:2103`). A refused post keeps its text across a reload, shows failed with **Retry** and **Delete**, and no reconnect flush wires it again (`refuseQueuedSend`, `:14768`). **Retry** clears the mark (`retrySend`, `:19557-19566`). Before, one 16,700-character post was re-sent on every reconnect with 70 posts stuck behind it.
-- **A socket that drops soon after reconnecting waits for the backoff** (`ff9cc630`). The first drop of a session, and a drop after the socket stayed up 30 s (`ROOM_IMMEDIATE_RECONNECT_STABLE_MS`, `lib/session.ts:1052`), redial at once; a quicker drop takes rooms-client's jittered backoff (`wireLifecycle`, `:6895-6915`). Driven 2026-12-09 at the method level.
-- **The + menu** (**Add attachment or action**, `UploadMenu.tsx:98-228`): **Upload a File**, **Create Thread**, **Create Poll**, **Create Canvas** (only with the `canvas` product capability), **Use Apps**, **Import as library doc**, **Capture chat to doc**, and **Mark attachments as spoiler** once a file is staged. A phone adds **Insert emoji**, **Summon om**, **Sealed mode: Off** and **Approval mode: Ask**. A DM offers **Upload a File** only (`Composer.tsx:6030-6080`). Driven 2026-12-09 on both hosts, see "The + menu" below.
+- **A channel post over the cap is refused before it is queued** (`48046754`). The cap is 10,000 characters (`ROOM_MESSAGE_MAX_LENGTH`, `lib/dm-protocol.ts:13-16`). Every door into the room outbox runs the same check, `fitsSendCap` (`lib/session.ts:39189`): `postToRoom` (`:14390`), `postToRoomDurably` (`:14424`) and the two composer dispatchers (`:13890`, `:14242`, `:14254`). A longer post raises the toast "Too long for a message (10000 max)", paints no "sending" row and leaves the box as typed. Driven 2026-12-09 at the method level, see "Too-long and refused channel posts" below.
+- **A refused or too-long queued post stays failed and is never sent again by itself** (`2e381978`). A queued post over the cap is refused when a flush reaches it (`sendQueued`, `lib/session.ts:14668-14679`) and on **Retry** (`refireNow`, `:19479`). A server error that names a queued post marks it refused too (`:10344-10348`), except `NOT_IN_ROOM`, which is about the socket's membership (`:2104`). A refused post keeps its text across a reload, shows failed with **Retry** and **Delete**, and no reconnect flush wires it again (`refuseQueuedSend`, `:14769`). **Retry** clears the mark (`retrySend`, `:19558-19567`). Before, one 16,700-character post was re-sent on every reconnect with 70 posts stuck behind it.
+- **A socket that drops soon after reconnecting waits for the backoff** (`ff9cc630`). The first drop of a session, and a drop after the socket stayed up 30 s (`ROOM_IMMEDIATE_RECONNECT_STABLE_MS`, `lib/session.ts:1053`), redial at once; a quicker drop takes rooms-client's jittered backoff (`wireLifecycle`, `:6896-6916`). Driven 2026-12-09 at the method level.
+- **The + menu** (**Add attachment or action**, `UploadMenu.tsx:98-228`): **Upload a File**, **Create Thread**, **Create Poll**, **Create Canvas** (only with the `canvas` product capability), **Use Apps**, **Import as library doc**, **Capture chat to doc**, and **Mark attachments as spoiler** once a file is staged. A phone adds **Insert emoji**, **Summon om**, **Sealed mode: Off** and **Approval mode: Ask**. A DM offers **Upload a File** only (`Composer.tsx:6060-6110`). Driven 2026-12-09 on both hosts, see "The + menu" below.
 - **A DM send keeps words typed while it was in flight** (`62fcc01a`). A DM
   send resolves only after its outbox commit, so words typed in that window
   used to land after the sent text, and the box kept both. Now the sent prefix
@@ -389,7 +400,7 @@ agent-browser open ".../shell-fixture.html?view=room&draft=seeded%20draft%20text
 
 Related handles that do resolve. In the composer row itself:
 `"Summon your om here"` (on a private om lane the same button is `"Back to the room"`,
-`Composer.tsx:6499-6500`), `"Add attachment or action"`,
+`Composer.tsx:6529-6530`), `"Add attachment or action"`,
 `"Choose emoji or GIF"`, `"Toggle sealed mode"`, `"Toggle om approval mode"`.
 On a message or the recovery banner: `"Add reaction"`,
 `"Resend exact message"`, `"Discard & edit as new"`, `"Retry"`, `"Delete"`.
@@ -411,6 +422,12 @@ It needs the local parity stack up (auth on `4001`, relay/store on `3002`).
 Confirm with `curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:4001/`
 before you build — the stack is frequently down, and finding out after a
 four-minute build is the expensive order.
+
+Since `00128c25` the pair signs in with ZKP only. It works for `pairA*`/`pairB*`
+generations that already have a ZKP key. A freshly registered identity has
+none, so the pair stops at boot with "…has no ZKP key and password sign-in is
+retired". The same applies to `tools/dm-home.e2e.ts` and `tools/cdp.ts` minting
+strangers.
 
 The cheaper alternative for a pure logic change is a unit test in `test/`
 against the real `ChatSession`, which is what `tools/gui-e2e.ts` drives.
@@ -515,7 +532,7 @@ shared converter in `@openmarket/rooms-client/shared/handle-mentions`).
 - **In the box.** A name that will convert draws `composer-token
   composer-token-role` with the typed text, for example `@devops`
   (`lib/composer-pills.ts:574-587`). It gains `composer-token-role-colored`
-  only when `session.roleByRefId(id).color` is set (`Composer.tsx:6566-6581`);
+  only when `session.roleByRefId(id).color` is set (`Composer.tsx:6596-6611`);
   both fixtures answer `color: null` for every role, so no tint shows there.
   `@everyone` and `@here` still paint `composer-token-role`.
 - **On the wire and the tape.** `toWireText` rewrites the draft
@@ -671,8 +688,8 @@ Typing `/` in the composer opens the command list from `SLASH_COMMANDS`
 `/follow`. Typing `/shr` narrows it to `/shrug` ("Appends ¯\_(ツ)_/¯ …").
 Settings → **Slash Commands** (`settings-fixture.html?host=user&page=slash-commands`)
 renders the guide page **Slash commands**. Running a command is pending: the
-real handler is `ChatSession.handleSlash` (`lib/session.ts:41152`, called at
-`:13635`, `:13853`, `:14181` and `:14248`), and the fixture's send only appends the text, so `/nick`,
+real handler is `ChatSession.handleSlash` (`lib/session.ts:41203`, called at
+`:13636`, `:13854`, `:14182` and `:14249`), and the fixture's send only appends the text, so `/nick`,
 `/status`, `/mute` and the daemon-bound verbs (`/chart`, `/capture`,
 `/summarize`, `/brief`, `/agent`, `/reset`, `/arm`, `/disarm`) need an
 authenticated or daemon rig. Driven 2026-10-30 on `/rooms/` (frame 51).
@@ -696,13 +713,13 @@ Discord-style:
   filled gets `is-active`. Option chips sit an en space apart
   (`APP_OPTION_GAP`, `:49`).
 - The app's icon sits in the field's gutter (`.composer-app-avatar`,
-  `Composer.tsx:6545`), not in a chip.
+  `Composer.tsx:6575`), not in a chip.
 - A header bar above the box (`[data-testid=app-command-header]`,
-  `Composer.tsx:6318`) names the argument being filled and its description,
-  else the command. Its **Close /<command>** button (`:6336`) clears the draft.
+  `Composer.tsx:6348`) names the argument being filled and its description,
+  else the command. Its **Close /<command>** button (`:6366`) clears the draft.
 - Unfilled arguments show as a grey ghost after the text
-  (`.composer-app-ghost`, `:6660`). Optional ones collapse to `+N more`
-  (`[data-app-command-more]`, `:6675`), which opens an **Options** list.
+  (`.composer-app-ghost`, `:6690`). Optional ones collapse to `+N more`
+  (`[data-app-command-more]`, `:6705`), which opens an **Options** list.
 - A parked draft in wire form (`@app /cmd args`) is rewritten to the short
   form once the app's commands load (`Composer.tsx:2430-2444`,
   `bindAppCommandDraft`, `lib/composer-pills.ts:1437`).
@@ -794,7 +811,7 @@ Driven 2026-11-27 on `/rooms/`. The harness does not stub
 
 ### Paste: a link over a selection, an image into the composer (added 2026-11-01)
 
-Both paths are pure client code behind `Composer.tsx:6842-6954`, so a
+Both paths are pure client code behind `Composer.tsx:6872-6984`, so a
 synthetic `ClipboardEvent` drives them on either host (driven 2026-11-01 on
 `/rooms/` and `/chat/` at `936f5b64`):
 
@@ -976,7 +993,7 @@ fixture.
 
 **The legacy to-do grammar is text off Projects.** In a channel that is not on
 a Projects server, `/todo`, `/nudge`, `/assign` and `/unassign` post exactly as
-typed (`CHANNEL_TODO_FORMS`, `lib/session.ts:1931`, used at `:41165`). The one
+typed (`CHANNEL_TODO_FORMS`, `lib/session.ts:1932`, used at `:41216`). The one
 exception is `/todo <text> → me|here`, which still files to an Inbox. Typing `!`
 offers no verb list there either (`lib/composer-complete.ts:1671-1728`): a 1:1
 DM offers only `!nudge`, and a Projects channel offers the ticket verbs. Both
@@ -989,7 +1006,7 @@ opens no listbox. The `→ me` capture was not driven.
 that starts with `om.chat.todos.v1.`, for every account (`:15`, `:35-46`), and
 deletes the IndexedDB database `om-chat-todo-folds` (`:14`, `:17-33`). It
 resolves even when another tab blocks the delete (`:28`). It runs on every
-`ChatSession.boot` (`lib/session.ts:6481`, not awaited), through the account
+`ChatSession.boot` (`lib/session.ts:6482`, not awaited), through the account
 scrub (`lib/account-scrub.ts:146`), and in the cloud sign-out purge
 (`apps/cloud/src/lib/user-data-purge.ts:223`). The fixtures never boot a
 session, so drive the module on a fixture page:
@@ -1339,7 +1356,7 @@ needed (the fixtures echo sends):
 ### Long drafts scroll in a wrapper (changed 2026-11-26)
 
 Since `4bef5710` the textarea no longer scrolls itself.
-- `div.composer-field-scroll` (`Composer.tsx:6519`, `styles.css:6876`) wraps the
+- `div.composer-field-scroll` (`Composer.tsx:6549`, `styles.css:6876`) wraps the
   textarea and its `.composer-backdrop` in one grid cell. It is capped at
   `max-height: 320px` (295 px on a phone) and owns the scrollbar.
 - `applyComposerAutogrow` (`Composer.tsx:1039`) sets the textarea to its full
@@ -1511,7 +1528,7 @@ Upload a File | Create Thread | Create Poll | Use Apps | Import as library doc |
   #ops** ("Threads are focused conversations inside the channel; the stream
   stays for everything else."), with the people list and a **Create Thread**
   button. It is the Create Topic dialog under its thread wording
-  (`Composer.tsx:6127-6141`).
+  (`Composer.tsx:6157-6171`).
 - **Use Apps** opens the **APPS** list over the composer and focuses the
   composer; on the fixture it reads "No app commands are available in this
   channel." See "App commands" above for a channel that has some.
@@ -1582,8 +1599,11 @@ thread, poll, apps, import and capture are withheld by source).
   expected state — the opposite of the advice this file used to give. And there
   is now no way to stage them on purpose: `composerDeliveryRecovery` is
   hardcoded to `null`, so even `?delivery=fail-once` — which does make a send
-  fail — will not raise the recovery banner. Proving those two states needs a
-  fixture change, not a query.
+  fail — will not raise the recovery banner. That banner still needs a
+  fixture change. The lease banner, however, can be staged on purpose by
+  overriding `__om.composerLaneOwnedElsewhere` and
+  `__om.restoreDurableComposerLane` through the capture shim (see "The
+  cross-tab draft lease").
 
 - **The fence panel is not a rendered preview, and the tape's code block is not
   the panel.** `#799` is called "preview fenced code blocks" but it renders no
@@ -1674,9 +1694,73 @@ thread, poll, apps, import and capture are withheld by source).
   do not set `OM_ROOMS_GUI_DIR` to get past it unless you are deliberately
   bisecting a pinned bundle.
 
+### The cross-tab draft lease
+
+Both fixtures stub `composerLaneOwnedElsewhere: () => false` and
+`restoreDurableComposerLane: async () => null`, so the lock never shows by
+itself. Two recipes cover it.
+
+**The banner and Type here instead (the real `Composer`).** With `INIT shim`,
+on `shell-fixture.html?view=room&alerts=quiet`, override the two session
+methods and repaint:
+
+```js
+(()=>{const o=window.__om;window.__lk={locked:true,calls:[]};
+ o.composerLaneOwnedElsewhere=l=>!!l&&window.__lk.locked;
+ o.restoreDurableComposerLane=async(lane,take)=>{window.__lk.calls.push([lane,take===true]);
+   if(take)window.__lk.locked=false;o.version=Number(o.version)+1;o.closeConfirm();
+   return take?{text:"kept draft",roleBindings:[],canvasChips:[],stagedDocImports:[]}:null};
+ o.version=Number(o.version)+1;o.closeConfirm();return "armed"})()
+```
+
+Expected, the same on `/rooms/` and `/chat/`:
+- The banner `#composer-owner-blocked` has `role=status` and the text "This
+  draft is open in another tab." It also reads "It will unlock here after the
+  other writer closes or its lease expires.", and its one button is **Type here
+  instead**.
+- The textarea is `readOnly`, with `aria-describedby="composer-owner-blocked"`.
+  Typing `abc` leaves it empty.
+- **Type here instead** calls `restoreDurableComposerLane("room:ops", true)`.
+  The banner goes and the box is writable with "kept draft". Typing then adds
+  to it.
+
+**The lease rule itself (real `ChatSession` and `OfflineCache` over the
+browser's IndexedDB).** Import `lib/session.ts` and `lib/offline-cache.ts` from
+the page's own root (`/rooms/packages/...` or `/chat/@fs<tree>/packages/...`).
+Build a bare session the way `packages/chat-ui/test/composer/composer-owner-lock.test.ts`
+does (`sessionOver`), and act as "another tab" with a second `OfflineCache`
+saving a snapshot whose `ownerId` is `"other-tab"`. Shift `Date.now` around
+that save to stamp an old or a future lease. Use a fresh user id and lane per
+case. Expected, the same on both hosts:
+
+| Case | `restoreDurableComposerLane(lane)` | `composerLaneOwnedElsewhere(lane)` |
+|---|---|---|
+| other tab saved just now | `null` | `true` |
+| then `restoreDurableComposerLane(lane, true)` | text `"t"` | `false`; the other tab's next save returns `false` |
+| then a plain restore again (own lease) | text `"t"` | `false` |
+| other tab saved 11 s ago (lease lapsed) | text `"t"` | `false` |
+| other tab's clock 60 s ahead (lease beyond one lease) | text `"t"` | `false` |
+
+The kept blocks are `n1210-lease-banner` and `n1210-lease-module` (host `both`)
+in `run-artifacts/vomc-tools/steps-n1210.txt`. Set `destroyed = true` and clear
+`composerOwnershipRetryTimers` on each bare session afterwards, or its retry
+timer fires 10 s later.
+
+Not driven: two real tabs of one signed-in session, the armed retry unlocking
+a locked tab once the lease lapses, the click restoring topic, reference and
+mention bindings, and "only edits renew the lease". The last has no public
+reader of the owner record; the unit test covers it.
+
 ### Verification record
 
-**Last verified:** 2026-12-09 (nightly maintenance). **Product commit:** `57781089` (GitLab origin/main; rooms-client 0.127.0; six commits past `86a37374`). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-08 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. New on the kept runner (both hosts, `steps-n1209.txt`): `n1209-cap-post-refused`, `-queued-overcap-refused`, `-server-refusal-flags` and `-reconnect-backoff` call the real session methods on a fixture page (a post over 10,000 characters refused with its toast and no outbox entry; a queued too-long or refused post marked `refused` and never re-sent; **Retry** clearing the mark; an immediate redial only after 30 s of a stable socket); `n1209-plus-menu`, `-dm` and `-phone` drive the + menu (six channel rows, **Create Thread**, **Use Apps**, the capture popover, **Create Poll**, **Create Canvas**, the file inputs, the DM menu, the phone extras). **Limitations:** the composer, the failed row and a reload for a refused post need a real `ChatSession`; the real redial delay needs a relay that drops the socket; **Mark attachments as spoiler**, the phone extras' actions and submitting **Create Thread** are not driven; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261209/r1/`.
+**Last verified:** 2026-12-10 (nightly maintenance). **Product commit:** `00128c25` (GitLab origin/main; rooms-client 0.127.0; three commits past `57781089`). **Scope:** live on `/rooms/` (18186) and `/chat/` (18187), identical on both:
+- `n1210-lease-banner`: the banner, its text and **Type here instead**, the read-only box refusing typing, and the takeover filling the box and taking typing.
+- `n1210-lease-module`: the five lease cases in the table above, against real IndexedDB.
+- The scripted re-drive of this guide's recipes: compared with the 2026-12-09 logs.
+
+**Limitations:** the banner proof overrides two session methods, and the rule proof builds a bare session. Neither runs two real tabs. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261210/r1/`.
+
+**Previous record:** 2026-12-09 (nightly maintenance). **Product commit:** `57781089` (GitLab origin/main; rooms-client 0.127.0; six commits past `86a37374`). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-08 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. New on the kept runner (both hosts, `steps-n1209.txt`): `n1209-cap-post-refused`, `-queued-overcap-refused`, `-server-refusal-flags` and `-reconnect-backoff` call the real session methods on a fixture page (a post over 10,000 characters refused with its toast and no outbox entry; a queued too-long or refused post marked `refused` and never re-sent; **Retry** clearing the mark; an immediate redial only after 30 s of a stable socket); `n1209-plus-menu`, `-dm` and `-phone` drive the + menu (six channel rows, **Create Thread**, **Use Apps**, the capture popover, **Create Poll**, **Create Canvas**, the file inputs, the DM menu, the phone extras). **Limitations:** the composer, the failed row and a reload for a refused post need a real `ChatSession`; the real redial delay needs a relay that drops the socket; **Mark attachments as spoiler**, the phone extras' actions and submitting **Create Thread** are not driven; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261209/r1/`.
 
 **Previous record:** 2026-12-08 (nightly maintenance). **Product commit:** `86a37374` (GitLab origin/main; rooms-client 0.127.0). Its tree equals `d7dab2cd`, because `86a37374` reverts the 2026-12-07 redesign and its follow-ups. **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-07 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. New on the kept runner (both hosts, `n1208-legacy-todo-scrub-*` in `steps-n1208.txt`): the legacy to-do scrub module removes every `om.chat.todos.v1.*` key and the `om-chat-todo-folds` database and keeps the decoys. **Limitations:** the scrub's callers (boot, the account scrub, the cloud purge) are not driven; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261208/r1/`.
 

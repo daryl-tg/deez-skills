@@ -33,7 +33,7 @@ covered in the README inventory and [polls-and-reactions.md](polls-and-reactions
   picks, a held one draws the paperclip). It shows on the room quote line and
   bubble quote (`ReplyQuote`, `MessageRow.tsx:4010-4174`), the DM quotes
   (`ChatPane.tsx:3857-3872`) and the composer's **Replying to** strip
-  (`Composer.tsx:6358-6367`). A text-less poll is quoted as italic
+  (`Composer.tsx:6388-6397`). A text-less poll is quoted as italic
   "Poll: <question>" with an `aria-hidden` poll glyph, a poll with text keeps
   the text and adds `role="img"` **Poll**, and a quote with nothing nameable
   reads "Click to see message" (`lib/attachment-quote-hint.ts`,
@@ -89,7 +89,7 @@ covered in the README inventory and [polls-and-reactions.md](polls-and-reactions
 - **@role pill → role popover** (`MessageRow.tsx:2498-2512`, `RolePopover.tsx`,
   `Shell.tsx:4699`): clicking a role mention opens **<Role> role members**
   with "<Role> — <n>" and one row per known holder.
-- **Actions reach a topic's older messages** (`57781089`). Edit, a checklist tick, delete, pin, link-preview removal and quote read the row from the channel window or, for a topic row the window no longer holds, from the topic's lane, and an optimistic change or its rollback lands on that copy (`lib/topic-lane.ts:97`, `:118`; `lib/session.ts:31211`, `:31246`, `:31284`, `:32950`). The two helpers and the edit path were driven at the method level on 2026-12-09 ([message-editing.md](message-editing.md), "Editing a topic's older message"); delete, pin and link previews on a lane row are source and unit tests only.
+- **Actions reach a topic's older messages** (`57781089`). Edit, a checklist tick, delete, pin, link-preview removal and quote read the row from the channel window or, for a topic row the window no longer holds, from the topic's lane, and an optimistic change or its rollback lands on that copy (`lib/topic-lane.ts:97`, `:118`; `lib/session.ts:31212`, `:31247`, `:31285`, `:32951`). The two helpers and the edit path were driven at the method level on 2026-12-09 ([message-editing.md](message-editing.md), "Editing a topic's older message"); delete, pin and link previews on a lane row are source and unit tests only.
 
 ## How to get to it (user POV)
 
@@ -139,7 +139,7 @@ The DM path is `?view=dm&dm=ana&alerts=quiet`: hover `#dm-msg-m2`, then click
 
 Open `shell-fixture.html?view=room&alerts=quiet&reply=1`. The composer shows
 the reply strip **Replying to dax** with a **Cancel reply** button
-(`Composer.tsx:6381`; the fixture seeds seq 103, `shell-fixture.tsx:3116`).
+(`Composer.tsx:6411`; the fixture seeds seq 103, `shell-fixture.tsx:3116`).
 Scroll `#msg-ops-104` into view, hover it, and click
 `#msg-ops-104 .msg-toolbar button[title="Reply"]`: the strip retargets to
 **Replying to kyle: @ana the alert fired twice last night …** and the composer
@@ -533,7 +533,9 @@ checklist seed. Unit tests: `packages/chat-ui/test/message/checklist-ticks.test.
 
 ## Verification record
 
-**Last verified:** 2026-12-09 (nightly maintenance). **Product commit:** `57781089` (GitLab origin/main; rooms-client 0.127.0; six commits past `86a37374`). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-08 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. Added from source (`57781089`): pin, delete, link-preview removal and quote now reach a topic's older rows; the lane helpers are proved at the method level in message-editing.md. **Limitations:** pin, delete, link-preview removal and quote on a real older topic row are not driven; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261209/r1/`.
+**Last verified:** 2026-12-10 (nightly maintenance). **Product commit:** `00128c25` (GitLab origin/main; rooms-client 0.127.0; three commits past `57781089`: the composer's cross-tab draft lease and ZKP-only password sign-in). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), then the `n1207`, `n1208`, `n1209`, motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-09 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. Line citations into `Composer.tsx` and `lib/session.ts` re-pointed to `00128c25` by the kept remapper, each content-checked. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261210/r1/`.
+
+**Previous record:** 2026-12-09 (nightly maintenance). **Product commit:** `57781089` (GitLab origin/main; rooms-client 0.127.0; six commits past `86a37374`). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-08 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. Added from source (`57781089`): pin, delete, link-preview removal and quote now reach a topic's older rows; the lane helpers are proved at the method level in message-editing.md. **Limitations:** pin, delete, link-preview removal and quote on a real older topic row are not driven; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261209/r1/`.
 
 **Previous record:** 2026-12-08 (nightly maintenance). **Product commit:** `86a37374` (GitLab origin/main; rooms-client 0.127.0). Its tree equals `d7dab2cd`, because `86a37374` reverts the 2026-12-07 redesign and its follow-ups. **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-07 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261208/r1/`.
 

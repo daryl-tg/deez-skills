@@ -22,7 +22,7 @@ topics. The most-driven surface in the app and the cheapest one to prove.
   Pressing it opens a dialog named **Channel Topic** with the channel
   (`#ops`) and the full text, closed by **Close channel topic** or Escape. An
   empty or blank topic draws nothing. The text comes from `session.channelTopic`
-  (`lib/session.ts:26643`): the landed directory listing's description wins,
+  (`lib/session.ts:26644`): the landed directory listing's description wins,
   else the room's cached topic. See "Channel topic in the header" below.
 - **The Resolved view in the topic list** (`e7422b94`, `f8c77a62`): the topic
   list's **Filter topics** group has **All**, **Unread**, **Following** and
@@ -269,7 +269,7 @@ Verified 2026-10-28 at `2dd7aad1` (nightly maintenance, fixture lane). Evidence:
   no state change and no toast, and `roomAttentionFor` / `roomMuteUntilFor`
   answer `null`. Since `4ca34c9a`, muting a room this socket never joined (an
   alert channel never opened this session) retries over REST after the relay's
-  `NOT_IN_ROOM` refusal (`lib/session.ts:33663`, `:33758`). That path is
+  `NOT_IN_ROOM` refusal (`lib/session.ts:33664`, `:33759`). That path is
   covered only by `packages/chat-ui/test/ui/mute-durations.test.ts`. The topic
   pill's mute is stubbed (`tools/visual/shell-fixture.tsx:3654-3664`, writes
   `data-fixture-topic-attention`), but it is a different code path.
@@ -707,7 +707,7 @@ Clicking **Focus: only what needs you** (`Sidebar.tsx:4302-4305`) or pressing
 entry (`lib/keymap.ts:84-88`, "Toggle Focus"). The Shell handler is inline
 (`Shell.tsx:882-903`): it calls `session.setSidebarFocus(spaceId, …)` for the
 rendered server column, and does nothing at Home, where `spaceId` is null.
-`setSidebarFocus` (`lib/session.ts:13278`) is unstubbed in both fixtures, so it
+`setSidebarFocus` (`lib/session.ts:13279`) is unstubbed in both fixtures, so it
 resolves to `INERT` and writes no pref (driven 2026-11-15 on both hosts: the
 label, `aria-pressed="false"` and the treeitem count were unchanged after
 Meta+Shift+F, and `om.chat.sidebarFocus` stayed null). Clear the key before any
@@ -954,7 +954,7 @@ Since `0ff8092c`, `/resolve` is a Room & Presence slash command ("Resolve
 this topic (asks for an optional note)", `lib/slash-commands.ts:145-152`).
 Inside a topic it opens the topic menu's resolve prompt rather than
 resolving (`resolveTopicFromSlash`, `lib/topic-resolve.ts:122-154`, called
-from `handleSlash` at `lib/session.ts:41375-41382`); the prompt is seated at
+from `handleSlash` at `lib/session.ts:41426-41433`); the prompt is seated at
 the bottom edge, over the composer. Otherwise it toasts and opens nothing:
 "/resolve works inside a topic" (warn) outside a topic, "This topic is
 already resolved" (info), and "Only the topic's creator, people it tagged,
@@ -993,11 +993,11 @@ composer through the native `value` setter plus an `input` event: a `FILL`
 with empty text is not parsed by the runner.
 
 **From a peek or split composer.** A topic composer outside the active view
-sends through `sendToTarget(room, topicId, text)` (`lib/session.ts:14169`,
-`:14181`), which hands `/resolve` to `handleSlash` with that composer's room
-and topic as `explicitTarget` (`:41375-41382`). The peek composer itself sends
+sends through `sendToTarget(room, topicId, text)` (`lib/session.ts:14170`,
+`:14182`), which hands `/resolve` to `handleSlash` with that composer's room
+and topic as `explicitTarget` (`:41426-41433`). The peek composer itself sends
 through `sendToTargetDurably`, which passes a typed slash command to
-`handleSlash` the same way (`lib/session.ts:14247-14252`).
+`handleSlash` the same way (`lib/session.ts:14248-14253`).
 
 *Typed in the peek (driven 2026-12-07, both hosts).* Open the peek
 (`shell-fixture.html?view=room&topics=on&peek=cpi-print-aug&alerts=quiet`; on
@@ -1031,7 +1031,7 @@ opens the prompt and toasts nothing (`lib/topic-resolve.ts:131-138`: no inbox,
 no standing check). Driven 2026-12-06 by the kept step runner on both hosts
 (`n1206-slash-resolve-target`, `n1206-slash-resolve-cache-seeded` in
 `run-artifacts/vomc-tools/steps-n1206.txt`). There is no split pane to drive.
-The "split pane" in the comment at `lib/session.ts:41376` names no component, and
+The "split pane" in the comment at `lib/session.ts:41427` names no component, and
 the topic peek is the only composer with an explicit target
 (`TopicPeekPane.tsx:941`). Its typed `/resolve` is covered above. Not driven: the
 resolve itself against a store.
@@ -1040,8 +1040,8 @@ resolve itself against a store.
 
 Since `6e8fc705`, `8c286fa9` and `12f1ea24` (rooms-client 0.120.0), a server's
 categories have a stored order and an optional alert mark
-(`session.categoriesFor`, `setSpaceCategories`, `lib/session.ts:26291`,
-`:26304`). Categories render in the stored order, with unlisted names after
+(`session.categoriesFor`, `setSpaceCategories`, `lib/session.ts:26292`,
+`:26305`). Categories render in the stored order, with unlisted names after
 and empty pending categories last (`Sidebar.tsx:3412-3429`). Someone with
 manage-server rights can do three things:
 
@@ -1323,7 +1323,7 @@ deleted when `topics.topicRefState(room, id)` is `"deleted"`
 Since `1656f694` this survives a reload. The store marks the birth row
 `topicCreated.deleted`; `topicBirthDeleted` (`lib/topic-lane.ts:190`) reads
 the mark, and `topicRefState` checks it first (`lib/topics.ts:818`, wired at
-`lib/session.ts:6150`). A topic deep link to it reads "This topic was deleted,
+`lib/session.ts:6151`). A topic deep link to it reads "This topic was deleted,
 along with its messages." (`TopicListView.tsx:2895`). The topic intro hides
 **Follow** for a deleted topic.
 
@@ -1421,7 +1421,7 @@ skipped (`TopicListView.tsx:842`), were not driven.
 When a topic is not in any loaded topic list (a store with more than 200
 topics, or one deleted), its name comes from the row that created it
 (`metadata.topicCreated.name`, `lib/topic-lane.ts:161` `topicBirthName`) and
-not `topic:<id>` (`lib/session.ts:24562` `topicName`, `6014975c`). The topic
+not `topic:<id>` (`lib/session.ts:24563` `topicName`, `6014975c`). The topic
 view reads that name through `session.topicName` (`TopicListView.tsx:363-365`).
 The fixture's `topicName` is the inert stand-in, so route it through the
 page's own helper with the session-capture shim.
@@ -1543,7 +1543,7 @@ topic peek pane's chip (`TopicPeekPane.tsx:719-721`) was not driven.
   exceeded" and an empty `#root` on the first character (reproduced on both
   hosts, block `n1207-peek-loop-repro`). The real `ChatSession`
   `setComposerDraftText` only writes its map and schedules a save; it notifies
-  nobody (`lib/session.ts:41122-41146`, `:40863-40885`). Stub it after load
+  nobody (`lib/session.ts:41167-41197`, `:40864-40889`). Stub it after load
   through the shim, before typing:
   `const d=new Map();__om.setComposerDraftText=(k,t)=>{d.set(k,t)};__om.composerDraftText=k=>d.get(k)??"";__om.version=Number(__om.version)+1;__om.closeConfirm()`.
   Typing in the main composer never looped: it passes no `target`.
@@ -1729,7 +1729,9 @@ topic peek pane's chip (`TopicPeekPane.tsx:719-721`) was not driven.
 
 ### Verification record
 
-**Last verified:** 2026-12-09 (nightly maintenance). **Product commit:** `57781089` (GitLab origin/main; rooms-client 0.127.0; six commits past `86a37374`). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-08 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. The `t-panel-escape` phase sample read `["closing"]` once in the stream and `["open","closing"]` on three re-runs alone, as on every earlier night. Added from source (`57781089`): a topic's older rows take the per-message actions; the lane helpers are proved at the method level in message-editing.md. **Limitations:** a real topic view with lane-held rows is not driven; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261209/r1/`.
+**Last verified:** 2026-12-10 (nightly maintenance). **Product commit:** `00128c25` (GitLab origin/main; rooms-client 0.127.0; three commits past `57781089`: the composer's cross-tab draft lease and ZKP-only password sign-in). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), then the `n1207`, `n1208`, `n1209`, motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-09 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. Line citations into `Composer.tsx` and `lib/session.ts` re-pointed to `00128c25` by the kept remapper, each content-checked. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261210/r1/`.
+
+**Previous record:** 2026-12-09 (nightly maintenance). **Product commit:** `57781089` (GitLab origin/main; rooms-client 0.127.0; six commits past `86a37374`). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-08 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. The `t-panel-escape` phase sample read `["closing"]` once in the stream and `["open","closing"]` on three re-runs alone, as on every earlier night. Added from source (`57781089`): a topic's older rows take the per-message actions; the lane helpers are proved at the method level in message-editing.md. **Limitations:** a real topic view with lane-held rows is not driven; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261209/r1/`.
 
 **Previous record:** 2026-12-08 (nightly maintenance). **Product commit:** `86a37374` (GitLab origin/main; rooms-client 0.127.0). Its tree equals `d7dab2cd`, because `86a37374` reverts the 2026-12-07 redesign and its follow-ups. **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-07 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. Checked in source: there is no split pane in this tree (only a comment at `lib/session.ts:41376`), so that limitation is gone. **Limitations:** the resolve itself against a store is not driven; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261208/r1/`.
 

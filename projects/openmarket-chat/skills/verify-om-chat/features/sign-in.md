@@ -1,9 +1,9 @@
 # Sign in
 
 The sign-in card a person sees when OM Chat has no session: the password form
-and the device-code door. It is `Login` in
-`packages/chat-ui/src/components/Login.tsx:71`, shared by both hosts. The
-device-code door is `DeviceCodeDoor` in the same file (`:319-490`). Each host
+(ZKP only since `00128c25`) and the device-code door. It is `Login` in
+`packages/chat-ui/src/components/Login.tsx:68`, shared by both hosts. The
+device-code door is `DeviceCodeDoor` in the same file (`:300-471`). Each host
 supplies its own `device-auth` and `voucher` modules through
 `@openmarket/chat-host`: `/rooms/` calls `{auth}/api/v2/device-auth/code` and
 `/token` (`src/lib/device-auth.ts:37`, `:56`), and `/chat/` calls
@@ -16,7 +16,18 @@ supplies its own `device-auth` and `voucher` modules through
   **PASSWORD** fields, **Log In**, the line "Password sign-in only. Create an
   account or sign in by email code at openmarket.xyz.", and a link-styled
   button **Use a device code from your om terminal** when `allowDeviceCode` is
-  on (`Login.tsx:262-279`).
+  on (`Login.tsx:243-260`).
+- **Password sign-in is ZKP only (since `00128c25`):** **Log In** runs the
+  ZKP challenge (`submitLogin`, `Login.tsx:132-140`; `zkpLogin`,
+  `src/lib/zkp.ts:145`, and `apps/cloud/src/lib/zkp.ts:145`). The plain
+  `/auth/login` migration fallback is gone. Empty fields read "This field is
+  required" under each field. An account that has no ZKP key gets an HTTP 409
+  (or the tag `ZKP_NO_CREDENTIAL`) from the start call, and the card shows the
+  server's message under **Password**. With no message, it shows "This account
+  has no password. Sign in by email code, passkey, or a linked provider."
+  (`src/lib/zkp.ts:40`). Any other start failure shows the server's
+  `message` or `error`, otherwise "sign-in failed (<status>)" (`:159`). The
+  card never migrates such an account, and nothing connects.
 - **Device code, requesting:** **Log in from your terminal**, "Approve this
   code where om is already logged in.", then "Requesting a code..." while the
   code request is in flight.
@@ -24,7 +35,7 @@ supplies its own `device-auth` and `voucher` modules through
   run om login approve and enter the code, or open the authorize page on a
   signed-in browser." with a link **the authorize page** to the grant's
   `verificationUriComplete`, and "Waiting for approval...". The door polls
-  `/token` every `max(2, interval)` seconds (`Login.tsx:355-392`).
+  `/token` every `max(2, interval)` seconds (`Login.tsx:336-373`).
 - **Device code, approved:** "Approved! Connecting..." while the approved API
   key is exchanged for a chat voucher and a session connects.
 - **Device code, expired:** "That code expired." with **Get a new code**, which
@@ -73,6 +84,42 @@ agent-browser eval '(()=>{window.__dc.mode={code:"ok",token:"approved"};return 1
 - The kept step file `run-artifacts/vomc-tools/steps-n1207.txt`, block
   `n1207-device-code-door` (host `both`), drives every state above in order.
 
+### The password submit and the no-password account
+
+`run-artifacts/vomc-tools/init/signin-auth.js` uses the same `window.fetch`
+getter and setter. It answers any URL ending in `/auth-v2/start` on either
+host from `window.__si.mode.start`:
+- `"nocred"`: 409 `{tag:"ZKP_NO_CREDENTIAL"}`
+- `"nocred-msg"`: 409 with a server message
+- `"tag-only"`: 400 `{code:"ZKP_NO_CREDENTIAL"}`
+- anything else: 500 `{error:"boom"}`
+
+It also records any `/auth/login` call as `legacy-login`, so a reading of
+`window.__si.calls` shows whether the retired fallback ran. Load it with
+`--init-script` before the first navigation (in place of `device-auth.js`),
+mount `Login` as above, then:
+
+```bash
+agent-browser find role button click --name "Log In" --exact     # both fields: "This field is required"
+agent-browser fill '#login-identity' 'ana@example.com'
+agent-browser fill '#login-password' 'whatever1'
+agent-browser find role button click --name "Log In" --exact
+agent-browser eval '(()=>JSON.stringify({err:[...document.querySelectorAll("#vomc-mount .field-error")].map(e=>e.textContent.trim()),calls:window.__si.calls,connected:window.__connected.length}))()'
+```
+
+Expected readings, the same on both hosts:
+
+| `__si.mode.start` | Error under **Password** | `__si.calls` |
+|---|---|---|
+| `nocred` | This account has no password. Sign in by email code, passkey, or a linked provider. | `["start"]` |
+| `nocred-msg` | the server's message | `["start"]` |
+| `tag-only` | This account has no password. Sign in by email code, passkey, or a linked provider. | `["start"]` |
+| `fail` | boom | `["start"]` |
+
+`__connected` stays empty, and the signpost line stays below the form. The kept
+blocks are `n1210-signin-first-state` (the card, the door, and back) and
+`n1210-signin-no-credential` in `run-artifacts/vomc-tools/steps-n1210.txt`.
+
 ## Gotchas
 
 - **This proves the card, not the boot.** The hosted boot decision
@@ -80,6 +127,14 @@ agent-browser eval '(()=>{window.__dc.mode={code:"ok",token:"approved"};return 1
   voucher mint and `ChatSession.connect`) and the hand-off to `onConnected` need
   real auth and a relay. The hosted sign-in and boot row in the README stays
   pending.
+- **The ZKP success path is not driven.** The stub fails at the start call, so
+  the challenge maths, the complete call, the 2FA card and real tokens need a
+  real auth service. A bcrypt-only test account (the 409 for real) needs an
+  auth service at or past auth-service-backend !720.
+- **`tools/daemon-pair.ts` can no longer mint a fresh identity.** Since
+  `00128c25` it signs in with ZKP only, so it works only for `pairA*`/`pairB*`
+  generations that already have a ZKP key. A freshly registered user has none,
+  and the pair stops with "…has no ZKP key and password sign-in is retired".
 - The poll waits at least 2 s, so read the next state no sooner than about
   2.5 s after a mode change.
 - `/token` answers `200` with a `status` field (`pending`, `approved`,
@@ -87,7 +142,14 @@ agent-browser eval '(()=>{window.__dc.mode={code:"ok",token:"approved"};return 1
 
 ### Verification record
 
-**Last verified:** 2026-12-09 (nightly maintenance). **Product commit:** `57781089` (GitLab origin/main; rooms-client 0.127.0; six commits past `86a37374`). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-08 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261209/r1/`.
+**Last verified:** 2026-12-10 (nightly maintenance). **Product commit:** `00128c25` (GitLab origin/main; rooms-client 0.127.0; three commits past `57781089`). **Scope:** live on `/rooms/` (18186) and `/chat/` (18187), identical on both:
+- `n1210-signin-first-state`: the card reads **Welcome back!**, **EMAIL OR USERNAME**, **PASSWORD**, **Log In**, **Use a device code from your om terminal** and the signpost. The door replaces the form, and **Back to password sign-in** brings it back.
+- `n1210-signin-no-credential`: empty fields read "This field is required" twice with no call. A 409 gives the no-password line. A server message replaces that line. A tag on a 400 gives the line too. A 500 gives "boom". Each submit made exactly one `start` call and no `/auth/login` call, and nothing connected.
+- The `n1207-device-code-door` re-drive and the rest of the scripted re-drive: compared with the 2026-12-09 logs.
+
+**Limitations:** the component is mounted standalone with stubbed endpoints. ZKP success, 2FA, the hosted boot and the connect hand-off are not driven. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261210/r1/`.
+
+**Previous record:** 2026-12-09 (nightly maintenance). **Product commit:** `57781089` (GitLab origin/main; rooms-client 0.127.0; six commits past `86a37374`). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-08 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261209/r1/`.
 
 **Previous record:** 2026-12-08 (nightly maintenance). **Product commit:** `86a37374` (GitLab origin/main; rooms-client 0.127.0). Its tree equals `d7dab2cd`, because `86a37374` reverts the 2026-12-07 redesign and its follow-ups. **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-07 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. The `n1207-device-code-door` block matched the 2026-12-07 log step for step on both hosts. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261208/r1/`.
 
