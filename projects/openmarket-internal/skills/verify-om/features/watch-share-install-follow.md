@@ -2,6 +2,8 @@
 
 *Verified: 2026-12-09, om `bec52bac16` (origin/main, v0.510.0, public edition lanes), relay `e9f3566`, registry `1e43a6fc`. Driven on the loopback rig from `shared-watch-series.md` (scripts copied to dev-notes `watch-install-follow-gaps/run-artifacts/rig`, `rig.env` names the trees), publisher person1 on 18124 and follower person2 on 18125, made-up accounts, nothing off loopback. No collab, no chart, no model, no channel. Evidence: dev-notes `watch-install-follow-gaps/run-artifacts/ev/`; findings in `watch-install-follow-gaps/findings.md`.*
 
+*Re-driven 2026-12-11 (nightly), the fork refusal only, om `db6b2c691d` (origin/main, v0.511.0+internal), guest lane on 18160 through `bootstrap.internal.ts`, a local pack directory, no registry or relay. The update and folder-share fixes were not re-driven (they need the rig).*
+
 A person publishes a watch with `om watch share`. Another person's daemon either follows it (the author's signed fires arrive over a relay topic) or installs it (a paused copy of the recipe that runs locally), or both.
 
 ## Outcomes
@@ -20,11 +22,11 @@ A person publishes a watch with `om watch share`. Another person's daemon either
 ## Known defects driven here (2026-12-09; three re-driven fixed 2026-12-10 on `ec1e258317`, 10 of 10 via dev-notes `rig/scripts/fixes-verify.sh`)
 
 - Fixed in #2985 (`7268bbd8db`): a folder share whose member streams the author's signal for the first time publishes; an install within ~5 s of it answers `stream_topic_opening` once (retry works).
-- Fixed in #2985: an update that drops a member a watch of yours reads keeps it as your own (`<member> as your own watch: <reader> reads it`); an unread dropped member shows `Retires`.
+- Fixed in #2985: an update that drops a member a watch of yours reads keeps it as your own (`Keeps: <member> as your own watch: <reader> reads it`, `read it` for several readers); an unread dropped member shows `Retires: <member>; its history stays`. A yes given after a reader appeared or went is refused `roster_changed` (`<pkg>@<to>: a watch of yours started or stopped reading a member this version drops`) with nothing changed (source, `actions/packages/_cards.ts`).
 - `om packages update` turns any plan-read failure into `approval_targets_required`.
 - Update of an author-deleted package says `the registry has not answered yet`.
 - Recovery hints name `om unfollow` / `om follow X`, which do not exist.
-- Fixed in #2985: `om watch fork` refuses a script-condition member with `install_script_condition`, exit 2.
+- Fixed in #2985: `om watch fork` refuses a script-condition member with `install_script_condition`, exit 2. Re-driven on main `db6b2c691d` 2026-12-11 from a local pack directory with no registry; the words and the pack are in [watch-lifecycle-cli.md](watch-lifecycle-cli.md) (`fork-script-refusal`).
 - A pending knock on a deleted package still reads `waiting` minutes later.
 
 ## Recipe
