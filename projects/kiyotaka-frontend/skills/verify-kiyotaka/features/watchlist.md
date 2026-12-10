@@ -154,6 +154,18 @@ UNVERIFIED, because this stack cannot be signed into by an agent — see Gotchas
   pill sits on its label (`a5a3658e7b`,
   `src/components/watchlist/TableSettingsDialog.vue`). Source only
   (2026-12-09); behind the wall.
+- `wl-crypto-change` a crypto market's change counts from 24 hours ago or
+  from 00:00 UTC (`61e5181b22`): Table settings gains `Crypto change
+  window` (`watchlist-settings-crypto-change`, control
+  `watchlist-settings-crypto-change-control`, `Rolling 24h` or `UTC day`),
+  the chart Display settings carry the same row (`Rolling 24h counts from
+  the price 24 hours ago, UTC day from 00:00 UTC.`), and Super Search
+  lists `Crypto change from 00:00 UTC`. Under UTC day the ticker bar's
+  change pill reads `Change since 00:00 UTC` on hover. Since `e9e99d1e1e`
+  the step keys walk the list in the order it was last shown, even with
+  the panel closed. Source only (2026-12-11, `61e5181b22`;
+  `src/components/watchlist/TableSettingsDialog.vue`); the ticker pill and
+  the Super Search row are the guest-side checks, not driven.
 
 ## How to get to it (user POV)
 

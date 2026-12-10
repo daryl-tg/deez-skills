@@ -379,6 +379,17 @@ panels, which a guest is not offered.
   `CEXTradesStream`) opens the shared
   `SoundPicker` for a line: 44 sounds in 7 group tabs, a 3x2 tile grid
   with page dots, an extras footer, and a fixed size (`0dbfcddd80`).
+- `rp-alert-fired-row` signed in, every fired alert is one two-line row
+  with a leading mark (up, down, channel inside, channel outside, or a
+  check for a joined rule; `src/components/alert/FiredAlertMark.vue`,
+  `8cfa22873e`) in the bell, the toast and History (`alert-history-row`);
+  a fired crossing reads `Crossed above` or `Dropped below`, keeps its
+  interval, and a re-arm opens on the fired condition (`680cc5eb50`); a
+  row fired the instant it was set is named by its alert (`5c8b87510d`);
+  with several chart tabs open an alert rings once (`bd3e20dce0`). Enter
+  in a one-line field of the quick alert window or the create form presses
+  Set alert (`alert-dialog-set-btn`; `7412fb99a4`). Source only
+  (2026-12-11, `61e5181b22`); never press Set against production.
 - `rp-alert-sentence` (`90d42f7944`, `ce5bbfce69`) signed in with Ask's
   `pick` lane open, the Alerts panel has a box `Alert me when...`
   (`alert-sentence-box`, `alert-sentence-input`) above its search, the
@@ -434,7 +445,24 @@ panels, which a guest is not offered.
   `src/components/GlobalNav/NavProductsDoor.vue`; product doc
   `docs/features/search/screener.md`). The page routes carry
   `authorized: true`; the guard source lets a guest stay, but that is not
-  driven.
+  driven. **Since `5b6ec31b69` every market beyond ETFs is dark behind
+  `screener-all-markets`** (unminted, absent and guest read off). With it
+  off the panel still reads `Screener` but always shows
+  `etf-screener-panel` (the saved view is kept, not shown;
+  `src/components/screener/ScreenerPanel.vue`); there is no
+  `screener-market-btn`, no heatmap and no `screener-open-page-btn`;
+  Super Search lists no `Screener: <market>` or `Heatmap: <market>` row
+  (the bare `Screener` row and the ETF screens stay); every
+  `/screener/*` and `/heatmap/*` address ends on `/`
+  (`src/router/guards/screener-page.guard.ts`); and `nav-products-door`
+  shows only for a signed-in session, holding `Tools` with `Options`
+  alone (`NavProductsDoor.vue`), so a guest gets no `Products` button.
+  To see the markets, set `localStorage['kiyo.flag-overrides']` to
+  `{"screener-all-markets":true}` and reload; the override is read only
+  on a dev build or for an internal role (`src/store/feature-flags.ts`),
+  so it works on a `control-kiyotaka` lane. Since `f62193e7f4` the ETF
+  table's daily fund columns stay hidden until daily data exists. Source
+  only (2026-12-11, `61e5181b22`).
 - `rp-heatmap` the heatmap seat opens an on and off switch.
 - `rp-options` the Options button opens the Options panel (signed-in).
   Since `2d36de9553` and `dbb88b9bd5` an arrow beside it,
@@ -452,7 +480,22 @@ panels, which a guest is not offered.
   reads the signed-in session) and the guest gate from the arrow. Source
   only (2026-12-10, `bf129a8550`; `src/pages/options/OptionsEntryPage.vue`,
   `src/router/guards/option-chain.guard.ts`; product doc
-  `docs/features/search/options-desk.md`).
+  `docs/features/search/options-desk.md`). **Since `1ce8372c02` the desk
+  and the main page are dark behind `options-desk`.** With it off there is
+  no `tb-options-desk-arrow`, Super Search lists neither `Options` nor
+  `Options desk` (`src/composables/superSearch/providers/options-desk.ts`;
+  the panels provider's `Options` panel row stays for a signed-in
+  session), and `/options` and `/options/chain` move to
+  `/options/all-expiries` with the same query
+  (`src/router/guards/options-desk.guard.ts`), the every-expiry chain page
+  with no link to the desk. A guest still gets Error404 at `/options` and
+  `/options/all-expiries` whatever the flag, because the session guard
+  runs first (`beforeEnter: [optionChainRouteGuard,
+  optionsDeskRouteGuard]` in `src/router/routes.ts`). The flag-on recipe
+  needs a signed-in session plus `{"options-desk":true}` in
+  `localStorage['kiyo.flag-overrides']` on a dev build or an internal
+  role. Since `4a210346c3` the Options pages' search covers every
+  exchange. Source only (2026-12-11, `61e5181b22`).
 - `rp-calendars` (`4688168592`) the `Events` panel is now `Calendars`, one
   panel with `Economic`, `Earnings`, `Dividends` and `IPOs` tabs
   (`calendars-panel`, `calendars-tab-<econ|earn|div|ipo>`, `calendars-list`,
@@ -463,7 +506,20 @@ panels, which a guest is not offered.
   calendar` open the panel on their tab. Signed in only: a guest is not
   offered it. Source only (2026-12-10, `bf129a8550`;
   `src/components/calendars/CalendarsPanel.vue`; product doc
-  `docs/features/news/calendars.md`).
+  `docs/features/news/calendars.md`). **Since `b28f92ec26` the Calendars
+  panel is dark behind `calendars-panel`, and the Events and Earnings
+  panels are back** (`src/components/dockview/EventsPanel.vue`,
+  `src/components/earnings/EarningsPanel.vue`). With the flag off the
+  `Events` stored type reads `Events`, a separate `Earnings` panel is
+  offered (`available: marketEventsOn() && !calendarsPanelOn()` in
+  `src/constants/panels.constants.ts`) with its seat and Super Search row,
+  and the four calendar rows are absent (Super Search lists `Events`).
+  With it on the title reads `Calendars`, the testids above render, and
+  Earnings is no longer offered (a saved Earnings row opens the Calendars
+  panel on its Earnings tab). Both states need a signed-in session; the
+  flag-on state also needs `{"calendars-panel":true}` in
+  `localStorage['kiyo.flag-overrides']` on a dev build or an internal
+  role. Source only (2026-12-11, `61e5181b22`).
 - `rp-tape` the Tape opens on the chart's market: live prints with a venue
   glyph and a tag icon, a Heatmap view, a markets menu, and a docked
   Liquidations section with Prints and Levels views. It is the one tape for
@@ -1001,7 +1057,10 @@ an open panel.
   `community-chat`, `news` → `news`, `watchlist` → `watchlist`, `editor` →
   `script-editor`, `replay` → `chart-actions`. A guest's Replay row raises the
   sign-in wall, not the upgrade dialog, and there is no `tb-replay-toggle-btn`
-  or `tb-replay-locked` until Replay is pinned. Re-driven 2026-11-02 on
+  or `tb-replay-locked` until Replay is pinned. Since `ad02e480b1` a fresh
+  bar pins Replay, so a guest on a clean profile should see
+  `tb-replay-toggle-btn` in the bar (source only, 2026-12-11,
+  `61e5181b22`). Re-driven 2026-11-02 on
   `a4488341f6` with the same seven ids. The `heatmap` row opened nothing
   visible on 2026-10-28; on 2026-11-02 `tb-panels-row-heatmap` opened the
   heatmap popover (`tb-heatmap-toggle-btn`, `role=switch`,

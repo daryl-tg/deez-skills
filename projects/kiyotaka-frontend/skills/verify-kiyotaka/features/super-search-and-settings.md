@@ -367,8 +367,17 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
   (`Price gets here`), `Range` (`Price stays between`) and `Path` (`Here
   first, then there`), found by `call`, `call target`, `call range` and
   `call path` (`src/composables/superSearch/providers/tools.ts`). A row
-  arms the tool, and the next click on the main price pane opens the Call
-  form (`social-cards-call-form`); Escape or a second press disarms it.
+  arms the tool, and a press on the main price pane draws the claim (Range:
+  press and drag; Target: one press; Path: two to six points,
+  `social-call-node-<n>`) and opens the card on the drawing
+  (`social-call-card`, `social-call-card-add`); Escape or a second press
+  disarms it. The Call form is gone since `d47501a4a0`: the post box's
+  `social-composer-call` pill opens the call maker (`social-call-maker`,
+  tools `social-call-maker-tool-<tool>`, field `social-call-maker-field`
+  `Say it. BTC to 72k next week`, `social-call-maker-add` `Add call`), and
+  call words typed in the post box offer `social-call-offer-line`. Source
+  only (2026-12-11, `61e5181b22`;
+  `src/components/academy/social/cards/make/maker/SocialCallMaker.vue`).
   Source only (2026-12-09, `e86b5bebe9`): a no-session lane under the
   override reads the door as `guest`, so it should list no such row.
 - `ss-alert-look` signed in, the Alert lines rows `Line`, `Tag` and
@@ -394,9 +403,17 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
   opens the palette to type an interval (`30e7cf86f1`).
 - `set-pages` Chart settings has the pages Appearance, Scales and spacing,
   Trading hours and On screen (plus Trading for an account that draws on a
-  chart), then Indicators. On desktop they are a tab strip under the head
-  with an overflow menu, opening on Appearance (`3ee2abb6b8`); a phone keeps
+  chart), then Indicators. On desktop they are a side list since
+  `81e127a8e7` (`settings-page-list`, `role=tablist` named `Pages`, rows
+  `role=tab` with the testids `chart-settings-page-<id>-btn`), opening on
+  Appearance: from 608 px of panel the rows read icon and name, and below
+  608 px (the 384 px default float included) they fold to a band of icons
+  named only by `aria-label`, with `chart-settings-page-heading` naming the
+  open page (`src/components/dialogs/OverlaySettingsDialog.vue`). The
+  chart's own pages have no `settings-page-menu-btn` any more (that menu
+  stays for an indicator's pages and the drawing tool window). A phone keeps
   the list with a back arrow. A search field finds a setting on any page.
+  Source only (2026-12-11, `61e5181b22`).
 - `set-crosshair` Appearance's Chart fold sets the crosshair's line style
   (Solid, Dashed, Dotted) and width (1 to 4 px) per chart; unset reads
   Dashed, 1 px (`6e0a09a8f2`).
@@ -1018,7 +1035,10 @@ DS="document.querySelector('#tc-container-0').__vueParentComponent.setupState"
   `-scales-btn` (`Scales and spacing`), `-hours-btn` (`Trading hours`),
   `-screen-btn` (`On screen`) and `-indicators-btn` (`Indicators`), plus
   `settings-page-menu-btn`, whose menu lists the same five as
-  `settings-page-menu-<id>-btn`. A tab click shows `chart-settings-page-<id>`
+  `settings-page-menu-<id>-btn` (**gone for the chart's pages since
+  `81e127a8e7`**: the tabs now sit in the side list `settings-page-list`,
+  an icon band named by `aria-label` under 608 px of panel, so find them by
+  testid or name, not by text; source only, 2026-12-11). A tab click shows `chart-settings-page-<id>`
   (the hours page showed). The head: `settings-target-picker-btn` (`Main`,
   name `Choose what to set up`), `settings-search-btn` (`Search settings`),
   `overlay-settings-reset-defaults-btn` (a glyph with no text, name `Reset
