@@ -17,14 +17,14 @@ A person publishes a watch with `om watch share`. Another person's daemon either
 - `update-card`: `om packages update <pkg>` at a terminal shows the Approve card (what changed, Keeps, Undo); off a terminal it needs `--yes`.
 - `republish-follow`: a republished recipe is adopted by a standing follow with no review and fires keep arriving.
 
-## Known defects driven here (2026-12-09)
+## Known defects driven here (2026-12-09; three re-driven fixed 2026-12-10 on `ec1e258317`, 10 of 10 via dev-notes `rig/scripts/fixes-verify.sh`)
 
-- A folder share with an inbound member fails `follow_not_live` on first publish although the card says the member stream is included (`share.ts` probes the registry before minting the member). Share the member alone first.
-- An update that drops a folder member deletes the installer's own watch that read it; the card said `Keeps`.
+- Fixed in #2985 (`7268bbd8db`): a folder share whose member streams the author's signal for the first time publishes; an install within ~5 s of it answers `stream_topic_opening` once (retry works).
+- Fixed in #2985: an update that drops a member a watch of yours reads keeps it as your own (`<member> as your own watch: <reader> reads it`); an unread dropped member shows `Retires`.
 - `om packages update` turns any plan-read failure into `approval_targets_required`.
 - Update of an author-deleted package says `the registry has not answered yet`.
 - Recovery hints name `om unfollow` / `om follow X`, which do not exist.
-- `om watch fork` lands a script-condition pack that `om install` refuses, and `om watch resume` resumes it without a warning.
+- Fixed in #2985: `om watch fork` refuses a script-condition member with `install_script_condition`, exit 2.
 - A pending knock on a deleted package still reads `waiting` minutes later.
 
 ## Recipe
