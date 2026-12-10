@@ -6,6 +6,10 @@ straight in, or mint an access key for a bot that manages the list. People with 
 install the package; everyone else gets nothing. The owner also edits the listing's name and
 description, and reads how many people saw the Indicator.
 
+Re-driven 2026-12-11 on openmarket-registry `fc9fa4bf` (fresh detached worktree, Bun 1.3.14; HTTP
+only, with Bun `fetch` scripts, because Aside still reported a newer CLI; lane 18160): private
+(anonymous 404), a grant and the grantee's read, and public again. Not re-driven: the panel, access
+keys, invites, listing edits, reach and run access.
 Re-driven 2026-12-10 on openmarket-registry `f87db906` (fresh detached worktree, Bun 1.3.14; HTTP
 only, with Bun `fetch` scripts; no browser, since Aside still reported a newer CLI). Lane 18160: run
 access on a private Indicator (403 `not_entitled`, the owner's 204, an unknown name's 404), a grant

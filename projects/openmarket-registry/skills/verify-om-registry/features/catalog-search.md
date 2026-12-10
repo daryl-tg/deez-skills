@@ -4,6 +4,10 @@ The home catalog lists the publicly listed packages and lets a visitor search th
 description and filter by kind. The same search answers as JSON at `/v1/search`, and the Indicator
 store reads the same rows at `/v1/store/front` and `/v1/store/list`.
 
+Re-driven 2026-12-11 on openmarket-registry `fc9fa4bf` (fresh detached worktree, Bun 1.3.14; HTTP
+only, with Bun `fetch` scripts, because Aside still reported a newer CLI; lane 18160): the empty
+catalog, the "Watch packs" card and "Paper trading" badge, `/?q=vol`, `/?q=btc` leaving out the
+ontology-pack, `/v1/search?q=vol` and `/v1/store/front`.
 Re-driven 2026-12-10 on openmarket-registry `f87db906` (fresh detached worktree, Bun 1.3.14; HTTP
 only, with Bun `fetch` scripts; no browser, since Aside still reported a newer CLI). Lane 18160: the
 empty catalog; the rows with "Watch packs", "Paper trading" and "5 USDC once"; `/?q=desk`;

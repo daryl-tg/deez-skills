@@ -6,6 +6,12 @@ reach what they own: their watches and agents, the cover editor for a package's 
 listing editors. Signing out ends the browser session and shows a signed-out page. SSO is the only
 way in: the key door at `/login` was deleted in `34ba4c34`, and a box without SSO has no sign-in.
 
+Re-driven 2026-12-11 on openmarket-registry `fc9fa4bf` (fresh detached worktree, Bun 1.3.14; HTTP
+only, with Bun `fetch` scripts, because Aside still reported a newer CLI; lane 18160 against an
+orange stub on 18162): SSO to `/me`, the `D`, `G`, `M` and `U` refusals, the deleted key door's 404,
+the cover editor's post with `artwork_mode` read back, and sign-out (303 to `/signed-out`). The
+account page still has no "Guide" link. Not re-driven: web tokens, the follows grant and the listing
+editors.
 Re-driven 2026-12-10 on openmarket-registry `f87db906` (fresh detached worktree, Bun 1.3.14; HTTP
 only, with Bun `fetch` scripts; no browser, since Aside still reported a newer CLI). Lane 18160
 against the orange stub: `/login` 303 to the chart app, `/sso` 303 to `/me` with a session, `/me`

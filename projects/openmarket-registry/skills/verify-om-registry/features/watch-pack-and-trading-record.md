@@ -11,6 +11,19 @@ agent's own page lists the watches that use it. A priced pack shows its results 
 no recipe, no blanks, and a trading record cut down to closed trades. The catalog lists watch packs
 under their own "Watch packs" card, with a badge naming the account a trading pack uses.
 
+Re-driven 2026-12-11 on openmarket-registry `fc9fa4bf` (fresh detached worktree, Bun 1.3.14; HTTP
+only, with Bun `fetch` scripts, because Aside still reported a newer CLI; lane 18160 with the
+watch-pack env, the service keys and SSO, and lane 18164 with the community). Proved from the served
+page and stylesheet after !357: the head's markup (`div.wp-title > h1.wp`, then `p.pitch`, then the
+owner's cover "Edit") and the new rules (`.pk h1.wp` 26px, 24px at 520px and below;
+`.pk h1.wp ~ .pitch, .pk .wp-title ~ .pitch` 15px on 23px lines in `--fg2`; above 520px the column
+beside the cover a flex column of `min-height: 192px` with `.wp-acts` pushed to its foot and the
+cover Edit placed under it). Not measured: no browser ran, so the rendered sizes and the alignment
+with the cover's bottom edge are unproved. Re-driven: the record-empty page, When / Then, the
+Permissions fact, no "Place on a chart", the record door with its 503, 403, 400 and
+`not_a_trading_step`, "-$10.00" and 0.10%, the delete, the receipts with their `edge`, the retract
+(wrong edge, the service key's 403 `owner_only`, the real edge), `receipt_retract` in health, the
+priced desk's results-only page and the catalog badge.
 Re-driven 2026-12-10 on openmarket-registry `f87db906` (fresh detached worktree, Bun 1.3.14; HTTP
 only, with Bun `fetch` scripts; lane 18160 with the watch-pack env, the service keys and SSO).
 Aside still reported a newer CLI, so no browser ran and nothing was measured or clicked. Proved
@@ -123,6 +136,14 @@ current kind yet." was not reachable (see Gotchas).
   No rail carries "Place on a chart" or a `?place=` link (removed in `1e43a6fc`). Every section
   title (Trading record, This watch works in N steps, Paper book, Blanks, Make it yours, Series,
   Latest posts, Comments) has one 22px sentence-case size.
+  The head (since `fc9fa4bf`, !357, on both watch pages): the title `h1.wp` (inside `div.wp-title`
+  with the account badge) is 26px, 24px on a phone, and the description under it (`p.pitch`) is
+  15px on 23px lines in the second text colour. Wider than a phone, the column beside the 192px
+  cover is at least the cover's height, with the follow buttons (`.wp-acts`) pushed to its foot,
+  so a head that fits ends on the cover's bottom edge; a head with no buttons, such as a recipe
+  pack's, grows its description to that edge instead. A longer description runs on past the cover
+  and always shows whole. The owner's cover "Edit" sits under that column. From the served markup
+  and stylesheet; the rendered layout is not yet driven in a browser.
 - `when-then`: `section#when-then` (`src/pages.ts` `whenThenSection`) opens with a heading and one
   sentence. A watch with steps reads "This watch works in 2 steps" and "It listens to 1 source,
   runs 1 AI step, then keeps a paper book." (a real-money step: "then trades real money."); a

@@ -5,6 +5,10 @@ package before publishing it, and manages what they published: yank and unyank a
 package's visibility, and delete a package for good. Every call is a `/v1` JSON route under
 `authenticate`, so a seed token drives all of it.
 
+Re-driven 2026-12-11 on openmarket-registry `fc9fa4bf` (fresh detached worktree, Bun 1.3.14; HTTP
+only, with Bun `fetch` scripts, because Aside still reported a newer CLI; lane 18160): `/v1/me`,
+unlisted, and a throwaway delete with the 410 `package_deleted` read and the 410 republish. Terms
+are re-driven in [Site gates](./site-gates.md). Not re-driven: yank, plans, boost and launch date.
 Re-driven 2026-12-10 on openmarket-registry `f87db906` (fresh detached worktree, Bun 1.3.14; HTTP
 only, with Bun `fetch` scripts; no browser, since Aside still reported a newer CLI). Lane 18160:
 validate, yank and unyank, unlisted and public again, `/v1/me` and `/v1/me/packages`, a delete and

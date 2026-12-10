@@ -5,6 +5,10 @@ catalog, the commerce service reads a seller's terms state and activates grants 
 ledger posts package stats, and the paint checker posts verdicts. Each door admits only the
 services on its own roster, and an Enterprise read carries the tenant it is for.
 
+Re-driven 2026-12-11 on openmarket-registry `fc9fa4bf` (fresh detached worktree, Bun 1.3.14; HTTP
+only, with Bun `fetch` scripts, because Aside still reported a newer CLI; lane 18160 with the
+service keys): the entitlement door, the enterprise catalog with its context header and the terms
+door, and the retract's 403 `owner_only` for the service key.
 Re-driven 2026-12-10 on openmarket-registry `f87db906` (fresh detached worktree, Bun 1.3.14; HTTP
 only, with Bun `fetch` scripts; no browser, since Aside still reported a newer CLI). Lane 18160: the
 catalog with the `orange` key and an enterprise context, its 401 with no key and 403 `service_scope`

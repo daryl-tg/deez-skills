@@ -6,6 +6,10 @@ ships, and the admin dismisses, suspends, or suspends and bans, with a note for 
 community queue does the same for reported reviews and comments. Every decision lands in a
 record that is never edited. Clients read the package reports as JSON with an admin bearer.
 
+Re-driven 2026-12-11 on openmarket-registry `fc9fa4bf` (fresh detached worktree, Bun 1.3.14; HTTP
+only, with Bun `fetch` scripts, because Aside still reported a newer CLI; lane 18160 with SSO): the
+queue listing a report for the admin session, the anonymous 404, the JSON read and its 403 for
+`other-token`. Not re-driven: the case, dismiss, suspend and the community queue.
 Re-driven 2026-12-10 on openmarket-registry `f87db906` (fresh detached worktree, Bun 1.3.14; HTTP
 only, with Bun `fetch` scripts; no browser, since Aside still reported a newer CLI). Lanes 18160 and
 18164 with an SSO admin session: the queue page listing a fresh report, a non-admin session's 404,

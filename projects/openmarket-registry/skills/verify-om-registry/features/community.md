@@ -12,6 +12,16 @@ place. The registry records what signed-in people do with watches (views, clicks
 saves, installs) to rank them. A creator's OM Chat profile picture shows wherever the registry
 names a person.
 
+Re-driven 2026-12-11 on openmarket-registry `fc9fa4bf` (fresh detached worktree, Bun 1.3.14; HTTP
+only, with Bun `fetch` scripts, because Aside still reported a newer CLI; lane 18164 with the
+community, SSO, scope review and four 24-hex seed tokens, no people URL): the home cards, `/agents`,
+`/surprise` (303), search, `/watches` with its rows, `?sort=new`, `/watches/live` and its 400,
+`?shelf=watches` (303), the signed-out Following line, the view marker (with `ext` for a cross-site
+read, none for the owner), three beacons (204) and the bad `csrf` (403) with view 3 on the metrics
+port, a comment posted as the page's multipart form (303 to
+`?sort=new&notice=comment-posted#comment-<id>`, read back anonymously), "Sign in to comment", the
+follow link-out on `/@rival/w1` and `/@rival` after the author's comment, a review read back
+anonymously with "4.0", and a pin and unpin through `/discover/catalog/preferences`.
 Re-driven 2026-12-10 on openmarket-registry `f87db906` (fresh detached worktree, Bun 1.3.14; HTTP
 only, with Bun `fetch` scripts; lane 18164 with the community, watch packs, scope review, SSO and
 four seed tokens, and lane 18168 with 24-hex account ids for the follow control; no people relay).

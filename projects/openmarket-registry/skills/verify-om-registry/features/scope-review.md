@@ -8,6 +8,12 @@ package gets. An admin approves it, which lists it, or denies it with a sentence
 which takes it down. Approved scopes stay approved; a later version that adds a new one is held
 again.
 
+Re-driven 2026-12-11 on openmarket-registry `fc9fa4bf` (fresh detached worktree, Bun 1.3.14; HTTP
+only, with Bun `fetch` scripts, because Aside still reported a newer CLI; lane 18164 with scope
+review, bundle engines, the community and SSO): the held read (403 `under_review` anonymous and for
+`other-token`, 200 for the owner), its absence from search, the owner's "Under review" banner,
+approve and deny posted as the admin page's `/admin/moderate` form, the approved read and
+`review_approve` on `/admin/audit`.
 Re-driven 2026-12-10 on openmarket-registry `f87db906` (fresh detached worktree, Bun 1.3.14; HTTP
 only, with Bun `fetch` scripts; no browser, since Aside still reported a newer CLI). Lane 18164: a
 bundle-engine agent whose tool may add `money:trade` held on publish, 403 `under_review` for another

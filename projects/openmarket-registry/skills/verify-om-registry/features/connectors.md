@@ -5,6 +5,11 @@ Each sync grants access to the members who hold a mapped role and have linked th
 account, and takes it away when they lose the role or the server is disconnected. Whop connects
 through a company API key instead. On a lane, fixture files stand in for both vendors.
 
+Re-driven 2026-12-11 on openmarket-registry `fc9fa4bf` (fresh detached worktree, Bun 1.3.14; HTTP
+only, with Bun `fetch` scripts, because Aside still reported a newer CLI; lane 18168 with the
+fixtures): start, the callback's 302 with a ticket and its replayed `state_invalid`, the confirm
+(`active`), the list, the 403 before the sync, the mapping, the sync's 202, the holder's 200 after
+it and `"via":"discord"` on the access read. Not re-driven: the Whop boot check.
 Re-driven 2026-12-09 on openmarket-registry `caeca839` (fresh detached worktree, Bun 1.3.14; HTTP
 only, with Bun `fetch` scripts and no browser, because Aside reported a newer CLI and the update is
 the operator's call; lane 18160 with the fixtures, lane 18172 against a Whop stub on 18174): the

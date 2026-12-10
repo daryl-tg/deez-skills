@@ -7,6 +7,10 @@ Charts", and a "Report this listing" form that files the report into the registr
 queue. `/seller/:id` and `/buy?scriptId=` redirect to the store pages when the listing names its
 seller's handle. Unknown sellers and listings get HTML 404 pages.
 
+Re-driven 2026-12-11 on openmarket-registry `fc9fa4bf` (fresh detached worktree, Bun 1.3.14; HTTP
+only, with Bun `fetch` scripts, because Aside still reported a newer CLI; lane 18168 with
+`OM_COMMERCE=1` against one Bun stub): the six storefront statuses (200, 200, 404, 404, 301, 301).
+Not re-driven: the listing report.
 Re-driven 2026-12-09 on openmarket-registry `caeca839` (fresh detached worktree, Bun 1.3.14; HTTP
 only, with Bun `fetch` scripts and no browser, because Aside reported a newer CLI and the update is
 the operator's call; lane 18168 against the stub's listing routes): the six page statuses (200, 200,

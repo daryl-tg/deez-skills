@@ -5,6 +5,11 @@ publisher to accept the current marketplace terms before a publish creates a lis
 gate refuses every write from a blocked country or region, while reads stay open. A `guest` tier
 account cannot publish unless the registry allows guest publishing.
 
+Re-driven 2026-12-11 on openmarket-registry `fc9fa4bf` (fresh detached worktree, Bun 1.3.14; HTTP
+only, with Bun `fetch` scripts, because Aside still reported a newer CLI; lane 18168):
+`terms_required`, the null `accepted_version`, the acceptance and the publish after it,
+`region_blocked` for `KP` and `UA`/`43`, `MY` passing to the report door, the `KP` read and the
+guest-tier publish (still 401).
 Re-driven 2026-12-09 on openmarket-registry `caeca839` (fresh detached worktree, Bun 1.3.14; HTTP
 only, with Bun `fetch` scripts and no browser, because Aside reported a newer CLI and the update is
 the operator's call; lane 18168): `terms_required` for both kinds, `accepted_version` null, the

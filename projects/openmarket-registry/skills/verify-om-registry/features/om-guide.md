@@ -8,6 +8,10 @@ links to real watches built the same way; and a launch write-up at `/guide/whats
 watching to doing". The guide exists only where `OM_REGISTRY_GUIDE` is on;
 elsewhere every `/guide` path answers 404 and the header has no Guide link.
 
+Re-driven 2026-12-11 on openmarket-registry `fc9fa4bf` (fresh detached worktree, Bun 1.3.14; HTTP
+only, with Bun `fetch` scripts, because Aside still reported a newer CLI; lane 18160 with
+`OM_REGISTRY_GUIDE=1`): `/guide`, `/guide/cookbook`, `/guide/for-your-agent`, `/guide/reference` and
+the header link on `/`.
 Re-driven 2026-12-10 on openmarket-registry `f87db906` (fresh detached worktree, Bun 1.3.14; HTTP
 only, with Bun `fetch` scripts; no browser, since Aside still reported a newer CLI). Lane 18160:
 `/guide`, `/guide/01-what-om-is`, `/guide/whats-new`, `/guide/cookbook`,
