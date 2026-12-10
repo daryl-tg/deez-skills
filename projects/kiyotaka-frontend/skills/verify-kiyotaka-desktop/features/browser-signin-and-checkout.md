@@ -22,7 +22,7 @@ Since `f4bb7f889b` (after `e86b5bebe9`) every dead end of the return, checkout-r
 window with the shared state page (`src/components/common/StatePage.vue`): the mascot, an `h1`, an optional detail
 line and one pill, on the page ground with no card and `role="alert"`. Its root keeps the page's old testid and adds
 `<id>-mark`, `-title`, `-detail` and `-action`; the working states keep their card.
-On 2026-12-10, on tree `a73b7098c5` (`origin/main`, 160 commits after `e86b5bebe9`), Aside's Chromium on the dev lane
+On 2026-12-11, on tree `61e5181b22` (`origin/main`, 143 commits after `a73b7098c5`; `src/pages/desktop/` and `src/utility/desktop/` unchanged), and on 2026-12-10, on tree `a73b7098c5`, Aside's Chromium on the dev lane
 read the page states below, although the lane's backend host still did not resolve and `doctor`
 failed on it. These pages call no backend: the lane's only proxy errors were the token refresh, the service notices
 and the live-feed server list. It read the return page valid, the NinjaTrader and cTrader handoff and `cancelled`
@@ -174,7 +174,7 @@ shell half of sign-in and checkout (the button, the waiting screen, the exchange
   with `desktop-return-open`, and wipes the hash. Only that callback and a NinjaTrader or cTrader return record pass
   (`src/utility/desktop/return-target.util.ts`; cTrader since `c588843264`); any other `#to` shows the state page
   `desktop-return-invalid`: `-title` "This sign-in link is not valid", `-detail` "Start the sign-in again from the
-  desktop app." and `-action` "Open the chart", a plain link to `/chart/` (live 2026-12-10, `a73b7098c5`; until
+  desktop app." and `-action` "Open the chart", a plain link to `/chart/` (live 2026-12-11, `61e5181b22`; until
   `f4bb7f889b` one line in the card, "This sign-in link isn't valid. Start again from the app.")
 - `return-ninjatrader-page` `/desktop/return#to=<openmarket://return?id=ninjatrader.<32 hex>&payload=<base64url>>`
   (`a2c0975b7b`). A payload of `{"handoff":"<43 characters>"}` reads "Signed in to NinjaTrader. Open OpenMarket to
@@ -244,8 +244,7 @@ shell half of sign-in and checkout (the button, the waiting screen, the exchange
   `NinjaTraderConnectDialog.vue`). Live verification pending: it needs a signed-in account with futures trading and
   the NinjaTrader flag on, a packaged build, and a NinjaTrader account.
 - `signin-start-page` `/desktop/signin` reads "Sign in to the OpenMarket app" and "Checking your sign-in…" while it
-  checks the account, then sends a signed-out visitor to `/auth?redirect=/desktop/signin` (live 2026-12-10,
-  `a73b7098c5`). Since `b81c907799` the route holds the boot splash until the page decides to stay, so a signed-out
+  checks the account, then sends a signed-out visitor to `/auth?redirect=/desktop/signin` (live 2026-12-11, `61e5181b22`). Since `b81c907799` the route holds the boot splash until the page decides to stay, so a signed-out
   visit never paints the page (source-read). Since `f4bb7f889b` its two dead ends are state pages with the pill "Open the chart":
   `desktop-signin-expired` "This sign-in link has expired" ("It may have been started in another browser. Start the
   sign-in again from the desktop app.") and `desktop-signin-refused` "This page cannot finish the sign-in" ("Start the
@@ -279,7 +278,7 @@ shell half of sign-in and checkout (the button, the waiting screen, the exchange
   bundle to American spelling) or "Billing updated" (`?flow=portal`) with `desktop-checkout-return-open`, wipes
   the query, and shows `desktop-checkout-return-invalid` with `desktop-checkout-return-chart` for anything else. Since
   `f4bb7f889b` that is the state page: `-invalid-title` "This link is not valid" and the pill "Go to the chart", a link
-  to `/chart/`, with no detail line (live 2026-12-10, `a73b7098c5`). Since
+  to `/chart/`, with no detail line (live 2026-12-11, `61e5181b22`). Since
   `2bf8b7cd57` a market-data bag (`product=md-bag`) is paid only with its id, `&bag=<id>` of up to 64 letters, digits
   and hyphens: with it the page reads "Payment received"; without it the page reads invalid; with no `session_id` it reads the cancelled state ("Checkout cancelled" live 2026-11-21 on
   `92f4a841ef` and 2026-11-24 on `5a11c4970d`). The link the page then opens carries `bag` (`checkoutReturnLink`,
@@ -338,7 +337,7 @@ Preconditions:
     (`eyJjb2RlIjoiY2FuY2VsbGVkIn0`) reads "NinjaTrader wasn't linked" with its line on `desktop-return-desc`. Swap the
     code for `region_unavailable`, `expired`, `disabled`, `paused`, `unavailable` or an unknown one. An id of `XYZ`
     reads `desktop-return-invalid`.
-  - The same with `id=ctrader.0123456789abcdef0123456789abcdef` (`return-ctrader-page`, handoff and `cancelled` live 2026-12-10): a handoff
+  - The same with `id=ctrader.0123456789abcdef0123456789abcdef` (`return-ctrader-page`, handoff and `cancelled` live 2026-12-11): a handoff
     payload reads "Signed in to cTrader. Open OpenMarket to finish connecting"; `{"code":"cancelled"}` reads "cTrader
     wasn't connected" with its line on `desktop-return-desc`. Swap the code for `region_blocked`, `expired`,
     `wrong_user`, `disabled`, `unavailable` or an unknown one.
@@ -402,7 +401,7 @@ Preconditions:
   open nothing, drew on the first shot. Shoot those pages twice and open the PNG. The same held in Aside on 2026-12-10:
   every card state shot 1.2 s after its testids was a 6.8 KB white frame, a shot 4 s later drew the card, and the
   state pages drew at once.
-- `tests/pages/desktop/checkout-return.page.spec.ts` "shows the cancelled and the portal card" fails on `a73b7098c5`:
+- `tests/pages/desktop/checkout-return.page.spec.ts` "shows the cancelled and the portal card" fails on `a73b7098c5` and again on `61e5181b22`:
   it still expects "Checkout cancelled", unchanged since `43525bfa6e`, while the page reads "Checkout canceled" since
   `82d92add1e`. The page is right; the spec is stale.
 - The checkout-return page reads `flow`, `product`, `session_id` and, for `product=md-bag`, `bag`, not `kind`; `kind` exists only on the
