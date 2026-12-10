@@ -58,7 +58,7 @@ interaction end to end.
   (`mayManageEmojis`, `lib/space-actions.ts:163-171`); see
   [custom-emojis.md](custom-emojis.md). The Roles editor lists **Manage
   Emojis** right after **Manage Server** ("Add, rename and delete this
-  server's emojis"), and hides it below version 8 (`RolesEditor.tsx:475`). There is **no Access
+  server's emojis"), and hides it below version 8 (`RolesEditor.tsx:481`). There is **no Access
   page on the server host** — Access is a channel page.
 - Channel settings: Overview, Access, Webhooks, Moderation, Danger — gated by
   the viewer's role (`ChannelSettings.tsx:730-744`). Overview has no to-do
@@ -136,10 +136,22 @@ interaction end to end.
   working immediately." (`:345`).
 - **Drag to reorder roles**: each role rail row `[data-role-row=<roleId>]` is
   draggable unless it is `@everyone`, out of your reach, or the rail is
-  filtered (`settings/RolesEditor.tsx:564-577`). Dragging over a row marks
-  `drop-above` or `drop-below` by the row's midpoint (`:613-622`). The drop
+  filtered (`settings/RolesEditor.tsx:570-583`). Dragging over a row marks
+  `drop-above` or `drop-below` by the row's midpoint (`:619-628`). The drop
   permutes the existing positions and calls `updateRole(spaceId, roleId,
-  {position})` for each role that moved (`:324-351`, `:626-639`).
+  {position})` for each role that moved (`:330-357`, `:632-645`).
+- **Who may create, move and delete roles** (`05bc9354`): **Create role**
+  (`[data-create-role]`) is enabled for an owner or admin, and for a
+  **Manage Roles** delegate who holds any real role, even one at position 0.
+  A delegate with no role of their own sees it disabled, titled "You need a
+  role of your own to create roles below it" (`RolesEditor.tsx:238-246`,
+  `:530`). A holder of the **Administrator** grant edits and drags every role,
+  including ones at or above their own (`:247-254`). **Delete Role** in a
+  row's **More options for <role>** menu stays bounded: it is disabled on any
+  role that is not below the viewer's highest, administrator or not
+  (`:258-259`, `:1049`). A plain delegate still sees roles at or above their
+  own read only, and a drag past one toasts "You can only reorder roles below
+  your highest role." (`:350`, `:498`).
 
 ## How to get to it (user POV)
 
@@ -148,7 +160,10 @@ a list of sections down the left. You pick **Appearance**, choose Light theme,
 and the whole app repaints behind the dialog — no save button, no reload.
 Under **Notifications** you press **Preview** to hear a tone. A server owner
 mints a Work Ledger hook secret, rotates an app's key under **Integrations**,
-or drags a role up the **Roles** rail to change its rank.
+or drags a role up the **Roles** rail to change its rank. A member given
+**Manage Roles** can create a role once they hold any role of their own. One
+who also holds **Administrator** can move roles above their own, but cannot
+delete them.
 
 ## Driving it with control-om-chat
 
@@ -329,7 +344,7 @@ What each body opens with, identical on `/rooms/` and `/chat/`:
 | Danger | **Danger** — TRANSFER OWNERSHIP |
 
 In the role editor the colour row is a `role=group` named **Role Color**
-(`settings/ColorSwatches.tsx`, used at `settings/RolesEditor.tsx:741`): 21
+(`settings/ColorSwatches.tsx`, used at `settings/RolesEditor.tsx:747`): 21
 `.color-swatch` buttons, the first **Default (no color)**, the rest **Role
 color #xxxxxx**, each with `aria-pressed`. Driven 2026-11-07 on both hosts at
 `?host=server&page=roles&perms=owner`: **Role color #e67e22** starts pressed,
@@ -670,7 +685,7 @@ Two surfaces come from it, and both are gated on the store's
   **Member actions**, **Active timed mutes** and **Channel bans**.
 - **Roles** gains a **Mute Members** row with the hint "Mute a member in every
   channel and in Projects until a set time" (`lib/space-actions.ts:102`), hidden
-  below version 7 (`RolesEditor.tsx:474`).
+  below version 7 (`RolesEditor.tsx:480`).
 
 No fixture stubs the version or the grant, so add to the init script from
 [README.md](README.md) / Stub the people directory first:
@@ -958,8 +973,46 @@ dragover the target's class reads `roles-rail-row drop-above`. The drop calls
 `updateRole` twice, `[["r-observer",2],["r-analyst",1]]`, with no toast. The
 fixture's `getVersion` and `subscribe` do not repaint, so assert the calls,
 not the rail order. Driven again 2026-11-30 on `/chat/` with the same draggable
-flags, `drop-above` class and calls. Not proved: a real pointer drag, the "You
-can only reorder roles below your highest role." refusal, and `drop-below`.
+flags, `drop-above` class and calls. The refusal toast is proved by
+`n1211-roles-delegate-bound` in the next section. Not proved: a real pointer
+drag and `drop-below`.
+
+### Who may create, move and delete roles (added 2026-12-11)
+
+Both hosts. The settings fixtures seed the viewer as an owner, so a delegate
+has to be staged. `init/roles-delegate.js` in the kept step runner hooks the
+session-capture shim's `window.__om` assignment and patches the fixture
+session BEFORE the first render, keyed on a `rp=` query parameter. Patching
+after load does not work: the settings fixture never repaints on a session
+change.
+
+| `rp=` | Viewer holds | `editorReachFor` | `assignableSpaceRoleIds` |
+|---|---|---|---|
+| `none` | no role (Manage Roles through `@everyone` alone) | `manage-server-roles` | none |
+| `floor` | `r-observer`, moved to position 0 | `manage-server-roles` | none |
+| `admin` | `r-analyst` (position 2) | `administrator`, `manage-server-roles` | `r-observer` |
+| `delegate` | `r-analyst` (position 2) | `manage-server-roles` | `r-observer` |
+
+Every case also sets `effectiveSpaceActionsFor` to `manage-server-roles`.
+Open `settings-fixture.html?host=server&page=roles&perms=member&rp=<case>`
+with `INIT shim,roles-delegate`. The blocks are `n1211-roles-create-gate`,
+`n1211-roles-admin-holder` and `n1211-roles-delegate-bound` in
+`steps-n1211.txt`.
+
+Driven 2026-12-11 at `d1f4be88`, identical on both hosts:
+
+| Case | Reading |
+|---|---|
+| `none` | `[data-create-role]` (**Create role**) is disabled, title "You need a role of your own to create roles below it". |
+| `floor` | **Create role** is enabled, title "Create role". With `__om.createRole` stubbed, a click calls it once with `{name: "new role"}`. |
+| `admin` | `r-lead`, `r-analyst` and `r-observer` are all `draggable="true"` and each has a **More options for …** button. `@everyone` has neither. Selecting `r-lead` shows no read-only line. Its menu reads **Move up** (disabled, top row), **Move down**, **Show separately**, **Delete Role** (disabled). `r-observer`'s **Delete Role** is enabled. Dragging `r-observer` onto `r-lead`'s top edge marks `drop-above` and calls `updateRole` three times, `[["r-observer",3],["r-lead",2],["r-analyst",1]]`, with no toast. |
+| `delegate` | Only `r-observer` is draggable and has a **More** button. Selecting `r-lead` shows "This role is at or above your highest role, so you cannot edit it." The same drag calls nothing and toasts `["You can only reorder roles below your highest role.", "warn"]`. |
+
+Frames: `roles-create-no-role`, `roles-create-floor`, `roles-admin-delete-bound`
+and `roles-delegate-readonly`, per host, in the 2026-12-11 evidence revision.
+Not proved: the store's own answer. Whether a real store accepts a create
+from a position-0 delegate, or a move by an administrator holder, needs a
+relay. The fixture proves what the editor offers and what it sends.
 
 ## Gotchas
 
@@ -1048,7 +1101,9 @@ can only reorder roles below your highest role." refusal, and `drop-below`.
 
 ### Verification record
 
-**Last verified:** 2026-12-10 (nightly maintenance). **Product commit:** `00128c25` (GitLab origin/main; rooms-client 0.127.0; three commits past `57781089`: the composer's cross-tab draft lease and ZKP-only password sign-in). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), then the `n1207`, `n1208`, `n1209`, motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-09 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261210/r1/`.
+**Last verified:** 2026-12-11 (nightly maintenance). **Product commit:** `d1f4be88` (GitLab origin/main; rooms-client 0.127.0; three commits past `00128c25`: who may create, move and delete roles (`05bc9354`), the pair scripts signing in through `/auth-v2` (`d1f4be88`), and a CI switch). **Scope:** New tonight, live on `/rooms/` and `/chat/`, identical on both: the Roles editor's create, move and delete gates for four staged viewers (`n1211-roles-create-gate`, `-admin-holder`, `-delegate-bound`), including the drag refusal toast. The rest by the scripted re-drive, compared step by step with the 2026-12-10 logs: apart from ids, sampled animation states and the random stand-in characters of custom emojis, nothing changed (streams 3011 steps identical, 16 numbers only, the same 24 known failing steps). Citations into `RolesEditor.tsx` re-pointed and content-checked. **Limitations:** the viewer is staged by patching the fixture session; a real store's answer to the create or the move is not proved. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261211/r1/`.
+
+**Previous record:** 2026-12-10 (nightly maintenance). **Product commit:** `00128c25` (GitLab origin/main; rooms-client 0.127.0; three commits past `57781089`: the composer's cross-tab draft lease and ZKP-only password sign-in). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), then the `n1207`, `n1208`, `n1209`, motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-09 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261210/r1/`.
 
 **Previous record:** 2026-12-09 (nightly maintenance). **Product commit:** `57781089` (GitLab origin/main; rooms-client 0.127.0; six commits past `86a37374`). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-08 logs: apart from ids, numbers and the random stand-in characters of custom emojis, nothing changed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261209/r1/`.
 

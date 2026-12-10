@@ -131,10 +131,13 @@ blocks are `n1210-signin-first-state` (the card, the door, and back) and
   the challenge maths, the complete call, the 2FA card and real tokens need a
   real auth service. A bcrypt-only test account (the 409 for real) needs an
   auth service at or past auth-service-backend !720.
-- **`tools/daemon-pair.ts` can no longer mint a fresh identity.** Since
-  `00128c25` it signs in with ZKP only, so it works only for `pairA*`/`pairB*`
-  generations that already have a ZKP key. A freshly registered user has none,
-  and the pair stops with "…has no ZKP key and password sign-in is retired".
+- **`tools/daemon-pair.ts` can no longer mint a fresh identity.** It signs in
+  with ZKP only, through `tools/pair-auth.ts` (`/api/v2/auth-v2/start` and
+  `/complete`) since `d1f4be88`. It works only for `kyle_om_N` / `truffle_N`
+  identities that already have a ZKP key under the fixture password. Its
+  register fallback calls a route the auth service no longer serves, so the
+  run stops with `register <name> failed: <status>`. See
+  [composer-and-sending.md](composer-and-sending.md) for the full rule.
 - The poll waits at least 2 s, so read the next state no sooner than about
   2.5 s after a mode change.
 - `/token` answers `200` with a `status` field (`pending`, `approved`,
@@ -142,7 +145,9 @@ blocks are `n1210-signin-first-state` (the card, the door, and back) and
 
 ### Verification record
 
-**Last verified:** 2026-12-10 (nightly maintenance). **Product commit:** `00128c25` (GitLab origin/main; rooms-client 0.127.0; three commits past `57781089`). **Scope:** live on `/rooms/` (18186) and `/chat/` (18187), identical on both:
+**Last verified:** 2026-12-11 (nightly maintenance). **Product commit:** `d1f4be88` (GitLab origin/main; rooms-client 0.127.0; three commits past `00128c25`: who may create, move and delete roles (`05bc9354`), the pair scripts signing in through `/auth-v2` (`d1f4be88`), and a CI switch). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), then the `n1207`, `n1208`, `n1209`, `n1210`, motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-10 logs: apart from ids, sampled animation states and the random stand-in characters of custom emojis, nothing changed (streams 3011 steps identical, 16 numbers only, the same 24 known failing steps). The daemon-pair gotcha now names the real pair identities and the `/auth-v2` sign-in, from source: the parity stack was down. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261211/r1/`.
+
+**Previous record:** 2026-12-10 (nightly maintenance). **Product commit:** `00128c25` (GitLab origin/main; rooms-client 0.127.0; three commits past `57781089`). **Scope:** live on `/rooms/` (18186) and `/chat/` (18187), identical on both:
 - `n1210-signin-first-state`: the card reads **Welcome back!**, **EMAIL OR USERNAME**, **PASSWORD**, **Log In**, **Use a device code from your om terminal** and the signpost. The door replaces the form, and **Back to password sign-in** brings it back.
 - `n1210-signin-no-credential`: empty fields read "This field is required" twice with no call. A 409 gives the no-password line. A server message replaces that line. A tag on a 400 gives the line too. A 500 gives "boom". Each submit made exactly one `start` call and no `/auth/login` call, and nothing connected.
 - The `n1207-device-code-door` re-drive and the rest of the scripted re-drive: compared with the 2026-12-09 logs.

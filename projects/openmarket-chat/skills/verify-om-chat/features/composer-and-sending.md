@@ -423,11 +423,20 @@ Confirm with `curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:4001/`
 before you build — the stack is frequently down, and finding out after a
 four-minute build is the expensive order.
 
-Since `00128c25` the pair signs in with ZKP only. It works for `pairA*`/`pairB*`
-generations that already have a ZKP key. A freshly registered identity has
-none, so the pair stops at boot with "…has no ZKP key and password sign-in is
-retired". The same applies to `tools/dm-home.e2e.ts` and `tools/cdp.ts` minting
-strangers.
+The pair signs in with ZKP only. Since `d1f4be88` every pair script
+(`daemon-pair.ts`, `tui-pair.ts`, `cdp.ts`, `dm-home.e2e.ts`,
+`channel-peek.e2e.ts`, `topic-birdseye.e2e.ts`) goes through
+`tools/pair-auth.ts`: `POST /api/v2/auth-v2/start`, then `/complete`, with the
+shared fixture password. `daemon-pair.ts` and `tui-pair.ts` sign in as
+`kyle_om_1` and `truffle_1` (later generations `kyle_om_2`, `truffle_2` and
+up), which must already exist on the stack with a ZKP key under that password
+and without two-factor armed. The script cannot make them: its register
+fallback calls `/api/v2/auth/register`, which the auth service no longer
+serves, so the run stops with `register <name> failed: <status>`. Only a 409
+moves on to the next generation. A v2 access token lasts 15 minutes;
+`daemon-pair.ts` signs both identities in again every 10 minutes, while
+`tui-pair.ts` does not refresh and needs a re-run after about 15 minutes
+(`tools/daemon-pair.ts:63-89`, `:206-216`; the repo `README.md`).
 
 The cheaper alternative for a pure logic change is a unit test in `test/`
 against the real `ChatSession`, which is what `tools/gui-e2e.ts` drives.
@@ -1753,7 +1762,9 @@ reader of the owner record; the unit test covers it.
 
 ### Verification record
 
-**Last verified:** 2026-12-10 (nightly maintenance). **Product commit:** `00128c25` (GitLab origin/main; rooms-client 0.127.0; three commits past `57781089`). **Scope:** live on `/rooms/` (18186) and `/chat/` (18187), identical on both:
+**Last verified:** 2026-12-11 (nightly maintenance). **Product commit:** `d1f4be88` (GitLab origin/main; rooms-client 0.127.0; three commits past `00128c25`: who may create, move and delete roles (`05bc9354`), the pair scripts signing in through `/auth-v2` (`d1f4be88`), and a CI switch). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), then the `n1207`, `n1208`, `n1209`, `n1210`, motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-10 logs: apart from ids, sampled animation states and the random stand-in characters of custom emojis, nothing changed (streams 3011 steps identical, 16 numbers only, the same 24 known failing steps). The daemon-pair note now names the real pair identities (`kyle_om_N`, `truffle_N`; the map said `pairA*`/`pairB*`) and the `/auth-v2` sign-in, from source: the parity stack (auth 4001, relay 3002) was down. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261211/r1/`.
+
+**Previous record:** 2026-12-10 (nightly maintenance). **Product commit:** `00128c25` (GitLab origin/main; rooms-client 0.127.0; three commits past `57781089`). **Scope:** live on `/rooms/` (18186) and `/chat/` (18187), identical on both:
 - `n1210-lease-banner`: the banner, its text and **Type here instead**, the read-only box refusing typing, and the takeover filling the box and taking typing.
 - `n1210-lease-module`: the five lease cases in the table above, against real IndexedDB.
 - The scripted re-drive of this guide's recipes: compared with the 2026-12-09 logs.
