@@ -1,38 +1,29 @@
-# Run sandboxed JavaScript: `om code run`
+# Removed: `om code run` and `om code runs`
 
-*Verified: 2026-12-05 (nightly), tree `33df98e9cb` (origin/main, v0.508.1+internal), guest lane on 18156 through `bootstrap.internal.ts`. First live proof of #2924. Driven: a stdin script printing `hi from code_run`; `--input '{"a":1}' --format json` reading `readStdin()` (`ended: "ok"`, `stdout` `{"got":{"a":1}}`, `wall_ms` 14); `Date.now()` with no import printing the fixed `1767225600000` (2026-01-01T00:00Z) and with `--import om:clock` the real time; `--import om:nope` exit 2 `Unknown import: om:nope.`; `--import om:store` exit 2 `Not available yet: om:store.`, both with `Imports available: om:log, om:scratch, om:crypto, om:clock.`; `while(true){}` under `--wall-ms 300` exit 1 `Stopped: still running at its 300 ms limit.` (hint `Raise limits.wall_ms (cap 600000) or do less work.`); a growing array under `--memory-mb 8` exit 1 `ended: "error"`, `stderr_tail` `InternalError: out of memory`; a thrown `Error("boom")` exit 1 `ended: "error"`; `om code runs` in text and JSON. Over MCP stdio `code_run` answers `Tool code_run not found`. Not driven: the `om:log`, `om:scratch` and `om:crypto` imports, the `code:run` grant path for packages, stdout truncation. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261205/r1/` (`g-code-run-*.txt`, `g-code-runs*.txt`, `g-mcp-full.json`).*
+*Verified removed: 2026-12-12 (nightly), tree `2586b9c4fb` (origin/main, v0.511.0+internal; the removal is `b7ba462c2`, #2990), guest lane on 18160 through `bootstrap.internal.ts`. Driven: `code run` and `code runs` exit 1 `om: unknown command 'code'; did you mean one of 'home', 'todo'?`; `om --help` lists no `code`; over MCP stdio `tools/list` still has 505 tools and no `code_run` or `code_runs`, and a `tools/call` of `code_run` answers `MCP error -32602: Tool code_run not found`; a `code_runs` table and its `code_runs_at` index planted in the lane's `om.sqlite` are gone after one `om watch list`. Source only: a package that declares the `code:run` scope is now refused as an unknown scope. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261212/r1/` (`cli/code-run.txt`, `cli/code-runs.txt`, `cli/help-top.txt`, `cli/code-runs-table-drop.txt`, `mcp/mcp-1.json`). The feature was live from 2026-12-05 (#2924) to 2026-12-11.*
 
-A person at a terminal runs a JavaScript file, or code piped on stdin, in a QuickJS sandbox inside om. The code reaches nothing outside the sandbox but the imports it names (source), and its clock is fixed unless it imports `om:clock` (live). It reads `--input` through `readStdin()` and prints with `console.log`. Every run is recorded by the hash of its code, never the code itself, and `om code runs` lists them. Only the terminal can run it: the verbs are CLI only, and no agent, MCP client or hosted assistant reaches them.
+The terminal's QuickJS sandbox is gone. A person who types `om code run` gets the unknown-command line. Nothing replaces it; `om computer repl` keeps its own sandbox and is unchanged.
 
 ## Sub-features
 
-- `run`: `om code run [file]` with `--input <json>`, `--import <names>` (comma separated or repeated), `--memory-mb <n>`, `--wall-ms <n>` and `--format text|json`. A file of `-`, or no file, reads the code from stdin; with no file on a TTY it refuses with `give a file, or pipe the code on stdin`. Text output is the script's stdout. JSON is `{id, ended, stdout, stdout_truncated, stderr_tail, wall_ms}`.
-- `ended`: `ok` (exit 0), `error` for a throw or an engine error such as out of memory (exit 1, `stderr_tail` holds the message), `over_time` for the wall limit (exit 1, `code_run_over_time`).
-- `imports`: `om:log`, `om:scratch`, `om:crypto` and `om:clock` are served. `om:store` is in the contract but not served yet (`code_run_import_not_available`). Any other name is `code_run_import_unknown`. Both refusals exit 2 and list the served imports.
-- `clock`: with no `om:clock` import, `Date.now()` reads `1767225600000` on every run.
-- `limits`: the default is 256 MB and 60,000 ms (`memory_mb`, `wall_ms_limit` in `code runs --format json`); the wall cap is 600,000 ms.
-- `audit`: `om code runs [--limit n]` prints `<time> · <ended> · <n> ms · terminal · <sha12> · <imports|no imports>`, newest first; an empty list prints `No code runs yet.` JSON carries `id`, `at`, `caller`, `code_sha256`, `imports`, `memory_mb`, `wall_ms_limit`, `ended`, `wall_ms`.
-- `reach`: `code_run` and `code_runs` have the `cli` catalogue only and are not on MCP stdio (live). A caller other than the terminal is refused `code_run_not_granted` unless it holds a `code:run` grant, which only a package or engine path can carry (source).
+- `gone-verbs`: `om code run [file]` and `om code runs` exit 1 with `om: unknown command 'code'` and `Run 'om --help' to list commands (om v<version>).` (live).
+- `gone-tools`: the `code_run` and `code_runs` actions and their `code_run_*` and `code_runs_failed` error codes are deleted. They were CLI only, so the MCP count does not move (live: 505).
+- `table-drop`: every open of a home runs `DROP INDEX IF EXISTS code_runs_at; DROP TABLE IF EXISTS code_runs;` (`runner/db.ts`, `dropCodeRunsTable`), so an older home loses its run audit rows the first time any `om` verb or the daemon opens it (live).
+- `scope-gone`: `code:run` leaves the package scope vocabulary; only `net` waits in `PENDING_ENFORCEMENT` (`packages/contracts/src/package-scopes.ts`). An install that lists `code:run` is `schema_unsupported` `… (plugin.json scopes unknown scope code:run).` (source; `PackageScopeIdSchema`).
 
 ## How to get to it (user POV)
 
-1. Write a script, for example `console.log("hi")`.
-2. `om code run script.js`, or pipe it: `echo 'console.log(1)' | om code run -`.
-3. Pass data with `--input '{"a":1}'` and read it with `JSON.parse(readStdin())`.
-4. `om code runs` to see what ran.
+1. Type `om code run` at a terminal.
+2. Read the unknown-command line and `om --help`.
 
 ## Driving it with control-om
 
-- Any lane works, guest or bare. No model, network or account is needed.
-- Pipe a file into the wrapper: `control-om om -- code run - < /abs/path/script.js`. A harness that feeds `/dev/null` on stdin runs empty code.
-- Success: `--input '{"a":1}' --format json` with `console.log(JSON.stringify({got: JSON.parse(readStdin())}))`; assert `ended: "ok"` and the echoed object.
-- Clock: run `console.log(Date.now())` with and without `--import om:clock`.
-- Refusals: `--import om:nope`, `--import om:store`, `while(true){}` with `--wall-ms 300`, `throw new Error("boom")`.
-- Audit: `code runs --format json --limit 2` and check each row has `code_sha256` and no code text.
-- MCP: `tools/list` over `control-om om -- mcp serve --stdio --no-fire-bridge` has no `code_run`; a `tools/call` answers `MCP error -32602: Tool code_run not found`.
+- `control-om om -- code run </dev/null` and `code runs`: exit 1 with the line above.
+- `control-om om -- --help`: no `code` row.
+- MCP: `tools/list` over `control-om om -- mcp serve --stdio --no-fire-bridge` has no `code_run`; a `tools/call` answers `Tool code_run not found`.
+- Table drop: `sqlite3 <lane home>/accounts/guest/om.sqlite "CREATE TABLE code_runs(id TEXT PRIMARY KEY, at INTEGER); CREATE INDEX code_runs_at ON code_runs(at);"`, run `control-om om -- watch list`, and check `sqlite_master` has no `code_run%` row.
 
 ## Gotchas
 
-- A memory overrun does not end as `over_memory` in this drive. With `--memory-mb 8` the engine raised `InternalError: out of memory` inside the script, so the run ended `error`, not the `code_run_over_memory` code the action also declares.
-- The text list prints the run time in UTC, the same instant as `at` in the JSON.
-- The default clock is fixed, so code that measures elapsed time with `Date.now()` reads zero unless it imports `om:clock`.
+- The did-you-mean names whatever command is nearest (`home`, `todo` on 2026-12-12); do not pin it.
+- Earlier census blocks in the README still describe the verbs as they were on their date; this file is the current state.
