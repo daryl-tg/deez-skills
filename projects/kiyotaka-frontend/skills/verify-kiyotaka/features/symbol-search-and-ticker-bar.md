@@ -354,8 +354,10 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
   cannot draw range bars reads them off). Lit, the interval dial gains a
   range row `tb-interval-dial-row-R` with `1R`, `10R`, `100R` and `1000R`
   (`tb-interval-option-100R-btn`, labelled `100R: <size times the price
-  step> range`) and a tick row `tb-interval-dial-row-T` with `100T` and
-  `1000T` (`100T: 100 trades per bar`); since `730e188264` a single
+  step> range`) and a tick row `tb-interval-dial-row-T` with `1T`, `10T`,
+  `100T` and `1000T` (`100T: 100 trades per bar`, `1T: 1 trade per bar`;
+  `1T` and `10T` since `e64e7c9dff`, `TRADE_COUNT_SIZES` in
+  `packages/wrun-chart-host/src/utility/chart/trade-count-bars.leaf.ts`); since `730e188264` a single
   refused size shows its reason in that size's own hover title, and
   `tb-interval-range-refusal` carries only a refusal of the whole row; a starred or active size becomes
   a rung (`tb-interval-pinned-100R-btn`), and a guest's star press meets
@@ -373,9 +375,41 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
   the hours (`42eb5cf528`), and a symbol change keeps the size and refits
   the price scale (`10d2ef639d`). On Custom, `R` typed before the number
   is kept (`76abdd10c4`). Source only (2026-12-12, `4feda540a8`).
+  Since `597a708095` a `1s`-source range chart attaches older minutes,
+  then hours, under its seconds once they run out (the end-of-data toast
+  names the tier), and since `830514d408` a stock's first-screen loader
+  lowers once its fast history is in. A chart type on built bars: a tick
+  chart takes Heikin Ashi and keeps it entering or leaving (`0869bef008`),
+  a range chart still refuses it and lands on candles, and Volume
+  candles, Footprint and TPO stay greyed on both
+  (`builtBarsWearPlotType`, `src/utility/chart/range-chart-gates.util.ts`).
+  Indicators on a range chart (`241de83955`, `597a708095`): besides the
+  10 built-ins cleared before (SMA, EMA, WMA, HMA, VWMA, Bollinger Bands,
+  MACD, ATR, Stochastic, OBV), RSI, Stochastic RSI, Volume, CCI,
+  MFI, ADX, Aroon, Keltner, Donchian, Momentum, Rate of Change, Williams
+  %R, ADL, Awesome Oscillator, Chaikin Money Flow, Parabolic SAR and
+  Supertrend run (`WRUN_RANGE_BUILTIN_KEYS`,
+  `packages/wrun-chart-host/src/utility/wrun/wrun-range-builtins.leaf.ts`),
+  and VWAP runs unless its anchor is `Custom`; a custom,
+  community or store package, Ichimoku, Pivot Points, Zig Zag, Bar
+  Statistics, heatmaps, footprint, TPO, hosted runs and indicator alerts
+  stay refused. The Fixed Range Volume Profile tool draws on a range
+  chart (still greyed on a tick chart). The Visible Range Volume Profile
+  runs on a range chart only at its plain visible-range scope and only
+  once the engine reports `builtBarsProfileWindowLevel` 1; the pinned
+  engine `1329.179` does not, so it is still refused there
+  (`src/utility/chart/built-bars-profile-engine.util.ts`). A range chart
+  also gains `Phantom bars` in Chart settings (`phantom-bars-setting-row`,
+  title `Fill price gaps with empty bars`; `axis.rangeBars.phantomBars`),
+  one undo step per flip (`Phantom bars on` / `off`), and a Super Search
+  toggle row `Phantom bars` (`toggle:phantom-bars`; `phantom`, `range
+  gaps`, `empty bars`) only while the active chart is a range chart.
+  Source only (2026-12-13, `597a708095`; product docs
+  `docs/features/chart/range-charts.md`, `tick-charts.md`).
   Tick bars are crypto and CME futures only. Super Search finds `100R`,
-  `range 100`, `100T` and `tick 100` (`rangeSizes.ts`,
-  `tradeCountSizes.ts`). Refusals are toasts such as `This symbol has no
+  `range 100`, `100T`, `tick 100`, `1 tick` and `1 trade per bar`
+  (`rangeSizes.ts`, `tradeCountSizes.ts`); a bare `1` or `10` names no
+  tick size. Refusals are toasts such as `This symbol has no
   listed price step yet, so it has no range sizes.`, `This size needs
   1-second candles. Sign in, or pick a larger size.` and `Tick charts are
   on crypto and CME futures markets.` The 4.64.0 launch window `Range

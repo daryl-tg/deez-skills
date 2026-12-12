@@ -100,7 +100,14 @@ UNVERIFIED, because this stack cannot be signed into by an agent — see Gotchas
 - `wl-remove` the hover × removes a row, with an 8s Undo toast.
 - `wl-reorder` dragging a row reorders it and flips the list to Manual order.
 - `wl-import` the TradingView import sheet creates lists from pasted text or a
-  `.txt` file.
+  `.txt` file. Since `8667c8367d` our own export's formula row
+  (`OPENMARKET:FORMULA|<formula>`) and a TradingView spread
+  (`BINANCE:XRPUSDT/BINANCE:BTCUSDT`, `(NASDAQ:AAPL+NASDAQ:MSFT)/2`,
+  `BINANCE:BTCUSDT.P*2`) import as formula rows, while `OANDA:EUR/USD`
+  and `COINBASE:BTC-USD` stay single markets; a spread with an unmatched
+  leg or a broken formula stays unmatched as written. Source only
+  (2026-12-13, `597a708095`;
+  `src/utility/watchlist/import/tradingview-list.util.ts`).
 - `wl-limits` 250 symbols per list on Free, 500 on Plus and 1,000 on Max
   (`d7f8c30e37`); 50 lists per account.
 - `wl-ask-add` Ask can add the chart's market to a list or create a list

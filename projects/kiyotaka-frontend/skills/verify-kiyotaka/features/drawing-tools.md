@@ -574,7 +574,14 @@ the top overlay cleared.
   (`alert-create-check-close-trigger`, `a8bf80405b`: on a delayed market that
   offers instant alerts, `Once per bar close` names the Trigger, not the late
   data) was not reachable. The chart menu's `chart-ctx-add-alert` gave the
-  same two Triggers.
+  same two Triggers. Since `57d44cb438` the Trigger is a combobox
+  (`src/components/alert/PanelSelect.vue`, `role="combobox"` with a
+  listbox): focus stays on it, ArrowUp, ArrowDown, Home, End, Enter,
+  Space, Escape and Tab move or pick inside the list, and the page keymap
+  no longer sees those keys (ArrowDown used to step the watchlist).
+  Source only (2026-12-13, `597a708095`): focus the Trigger, press
+  ArrowDown twice and Enter, and expect the next Trigger picked with the
+  watchlist row unchanged.
 - **`dt-parallel-levels`: a Parallel Line's levels (driven 2026-11-12;
   `c5d9998560`, `71f733bd54`).** Pick `dropdown-item-parallelline:tool` from
   the lines group and click three points (`400 450`, `800 350`, `800 550`),

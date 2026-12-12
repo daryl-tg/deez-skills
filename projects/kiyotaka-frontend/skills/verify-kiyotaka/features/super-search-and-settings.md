@@ -380,32 +380,29 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
   `src/components/academy/social/cards/make/maker/SocialCallMaker.vue`).
   Source only (2026-12-09, `e86b5bebe9`): a no-session lane under the
   override reads the door as `guest`, so it should list no such row.
-  **Since `48cf92cfce` the Board is redrawn on X's frame** (source only,
-  2026-12-12, `4feda540a8`): one block of a 275 px sidebar, a 600 px
-  feed column and a 390 px right column, the sidebar folding to an
-  88 px icon rail below 1265 px and the right column dropping out below
-  1000 px. The sidebar holds the logo (Home's door), a profile card, the
-  places in three groups under overlines, `Browse` (Home, Articles),
-  `Connect` (Notifications, Chat, Clans) and `Library` (Saved, Lists)
-  (`social-page-group-<browse|connect|library>`, label `-label`), then
-  `Joined clans` (the same `social-page-clans` handles; the wide card's
-  tag clan is not listed), with Settings and Chart at the foot
-  (`src/components/academy/social/page/social-places-model.ts`). A group
-  with no rows is left out, so a no-session lane under the override sees
-  `Browse` alone, and the left-rail reading below is the older layout.
-  Person-to-person messages are hidden (`SOCIAL_DMS_HIDDEN`): the Chat
-  place holds Global and clan chats only, and the Notifications row now
-  wears the Inbox glyph. A wall's `Replies` tab draws the om answered
-  with the reply under it (`021b71aef4`). On a phone (`2d9705480b`) the
-  app bar's Chat slot becomes `Board` (`mobile-nav-btn-Board`) while the
-  flag is on, lit on every `/home`, `/@handle` and `/clan` page but the
-  article writer; Home's face (`social-home-face`) opens the Places page
-  `/home/places` (`SocialPlacesList`, `social-places-page`; a wider
-  window is sent to Home), and on a signed-in phone every Chat door,
-  Super Search's `Chat` row included, opens the Board's Chat place. On
-  the desktop chart, signed in, the messenger is one window
-  (`a3b5f4be05`, `social-messenger-window`): a chat replaces the list in
-  it behind `social-messenger-back` (`All chats`).
+  **The 2026-12-11 Board redesign is taken back out** (`49e7a4c6dd`,
+  then `93a78bd12d` for the clan frame built on it; source only,
+  2026-12-13, `597a708095`). The X-frame sidebar with the `Browse`,
+  `Connect` and `Library` groups (`social-page-group-*`), the hidden
+  person-to-person messages (`SOCIAL_DMS_HIDDEN`), the wall's `Replies`
+  tab, the phone's `Board` slot (`mobile-nav-btn-Board`,
+  `social-home-face`), the Places page `/home/places`
+  (`SocialPlacesList`) and the one messenger window
+  (`social-messenger-back`) are gone from source. The Board is again a
+  flat left menu (`src/components/academy/social/page/SocialPlaces.vue`:
+  `social-page-places-list`, `social-page-place-<id>` with `-count`,
+  `social-page-post`, `social-page-clans`, `social-page-clan-<clanId>`,
+  `social-page-clans-more`, `social-page-place-chart`,
+  `social-page-account`) beside the 600 px column, and the right column
+  (`social-board-page-side`) drops out below 1100 px
+  (`SocialBoardShell.vue`); the left-rail reading below is current
+  again. The phone's app bar keeps its Chat slot (`mobile-nav-btn-Chat`),
+  Super Search's phone `Chat` row only switches to the Chat tab, the
+  Notifications row wears the Bell glyph, and the chart's messenger opens
+  one window per chat again (`social-messenger-window-<id>`,
+  `-expand-<id>`, `-minimise-<id>`; `SocialMessengerHost.vue`). Since
+  `12faa0d93b` and `dae39d3c1b` the Board's pickers, menus and sheets
+  (the `$` picker's markets included) hold still from their first frame.
 - `ss-alert-look` signed in, the Alert lines rows `Line`, `Tag` and
   `Hidden` (`alerts:look:*`) set how alert lines draw, the same choice as
   the chart menu's Alert lines submenu (`0dbfcddd80`; source, a guest gets

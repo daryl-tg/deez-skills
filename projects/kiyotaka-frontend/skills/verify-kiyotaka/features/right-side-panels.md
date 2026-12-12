@@ -437,10 +437,13 @@ panels, which a guest is not offered.
   `screener-row-<id>`, `screener-count`, and the heatmap
   `screener-heatmap` with `screener-heatmap-tile-<id>`. A guest opens it
   (`available: always`). New doors: the top bar's `Products` button
-  (`nav-products-door`, desktop only) opens `nav-products-menu` with,
-  signed in only, `Options` first (`nav-products-options-btn`; since
-  `d541356d07` there is no `Tools` head, and a rule under it shows only
-  while the markets are lit), then `Screeners`
+  (`nav-products-door`, desktop only) opens `nav-products-menu` with
+  `Markets` first for every reader, guests included
+  (`nav-products-markets-btn`, since `f8cc061254`; it opens the Markets
+  page, see `rp-markets-pages`), then, signed in only, `Options`
+  (`nav-products-options-btn`; since `d541356d07` there is no `Tools`
+  head; a rule follows a row only when another row comes after it,
+  `NavProductsMenu.vue`), then `Screeners`
   (`screener-market-<market>-btn`) and `Heatmaps`
   (`screener-heatmap-<market>-btn`); Super Search lists `Screener:
   <market>`, `Heatmap: <market>` and each ready-made screen (desktop
@@ -464,14 +467,54 @@ panels, which a guest is not offered.
   (the bare `Screener` row and the ETF screens stay); every
   `/screener/*` and `/heatmap/*` address ends on `/`
   (`src/router/guards/screener-page.guard.ts`); and `nav-products-door`
-  shows only for a signed-in session, holding `Options` alone
-  (`NavProductsDoor.vue`), so a guest gets no `Products` button.
+  holds `Markets` and, signed in, `Options`. Since `f8cc061254` the door
+  shows for every desktop reader (`offered` is only the panel's
+  `canOffer`, `NavProductsDoor.vue`), so a guest gets a `Products`
+  button with `Markets` alone (source, 2026-12-13, `597a708095`; before
+  it a guest had no door).
   To see the markets, set `localStorage['kiyo.flag-overrides']` to
   `{"screener-all-markets":true}` and reload; the override is read only
   on a dev build or for an internal role (`src/store/feature-flags.ts`),
   so it works on a `control-kiyotaka` lane. Since `f62193e7f4` the ETF
   table's daily fund columns stay hidden until daily data exists. Source
-  only (2026-12-11, `61e5181b22`).
+  only (2026-12-11, `61e5181b22`). Since `c7de00e060` the ETF screener's
+  foot reads `Prices as of <day>` with no delayed note, and the ETF
+  screener and the ETFs heatmap re-read every minute (every 5 minutes
+  past 500 loaded rows; stocks stay at 5) between 09:45 and 17:30 New
+  York on NYSE session days (`src/utility/screener/us-snapshot-refresh.ts`,
+  `src/utility/screener/format.ts`). Source only (2026-12-13,
+  `597a708095`); the cadence shows only as a network read in that window.
+- `rp-markets-pages` (`f8cc061254`, no flag) two full pages open to every
+  desktop reader, guests included (`meta.authorized` gives a guest the
+  guest pass its reads need; a phone is sent to `/`;
+  `src/router/guards/market-pages.guard.ts`). `/markets` (`markets-page`,
+  title `Markets`) shows Indices (18 tiles), US stocks, Crypto, Futures
+  (never for a guest), Forex, US Treasury yields, ETFs and Economy
+  sections (`markets-section`, `markets-section-economy`, the jump row
+  `markets-jumps`), a heat-map hero (`mh-hero-map`), a country menu and a
+  find field in the page frame (`mp-page-back`, `mp-page-find`);
+  `/markets/<slug>` is one country's version. `/economy` (`economy-page`,
+  title `Economy`) shows one country's official numbers by topic
+  (`economy-tab-strip`, `economy-country-numbers`, `economy-gdp-panel`),
+  and `/economy/countries` ranks every country by one number
+  (`economy-ranking`, `economy-world-map`, `economy-country-count`). A
+  country word is read in full and redirected with the query kept:
+  `/markets/us` to `/markets/usa`, `/markets/world` to `/markets`,
+  `/economy/world` to `/economy/countries`, an unknown word to the bare
+  page. Back (`mp-page-back`) returns to the chart the page was opened
+  from (query keys `workspace` and `chart`), else `/`. Doors: the
+  Products menu's `Markets` row and Super Search's `Markets` and
+  `Economy` page rows (`open-markets`, `open-economy`; desktop only,
+  `src/composables/superSearch/providers/markets-pages.ts`); `All
+  indices`, `All futures` and `All pairs` open the chart with
+  `?symbolSearch=indices|futures|forex`. The economy numbers come from
+  `API_ENDPOINT/economy`; an empty store shows a whole-page load failure
+  with Retry. Source only (2026-12-13, `597a708095`; product doc
+  `docs/features/search/markets-pages.md`). Guest recipe: open
+  `/chart/markets`, expect `markets-page` and no Futures section; open
+  `/chart/markets/us` and expect `/chart/markets/usa`; open
+  `/chart/economy/countries` and expect `economy-ranking`; at a phone
+  width expect `/`.
 - `rp-heatmap` the heatmap seat opens an on and off switch.
 - `rp-options` the Options button opens the Options panel (signed-in).
   Since `2d36de9553` and `dbb88b9bd5` an arrow beside it,
@@ -512,7 +555,14 @@ panels, which a guest is not offered.
   needs a signed-in session plus `{"options-desk":true}` in
   `localStorage['kiyo.flag-overrides']` on a dev build or an internal
   role. Since `4a210346c3` the Options pages' search covers every
-  exchange. Source only (2026-12-11, `61e5181b22`; the sign-in redirect,
+  exchange. Since `18619218fb` each main-page tile is 222 px high in
+  every state with a logo, the price, a triangle and percent, a day line
+  on a dotted baseline with a dot, and one expected-move sentence
+  (`options-main-tile-logo`, `-price`, `-change`, `-spark`, `-dot`,
+  `-move`; shelves `options-main-recent` and `options-main-popular`;
+  `src/components/options/main/OptionsMarketTile.vue`); a refresh paints
+  the account's kept copy dimmed and firms each part in place (a guest
+  has none). Source only (2026-12-13, `597a708095`). Source only (2026-12-11, `61e5181b22`; the sign-in redirect,
   `move` and the Products order 2026-12-12, `4feda540a8`).
 - `rp-calendars` (`4688168592`) the `Events` panel is now `Calendars`, one
   panel with `Economic`, `Earnings`, `Dividends` and `IPOs` tabs
