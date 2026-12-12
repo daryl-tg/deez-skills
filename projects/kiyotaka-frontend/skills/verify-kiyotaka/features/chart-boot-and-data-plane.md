@@ -1479,7 +1479,10 @@ damaged slot, and a `main-heal-commit` with `reason: interior-change`.
   12 s `grayscale-notification-banner` (`Connection lost. Reconnecting… the
   chart will catch up automatically.`, then `Version: 1.77.695 · Workspace
   ID: guest-workspace · Feed: ap-sin4, ap-sin4(book)` and `Copy`) with the
-  canvas grey; at 15 s `connection-strip` `stall` (`Your network is slow` /
+  canvas grey; since `6da97b450d` that line names the page's build id
+  instead of the frozen package version, which a lane reads as
+  `local-<id>` (the lane's HTML set `__kiyoBuildId="local-mxjq1s2u"` on
+  2026-12-12, `4feda540a8`; the banner itself not driven); at 15 s `connection-strip` `stall` (`Your network is slow` /
   `Reconnecting to live data. Your chart catches up on its own.`); at 30 s
   `long` (`Still reconnecting` / `Your network is not responding. Reload
   usually clears it.` and `Reload`), unchanged to 106 s. The strip sits

@@ -415,7 +415,14 @@ panels, which a guest is not offered.
   half. Never press `Set alert` against production.
 - `rp-objects` the Objects panel opens for a guest; a guest can put drawings
   in a folder, and a collapsed folder stays folded across a panel close, a
-  tab switch and a reload.
+  tab switch and a reload. Since `6bc0927ec0` picking a saved view
+  (`objects-views-trigger-btn`) brings back a drawing deleted after the
+  view was saved, under a new id, on the market the view was saved on
+  only; a view saved before the change takes its market at the first
+  pick that restores something. Source only (2026-12-12, `4feda540a8`;
+  `src/utility/objects/object-tree.util.ts`): draw, save a view, delete
+  the drawing, pick the view and reload, then pick it on another market
+  and expect no copy.
 - `rp-etf` the ETF screener opens with its column sets. Since `961829dda2`
   and `2a86fdf129` it is the Screener, one panel for every market (stocks,
   ETFs, crypto coins, CEX pairs, DEX pairs and wrun, plus heatmaps of
@@ -430,10 +437,12 @@ panels, which a guest is not offered.
   `screener-row-<id>`, `screener-count`, and the heatmap
   `screener-heatmap` with `screener-heatmap-tile-<id>`. A guest opens it
   (`available: always`). New doors: the top bar's `Products` button
-  (`nav-products-door`, desktop only) opens `nav-products-menu` with
-  `Screeners` (`screener-market-<market>-btn`), `Heatmaps`
-  (`screener-heatmap-<market>-btn`) and, signed in only, `Tools` with
-  `Options` (`nav-products-options-btn`); Super Search lists `Screener:
+  (`nav-products-door`, desktop only) opens `nav-products-menu` with,
+  signed in only, `Options` first (`nav-products-options-btn`; since
+  `d541356d07` there is no `Tools` head, and a rule under it shows only
+  while the markets are lit), then `Screeners`
+  (`screener-market-<market>-btn`) and `Heatmaps`
+  (`screener-heatmap-<market>-btn`); Super Search lists `Screener:
   <market>`, `Heatmap: <market>` and each ready-made screen (desktop
   only). The docked header's `Open as a page` (`screener-open-page-btn`)
   opens `/screener/<market>` or `/heatmap/<market>` (`screener-page`,
@@ -455,8 +464,8 @@ panels, which a guest is not offered.
   (the bare `Screener` row and the ETF screens stay); every
   `/screener/*` and `/heatmap/*` address ends on `/`
   (`src/router/guards/screener-page.guard.ts`); and `nav-products-door`
-  shows only for a signed-in session, holding `Tools` with `Options`
-  alone (`NavProductsDoor.vue`), so a guest gets no `Products` button.
+  shows only for a signed-in session, holding `Options` alone
+  (`NavProductsDoor.vue`), so a guest gets no `Products` button.
   To see the markets, set `localStorage['kiyo.flag-overrides']` to
   `{"screener-all-markets":true}` and reload; the override is read only
   on a dev build or for an internal role (`src/store/feature-flags.ts`),
@@ -476,8 +485,9 @@ panels, which a guest is not offered.
   `options-desk-back`, `options-desk-see-on-chart`). The old full chain
   moved to `/options/all-expiries` (`OptionsChainAll`). Super Search adds
   `Options` (signed in) and `Options desk` (while the chart's market has
-  options). A guest gets the Error404 page at `/options` (the route guard
-  reads the signed-in session) and the guest gate from the arrow. Source
+  options). A guest at `/options` meets the route guard, which reads the
+  signed-in session (the sign-in page since `d541356d07`, see below), and
+  the guest gate from the arrow. Source
   only (2026-12-10, `bf129a8550`; `src/pages/options/OptionsEntryPage.vue`,
   `src/router/guards/option-chain.guard.ts`; product doc
   `docs/features/search/options-desk.md`). **Since `1ce8372c02` the desk
@@ -488,14 +498,22 @@ panels, which a guest is not offered.
   session), and `/options` and `/options/chain` move to
   `/options/all-expiries` with the same query
   (`src/router/guards/options-desk.guard.ts`), the every-expiry chain page
-  with no link to the desk. A guest still gets Error404 at `/options` and
-  `/options/all-expiries` whatever the flag, because the session guard
-  runs first (`beforeEnter: [optionChainRouteGuard,
-  optionsDeskRouteGuard]` in `src/router/routes.ts`). The flag-on recipe
+  with no link to the desk. A guest at `/options`, `/options/chain` or
+  `/options/all-expiries` is sent, whatever the flag, to the sign-in page
+  (`Auth`, replacing the entry) with `redirect` set to the full address,
+  so signing in opens the link with every key it carried; before
+  `d541356d07` that guest got Error404. The session guard runs first
+  (`beforeEnter: [optionChainRouteGuard, optionsDeskRouteGuard]` in
+  `src/router/routes.ts`). Since `d541356d07` a desk link may carry
+  `?move=` (`down-10-5`, `down-5-2`, `flat-2`, `up-2-5` or `up-5-10`):
+  the desk opens its Strategy finder on that zone and drops the key from
+  the address, and a value outside the list marks the link repaired
+  (`src/constants/options-desk.constants.ts`). The flag-on recipe
   needs a signed-in session plus `{"options-desk":true}` in
   `localStorage['kiyo.flag-overrides']` on a dev build or an internal
   role. Since `4a210346c3` the Options pages' search covers every
-  exchange. Source only (2026-12-11, `61e5181b22`).
+  exchange. Source only (2026-12-11, `61e5181b22`; the sign-in redirect,
+  `move` and the Products order 2026-12-12, `4feda540a8`).
 - `rp-calendars` (`4688168592`) the `Events` panel is now `Calendars`, one
   panel with `Economic`, `Earnings`, `Dividends` and `IPOs` tabs
   (`calendars-panel`, `calendars-tab-<econ|earn|div|ipo>`, `calendars-list`,

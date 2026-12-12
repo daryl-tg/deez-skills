@@ -380,6 +380,32 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
   `src/components/academy/social/cards/make/maker/SocialCallMaker.vue`).
   Source only (2026-12-09, `e86b5bebe9`): a no-session lane under the
   override reads the door as `guest`, so it should list no such row.
+  **Since `48cf92cfce` the Board is redrawn on X's frame** (source only,
+  2026-12-12, `4feda540a8`): one block of a 275 px sidebar, a 600 px
+  feed column and a 390 px right column, the sidebar folding to an
+  88 px icon rail below 1265 px and the right column dropping out below
+  1000 px. The sidebar holds the logo (Home's door), a profile card, the
+  places in three groups under overlines, `Browse` (Home, Articles),
+  `Connect` (Notifications, Chat, Clans) and `Library` (Saved, Lists)
+  (`social-page-group-<browse|connect|library>`, label `-label`), then
+  `Joined clans` (the same `social-page-clans` handles; the wide card's
+  tag clan is not listed), with Settings and Chart at the foot
+  (`src/components/academy/social/page/social-places-model.ts`). A group
+  with no rows is left out, so a no-session lane under the override sees
+  `Browse` alone, and the left-rail reading below is the older layout.
+  Person-to-person messages are hidden (`SOCIAL_DMS_HIDDEN`): the Chat
+  place holds Global and clan chats only, and the Notifications row now
+  wears the Inbox glyph. A wall's `Replies` tab draws the om answered
+  with the reply under it (`021b71aef4`). On a phone (`2d9705480b`) the
+  app bar's Chat slot becomes `Board` (`mobile-nav-btn-Board`) while the
+  flag is on, lit on every `/home`, `/@handle` and `/clan` page but the
+  article writer; Home's face (`social-home-face`) opens the Places page
+  `/home/places` (`SocialPlacesList`, `social-places-page`; a wider
+  window is sent to Home), and on a signed-in phone every Chat door,
+  Super Search's `Chat` row included, opens the Board's Chat place. On
+  the desktop chart, signed in, the messenger is one window
+  (`a3b5f4be05`, `social-messenger-window`): a chat replaces the list in
+  it behind `social-messenger-back` (`All chats`).
 - `ss-alert-look` signed in, the Alert lines rows `Line`, `Tag` and
   `Hidden` (`alerts:look:*`) set how alert lines draw, the same choice as
   the chart menu's Alert lines submenu (`0dbfcddd80`; source, a guest gets
@@ -467,7 +493,16 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
   its row with the reason as the subtitle. Source only (2026-12-10,
   `bf129a8550`; product doc `docs/features/chart/chart-settings-rows.md`).
   Guest-reachable: open Chart settings, switch the chart type, and search
-  `grid style`, `bid color` or `date format`.
+  `grid style`, `bid color` or `date format`. Since `84f77f5f9e` and
+  `3b427187e6` (engine `1329.179`) a candle, bar, area, HLC area or
+  baseline style row (`Color by`, `Body`, `Borders`, `Wicks`, `HLC bars`,
+  `Thin bars`, the fill and level rows; the Line rows always) shows, and
+  its Super Search row is offered, only where the engine draws its states
+  differently
+  (`src/utility/chart/main-series-style-capabilities.util.ts`); `Thin
+  bars` now defaults on, and off draws thick bars. Source only
+  (2026-12-12, `4feda540a8`); on a Bars chart, assert `Thin bars` reads on
+  and that turning it off thickens the bars in a frame.
 - `set-state-pages` (`f4bb7f889b`) a missing, failed or empty page is one
   state page (`StatePage`). An unknown address under `/chart/` shows
   `error-404`: `This page is not here` (`error-404-title`), `The address

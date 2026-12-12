@@ -355,13 +355,24 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
   range row `tb-interval-dial-row-R` with `1R`, `10R`, `100R` and `1000R`
   (`tb-interval-option-100R-btn`, labelled `100R: <size times the price
   step> range`) and a tick row `tb-interval-dial-row-T` with `100T` and
-  `1000T` (`100T: 100 trades per bar`); a refused range size shows its
-  reason in `tb-interval-range-refusal`; a starred or active size becomes
+  `1000T` (`100T: 100 trades per bar`); since `730e188264` a single
+  refused size shows its reason in that size's own hover title, and
+  `tb-interval-range-refusal` carries only a refusal of the whole row; a starred or active size becomes
   a rung (`tb-interval-pinned-100R-btn`), and a guest's star press meets
   the signup wall. The chart keeps a `1m` or `1s` label and holds the size
-  in `axis.rangeBars` (tick bars in `axis.tradeCountBars`): sizes at or
-  under the median 1-minute span fold 1-second candles where the viewer
-  may load seconds, else 1-minute candles, and go back about 10 days.
+  in `axis.rangeBars` (tick bars in `axis.tradeCountBars`). Since
+  `0507e9fa04` and `f83a1bc943` the source rule is
+  (`src/utility/chart/range-source-rule.util.ts`): a size a minute
+  spans at most once folds 1-minute candles; a smaller one folds
+  1-second candles where the viewer may load seconds, else is refused
+  (`seconds-need-plan` or `seconds-need-sign-in`); a market with no
+  seconds at all (US stocks, forex, indices, CFD brokers) folds 1-minute
+  candles while a minute spans at most 3 sizes, else `size-too-small`.
+  History reaches back through the held minute and hour tiers rather
+  than about 10 days, a chart shorter than a screen keeps filling from
+  the hours (`42eb5cf528`), and a symbol change keeps the size and refits
+  the price scale (`10d2ef639d`). On Custom, `R` typed before the number
+  is kept (`76abdd10c4`). Source only (2026-12-12, `4feda540a8`).
   Tick bars are crypto and CME futures only. Super Search finds `100R`,
   `range 100`, `100T` and `tick 100` (`rangeSizes.ts`,
   `tradeCountSizes.ts`). Refusals are toasts such as `This symbol has no
@@ -687,7 +698,8 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
   forex session day) and `CFD_OTC_4` (`Deriv Synthetics`, 47 synthetic
   indices on UTC days with weekend bars, such as `VOLATILITY75` and
   `BOOM1000`). Search takes the `DERIV` and `SYNTHETICS` scopes, the venues
-  wear the letter discs `DE` and `DS`, serve no Book or DOM, print each
+  wear the Deriv icon on both marks (the letter discs `DE` and `DS` until
+  `bd20b5dd0e`; source 2026-12-12, `4feda540a8`), serve no Book or DOM, print each
   market's own decimals, and take alerts only with `cfd-alerts` too. Unlike BlackBull and Fusion,
   the gateway hides both from anyone but testers until their release, and
   a non-tester with the flag on is refused with `venue is not released
