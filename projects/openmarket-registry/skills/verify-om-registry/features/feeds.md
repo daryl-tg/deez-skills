@@ -6,6 +6,10 @@ registry holding its listing. Its page shows a FEED table that says how far to t
 cadence, units and value columns, the provider's check-in record, and a RECORD table with uptime and
 lag. Publishing one asks the relay whether the publisher owns the feed.
 
+Re-driven 2026-12-12 on openmarket-registry `4da4467b` (one CI-only commit since `fc9fa4bf`; `src/`
+unchanged; fresh detached worktree, Bun 1.3.14; HTTP only, with Bun `fetch` scripts, because Aside
+still reported a newer CLI, 2.26.1210.2014 over the installed 1.26.1126.1735; lane 18168 with the
+relay stub on 18170): publish, the page's rows with "Text changes", and search by kind.
 Re-driven 2026-12-11 on openmarket-registry `fc9fa4bf` (fresh detached worktree, Bun 1.3.14; HTTP
 only, with Bun `fetch` scripts, because Aside still reported a newer CLI; lane 18168 against a relay
 stub on 18170): the publish, the page's feed rows with "Text changes", and `kind=live-series`

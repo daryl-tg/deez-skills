@@ -5,6 +5,11 @@ price and install command, the details and author cards, and Readme, Versions an
 Indicator's page adds its outputs, params and inputs. An agent-plugin is hidden from the public
 while the community is off.
 
+Re-driven 2026-12-12 on openmarket-registry `4da4467b` (one CI-only commit since `fc9fa4bf`; `src/`
+unchanged; fresh detached worktree, Bun 1.3.14; HTTP only, with Bun `fetch` scripts, because Aside
+still reported a newer CLI, 2.26.1210.2014 over the installed 1.26.1126.1735; lane 18160): an
+Indicator's page with "1 Version", the anonymous 404 for a missing name, and the watch-pack pages
+listed in [Watch pack page](./watch-pack-and-trading-record.md).
 Re-driven 2026-12-11 on openmarket-registry `fc9fa4bf` (fresh detached worktree, Bun 1.3.14; HTTP
 only, with Bun `fetch` scripts, because Aside still reported a newer CLI; lane 18160): the
 Indicator's page with "1 Version" and the desk's tabs "Overview", "1 Version" and "Contents".

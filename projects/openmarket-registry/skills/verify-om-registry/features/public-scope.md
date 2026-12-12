@@ -3,6 +3,10 @@
 A publisher's page at `/@scope` names the scope and lists its public, listed packages, with a count.
 The scope's owner and claim state read at `/v1/scopes/:scope`, and the page has its own share card.
 
+Re-driven 2026-12-12 on openmarket-registry `4da4467b` (one CI-only commit since `fc9fa4bf`; `src/`
+unchanged; fresh detached worktree, Bun 1.3.14; HTTP only, with Bun `fetch` scripts, because Aside
+still reported a newer CLI, 2.26.1210.2014 over the installed 1.26.1126.1735; lane 18160): the scope
+page, which leaves the unlisted ontology-pack out, and `/v1/scopes/acme`.
 Re-driven 2026-12-11 on openmarket-registry `fc9fa4bf` (fresh detached worktree, Bun 1.3.14; HTTP
 only, with Bun `fetch` scripts, because Aside still reported a newer CLI; lane 18160): `/@acme`
 lists the Indicator and leaves out the ontology-pack, and `/v1/scopes/acme`.

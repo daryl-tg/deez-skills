@@ -5,6 +5,12 @@ the person opens it signed in, sees which machine and key will publish as their 
 approves or denies. Their Devices page then lists every machine, where each one can be renamed or
 removed. om reads the same list over the API, and anyone can read a device's public key record.
 
+Re-driven 2026-12-12 on openmarket-registry `4da4467b` (one CI-only commit since `fc9fa4bf`; `src/`
+unchanged; fresh detached worktree, Bun 1.3.14; HTTP only, with Bun `fetch` scripts, because Aside
+still reported a newer CLI, 2.26.1210.2014 over the installed 1.26.1126.1735; lane 18160 with SSO):
+enroll, approve and deny as the page's form, the list, the devices page, a device's page, rename
+(302 to `?renamed=1`), and remove (302 to `/devices?removed=<id>`, `revoked_at` on the list, the
+"removed." notice).
 Re-driven 2026-12-11 on openmarket-registry `fc9fa4bf` (fresh detached worktree, Bun 1.3.14; HTTP
 only, with Bun `fetch` scripts, because Aside still reported a newer CLI; lane 18160 with SSO):
 enroll (201, 503 with no bearer, the list still empty), the anonymous approval page's 302 to

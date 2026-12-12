@@ -11,6 +11,13 @@ agent's own page lists the watches that use it. A priced pack shows its results 
 no recipe, no blanks, and a trading record cut down to closed trades. The catalog lists watch packs
 under their own "Watch packs" card, with a badge naming the account a trading pack uses.
 
+Re-driven 2026-12-12 on openmarket-registry `4da4467b` (one CI-only commit since `fc9fa4bf`; `src/`
+unchanged; fresh detached worktree, Bun 1.3.14; HTTP only, with Bun `fetch` scripts, because Aside
+still reported a newer CLI, 2.26.1210.2014 over the installed 1.26.1126.1735; lane 18160 with watch
+packs): the desk page (When / Then, the paper permissions, no "Place on a chart", `h1.wp`), the
+record door with its 503, 403, 400 and 422 `not_a_trading_step`, delete, the install receipt's
+`edge` and the retract, the priced desk with results only, and its record headline (-$10.00, 0.10%,
+Trades 2, Win rate 50%).
 Re-driven 2026-12-11 on openmarket-registry `fc9fa4bf` (fresh detached worktree, Bun 1.3.14; HTTP
 only, with Bun `fetch` scripts, because Aside still reported a newer CLI; lane 18160 with the
 watch-pack env, the service keys and SSO, and lane 18164 with the community). Proved from the served

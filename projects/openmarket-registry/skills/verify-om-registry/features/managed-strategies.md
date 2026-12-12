@@ -5,6 +5,11 @@ its limits, its fee and how it runs. A subscriber's billing activates a subscrip
 subscriber sets their size and venue address on it, and the provider's runner reads its roster of
 subscribers and the event log of every change. Nobody else reads a provider's roster.
 
+Re-driven 2026-12-12 on openmarket-registry `4da4467b` (one CI-only commit since `fc9fa4bf`; `src/`
+unchanged; fresh detached worktree, Bun 1.3.14; HTTP only, with Bun `fetch` scripts, because Aside
+still reported a newer CLI, 2.26.1210.2014 over the installed 1.26.1126.1735; lane 18160): publish,
+activation through the commerce door, the arm, the roster with its events, and another account's
+403.
 Re-driven 2026-12-11 on openmarket-registry `fc9fa4bf` (fresh detached worktree, Bun 1.3.14; HTTP
 only, with Bun `fetch` scripts, because Aside still reported a newer CLI; lane 18160 with the
 service keys): the publish, the activate, the grant, the arm, the roster with its 403 and the events

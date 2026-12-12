@@ -4,6 +4,12 @@ A publisher sends a package to the registry with `POST /v1/publish`: a manifest 
 `om-package.json` matches it, under a bearer the registry's verifier accepts. The answer names the
 package's page, and the version is then readable through the API and downloadable as a tarball.
 
+Re-driven 2026-12-12 on openmarket-registry `4da4467b` (one CI-only commit since `fc9fa4bf`; `src/`
+unchanged; fresh detached worktree, Bun 1.3.14; HTTP only, with Bun `fetch` scripts, because Aside
+still reported a newer CLI, 2.26.1210.2014 over the installed 1.26.1126.1735; lane 18160): an
+ontology-pack, the no-bearer and unknown-bearer 503s, the reads, the tarball, the publish counter,
+an Indicator, the validate of an Indicator that stores nothing, an agent-plugin and a bundle-engine
+agent.
 Re-driven 2026-12-11 on openmarket-registry `fc9fa4bf` (fresh detached worktree, Bun 1.3.14; HTTP
 only, with Bun `fetch` scripts, because Aside still reported a newer CLI; lane 18160): the
 ontology-pack publish, the 503 for no and an unknown bearer, the reads, the 404 source, the tarball,

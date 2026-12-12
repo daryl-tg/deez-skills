@@ -7,6 +7,13 @@ Charts", and a "Report this listing" form that files the report into the registr
 queue. `/seller/:id` and `/buy?scriptId=` redirect to the store pages when the listing names its
 seller's handle. Unknown sellers and listings get HTML 404 pages.
 
+Re-driven 2026-12-12 on openmarket-registry `4da4467b` (one CI-only commit since `fc9fa4bf`; `src/`
+unchanged; fresh detached worktree, Bun 1.3.14; HTTP only, with Bun `fetch` scripts, because Aside
+still reported a newer CLI, 2.26.1210.2014 over the installed 1.26.1126.1735; lane 18168 with
+`OM_COMMERCE=1` against one Bun stub): the six storefront statuses (200, 200, 404, 404, 301, 301);
+the listing report page (h1 "Report Desk Signals", "Submit report") and its form posted with
+`cf-connecting-ip` ("Report received" naming "Desk Signals"), which moved `op="upsertOpenReport"` to
+1 and left `op="putReport"` alone. The `listing-report` counter text below was corrected to match.
 Re-driven 2026-12-11 on openmarket-registry `fc9fa4bf` (fresh detached worktree, Bun 1.3.14; HTTP
 only, with Bun `fetch` scripts, because Aside still reported a newer CLI; lane 18168 with
 `OM_COMMERCE=1` against one Bun stub): the six storefront statuses (200, 200, 404, 404, 301, 301).
@@ -50,8 +57,10 @@ account).
 - `listing-report`: `GET /buy/report?scriptId=<id>` reads `…/listings/:scriptId/offering` and
   shows h1 "Report <title>", the five reason radios (the package report's), "Details" and "Submit
   report". The `POST /buy/report` (`handleListingReportSubmit` in `src/server.ts`) answers
-  "Report received" ("Thanks. \"<title>\" is flagged for review; …") and counts
-  `om_registry_kscript_write_attempts_total{op="putReport"}`.
+  "Report received" ("Thanks. \"<title>\" is flagged for review; …"). It shares the package
+  report's intake: a report with no client address counts
+  `om_registry_kscript_write_attempts_total{op="putReport"}`, and one that carries an address
+  (`cf-connecting-ip`) is folded per reporter and counts `op="upsertOpenReport"` instead.
 
 ## How to get to it (user POV)
 
@@ -86,7 +95,9 @@ Preconditions:
 - **Browser.** Open `/seller/<24 hex>`; the tab lands on `/store/@deskco`. Save the pair, click
   the "Desk Signals" link, save the pair, click "Report this listing".
 - **Report.** Check "Spam or name-squatting", fill "Details", click "Submit report": the page reads
-  "Report received". Save the pair. Second view: `curl $O+1/metrics | grep putReport`.
+  "Report received". Save the pair. Second view: `curl $O+1/metrics | grep -E
+  'putReport|upsertOpenReport'`; a browser on the lane sends no `cf-connecting-ip`, so `putReport`
+  moves.
 
 ## Gotchas
 

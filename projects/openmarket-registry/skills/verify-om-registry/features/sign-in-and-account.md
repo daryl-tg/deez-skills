@@ -6,6 +6,14 @@ reach what they own: their watches and agents, the cover editor for a package's 
 listing editors. Signing out ends the browser session and shows a signed-out page. SSO is the only
 way in: the key door at `/login` was deleted in `34ba4c34`, and a box without SSO has no sign-in.
 
+Re-driven 2026-12-12 on openmarket-registry `4da4467b` (one CI-only commit since `fc9fa4bf`; `src/`
+unchanged; fresh detached worktree, Bun 1.3.14; HTTP only, with Bun `fetch` scripts, because Aside
+still reported a newer CLI, 2.26.1210.2014 over the installed 1.26.1126.1735; lane 18160 against the
+orange stub on 18162; lane 18168 for web tokens): SSO to `/me`, the four refusal pages, `POST
+/login` 404, the cover editor's library pick, sign-out by the `/logout` form. Web tokens with
+`OM_REGISTRY_WEB_TOKEN_TTL_SEC=600`: the exchange (`"expires_in":600`), a bearer read of
+`/v1/me/packages`, the 400, the 401 `exchange_denied`, the 503 `exchange_unavailable`, the CORS
+preflight from the chart origin, the revoke's 204 and the revoked token's 503.
 Re-driven 2026-12-11 on openmarket-registry `fc9fa4bf` (fresh detached worktree, Bun 1.3.14; HTTP
 only, with Bun `fetch` scripts, because Aside still reported a newer CLI; lane 18160 against an
 orange stub on 18162): SSO to `/me`, the `D`, `G`, `M` and `U` refusals, the deleted key door's 404,
@@ -143,7 +151,8 @@ pressed; the "My watches" Visibility and Sort comboboxes were left at their defa
   to `/login`.
 - `web-tokens`: with `OM_REGISTRY_WEB_TOKENS=on` and SSO, `POST /v1/auth/exchange` with
   `{"ticket","verifier"}` (43 base64url characters each) answers
-  `{"token","expires_in":3600,"account":{"id","username","internal"}}`; the token is a bearer for
+  `{"token","expires_in":3600,"account":{"id","username","internal"}}` (`expires_in` follows
+  `OM_REGISTRY_WEB_TOKEN_TTL_SEC`: 600 on a lane that sets it to 600); the token is a bearer for
   `GET /v1/me/packages`. A malformed body answers 400 `{"error":"invalid_request"}`, an orange
   answer with no `username` 401 `{"error":"exchange_denied"}`, an orange 500 503
   `{"error":"exchange_unavailable"}`. `DELETE /v1/auth/token` with the bearer answers 204, and the

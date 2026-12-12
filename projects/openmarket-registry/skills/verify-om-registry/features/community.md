@@ -12,6 +12,18 @@ place. The registry records what signed-in people do with watches (views, clicks
 saves, installs) to rank them. A creator's OM Chat profile picture shows wherever the registry
 names a person.
 
+Re-driven 2026-12-12 on openmarket-registry `4da4467b` (one CI-only commit since `fc9fa4bf`; `src/`
+unchanged; fresh detached worktree, Bun 1.3.14; HTTP only, with Bun `fetch` scripts, because Aside
+still reported a newer CLI, 2.26.1210.2014 over the installed 1.26.1126.1735; lane 18164 with the
+community, scope review and SSO, no people URL): `/`, `/agents`, `/surprise`, `/watches` with
+`?sort=new`, the live book and its 400, `/?shelf=watches`, the signed-out Following tab, three view
+beacons (view 3), the follow link-out, a comment and a 4-star review by form post, a pin. Newly
+driven tonight: Customize's page-sections post hiding and restoring `authors` and the same
+revision's 409; save and unsave of `/@rival/w1` with `/saved` and its anonymous 303; "Not
+interested" dropping a row from `/watches` for that reader; a comment image (stored as webp, served
+200 `image/webp` with an `ETag` and the sandbox CSP, a made-up id 404, a file that is not an image
+refused). The save and hide JSON answers below were corrected: they sit in a `state` envelope and
+carry no `saved_by`.
 Re-driven 2026-12-11 on openmarket-registry `fc9fa4bf` (fresh detached worktree, Bun 1.3.14; HTTP
 only, with Bun `fetch` scripts, because Aside still reported a newer CLI; lane 18164 with the
 community, SSO, scope review and four 24-hex seed tokens, no people URL): the home cards, `/agents`,
@@ -274,13 +286,14 @@ and the search judge were off.
   left out (`{"@acme/desk":{"book":"-0.20%"}}`). No names, an empty list or a bad name answers 400
   `bad_request` ("names: a comma-separated list of @scope/name").
 - `watch-post-save`: the row's bookmark "Save <title>" posts to `/@scope/name/save`; the menu then
-  offers "Unsave", and the left rail's "Saved N" moves without a reload. The JSON answer is
-  `{"saved":true,"saved_count":<the viewer's saves>,"saved_by":<the package's saves>,"toast":"Saved
-  to your finds."}`. Saving another account's watch pack also writes a `save` engagement row
-  (`engagement`).
+  offers "Unsave", and the left rail's "Saved N" moves without a reload. With `Accept:
+  application/json` the answer is `{"ok":true,"state":{"saved":true,"saved_count":<the viewer's
+  saves>,"toast":"Saved to your finds."},"notice":"saved"}`, with no count of the package's savers;
+  `/@scope/name/unsave` answers `"saved":false` and the toast "Removed from saved finds.". Saving
+  another account's watch pack also writes a `save` engagement row (`engagement`).
 - `not-interested`: the menu's "Not interested" posts to `/@scope/name/hide`
-  (`{"hidden":true,"toast":"You will see less like this."}`); the row leaves the stream and stays
-  out after a reload.
+  (`{"ok":true,"state":{"hidden":true,"toast":"You will see less like this."},"notice":"hidden"}`
+  as JSON); the row leaves that reader's stream and stays out after a reload.
 - `follow`: with `OM_REGISTRY_PEOPLE_URL` set, a package page's Author box ("Author", the picture,
   "@rival", "bobby · 42 followers") and the author page carry a Follow form
   (`form.cm-follow`) posting to `/people/follow`, `/people/unfollow` or `/people/cancel-request`.

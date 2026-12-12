@@ -6,6 +6,15 @@ ships, and the admin dismisses, suspends, or suspends and bans, with a note for 
 community queue does the same for reported reviews and comments. Every decision lands in a
 record that is never edited. Clients read the package reports as JSON with an admin bearer.
 
+Re-driven 2026-12-12 on openmarket-registry `4da4467b` (one CI-only commit since `fc9fa4bf`; `src/`
+unchanged; fresh detached worktree, Bun 1.3.14; HTTP only, with Bun `fetch` scripts, because Aside
+still reported a newer CLI, 2.26.1210.2014 over the installed 1.26.1126.1735; lane 18160 with SSO
+and `acct-dev` as admin): the queue page, the anonymous 404, the JSON door and `other-token`'s 403;
+a case page whose h1 names the package; "Dismiss" posted as the case's own form (`?done=dismiss`,
+"Recorded: dismiss.", the report gone from `?status=new` and listed by `?status=closed`); a suspend
+with no sentence (400 "Sentence required"); a suspend with one (`?done=suspend`, an anonymous read
+403 `suspended` carrying the sentence, the owner's bearer 200); `/admin/audit` with both notes. On
+lane 18164, a held agent's approve and deny. Not re-driven: the community queue and ban.
 Re-driven 2026-12-11 on openmarket-registry `fc9fa4bf` (fresh detached worktree, Bun 1.3.14; HTTP
 only, with Bun `fetch` scripts, because Aside still reported a newer CLI; lane 18160 with SSO): the
 queue listing a report for the admin session, the anonymous 404, the JSON read and its 403 for

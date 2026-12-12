@@ -6,6 +6,14 @@ straight in, or mint an access key for a bot that manages the list. People with 
 install the package; everyone else gets nothing. The owner also edits the listing's name and
 description, and reads how many people saw the Indicator.
 
+Re-driven 2026-12-12 on openmarket-registry `4da4467b` (one CI-only commit since `fc9fa4bf`; `src/`
+unchanged; fresh detached worktree, Bun 1.3.14; HTTP only, with Bun `fetch` scripts, because Aside
+still reported a newer CLI, 2.26.1210.2014 over the installed 1.26.1126.1735; lane 18160): private
+(anonymous 404), a grant and the grantee's read; run access (owner 204, another account 403
+`not_entitled`, a missing package 404 `not_found`, a public row 204 with no bearer); on a fresh
+private Indicator, ask mode (mint, the card, a wrong code 404, the request, the owner's lists, the
+approve with its grant), the revoke through `DELETE …/access/id:<account>`, join mode joining
+through the card, and rotation.
 Re-driven 2026-12-11 on openmarket-registry `fc9fa4bf` (fresh detached worktree, Bun 1.3.14; HTTP
 only, with Bun `fetch` scripts, because Aside still reported a newer CLI; lane 18160): private
 (anonymous 404), a grant and the grantee's read, and public again. Not re-driven: the panel, access
