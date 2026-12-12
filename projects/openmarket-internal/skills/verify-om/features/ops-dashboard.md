@@ -1,5 +1,7 @@
 # The ops dashboard
 
+*Re-driven 2026-12-13 (nightly), tree `2586b9c4fb` (origin/main, v0.511.0+internal), guest lane on 18160 through `bootstrap.internal.ts` (PR #24's wrapper), a real `build:dashboard` bundle (701,140 bytes) built before boot, driven through Aside's REPL at 1400x900. Overview: `Your market, in view.`, the four tiles `Total watches 5` (`4 watches enabled`), `Needs attention 2` (`Watch issues or unreadable files`), `Watch fires 0` (`Since the daemon started`, after three inbound fires: the known gap) and `Channels 0`; `Watch activity` with each watch's state, `Workspace` with `Restart daemon` (not pressed), and the ten nav links (nine plus `OM Chat (opens in a new tab)`). Watches at `/alerts`: `Create watch`, the filter buttons `All watches 5`, `Enabled 4`, `Paused 1`, `Needs attention 2`, `Search watches`, `Folder`, and `Pause` or `Resume` per row. Computer: `The browser om owns: who drives each window.`, a disabled `Take over`, `Computer off Browser missing. Run om computer setup Windows 0 of 4 in use`, `No window is in use.`, `No window to show.`. Strategies: tablist `Strategies or Paper`, an h3 `Strategy digest` (`No digest yet.`) and `No strategies yet.`. Not re-driven: News, Channels, Connections, Venues, Receipts, the strategy detail flicker. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261213/r1/` (`ui/01-overview.png`, `ui/02-watches.png`, `ui/05-computer.png`).*
+
 *Re-checked 2026-12-05 (nightly), tree `33df98e9cb` (origin/main, v0.508.1+internal), guest lane on 18156, a real `build:dashboard` bundle (700,884 bytes), driven through Aside's REPL. The lane must be restarted after `build:dashboard`: a lane booted on the stubs kept serving `Dashboard build pending` until `control-om down` and `up`. The nav (Overview, Watches, News, Strategies, Computer, Channels, Connections, Venues, Receipts, OM Chat); `/computer` reads `Computer off Browser missing. Run om computer setup Windows 0 of 4 in use` with a disabled `Take over`; `/strategies` tab `Paper` lists `vom-give` and `vom-other` with a total row, the `Open lots` table with Watch `book-give` and a `Decisions` table with `Skips only`. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261205/r1/` (`computer-page.png`, `paper-tab.png`).*
 
 *Re-checked 2026-11-25 (nightly), tree `d5ff40419` (origin/main, v0.497.0+internal), guest lane on 18188, a real `build:dashboard` bundle (700,469 bytes). The nav (Overview, Watches, News, Strategies, Computer, Channels, Connections, Venues, Receipts, OM Chat), the Watches page with three watches (tabs `All watches 3`, `Enabled 2`, `Paused 1`, `Needs attention 0`; `btcx` read `working` while its guest price stream was parked, under a `Checks delayed` banner), Overview, Computer and Strategies. (`01`-`05` PNGs.) Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261125/r1/`*
@@ -70,8 +72,14 @@ fresh install also sees an onboarding checklist.
 
 - `dash-nav` moves between pages and writes a real path (`/alerts`, `/venues`).
   The nav LABEL and the route can disagree: `Watches` lives at `/alerts`.
-- `dash-overview` shows daemon health and, on a fresh home, the onboarding
-  wizard.
+- `dash-overview` shows four tiles (`Total watches`, `Needs attention`,
+  `Watch fires`, `Channels`), daemon health and, on a fresh home, the
+  onboarding wizard.
+- `dash-computer` (`apps/dashboard/src/pages/computer.tsx`): h1 `Computer`,
+  `The browser om owns: who drives each window.`, rows `Computer`, `Browser`
+  and `Windows` (`0 of 4 in use`), a `Windows` region and a live-view canvas,
+  and a `Take over` button that stays disabled until a window is picked. With
+  no browser the `Browser` row reads `missing. Run om computer setup`.
 - `dash-watches` lists metric alerts and event watches in one selectable list with
   status and last-update time, under the nav label `Watches` at `/alerts`.
 - `dash-tables` renders News, Strategies, Channels, Venues and Receipts from
@@ -106,7 +114,8 @@ Preconditions:
   `agent-browser snapshot -i -c`. A fresh lane shows heading `Your market, in
   view.` and the nav links `Overview`, `Watches`, `News`,
   `Strategies`, `Computer`, `Channels`, `Connections`, `Venues`, `Receipts`,
-  `OM Chat (opens in a new tab)` — note `Watches`, renamed from `Alerts`, and
+  `OM Chat (opens in a new tab)` (a rooms plug-in adds that last link, so a
+  lane on the public entry shows nine) — note `Watches`, renamed from `Alerts`, and
   `Connections`, added in v0.400.0 — inside a `navigation "Main navigation"`
   landmark. Beside them a `Switch to light mode` theme toggle and an
   `Ask your agent` button.

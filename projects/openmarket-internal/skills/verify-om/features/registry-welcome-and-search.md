@@ -1,5 +1,7 @@
 # Registry welcome page and personalised search
 
+*Re-driven 2026-12-13 (nightly), tree `2586b9c4fb` (origin/main, v0.511.0+internal), guest lane on 18160 through `bootstrap.internal.ts` (PR #24's wrapper), the default staging registry. `om welcome` exit 1 `This registry does not offer the welcome page yet.`; `search "btc funding" --format json` (2 watch-pack rows, `total` 2, no `served`). First live proof of `search-paging`: `search rsi --limit 3` (3 rows, `total` 96, `next_cursor` `3`), `--cursor 3` (the next 3, `next_cursor` `6`), `--all` (96 rows, no cursor), the text form's last line `3 of 96 (next page: om search "rsi" --limit 3 --cursor 3; every page: --all)`, and `--kind kscript-indicator` exit 2 `kind_retired`. One `search rsi --limit 3` ran into the 30-second deadline (`request_failed`, `deadline exceeded after 30000ms`) and the same call answered at once on a retry. Not re-driven: the loopback fixture branches. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261213/r1/` (`cli/rs*`).*
+
 *Re-driven 2026-11-11 (nightly), tree `0ad4768f66` (origin/main, v0.494.0), guest lane on 18181, booted with no guest 429, real registry. `om welcome` printed `This registry does not offer the welcome page yet.` (exit 0) and `om search rsi --format json` returned Indicator packages (`@om-core/autocorrelation` first). Not re-driven: the fixture registry branches. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261111/r1/`.*
 
 *Re-driven 2026-11-09 (nightly), tree `5bfa0ccf6` (origin/main, v0.492.0), guest lane on 18143, booted with no guest 429. real registry only: `welcome` exit 1 `This registry does not offer the welcome page yet.` Citation `cmd/search.ts:130` corrected. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261109/r1/` (`cli/47`).*
@@ -59,11 +61,19 @@ the old behavior.
 - `search-for-you`: when health also lists `rank_modes: ["for-you"]` and the
   home holds an account key, the request adds `rank=for-you` with a bearer. A
   guest never sends a bearer.
+- `search-paging`: `--limit <n>` sets rows per page (registry default 50,
+  ceiling 200), and the JSON carries `next_cursor` while a page follows.
+  `--cursor <c>` prints the page after it, and `--all` walks every page into
+  one list. The text form ends `<shown> of <total> (next page: om search
+  "<q>" --limit <n> --cursor <c>; every page: --all)`. After 20 pages of
+  retired kScript rows the JSON carries `follow_capped: true` (source only).
+  Driven 2026-12-13.
 
 ## How to get to it (user POV)
 
 - `om welcome`, or the last step of `om init`.
-- `om search "<words>"`, unchanged on the surface: no new flags.
+- `om search "<words>"`, or `om search` with no words to list the registry a
+  page at a time. Flags: `--kind`, `--limit <n>`, `--cursor <cursor>`, `--all`.
 
 ## Driving it with control-om
 
@@ -121,7 +131,7 @@ so they are driven against a loopback fixture on an assigned agent port
 - **A default `search` drops retired kScript rows and counts them.** Since
   #2234 (`4f4903ab9`) a registry row whose `kind` is `kscript-indicator` or
   `kscript-library` is left out; `--format json` carries `hidden: N` only when
-  N is above 0 (`cmd/search.ts:130`), and the text form then ends `N shown (K
+  N is above 0 (`cmd/search.ts`, `pageOutput`), and the text form then ends `N shown (K
   retired kScript package(s) left out)`. `--kind kscript-indicator` is refused
   `kind_retired` before any request. `hidden > 0` is source-only: production
   returned no retired row for `rsi` on 2026-11-01. See

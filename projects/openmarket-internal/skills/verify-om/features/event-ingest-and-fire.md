@@ -1,5 +1,7 @@
 # Event ingest and fire
 
+*Re-driven 2026-12-13 (nightly), tree `2586b9c4fb` (origin/main, v0.511.0+internal), guest lane on 18160 through `bootstrap.internal.ts` (PR #24's wrapper), booted with no guest 429. On `lane-probe` (inbound, `accept_all`, token from `rotate-token --yes`, never saved): the door answered 401 `unauthorized` with no token, 202 `accepted:true, deduped:false` for `event_id` `n13-1`, 200 `deduped:true` on the repeat, 400 `invalid_json`, 405 `method_not_allowed` for a GET, 404 `not_found` for `/ingest/v1/`, 415 on `/rows` with `text/plain`, 409 `feed_unavailable` for a guest's JSON rows (see [own data streams](own-data-streams-and-views.md)), and 409 `watch_paused` with the bearer and with `?token=`; `/events/v1` carried `watch_committed`, `watch_appended` and `watch_fired` for `n13-1`; `event-journal get lane-probe --file events.md` held both ids with `outcome: update`; `event push` answered `delivery:"daemon"`. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261213/r1/` (`cli/ei*`, `http/ingest-*.txt`, `http/events.sse`).*
+
 *Re-driven 2026-11-28 (nightly), tree `a5dfab1169` (origin/main, v0.499.0+internal), guest lane on 18184 through `bootstrap.internal.ts`, booted with no guest 429. The chain on one `event_id` (`1b3d10ae…031d`) on `inbound-probe`: `POST /ingest/v1/inbound-probe` 401 with no token and 202 `accepted: true`, `deduped: false` with the minted one (never saved); `/events/v1` carried `watch_committed`, `watch_appended` and `watch_fired` (`fired_at` `2026-11-27T19:19:32.536Z`) for it, beside `subscription_metric` and `tick_completed`; `event-journal get inbound-probe --file events.md` holds the probe text and the id; `watch list` shows the fire and the dashboard Watches row lists it. No `watch_delivered` inside the 25-second window. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261128/r1/` (`01-watches-after-fire.png`, `cli/ingest-post.txt`, `cli/stream.txt`, `cli/04-journal.txt`).*
 
 *Re-driven 2026-11-27 (nightly), tree `68d49523c` (origin/main, v0.498.1+internal), guest lane on 18184 through `bootstrap.internal.ts`, booted with no guest 429. The chain on one `event_id` (`f3450627…f442`) on `inbound-probe`: `POST /ingest/v1/inbound-probe` 401 with no token and 202 `accepted: true`, `deduped: false` with the minted one (never saved); `/events/v1` carried `watch_committed`, `watch_appended` and `watch_fired` (`fired_at` `2026-11-26T19:22:46.980Z`) for it, beside `subscription_metric` and `tick_completed` frames; `event-journal get inbound-probe --file events.md` holds the probe text and the id; `watch list` shows the fire (`Nov 27 03:22`) and the dashboard Watches row for it. No `watch_delivered` frame arrived inside the 25-second stream window (not chased). Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261127/r1/` (`03-watches-after-fire.png`, `cli/ingest-post.txt`, `cli/stream.txt`).*
@@ -73,6 +75,13 @@ of it needs an account.
   unreachable, the command refuses rather than risking a split write.
 - `ingest-http` pushes JSON or plain text through `POST /ingest/v1/<watch>` with
   a minted bearer token (header preferred; `?token=` is supported).
+- `ingest-http-refusals`: the door answers each bad call with a JSON `error`
+  code: 401 `unauthorized`, 400 `invalid_json`, 405 `method_not_allowed` (POST
+  only), 404 `not_found` for a path that names no watch, 409 `watch_paused`,
+  and 415 `unsupported_media_type` on the `/rows` door. Driven 2026-12-13.
+  Source only: 413 `payload_too_large`, 422 `invalid_event`, 429 `budget` with
+  `retry_at` for the daily cap, 503 `ingest_unavailable` while the daemon
+  boots, 409 `paper_desk_doorless`.
 - `fire-stream` emits `watch_committed`, `watch_appended` and `watch_fired` on
   `/events/v1`.
 - `fire-journal` writes the event, its verdict and its id into the watch's

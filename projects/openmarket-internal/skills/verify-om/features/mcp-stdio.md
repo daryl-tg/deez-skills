@@ -1,5 +1,7 @@
 # The capability layer over MCP (stdio)
 
+*Re-driven 2026-12-13 (nightly), tree `2586b9c4fb` (origin/main, v0.511.0+internal), guest lane on 18160 through `bootstrap.internal.ts` (PR #24's wrapper), one Python driver over `control-om om -- mcp serve --stdio --no-fire-bridge`, no non-JSON line on stdout. Full face: server `openmarket` 0.511.0, **505** tools, no `code_run` or `computer_engine`; `watch_list` answered rows (`watches: 5 (2 working, 2 broken, 1 paused)`); `order_place` refused `capital_yolo_harness`; `markets {"exchanges":["BINANCE_FUT"]}` `Did you mean BINANCE_FUTURES, BINANCE?`. Lean face: **8** tools (`find`, `describe`, `read`, `change`, `watch_list`, `watching_overview`, `watch_show`, `memory_search`); `find {}` `total` 505; `find {"query":"watch list"}` led `watch_window_list`, `watch_share`, `watch_list`; `not_a_read`, `unknown_tool`, `invalid_input`; `change watch_mute` ran with no card (`muted_until`). `--face bogus` exit 2 `invalid_face`, `--http … --face lean` exit 2 `face_stdio_only`, `mcp arms` `Not armed.`, `mcp disarm` `No live capital approval to revoke.` Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261213/r1/` (`mcp/full.json`, `mcp/lean*.json`, `cli/mc*`).*
+
 *Re-driven 2026-12-07 (nightly), tree `7c76c27440` (origin/main, v0.509.0+internal). Guest lane on 18150 through `bootstrap.internal.ts`, a Python driver over `control-om om -- mcp serve --stdio`: the full face still lists **505** tools. Driven for #2950 and #2951 (`refusal-bounds`): `markets` with `exchanges: ["BINANCE_FUT"]` answers `Did you mean BINANCE_FUTURES, BINANCE?` and a 70-character value answers with no `Did you mean`; `tools/list` shows `narration` as `{"type":"string","maxLength":2000}` on `chart_view`; a 2,001-character `narration` on `chart_view` and `text` on `chart_drawing_add` are refused `invalid_arguments`. On the CLI, `om chart view --narration` of 2,001 characters exits 2 `invalid_options` with the same sentence. Not driven: the 16-key suggestion cap (needs a chart workspace), a write that passes the bound. Not re-driven: everything else below. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261207/r1/` (`mcp/30-stdio-bounds.txt`, `cli/2*.txt`).*
 
 *Re-driven 2026-12-06 (nightly), tree `9a12056d0c` (origin/main, v0.509.0+internal). Guest lane on 18157 through `bootstrap.internal.ts`, a Python driver over `control-om om -- mcp serve --stdio --no-fire-bridge`: the full face still lists **505** tools. `chart_indicator_add` on the embedded `wrun/@om-core/rsi/rsi` with `workspaceId` set and a lane key in `settings` (`wrunRef`, `isProtectedScript`, `wrunRegistryRef`, `wrunRunTarget`) answers `indicator_param_unknown` (`'wrunRef' is not a parameter of wrun/@om-core/rsi/rsi.`, hint `Its parameters: period.`) before any chart call; #2949's `is reserved (owned by the marketplace overlay envelope)` refusal sits behind that check. Badge posting (#2944) re-driven on main on the keyless rig: see `A badge posts after one room yes`.*
@@ -200,9 +202,9 @@ home rather than the operator's.
 
 ### The lean face and the session-bound arm (added 2026-11-17, #2502, #2478, #2515)
 
-- **Lean.** Spawn `control-om om -- mcp serve --stdio --no-fire-bridge --face lean` and run the same handshake. `tools/list` names exactly `find,describe,read,change`. Then:
-  - `find {}` → `{"categories":[{"category":"agents","count":19},...,{"category":"watch","count":67},{"category":"wrun","count":5}],"total":490}`.
-  - `find {"query":"watch list"}` → `watch_window_list`, `watch_share`, `watch_list`, `watch_archive`, `event_journal_list` in that order (`watch_list` third).
+- **Lean.** Spawn `control-om om -- mcp serve --stdio --no-fire-bridge --face lean` and run the same handshake. `tools/list` names 8 tools: the doors `find`, `describe`, `read` and `change`, plus `watch_list`, `watching_overview`, `watch_show` and `memory_search` called by name (driven 2026-12-13). Then:
+  - `find {}` → `{"categories":[{"category":"agents","count":19},...,{"category":"watch","count":75},{"category":"wrun","count":5}],"total":505}` on 2026-12-13. The total follows the full face's count, so assert the shape.
+  - `find {"query":"watch list"}` → `watch_window_list`, `watch_share`, `watch_list` first (`watch_list` third, re-driven 2026-12-13).
   - `describe {"name":"watch_list"}` → `{name, kind:"read", description, ...}`.
   - `read {"name":"watch_list","args":{}}` → text, not JSON: `watch_list: rows 1 to 2 of 2, worst first`, `watches: 2 (2 broken)`, then a tab-separated header `slug label state kinds last fire group why fix` and one row per watch.
   - `read {"name":"order_place","args":{}}` → `not_a_read` (`` `order_place` is a change, and `read` runs reads only. ``, hint ``Ask for it with `change`.``).
@@ -387,9 +389,9 @@ which would rewrite client configs.
   `bypassPermissions`. Both are the capital gate refusing before any venue
   call, so either proves the no-spend claim. Assert `isError` and a `capital_`
   code, and record which one you got and why.
-- The tool count (451 here) is the stdio catalog, which is not the registry count
-  (478 at this tree). Assert membership, not a number. The lean face is the
-  exception: it lists exactly four, and `find {}`'s `total` is the full count.
+- The full face's tool count (505 on 2026-12-13) is the stdio catalog, which is
+  not the registry count. Assert membership, not a number. The lean face is
+  the exception: it lists exactly 8, and `find {}`'s `total` is the full count.
 - **`harness-sniff` reads process command lines, not environment variables.**
   A session started by `claude -p ... --permission-mode bypassPermissions` is
   flagged through its ancestors; a tmux server (PPID 1) is not, which is why

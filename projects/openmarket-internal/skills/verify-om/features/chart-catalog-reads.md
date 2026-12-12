@@ -1,5 +1,7 @@
 # Chart catalog reads
 
+*Re-driven 2026-12-13 (nightly), tree `2586b9c4fb` (origin/main, v0.511.0+internal), guest lane on 18160 through `bootstrap.internal.ts` (PR #24's wrapper). `indicator schema rsi` (`target.kind` `stock`, `@om-core/rsi` 0.1.1, `period` int default 14) and with `--keys period`; `nonsense` exit 2 `indicator_unknown`; `TECHNICAL_SCRIPT --sub-type RSI` (`target.kind` `script`); `TECHNICAL_SCRIPT` alone exit 2 `invalid_arguments`; `@om-core/rsi` exit 2 `kind_retired`; `EMA --sub-type RSI` exit 2 `stock_indicator_subtype` (`subType does not apply to the stock indicator 'EMA': om draws it as its own series.`); `indicator list --query rsi` (`scriptSubTypes` `["RSI"]`, packages); `drawing schema DisjointChannel` (`anchorCount` 3); `chart status` `workspaces: []`. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261213/r1/` (`cli/cc*`).*
+
 *Re-driven 2026-11-30 (nightly), tree `e02fd3b840` (origin/main, v0.500.0+internal, SDK 0.503.0; contracts 5.74.0), guest lane on 18184 through `bootstrap.internal.ts`. First live proof of `chart-drawing-anchors` (#2775, #2776): `drawing schema DisjointChannel` reads `anchorCount: 3` (`topLeft`, `topRight`, `bottomRight`) and `DoubleCurve` `anchorCount: 4`; four `drawing add` shape refusals exit 2 `CLIENT_VALIDATION` without reaching the relay; three earlier shapes pass the anchor check and stop at the relay with `UNAUTHORIZED` `invalid api key` on a guest. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261130/r1/` (`cli/46-*`, `cli/47-*`).*
 
 *Re-driven 2026-11-15 (nightly), tree `5a4cb146d4` (origin/main, v0.495.0+internal), guest lane on 18185 started through `bootstrap.internal.ts`, booted with no guest 429. `chart indicator schema rsi` (with and without `--keys period`), `nonsense` exit 2 `indicator_unknown`, `@backquant/order-blocks` exit 2 `kind_retired`, `TECHNICAL_SCRIPT` with no `--sub-type` exit 2 `invalid_arguments`, `--sub-type RSI` (`target.kind script`), `--sub-type NOPE` `indicator_unknown` naming the 15 chart scripts; `indicator list --query rsi` (`scriptSubTypes: ["RSI"]`); `drawing schema TrendLine`, `trend_line` exit 2 `invalid_options`; `chart status` `workspaces: []`. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261115/r1/` (`cli/08-chart-catalog.txt`).*
@@ -103,6 +105,11 @@ Preconditions: a lane the run started. No chart, workspace or account needed.
 
 ## Gotchas
 
+- `--sub-type` belongs to `TECHNICAL_SCRIPT` only. On a stock name it exits 2
+  `stock_indicator_subtype` (`subType does not apply to the stock indicator
+  'EMA': om draws it as its own series.`, hint: pass `TECHNICAL_SCRIPT` with
+  that subType), driven 2026-12-13. A word that draws several outputs answers
+  `indicator_output_ambiguous` with `Add one at a time: …` (source only).
 - A `Curve` sent two `point` anchors is refused `role 'point' does not apply
   to Curve; expected start, end, bow`, although three `point` anchors are
   accepted (live 2026-11-30). The refusal reads as if `point` never works.

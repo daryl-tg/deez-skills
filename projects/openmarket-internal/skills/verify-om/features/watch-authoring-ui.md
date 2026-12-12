@@ -1,5 +1,7 @@
 # Watch authoring and management in the dashboard
 
+*Re-driven 2026-12-13 (nightly), tree `2586b9c4fb` (origin/main, v0.511.0+internal), guest lane on 18160 through `bootstrap.internal.ts` (PR #24's wrapper), a real `build:dashboard` bundle (701,140 bytes) built before boot, driven through Aside's REPL at 1400x900. `/alerts?create=1` opened `Create a watch` with the eight kinds (prefix match). A paused inbound watch (`/alerts/wa-b`) showed `Resume` and `Edit watch` in its header, the `Watch sections` buttons `Setup`, `History`, `Delivery`, `Settings`, and the `Setup guidance` card `Start when you are ready` with **`Review and resume`**. A timer watch made with `watch create tick-probe --every daily` showed a new card, `Give this schedule something to do` with `Add a step` and `Add a data source`; its source row reads `Schedule · Starts steps waiting Every day at 00:00 · <zone>` with **`Edit schedule`** (dialog `Edit schedule`: `Name`, `Repeat`, `Time`, `Timezone`, `Use this source as`, `Save changes`), and `Add source or schedule` opens `Add a source or schedule` (`Add to tick-probe.`) with the same eight kinds. Not re-driven: the RSS create through to the stub, batch actions, the History filters. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261213/r1/` (`ui/03-wa-b-paused.png`, `ui/04-create-dialog.png`, `ui/07-timer-edit-schedule.png`).*
+
 *Re-checked 2026-11-22 (nightly), tree `01482928a5` (origin/main, v0.496.0+internal), guest lane on 18188 through `bootstrap.internal.ts`. `/alerts?create=1` opened the `Create a watch` dialog with eight kinds: Website, RSS or Atom feed, X account, Search, AI research, Market data, Another watch, Schedule only. Nothing was created. Not re-driven: every form, the editor, Fetch now. (Frame 03; `cli/52-*`.) Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261122/r1/`*
 
 *Re-driven 2026-11-11 (nightly), tree `0ad4768f66` (origin/main, v0.494.0), guest lane on 18181, booted with no guest 429, 1440x900. **Create watch** opened `Create a watch` with its eight kinds (Website, RSS or Atom feed, X account, Search, AI research, Market data, Another watch, Schedule only). Not re-driven: any kind past the first step. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261111/r1/`.*
@@ -105,15 +107,16 @@ Preconditions:
 
 - **Open one watch.** Clicking a row's `link "<label>"` goes to
   `/alerts/<id-or-slug>`. Its `heading` at level 1 is the watch's own LABEL (so
-  it is dynamic — do not assert a fixed string), beside `Pause` and
-  `Edit watch`, and a `navigation "Watch sections"` of **buttons** (not tabs)
+  it is dynamic — do not assert a fixed string), beside `Pause` (or `Resume`
+  on a paused watch) and `Edit watch`, and a `navigation "Watch sections"` of **buttons** (not tabs)
   `Setup` / `History` / `Delivery` / `Settings`; History sets `?tab=history`.
   Its filters are selects named `History type` (default `Events and step
   answers`), `History outcome` (default **`What it kept`** on main, formerly
   `All outcomes`) and `History source`. Rows that a filter tune moved carry a
   `back in` or `tuned out` badge. A guest lane has none. The Setup tab is state-dependent. On a just-authored, still-paused watch it shows `Start when you are ready`, `Sources and schedules` and `Connected steps` (driven 2026-10-27). The mapped form holds `Choose how you hear about updates` with
   `Set up delivery`, and `Sources and schedules` with `Add source or schedule`
-  plus one `heading` per source and an `Edit source` button. Driven at
+  plus one `heading` per source and an `Edit source` button (`Edit schedule` on
+  a timer source, which opens a dialog of the same name). Driven at
   `/alerts/ui-authored-feed`.
 - **Batch actions** live on the list: selecting rows via the per-row checkboxes
   enables controls named `Pause selected watches`, `Resume selected watches`,
@@ -158,9 +161,11 @@ Preconditions:
   the daemon, so the switch is needed on `up` only — not on a CLI call.
 - **The detail page's next-step card follows the watch's state.** A just-created
   watch is paused, and its Setup tab opens `heading "Start when you are ready"`
-  beside a `Resume` button. Once resumed, the same slot reads `Choose how you
-  hear about updates` with `Set up delivery`
-  (`components/watches/next-step.tsx`). Assert the one that matches the state
+  with a `Review and resume` button (the header keeps a plain `Resume`). Once
+  resumed, the same slot reads `Choose how you hear about updates` with `Set up
+  delivery`. A timer watch with no step reads `Give this schedule something to
+  do` with `Add a step` and `Add a data source`
+  (`components/watches/next-step.tsx`; the timer card driven 2026-12-13). Assert the one that matches the state
   you put it in. Each source row also carries `Pause source`, and a
   `heading "Connected steps"` section follows `Sources and schedules` (driven at
   `42d044b02`).
