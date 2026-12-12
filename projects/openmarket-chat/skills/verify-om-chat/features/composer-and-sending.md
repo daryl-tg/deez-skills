@@ -279,6 +279,9 @@ Read the gotchas for where the line now falls.
   allowlisted, and **a send parked on its uploads shows "Uploading <name> ·
   N%"** on its row (each in its own section below; driven 2026-11-21 on
   `/rooms/`).
+- **Unsafe markup in a message stays inert.** Raw HTML shows as text, and a
+  `javascript:` link reads "(link not opened)". Section "Unsafe markup and
+  links in a message stay inert" (driven 2026-12-13 on both hosts).
 - **Pill lines keep their layout** (`85a71071`, `3baeaabc`). A role link on its
   own line renders inside the body's first paragraph, where it was typed
   (the `mentionlink` extension, `Markdown.tsx:555`). A message whose first line
@@ -1312,6 +1315,52 @@ allowlisted (`Markdown.tsx:95-101`, `:2455-2465`). Send
 
 Driven 2026-11-21 at `84e88e56` on `/rooms/`. Pressing the load button and an
 allowlisted host were not driven.
+
+### Unsafe markup and links in a message stay inert (added 2026-12-13)
+
+Raw HTML typed into a message shows as text, and a link whose scheme is not
+`http:`, `https:` or `mailto:` is drawn as `span.link-embed.blocked` reading
+"<text> (link not opened)", titled "Link not opened: <href>"
+(`packages/chat-ui/src/components/Markdown.tsx:2437-2442`). The rendered HTML
+passes through DOMPurify (`Markdown.tsx:443-454`). The same library sanitizes
+the `.html` attachment preview (`lib/html-preview.ts:104-108`; see
+[html-attachment-preview.md](html-attachment-preview.md)) and a canvas card's
+thumbnail SVG (`lib/canvas-checkpoint-client.ts:62-66`). Since `5549214b` it
+is dompurify 3.5.0. `packages/chat-ui/package.json` still declares the peer as
+3.4.11, but bun resolves one copy, 3.5.0, for both apps and the shared
+package.
+
+Seed a row through the shim on either host
+(`shell-fixture.html?view=room&alerts=quiet`):
+
+```bash
+agent-browser eval '(()=>{const o=__om,r=o.rooms.get("ops"),t=r.entries.find(e=>e.seq===104);
+  const txt="san probe **bold** <img src=x onerror=\"window.__pwned=1\"> [lnk](javascript:window.__pwned=1) <svg><script>window.__pwned=1</script></svg> <a href=\"javascript:window.__pwned=1\">raw</a>";
+  r.entries=[...r.entries,{...t,seq:6001,ts:Date.UTC(2026,7,12,12),text:txt,clientMsgId:"m6001",metadata:undefined,reactions:undefined,inReplyTo:undefined}];
+  o.version=Number(o.version)+1;o.closeConfirm();return 1})()'
+# the row reads: san probe bold <img src=x onerror="window.__pwned=1"> lnk (link not opened)
+#   <svg><script>window.__pwned=1</script></svg> <a href="javascript:window.__pwned=1">raw</a>
+# <strong> present; no <img>, <script>, <iframe> or on* attribute in the row;
+# the only javascript: text is the blocked span's title; typeof window.__pwned "undefined"
+```
+
+At module level, `buildHtmlPreviewSrcdoc`, `renderMarkdownHtml` and
+`sanitizeCanvasThumbnailSvg` take nine classic payloads (onerror `<img>`,
+`<svg><script>`, `javascript:` hrefs, the mXSS `<math><mtext>` and
+`<form><math>` forms, `<svg><animate values=javascript:>`, `<iframe srcdoc>`,
+`<foreignObject>`, `<noscript>` title breakout) and four hostile SVGs. None
+leave a script, an `on*` attribute, a `javascript:` URL, an iframe or a
+foreignObject. The preview keeps `<h1>`, inline `<svg>` and its CSP `<meta>`
+first in `<head>`, and Markdown keeps `**b**` as `<strong>`. Import the
+modules from a fixture page (`/rooms/packages/chat-ui/src/...`, or
+`/chat/@fs<tree>/packages/chat-ui/src/...`). Read the version from
+`node_modules/.vite/deps/dompurify.js` under the host's base.
+
+The step blocks are `n1212-sanitizer-module-*` and `n1212-sanitizer-row-*` in
+`run-artifacts/vomc-tools/steps-n1212.txt`. Driven 2026-12-13 at `5549214b` on
+`/rooms/` (18189) and `/chat/` (18190), with the same results on both. Not
+driven: a canvas card showing a real exported thumbnail, a doc view, and a
+pasted link with a blocked scheme sent from the composer.
 
 ### Uploading line on a parked send (added 2026-11-21)
 
