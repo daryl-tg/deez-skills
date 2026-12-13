@@ -1358,9 +1358,43 @@ modules from a fixture page (`/rooms/packages/chat-ui/src/...`, or
 
 The step blocks are `n1212-sanitizer-module-*` and `n1212-sanitizer-row-*` in
 `run-artifacts/vomc-tools/steps-n1212.txt`. Driven 2026-12-13 at `5549214b` on
-`/rooms/` (18189) and `/chat/` (18190), with the same results on both. Not
-driven: a canvas card showing a real exported thumbnail, a doc view, and a
-pasted link with a blocked scheme sent from the composer.
+`/rooms/` (18189) and `/chat/` (18190), with the same results on both.
+
+**The rest of the path (added 2026-12-14).** Driven at `5549214b` on both hosts,
+with the same results on each:
+
+- **Sent from the composer.** On `?view=room&alerts=quiet`, fill
+  `textarea.composer-field` with the payload above, less its `<svg>` part
+  (the exact text is in `n1214-sanitizer.log` below), and press Enter. The fixture
+  echoes the row (16 → 17 rows). The row has no `<img>`, script, iframe, `on*`
+  attribute or `javascript:` href, and reads **lnk (link not opened)**.
+- **In a doc.** On `?view=room&alerts=quiet&doc=server`, with the
+  session-capture shim, write the payload into `__om.docPane.doc.content`, bump
+  `__om.version` and call `__om.closeConfirm()`. The `.doc-pane-markdown`
+  reader (`DocPane.tsx:1837`) gives the same result: the markup shows as text,
+  the blocked span is titled "Link not opened: javascript:…", and only the
+  `https:` link is an anchor.
+- **A real canvas thumbnail.** Import `excalidraw-loader.ts`, `canvas-doc.ts`
+  and `canvas-checkpoint-client.ts` from the page. Build a scene with
+  Excalidraw's `convertToExcalidrawElements`, then publish it through
+  `canvasPublishAdapter(deps, openedDoc)`. Give it a stub cache (`load…`
+  returns null, `save…` returns false) and a `checkpoint` that records its
+  input. The real `exportToSvg` runs (`thumbnailFor`,
+  `lib/canvas-checkpoint-client.ts:202`). The recorded `thumbnail` is
+  `{kind:"svg", svgBase64}`: about 2 KB, holding the shapes and the label
+  text, with no script, foreignObject or `@font-face`. A label
+  `<script>window.__pwned=1</script> hi` stays text.
+- **Some ordinary text loses the thumbnail.** If a label holds a space, then a
+  word that starts with `on`, then `=` (`phone one=1`, `x onerror=y`), the
+  thumbnail is `{kind:"none"}`. The publish still succeeds, but the card gets
+  no thumbnail. The final check in `sanitizeCanvasThumbnailSvg` tests
+  `\son[a-z]+=` against the whole serialized SVG, text content included
+  (`lib/canvas-checkpoint-client.ts:84`). `turn on = off` keeps its thumbnail.
+  This is reported as a product gap.
+
+The probe scripts and their results are in
+`run-artifacts/vomc-nightly-20261214/raw-new/`: `canvas-var.js`,
+`doc-seed.js`, `doc-read.js`, `composer-read.js` and `n1214-sanitizer.log`.
 
 ### Uploading line on a parked send (added 2026-11-21)
 
@@ -1811,7 +1845,9 @@ reader of the owner record; the unit test covers it.
 
 ### Verification record
 
-**Last verified:** 2026-12-13 (nightly maintenance). **Product commit:** `5549214b` (GitLab origin/main; rooms-client 0.127.0; one commit past `d1f4be88`: dompurify 3.4.17 → 3.5.0, no source change). **Scope:** A time-boxed scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18189 in two streams, `/chat/` 18190, run-owned lanes), compared step by step with the 2026-12-11 logs. This guide's own blocks all ran. Over the 274 blocks that finished (440 ran on 2026-12-11), 1997 steps were identical and 338 differed only in numbers. The 20 other differences, in six blocks, came from pages that had not booted under load or from sampled panel-exit animation states. Re-running those six blocks alone matched 2026-12-11 apart from the samples. Every other failing step is a known one. The new section "Unsafe markup and links in a message stay inert" was driven live on both hosts (`n1212`). **Limitations:** unchanged from the previous record. The older per-night sub-feature blocks that did not finish tonight keep their 2026-12-11 proof. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261213/r1/`.
+**Last verified:** 2026-12-14 (nightly maintenance). **Product commit:** `5549214b` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-13 pass). **Scope:** The full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18189 in two streams, `/chat/` 18190, openscape 18191, run-owned lanes). All 446 block runs finished, so every block of this guide ran tonight, including the per-night sub-feature blocks that the 2026-12-13 pass did not reach. Each step was compared with the 2026-12-11 logs, and the `n1212` blocks with the 2026-12-13 logs: 3146 steps identical, 531 numbers only, and nine other differences. Those were random custom-emoji stand-in code points and a UUID, three sampled sheet and panel-exit states, and two load races (`sealed-copy-approve` step 09 and `nav-core` step 45) that matched when re-run alone. The same 25 known steps failed. New tonight on both hosts: the rest of the path in "Unsafe markup and links in a message stay inert". The payload was sent from the composer and written into a `doc=server` doc, and a real Excalidraw thumbnail export ran through `canvasPublishAdapter`. Canvas text such as `phone one=1` loses its thumbnail, which is reported as a product gap. **Limitations:** a canvas card drawing a stored thumbnail fetched from the server was not driven; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261214/r1/`.
+
+**Previous record:** 2026-12-13 (nightly maintenance). **Product commit:** `5549214b` (GitLab origin/main; rooms-client 0.127.0; one commit past `d1f4be88`: dompurify 3.4.17 → 3.5.0, no source change). **Scope:** A time-boxed scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18189 in two streams, `/chat/` 18190, run-owned lanes), compared step by step with the 2026-12-11 logs. This guide's own blocks all ran. Over the 274 blocks that finished (440 ran on 2026-12-11), 1997 steps were identical and 338 differed only in numbers. The 20 other differences, in six blocks, came from pages that had not booted under load or from sampled panel-exit animation states. Re-running those six blocks alone matched 2026-12-11 apart from the samples. Every other failing step is a known one. The new section "Unsafe markup and links in a message stay inert" was driven live on both hosts (`n1212`). **Limitations:** unchanged from the previous record. The older per-night sub-feature blocks that did not finish tonight keep their 2026-12-11 proof. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261213/r1/`.
 
 **Previous record:** 2026-12-11 (nightly maintenance). **Product commit:** `d1f4be88` (GitLab origin/main; rooms-client 0.127.0; three commits past `00128c25`: who may create, move and delete roles (`05bc9354`), the pair scripts signing in through `/auth-v2` (`d1f4be88`), and a CI switch). **Scope:** The scripted re-drive of this guide's recipes by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187 where the guide covers it, openscape 18188 for the world), then the `n1207`, `n1208`, `n1209`, `n1210`, motion and daemon-door blocks one session at a time, compared step by step with the 2026-12-10 logs: apart from ids, sampled animation states and the random stand-in characters of custom emojis, nothing changed (streams 3011 steps identical, 16 numbers only, the same 24 known failing steps). The daemon-pair note now names the real pair identities (`kyle_om_N`, `truffle_N`; the map said `pairA*`/`pairB*`) and the `/auth-v2` sign-in, from source: the parity stack (auth 4001, relay 3002) was down. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261211/r1/`.
 
