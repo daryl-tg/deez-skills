@@ -309,7 +309,25 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
   the page no longer marks the Space pair as a clash; while a replay
   session is on the chart the watchlist step keys (Space, Shift+Space and
   the arrows) do nothing (`7e0e1cb83b`). Source only (2026-12-08,
-  `5affe8a380`); a replay needs a signed-in session.
+  `5affe8a380`); a replay needs a signed-in session. Since `09872d78a8`
+  `Alt+Shift+E` (`toggleSession`, in the default and TradingView keymaps,
+  rebindable; the page lists it under the chart keys) flips the active
+  chart between regular and extended hours wherever the footer's session
+  control (`footer-session-toggle-btn`) could, full chart mode included,
+  and does nothing where it could not (no session control, or the other
+  row disabled at this interval); a held key flips once. The toast
+  (`toast.tradingHours`, 1.5 s) is titled with the new hours and reads
+  `to switch back` with the key caps. Super Search's `Switch to RTH` and
+  `Switch to ETH` rows now also show on a stock with extended hours, not
+  only on futures, with new aliases `extended hours`, `pre market`,
+  `premarket`, `after hours` and `regular hours`
+  (`src/composables/chart/useKeyboardShortcuts.ts`,
+  `src/utility/chart/chart-data-session-controls.util.ts`,
+  `src/composables/superSearch/providers/featureCommands.ts`). Source only
+  (2026-12-14, `d6a48d4bcd`); a guest can drive it on a CME futures root
+  or AAPL with extended hours on, asserting the toast title and the
+  `footer-session-toggle-btn` label before and after; the store field
+  that holds the choice is not yet confirmed live.
 - `set-appearance` the desktop Settings nav has its own `Appearance` page
   (mode and chart colors); `Language` holds only the language list.
 - `set-layout-tab-keys` `⌘1` to `⌘8` (Ctrl elsewhere) bring the layout tab
@@ -382,27 +400,99 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
   override reads the door as `guest`, so it should list no such row.
   **The 2026-12-11 Board redesign is taken back out** (`49e7a4c6dd`,
   then `93a78bd12d` for the clan frame built on it; source only,
-  2026-12-13, `597a708095`). The X-frame sidebar with the `Browse`,
-  `Connect` and `Library` groups (`social-page-group-*`), the hidden
-  person-to-person messages (`SOCIAL_DMS_HIDDEN`), the wall's `Replies`
-  tab, the phone's `Board` slot (`mobile-nav-btn-Board`,
-  `social-home-face`), the Places page `/home/places`
-  (`SocialPlacesList`) and the one messenger window
-  (`social-messenger-back`) are gone from source. The Board is again a
-  flat left menu (`src/components/academy/social/page/SocialPlaces.vue`:
-  `social-page-places-list`, `social-page-place-<id>` with `-count`,
-  `social-page-post`, `social-page-clans`, `social-page-clan-<clanId>`,
-  `social-page-clans-more`, `social-page-place-chart`,
-  `social-page-account`) beside the 600 px column, and the right column
-  (`social-board-page-side`) drops out below 1100 px
-  (`SocialBoardShell.vue`); the left-rail reading below is current
-  again. The phone's app bar keeps its Chat slot (`mobile-nav-btn-Chat`),
-  Super Search's phone `Chat` row only switches to the Chat tab, the
-  Notifications row wears the Bell glyph, and the chart's messenger opens
-  one window per chat again (`social-messenger-window-<id>`,
-  `-expand-<id>`, `-minimise-<id>`; `SocialMessengerHost.vue`). Since
-  `12faa0d93b` and `dae39d3c1b` the Board's pickers, menus and sheets
-  (the `$` picker's markets included) hold still from their first frame.
+  2026-12-13, `597a708095`). Still gone on `d6a48d4bcd`: the desktop
+  X-frame groups (`social-page-group-*` on the desktop sidebar), the
+  hidden person-to-person messages (`SOCIAL_DMS_HIDDEN`) and the one
+  messenger window (`social-messenger-back`); the chart's messenger opens
+  one window per chat (`social-messenger-window-<id>`, `-expand-<id>`,
+  `-minimise-<id>`; `SocialMessengerHost.vue`). The wall's `Replies` tab
+  was never removed (`WALL_TABS` is `oms`, `replies`, `omified` on both
+  trees); since `58260eaacb` each of its rows reads `Replying to
+  @<handle>`. Since `12faa0d93b` and `dae39d3c1b` the Board's pickers,
+  menus and sheets hold still from their first frame.
+  **Parts of the redesign came back on 2026-12-14** (source only,
+  `d6a48d4bcd`; all behind `om-social-network`, a guest or absent read is
+  off; override `{"om-social-network":true}`):
+  - Desktop menu (`dba70240ab`, `c3a852a8a1`;
+    `src/components/academy/social/page/SocialPlaces.vue`): the redesign's
+    look with four rows, Home, Notifications, Clans and Saved
+    (`social-page-place-<id>` with `-count`; a guest gets Home only), no
+    Chat, Lists or Articles row and no group labels, then the Post pill
+    (`social-page-post`), joined clans (`social-page-clans`,
+    `social-page-clan-<clanId>`, `social-page-clans-more`), and a foot of
+    `social-page-place-settings` and `social-page-place-chart`;
+    `social-page-logo` is a Home door and the account card is
+    `social-page-account` with `-banner`, `-headline`, `-location` and
+    `-clan`. Log out left the menu. The 2026-11-26 left-rail reading
+    below is history.
+  - Settings (`b040142ad4`, `6fba52a537`): `/chart/home/settings` is one
+    list of the seven pages (`board-settings-page`,
+    `board-settings-search`, `social-settings-page-row-<page>`, hits
+    `board-settings-search-hit-<n>`, `-none`, `-results`);
+    `/home/settings/<section>` opens one (`social-settings-page-<section>`)
+    with a back arrow; on desktop only the list ends with
+    `social-page-account-logout`, which asks once; the right column shows
+    beside it.
+  - Articles (`6dc854d61d`): `/home/articles` on desktop is two panes,
+    drafts first with a reading pane (`articles-place`, `-list`, `-pane`,
+    `-write`, `-filter`, `-filter-<option>`, `-input`, `-empty-write`,
+    `-drafts-more`, `-published`, `-more`; the open draft is
+    `?article=<id>`); the phone keeps one column. No menu row leads there:
+    Super Search `Articles` (signed in) and the article doors do.
+  - Right column (`eed9257279`, `60b5f09dd1`, `200d93119b`;
+    `social-board-page-side`, `-side-scroll`, `-side-body`, `-side-top`,
+    `social-page-side`): signed in, News (`social-page-side-news`, rows
+    `-news-row-<i>`), `-talking`, `-charting`, `-indicators`, then Who to
+    follow (`social-suggested`, pill Follow buttons) and the legal foot;
+    a guest gets Who to follow and the foot, and Who to follow leads for
+    a reader following fewer than 5. No post box. It drops out at 1099 px
+    and below, is not rendered on a phone, and hides on Messages, Clans,
+    Articles and clan boards. It scrolls by itself only while it
+    overflows; otherwise the wheel scrolls the feed. Since `9443dbd9a9` a
+    clan board gives its chat more width than the wall.
+  - Phone (`2845fa90bf`, `095fd30c97`, `8e01371a30`, `b1c39b747d`): with
+    the flag on, the bottom bar's Chat slot is `Board`
+    (`mobile-nav-btn-Board`, unread `mobile-nav-btn-badge`; a signed-in
+    phone keeps last session's answer so the slot never flips after
+    boot); with it off it stays `mobile-nav-btn-Chat`. Pressing it opens
+    the last Board place or Home; pressing it again scrolls to the top,
+    then Home. The OM Board tile left the app Home Explore grid. Phone
+    Home (`/chart/home`) has `social-home-top`, `social-page-head`, the
+    Places face `social-home-face` (`Places`, `social-home-face-count`),
+    doors `social-home-door-search`, `-inbox`, `-messages` (each with
+    `-count`; a guest gets `social-home-sign-in` and search only), tabs
+    `social-page-tabs-<id>`, and a round `social-write-button` (signed
+    in, Home only) in place of the inline post box; posting opens a
+    full-height sheet. `/home/places` (`SocialPlacesList`) and
+    `/home/search` (`SocialSearchPhone`) are phone only
+    (`socialPhoneGuard`; a wider window goes to Home):
+    `social-places-page` holds the account card, groups
+    `social-page-group-connect` (Clans, Notifications, Chat) and
+    `social-page-group-library` (Saved, Feeds with made feeds on), rows
+    `social-page-place-<clans|notifications|messages|saved|feeds>`,
+    joined clans, `social-page-place-settings`,
+    `social-page-account-logout` (Log out lives here on a phone) and
+    `social-page-back`; a guest sees `social-page-guest`, `-sign-in` and
+    `-sign-up`. On a signed-in flagged phone the Chat doors (Super Search
+    `Chat`, which folds into the social Chat row again, author chat, clip
+    share, chat market links) open the Board's Chat place. Phone sheets
+    lost the corner X (`mobile-sheet-close` is gone) and close by the
+    handle, a swipe or the backdrop. The bar has a square top edge.
+  - Phone notification center (`caa219ab6e`): signed in with the flag
+    on, the Board head bell, the Places Notifications row and the app
+    Home bell (`mobile-insights-notifications-btn`, `-count`) open
+    `mobile-notification-center` with tabs
+    `mobile-notification-center-tabs-<board|alert|order|other>` (Board
+    first), `mobile-notification-mark-all-read-btn`,
+    `mobile-notification-settings-btn` and
+    `mobile-notification-filter-toggle-btn`, which act on the visible
+    tab.
+  Recipe (not driven): set the override, sign in, and at 1440x900 open
+  `/chart/home`, expect the four `social-page-place-*` rows and no
+  `social-page-place-messages`; open `/chart/home/settings` and expect
+  `board-settings-page`; at 390x844 touch expect `mobile-nav-btn-Board`,
+  press `social-home-face` and expect `/chart/home/places`; a guest with
+  the override at 390x844 expects `social-home-sign-in`.
 - `ss-alert-look` signed in, the Alert lines rows `Line`, `Tag` and
   `Hidden` (`alerts:look:*`) set how alert lines draw, the same choice as
   the chart menu's Alert lines submenu (`0dbfcddd80`; source, a guest gets

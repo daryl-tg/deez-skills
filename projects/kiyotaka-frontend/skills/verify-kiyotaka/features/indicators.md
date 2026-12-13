@@ -390,6 +390,16 @@ indicators were not driven.
   add, which is walled (source).
 - `ind-settings-search` a long built-in's settings card filters its rows in
   place from a search field.
+- `ind-settings-one-ground` (`0ef5a6db58`) an indicator's settings window,
+  floating, draws its rows on the window's own ground
+  (`--floating-window-bg`, no card behind the rows, a 1 px hairline
+  between rows, rows at least 44 px; `.osd--one-ground` on the dialog
+  content only when it hosts an indicator). Docked in Objects it keeps the
+  dock's ground; Chart settings, the drawing window and the phone are
+  unchanged. On desktop a dimmed row's reason moves into the dotted name's
+  card (`role="dialog"`); a touch host keeps the lines under the rows.
+  Source only (2026-12-14, `d6a48d4bcd`); a guest can open an RSI's
+  settings and read `.osd--one-ground`.
 - `ind-session-default` a session volume profile on an intraday chart defaults
   to the Daily session.
 - `ind-share-link` a package link opens the Indicators dialog on that package:

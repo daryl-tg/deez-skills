@@ -438,9 +438,10 @@ panels, which a guest is not offered.
   `screener-heatmap` with `screener-heatmap-tile-<id>`. A guest opens it
   (`available: always`). New doors: the top bar's `Products` button
   (`nav-products-door`, desktop only) opens `nav-products-menu` with
-  `Markets` first for every reader, guests included
-  (`nav-products-markets-btn`, since `f8cc061254`; it opens the Markets
-  page, see `rp-markets-pages`), then, signed in only, `Options`
+  `ETFs` first and `Markets` second for every reader, guests included
+  (`nav-products-etfs-btn` since `e8b78589ed`, `nav-products-markets-btn`
+  since `f8cc061254`; they open the ETFs and Markets pages, see
+  `rp-markets-pages`), then, signed in only, `Options`
   (`nav-products-options-btn`; since `d541356d07` there is no `Tools`
   head; a rule follows a row only when another row comes after it,
   `NavProductsMenu.vue`), then `Screeners`
@@ -467,11 +468,11 @@ panels, which a guest is not offered.
   (the bare `Screener` row and the ETF screens stay); every
   `/screener/*` and `/heatmap/*` address ends on `/`
   (`src/router/guards/screener-page.guard.ts`); and `nav-products-door`
-  holds `Markets` and, signed in, `Options`. Since `f8cc061254` the door
-  shows for every desktop reader (`offered` is only the panel's
+  holds `ETFs`, `Markets` and, signed in, `Options`. Since `f8cc061254`
+  the door shows for every desktop reader (`offered` is only the panel's
   `canOffer`, `NavProductsDoor.vue`), so a guest gets a `Products`
-  button with `Markets` alone (source, 2026-12-13, `597a708095`; before
-  it a guest had no door).
+  button with `ETFs` and `Markets` (source, 2026-12-14, `d6a48d4bcd`;
+  before `f8cc061254` a guest had no door).
   To see the markets, set `localStorage['kiyo.flag-overrides']` to
   `{"screener-all-markets":true}` and reload; the override is read only
   on a dev build or for an internal role (`src/store/feature-flags.ts`),
@@ -484,7 +485,8 @@ panels, which a guest is not offered.
   York on NYSE session days (`src/utility/screener/us-snapshot-refresh.ts`,
   `src/utility/screener/format.ts`). Source only (2026-12-13,
   `597a708095`); the cadence shows only as a network read in that window.
-- `rp-markets-pages` (`f8cc061254`, no flag) two full pages open to every
+- `rp-markets-pages` (`f8cc061254`, no flag) full pages (Markets and
+  Economy, and since `e8b78589ed` ETFs, below) open to every
   desktop reader, guests included (`meta.authorized` gives a guest the
   guest pass its reads need; a phone is sent to `/`;
   `src/router/guards/market-pages.guard.ts`). `/markets` (`markets-page`,
@@ -515,6 +517,35 @@ panels, which a guest is not offered.
   `/chart/markets/us` and expect `/chart/markets/usa`; open
   `/chart/economy/countries` and expect `economy-ranking`; at a phone
   width expect `/`.
+  **The ETFs page** (`e8b78589ed`, no flag, route `Etfs`) is a third
+  page under the same guard and frame: `/etfs` (`etf-page`, body
+  `ep-body`) is the US page, `/etfs?country=<eu|ca|jp|au|in|tw|cn|hk|kr>`
+  a non-US market; an empty, unknown or upper-case code and `us` are
+  rewritten in place, and the `workspace` and `chart` keys stay. The US
+  page shows a hero (`ep-us-hero`: `ep-heat-map` with `ep-heat-group`,
+  `ep-breadth-counts`, `ep-breadth`, `ep-net-flow`, `ep-top-gainer`), bar
+  cards (`ep-bar-cards`, `ep-bar-card`, `ep-bar-row`), fund lists
+  (`ep-list-row`, `ep-fund-table`, `ep-fund-row`), ready screens
+  (`ep-screens`, `ep-screen`) and `ep-open-screener`; a tile hover shows
+  `ep-hover-card`. A non-US page shows `ep-intl-hero` (`ep-largest-fund`,
+  `ep-median-fee`) and `ep-countries`, with no See all, no screener
+  door, and rows that open nothing. The country menu (`mp-country-button`,
+  `mp-country-menu`, `mp-country-row`) has no search field. A US fund
+  opens on the chart; See all, a screen and `Open the Screener` open the
+  chart with the Screener on that screen. Reads are `GET /etf/page` and
+  `/etf-intl/page?market=XX`; the US page re-reads every minute in US
+  market hours while the tab is visible. Loading reads `Loading ETFs…`,
+  a failure `Couldn't load ETFs` (`mp-state` `data-state="failed"`,
+  `mp-state-retry`). Doors: the Products menu's first row and Super
+  Search `ETFs` (`open-etfs`, aliases `etfs`, `etf page`, `funds`,
+  desktop only). This is not the ETF screener panel nor the Markets
+  page's ETFs section. Source only (2026-12-14, `d6a48d4bcd`;
+  `src/pages/etfs/EtfPage.vue`, product doc
+  `docs/features/search/etf-page.md`). Guest recipe at 1440x900: open
+  `/chart/etfs`, expect `etf-page`, `ep-us-hero` and `ep-open-screener`;
+  pick Canada in `mp-country-button` and expect `?country=ca`,
+  `ep-intl-hero` and no `ep-open-screener`; open `?country=CA` and expect
+  `?country=ca`; at a phone width expect `/`.
 - `rp-heatmap` the heatmap seat opens an on and off switch.
 - `rp-options` the Options button opens the Options panel (signed-in).
   Since `2d36de9553` and `dbb88b9bd5` an arrow beside it,
@@ -564,6 +595,36 @@ panels, which a guest is not offered.
   the account's kept copy dimmed and firms each part in place (a guest
   has none). Source only (2026-12-13, `597a708095`). Source only (2026-12-11, `61e5181b22`; the sign-in redirect,
   `move` and the Products order 2026-12-12, `4feda540a8`).
+  Since `b29b14ac17` every Options door carries the chart it came from
+  (`workspace` and `chart` keys): the Products `Options` row, the launch
+  window, both Super Search rows and the links between the desk and the
+  every-expiry page, so `options-desk-back`, See on chart and the
+  every-expiry page's Back (`options-chain-page`) return to that chart,
+  not `/`, and switching the underlying keeps it. Super Search's
+  `Options` row needs a signed-in session and both rows need the flag.
+  Since `2460bbfe71` the chain's Strike heading is a button
+  (`option-chain-strike-sort-btn`, `Reverse strike order`, with an arrow
+  and `aria-sort`) that reverses the strikes in the Options panel and on
+  `/options/all-expiries`, kept in
+  `localStorage['kiyotaka:option-chain:strike-order']`; the desk ladder
+  is not touched. Since `bf03bf9b1e` the desk's Volatility By strike
+  curve (`options-desk-curve-chart`) is the put colour left of the
+  forward and the call colour right of it, with `Puts` and `Calls` words
+  (`options-desk-curve-side-<id>`) dropped where they would leave the
+  plot; since `4cd1aa2a35` its y labels stand in their own column. Since
+  `29300463c8` the desk, the main page and their panels use one fixed
+  green and red (`--market-up-ink`, `--market-down-ink`), not the chart
+  theme's candles; the Options panel keeps the theme's pair. Since
+  `9cd72899da` a signed-in desktop account with `options-desk` on gets
+  the Options launch window once (release 4.65.0,
+  `options-desk-launch-hero`, tabs
+  `options-desk-launch-hero-tab-<strategy|levels|volatility|flow>`,
+  `release-spotlight-options-desk-open-btn` opens the SPY desk,
+  `release-spotlight-options-desk-not-now-btn`), recorded in
+  `localStorage['kiyo.optionsLaunch.seen.v1:<userId>']`; `d6a48d4bcd`
+  redraws its pictures in the page's green and red. Source only
+  (2026-12-14, `d6a48d4bcd`); all of it needs a signed-in session, and
+  the flag for the desk parts.
 - `rp-calendars` (`4688168592`) the `Events` panel is now `Calendars`, one
   panel with `Economic`, `Earnings`, `Dividends` and `IPOs` tabs
   (`calendars-panel`, `calendars-tab-<econ|earn|div|ipo>`, `calendars-list`,

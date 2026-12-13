@@ -324,6 +324,15 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
   dialog to one exchange family.
 - `tb-full-chart` the pane's Full chart button hides the bars around the chart;
   its Exit control sits below the hover toolbar and `Escape` also leaves.
+  Since `cb3374bd95` the clock stays on screen in full chart mode
+  (`full-chart-clock`, the timezone tooltip's name;
+  `src/components/chart/FullChartClock.vue`): one per grid, at the bottom
+  right of the time axis left of the price axis, on the expanded cell or
+  else the bottom-right cell; a narrow cell drops the zone label, then the
+  clock (`full-chart-clock--<fit>`). It takes no pointer, stays out of
+  captures, never shows on a phone, and leaves the DOM outside the mode.
+  Source only (2026-12-14, `d6a48d4bcd`); a guest enters Full chart and
+  expects `full-chart-clock` reading the footer's time.
 - `sym-scope` the scope chips filter results (`search-v2`).
 - `sym-memecoins` the gated memecoin lane, liquidity-floor refinement, and Pulse
   rows load or report their explicit warning/empty state.
@@ -397,13 +406,22 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
   chart (still greyed on a tick chart). The Visible Range Volume Profile
   runs on a range chart only at its plain visible-range scope and only
   once the engine reports `builtBarsProfileWindowLevel` 1; the pinned
-  engine `1329.179` does not, so it is still refused there
+  engine `1329.180` does not (its build carries no such capability), so
+  it is still refused there
   (`src/utility/chart/built-bars-profile-engine.util.ts`). A range chart
   also gains `Phantom bars` in Chart settings (`phantom-bars-setting-row`,
   title `Fill price gaps with empty bars`; `axis.rangeBars.phantomBars`),
   one undo step per flip (`Phantom bars on` / `off`), and a Super Search
   toggle row `Phantom bars` (`toggle:phantom-bars`; `phantom`, `range
   gaps`, `empty bars`) only while the active chart is a range chart.
+  Since `ce8e3d9076` an interval step's undo carries Phantom bars too
+  (`100R` with Phantom on, then `5m`, then Undo is `100R` with Phantom on;
+  a tick chart entered from a range chart returns the same way), a flip
+  by any writer (the person, a peer's frame, undo or redo) keeps the
+  view and does not refetch a `1s` chart, and each fixed-range box has
+  one plan (`src/utility/undo/chart-interval.undo.ts`,
+  `src/utility/chart/range-chart-actions.util.ts`; source, 2026-12-14,
+  `d6a48d4bcd`).
   Source only (2026-12-13, `597a708095`; product docs
   `docs/features/chart/range-charts.md`, `tick-charts.md`).
   Tick bars are crypto and CME futures only. Super Search finds `100R`,

@@ -387,6 +387,22 @@ the cancelled creation, the right-click menu and the magnet.
   `1329.169` (`8bc53eaabc`) folds only the forming bar into fixed-range
   profiles, anchored VWAP and the span tools on each tick; no visible
   change is expected.
+- `dt-text-bold-italic` (`221a211eda`, `85be1f88df`, engine `1329.180`)
+  every drawing with text offers Bold and Italic in its settings card's
+  text section: `tool-text-bold` beside the size chips, or
+  `tool-props-bold` and `tool-props-italic` in `tool-text-size-row` where
+  there is no size field (`src/components/objects/ToolTextSection.vue`,
+  `src/components/objects/tool-prop-sections.ts`). Rectangle gains both;
+  Text, Anchored Text, Note, Anchored Note and Callout gain Bold beside
+  their Italic; Price Note, Signpost and Comment gain both (their Bold
+  draws only on engine `1329.180`). A drawing that never pressed them
+  draws as before (an absent key reads off; Price Note, Signpost and
+  Comment default to `fontWeight` 400, `fontStyle` `normal`). The same
+  engine keeps the R/R ratio on a narrow Long or Short position pill and
+  drops the amount first; that has no app handle. Source only
+  (2026-12-14, `d6a48d4bcd`); reachable for a guest: draw a Price Note,
+  open its settings card, press `tool-props-bold`, and expect the label
+  to redraw bold and survive a reload.
 
 ## How to get to it (user POV)
 
