@@ -59,7 +59,9 @@ to the operator's real account. Windows and Linux are unprobed.
 
 - `gaps-keys` every default binding in `src/constants/keymap.constants.ts`, sent as a real macOS key event, runs the
   same app command in both hosts and fires no native menu item (rows `keys-calibration`, `keys-tools`, `keys-edit`,
-  `keys-dialogs`, `keys-view`, `keys-watchlist-replay`, `keys-panels`, `keys-misc`).
+  `keys-dialogs`, `keys-view`, `keys-watchlist-replay`, `keys-panels`, `keys-misc`). Since `09872d78a8` (after `597a708095`)
+  the keymap holds `toggleSession` on `Alt+Shift+KeyE`; no group names it, so it is pressed in `keys-misc`, and no shell
+  menu accelerator claims it (source-read 2026-12-14, `d6a48d4bcd`; the lane has not run since 2026-11-25).
 - `gaps-contextmenu` each row holds the shell to Chrome's answer (`contextVerdict`): where Chrome's `contextmenu` goes
   unprevented, the shell must draw a native menu with the expected items; where Chrome's is prevented, the shell must
   draw none and match the app's own menu. Since `12906d4136` (2026-11-02, after `39b22dd2ec`) the chart page cancels
