@@ -22,7 +22,7 @@ Since `f4bb7f889b` (after `e86b5bebe9`) every dead end of the return, checkout-r
 window with the shared state page (`src/components/common/StatePage.vue`): the mascot, an `h1`, an optional detail
 line and one pill, on the page ground with no card and `role="alert"`. Its root keeps the page's old testid and adds
 `<id>-mark`, `-title`, `-detail` and `-action`; the working states keep their card.
-On 2026-12-12, on tree `18619218fb` (`origin/main`, 77 commits after `61e5181b22`; `src/pages/desktop/` unchanged, and the state page's mascot now drawn by `src/icons/dynamic/StateMark.vue` with the same `-mark`, `-eyes` and `-glance` testids), on 2026-12-11, on tree `61e5181b22` (`origin/main`, 143 commits after `a73b7098c5`; `src/pages/desktop/` and `src/utility/desktop/` unchanged), and on 2026-12-10, on tree `a73b7098c5`, Aside's Chromium on the dev lane
+On 2026-12-13, on tree `597a708095` (`origin/main`, 34 commits after `18619218fb`; `src/pages/desktop/` unchanged, and `49e7a4c6dd` deleting `src/icons/dynamic/StateMark.vue`, so `StatePage.vue` draws the mascot itself again with the same `-mark`, `-eyes` and `-glance` testids), on 2026-12-12, on tree `18619218fb` (77 commits after `61e5181b22`; the mascot then drawn by `StateMark.vue`), on 2026-12-11, on tree `61e5181b22` (`origin/main`, 143 commits after `a73b7098c5`; `src/pages/desktop/` and `src/utility/desktop/` unchanged), and on 2026-12-10, on tree `a73b7098c5`, Aside's Chromium on the dev lane
 read the page states below, although the lane's backend host still did not resolve and `doctor`
 failed on it. These pages call no backend: the lane's only proxy errors were the token refresh, the service notices
 and the live-feed server list. It read the return page valid, the NinjaTrader and cTrader handoff and `cancelled`
@@ -174,7 +174,7 @@ shell half of sign-in and checkout (the button, the waiting screen, the exchange
   with `desktop-return-open`, and wipes the hash. Only that callback and a NinjaTrader or cTrader return record pass
   (`src/utility/desktop/return-target.util.ts`; cTrader since `c588843264`); any other `#to` shows the state page
   `desktop-return-invalid`: `-title` "This sign-in link is not valid", `-detail` "Start the sign-in again from the
-  desktop app." and `-action` "Open the chart", a plain link to `/chart/` (live 2026-12-12, `18619218fb`, and 2026-12-11, `61e5181b22`; until
+  desktop app." and `-action` "Open the chart", a plain link to `/chart/` (live 2026-12-13, `597a708095`, 2026-12-12, `18619218fb`, and 2026-12-11, `61e5181b22`; until
   `f4bb7f889b` one line in the card, "This sign-in link isn't valid. Start again from the app.")
 - `return-ninjatrader-page` `/desktop/return#to=<openmarket://return?id=ninjatrader.<32 hex>&payload=<base64url>>`
   (`a2c0975b7b`). A payload of `{"handoff":"<43 characters>"}` reads "Signed in to NinjaTrader. Open OpenMarket to
@@ -400,7 +400,11 @@ Preconditions:
   correctly with the tab visible; a second screenshot three seconds later drew the card. The invalid states, which
   open nothing, drew on the first shot. Shoot those pages twice and open the PNG. The same held in Aside on 2026-12-10:
   every card state shot 1.2 s after its testids was a 6.8 KB white frame, a shot 4 s later drew the card, and the
-  state pages drew at once.
+  state pages drew at once. The white frame is the app's unload veil, not the page: the mount's `openmarket://`
+  hand-off fires `beforeunload`, `index.html` puts `kiyotaka-unloading` on `<html>` (an opaque `::before` over
+  everything, the vite pill included), and since no navigation commits, its 4000 ms timer takes it off. On 2026-12-13,
+  on `597a708095`, Aside read the class on `<html>` at 1.5 s with the card at opacity 1 behind it, and no class at 6 s
+  with the card drawn. Wait until `html.kiyotaka-unloading` is gone before the shot.
 - `tests/pages/desktop/checkout-return.page.spec.ts` "shows the cancelled and the portal card" fails on `a73b7098c5` and again on `61e5181b22`:
   it still expects "Checkout cancelled", unchanged since `43525bfa6e`, while the page reads "Checkout canceled" since
   `82d92add1e`. The page is right; the spec is stale.
