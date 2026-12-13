@@ -93,6 +93,10 @@ def build_parser():
     merge_parser.add_argument("ticket")
     merge_parser.add_argument("--auto", action="store_true")
     merge_parser.add_argument("--trigger", help="The terminal request that asked for it; required of the Router.")
+    merge_parser.add_argument(
+        "--grant", choices=["platform"],
+        help="Merge under the platform grant: the tested head of a low or medium platform tick ticket.",
+    )
     note_parser = super_verbs.add_parser("note", help="Queue a fact for a ticket's worker.")
     note_parser.add_argument("ticket")
     note_parser.add_argument("--text", required=True)
@@ -153,6 +157,47 @@ def build_parser():
     ui_parser.add_argument("--no-tmux", action="store_true")
     center_parser = super_verbs.add_parser("center", help="Open the command center in the ui venv.")
     center_parser.add_argument("--state", type=Path)
+
+    platform_parser = subparsers.add_parser(
+        "platform", help="Measure friction, tier a branch and pace the platform agent."
+    )
+    platform_verbs = platform_parser.add_subparsers(dest="verb", required=True)
+    usage_parser = platform_verbs.add_parser(
+        "usage", help="Print the seven-day usage from one headless haiku call."
+    )
+    usage_parser.add_argument(
+        "--close", action="store_true", help="Record it as the end of the open platform run."
+    )
+    usage_parser.add_argument(
+        "--check", action="store_true",
+        help="Exit non-zero when usage is at 90%% or platform runs spent 10 points this window.",
+    )
+    tier_parser = platform_verbs.add_parser("tier", help="Print low, medium or high for a branch.")
+    tier_parser.add_argument("--repo", required=True)
+    tier_parser.add_argument("--base", help="Defaults to origin/<branch> after fetching it.")
+    tier_parser.add_argument("--head", default="HEAD")
+    friction_parser = platform_verbs.add_parser(
+        "friction", help="Write a repo's friction report as JSON and Markdown."
+    )
+    friction_parser.add_argument("--repo", required=True)
+    friction_parser.add_argument("--since", required=True)
+    friction_parser.add_argument("--until")
+    friction_parser.add_argument("--out", type=Path)
+    tick_parser = platform_verbs.add_parser(
+        "tick", help="Ask super-clanker for one platform ticket when the budget allows."
+    )
+    tick_parser.add_argument("--dry-run", action="store_true")
+    setup_parser = platform_verbs.add_parser(
+        "setup", help="Place the platform rule and load the daily tick; prints the plan without --apply."
+    )
+    setup_parser.add_argument("--apply", action="store_true")
+    gate_parser = platform_verbs.add_parser(
+        "gate", help="Run one whole-repo gate command under a machine-wide lock, alone."
+    )
+    gate_parser.add_argument(
+        "--wait", type=float, default=1800, help="Seconds to wait for another gate to finish (default 1800)."
+    )
+    gate_parser.add_argument("argv", nargs=argparse.REMAINDER, metavar="command", help="The gate command, after --.")
 
     link = subparsers.add_parser("link", help="Link registry entries into runtimes.")
     link.add_argument("--profile", default=None, help="Profile to install.")
@@ -407,7 +452,7 @@ def _repo_in_text(text):
 
 def _super_dispatch(store, args):
     from deezlib.superclanker import router, rules
-    from deezlib.superclanker.config import AcceptMode
+    from deezlib.superclanker.config import PLATFORM_SOURCE, AcceptMode
     from deezlib.superclanker.domain import DecisionKind, Strength
     from deezlib.superclanker.store import SuperError
 
@@ -422,6 +467,12 @@ def _super_dispatch(store, args):
     if repo is None:
         repo = _repo_in_text(trigger.text)
     cited = rules.require(root, args.rule)
+    if PLATFORM_RULE in args.rule and trigger.source != PLATFORM_SOURCE:
+        raise SuperError(
+            f"rule platform admits only the platform tick's asks; {trigger.id} came from {trigger.source}"
+        )
+    if trigger.source == PLATFORM_SOURCE and PLATFORM_RULE not in args.rule:
+        raise SuperError(f"{trigger.id} is a platform tick; dispatch it only with --rule platform")
     if not store.undecided([trigger.id]) and DecisionKind.accept not in _super_decision_kinds(
         store, trigger.id
     ):
@@ -433,8 +484,12 @@ def _super_dispatch(store, args):
         off = next((rule for rule in cited if rule.mode == AcceptMode.off), None)
         if off:
             raise SuperError(f"rule {off.name} is off")
-        auto = any(rule.mode == AcceptMode.auto for rule in cited)
-        if not auto and settings.accept.mode == AcceptMode.observe:
+        if PLATFORM_RULE in args.rule:
+            held = next(rule for rule in cited if rule.name == PLATFORM_RULE).mode != AcceptMode.auto
+        else:
+            auto = any(rule.mode == AcceptMode.auto for rule in cited)
+            held = not auto and settings.accept.mode == AcceptMode.observe
+        if held:
             named = ", ".join(args.rule) or "no rule"
             store.ignore(trigger.id, f"would accept: {args.slug} via {named}")
             print(f"would accept {trigger.id} as {args.slug} (observe mode, nothing started)")
@@ -455,6 +510,7 @@ def _super_dispatch(store, args):
 
 
 def _super_attach(store, args):
+    from deezlib.superclanker.config import PLATFORM_SOURCE
     from deezlib.superclanker.store import SuperError
 
     trigger = _super_trigger(store, args.trigger)
@@ -463,6 +519,10 @@ def _super_attach(store, args):
     if trigger.source == "worker" and trigger.meta.get("ticket") == args.ticket:
         raise SuperError(
             f"{trigger.id} is a report from {args.ticket}; reply or note, then ignore it"
+        )
+    if trigger.source == PLATFORM_SOURCE:
+        raise SuperError(
+            f"{trigger.id} is a platform tick; dispatch it with --rule platform or ignore it"
         )
     ticket = _super_record(store, "ticket", "k_", args.ticket)
     if ticket["ended_by"] is not None:
@@ -515,21 +575,141 @@ def _super_tell(store, args):
     print(f"told {args.ticket}")
 
 
-def _super_merge(store, args):
+PLATFORM_GRANT_TIERS = ("low", "medium")
+PLATFORM_HUB = REPO_ROOT
+PLATFORM_RULE = "platform"
+FULL_SHA = re.compile(r"[0-9a-f]{40}(?:[0-9a-f]{24})?")
+
+
+def _evidence_facts(report):
+    facts = {}
+    for item in report.evidence or ():
+        try:
+            found = json.loads(item)
+        except (TypeError, ValueError):
+            continue
+        if isinstance(found, dict):
+            facts.update(found)
+    return facts
+
+
+def _platform_switch_refusal(root):
+    from deezlib.superclanker import config, rules
+    from deezlib.superclanker.config import AcceptMode
+
+    rule = rules.load(root).get(PLATFORM_RULE)
+    if rule is None:
+        return "the platform rule is gone; the platform grant is off"
+    if rule.mode != AcceptMode.auto:
+        return f"the platform rule is {rule.mode}; the platform grant merges only while it is auto"
+    if config.load(root).accept.mode == AcceptMode.off:
+        return "the accept mode is off; the platform grant is off"
+    return None
+
+
+def _worktree_git(assignment, *args):
+    import subprocess
+
+    if not assignment.worktree:
+        return None
+    done = subprocess.run(["git", "-C", assignment.worktree, *args], capture_output=True, text=True)
+    if done.returncode != 0:
+        return None
+    return done.stdout.strip() or None
+
+
+def _platform_grant(store, ticket_id, root):
+    from deezlib import platform
     from deezlib.superclanker import reviews
+    from deezlib.superclanker.config import PLATFORM_ACTOR, PLATFORM_SOURCE
+    from deezlib.superclanker.domain import ReportKind
     from deezlib.superclanker.store import SuperError
 
-    _super_record(store, "ticket", "k_", args.ticket)
-    if os.environ.get("DEEZ_SUPER_ROUTER"):
-        if not args.trigger:
-            raise SuperError("the Router merges only with --trigger naming the operator's terminal request")
-        if _super_record(store, "trigger", "t_", args.trigger)["source"] != "terminal":
-            raise SuperError(f"{args.trigger} is not from the operator's terminal; only the operator can ask to merge")
-    url = reviews.ticket_review_url(store, args.ticket)
-    if url is None:
-        raise SuperError(f"{args.ticket} has no review to merge")
+    mandate = store.show(store.show(ticket_id)["mandate_id"])
+    if PLATFORM_RULE not in mandate["rules"]:
+        raise SuperError(f"{ticket_id}'s mandate does not carry the platform rule")
+    if (mandate["source"], mandate["sender"]) != (PLATFORM_SOURCE, PLATFORM_ACTOR):
+        raise SuperError(f"{ticket_id} was not started by the platform tick; the platform grant covers only its tickets")
+    state = store.show(ticket_id)["state"]
+    if state != "open":
+        raise SuperError(f"{ticket_id} is {state}, not open; the platform grant merges only a live ticket")
+    if mandate["withdrawn_at"] is not None:
+        raise SuperError(f"{ticket_id}'s mandate was withdrawn at {mandate['withdrawn_at']}; the platform grant is off for it")
+    switched_off = _platform_switch_refusal(root)
+    if switched_off:
+        raise SuperError(switched_off)
+    newest = next(iter(store.ticket_reports(ticket_id)), None)
+    if newest is None or newest.kind is not ReportKind.ready:
+        raise SuperError(f"{ticket_id} has no ready report as its newest report to merge on")
+    facts = _evidence_facts(newest)
+    url = facts.get("review")
+    if not isinstance(url, str):
+        raise SuperError(f"{ticket_id}'s ready report names no review in its receipt")
+    tier = facts.get("tier")
+    if tier not in PLATFORM_GRANT_TIERS:
+        raise SuperError(f"{ticket_id}'s ready report gives tier {tier or 'none'}; the platform grant merges low or medium only")
+    if facts.get("local_tests") != "pass":
+        raise SuperError(f"{ticket_id}'s ready report has no local_tests pass receipt")
+    head = facts.get("head")
+    if not isinstance(head, str) or not FULL_SHA.fullmatch(head):
+        raise SuperError(f"{ticket_id}'s ready report has no tested head commit SHA")
     try:
-        reviews.merge(url, auto=args.auto)
+        if not platform.granted_review(url, PLATFORM_HUB):
+            raise SuperError(f"{ticket_id}'s review {url} is not in openmarket-internal or openmarket-registry")
+        config = platform.review_config(url, PLATFORM_HUB)
+        try:
+            forge = reviews.review_facts(url)
+        except reviews.ReviewError as exc:
+            raise SuperError(f"{ticket_id}: cannot read {url}: {' '.join(str(exc).split())}") from None
+        if not forge.open:
+            raise SuperError(f"{ticket_id}'s review {url} is {forge.state or 'unknown'}, not open")
+        if forge.cross_repository:
+            raise SuperError(f"{ticket_id}'s review {url} comes from another repository; the platform grant merges same-repository reviews only")
+        if forge.base_branch != config.branch:
+            raise SuperError(f"{ticket_id}'s review {url} has base {forge.base_branch}, not {config.branch}")
+        if forge.head != head:
+            raise SuperError(f"{ticket_id} tested {head}, but the forge reports head {forge.head} for {url}")
+        assignment = store.assignment_for(ticket_id)
+        branch = _worktree_git(assignment, "symbolic-ref", "--quiet", "--short", "HEAD")
+        if forge.head_branch != branch:
+            raise SuperError(
+                f"{ticket_id}'s review {url} has head branch {forge.head_branch}, not the ticket's {branch}"
+            )
+        try:
+            computed, reasons = platform.head_tier(config, url, head)
+        except platform.PlatformError as exc:
+            raise SuperError(f"{ticket_id}: cannot recompute the tier of {url}: {' '.join(str(exc).split())}") from None
+    except platform.PlatformError as exc:
+        raise SuperError(f"{ticket_id}: the platform grant cannot read its config: {' '.join(str(exc).split())}") from None
+    if computed == "high" or platform.TIERS.index(computed) > platform.TIERS.index(tier):
+        raise SuperError(f"{ticket_id}'s review {url} tiers {computed}, not the reported {tier}: {'; '.join(reasons)}")
+    worktree_head = _worktree_git(assignment, "rev-parse", "--verify", "--quiet", "HEAD")
+    if worktree_head != head:
+        raise SuperError(f"{ticket_id} reports head {head}, but its worktree is at {worktree_head or 'no commit'}")
+    return url, head
+
+
+def _super_merge(store, args):
+    from deezlib.superclanker import reviews
+    from deezlib.superclanker.store import SuperError, state_root
+
+    _super_record(store, "ticket", "k_", args.ticket)
+    head = None
+    if args.grant:
+        if args.auto:
+            raise SuperError("--auto cannot ride the platform grant; it merges the tested head now or not at all")
+        url, head = _platform_grant(store, args.ticket, state_root(os.environ, Path.home()))
+    else:
+        if os.environ.get("DEEZ_SUPER_ROUTER"):
+            if not args.trigger:
+                raise SuperError("the Router merges only with --trigger naming the operator's terminal request")
+            if _super_record(store, "trigger", "t_", args.trigger)["source"] != "terminal":
+                raise SuperError(f"{args.trigger} is not from the operator's terminal; only the operator can ask to merge")
+        url = reviews.ticket_review_url(store, args.ticket)
+        if url is None:
+            raise SuperError(f"{args.ticket} has no review to merge")
+    try:
+        reviews.merge(url, auto=args.auto, head=head)
     except reviews.ReviewError as exc:
         raise SuperError(str(exc)) from exc
     print(f"auto-merge set on {url}" if args.auto else f"merged {url}")
@@ -641,6 +821,8 @@ def _super_kill(store, args):
 def _super_report(store, args):
     from deezlib.superclanker.store import SuperError
 
+    if os.environ.get("DEEZ_SUPER_ROUTER") and os.environ.get("DEEZ_SUPER_ASSIGNMENT") != args.assignment:
+        raise SuperError(f"only the Worker on {args.assignment} files its report")
     _super_record(store, "assignment", "a_", args.assignment)
     if args.kind == "waiting" and not args.question:
         raise SuperError("a waiting report carries exactly one --question")
@@ -887,6 +1069,14 @@ SUPER_VERBS = {
     "requeue": _super_requeue,
 }
 
+ROUTER_REFUSED_VERBS = {
+    "ask": "the Router cannot ask on the operator's terminal; only the operator runs ask",
+    "tell": "the Router cannot tell a Worker as the operator; use note, or the operator runs tell",
+    "policy": "the Router cannot change a rule's mode; the operator runs policy set",
+    "init": "the Router cannot rewrite sources.toml or the rules; the operator runs init",
+    "install": "the Router cannot install or remove launchd jobs; the operator runs install",
+}
+
 STORELESS_SUPER_VERBS = {
     "init": _super_init,
     "daemon": _super_daemon,
@@ -915,6 +1105,8 @@ def cmd_super(args):
 
     try:
         root = state_root(os.environ, Path.home())
+        if os.environ.get("DEEZ_SUPER_ROUTER") and args.verb in ROUTER_REFUSED_VERBS:
+            raise SuperError(ROUTER_REFUSED_VERBS[args.verb])
         if args.verb in STORELESS_SUPER_VERBS:
             return STORELESS_SUPER_VERBS[args.verb](root, args) or 0
         store = Store.open(root)
@@ -930,6 +1122,134 @@ def cmd_super(args):
         print(f"deez: {exc}", file=sys.stderr)
         return 2
     return status or 0
+
+
+def _platform_usage(args):
+    from deezlib import platform
+    from deezlib.superclanker.store import state_root
+
+    usage = platform.probe()
+    print(json.dumps({"utilization": usage.utilization, "resets_at": usage.resets_at}))
+    if args.close:
+        root = state_root(os.environ, Path.home())
+        platform.record_started(root, platform.started_runs(root))
+        closed = platform.close_run(root, usage)
+        print("no open platform run" if closed is None else f"closed run {closed.get('ticket') or closed['at']}")
+    if args.check:
+        refusal = platform.check_budget(state_root(os.environ, Path.home()), usage)
+        if refusal:
+            raise platform.PlatformError(f"stop: {refusal}")
+
+
+def _platform_tier(args):
+    from deezlib import platform
+
+    config = platform.config_for(args.repo, REPO_ROOT)
+    directory = platform.repo_dir(config, Path.cwd())
+    base = args.base or platform.fetch_default(config, directory)
+    level, reasons = platform.branch_tier(config, base, args.head, directory)
+    print(level)
+    for reason in reasons:
+        print(f"  {reason}")
+
+
+def _platform_until(value):
+    return value or time.strftime("%Y-%m-%d")
+
+
+def _platform_friction(args):
+    from deezlib import platform
+
+    config = platform.config_for(args.repo, REPO_ROOT)
+    report, json_path, md_path = platform.friction(
+        config, args.since, _platform_until(args.until), args.out or platform.FRICTION_DIR
+    )
+    print(platform.share_line(report))
+    print(f"wrote {json_path}")
+    print(f"wrote {md_path}")
+
+
+PLATFORM_FRICTION_DAYS = 28
+
+
+def _platform_tick(args):
+    from datetime import date, timedelta
+
+    from deezlib import platform
+    from deezlib.superclanker.sources import platform as platform_source
+    from deezlib.superclanker.store import Store, state_root
+
+    root = state_root(os.environ, Path.home())
+    until = date.today()
+    since = (until - timedelta(days=PLATFORM_FRICTION_DAYS)).isoformat()
+
+    def reports():
+        written = []
+        for name in platform.REPOS:
+            report, _json_path, md_path = platform.friction(
+                platform.config_for(name, REPO_ROOT), since, until.isoformat(), platform.FRICTION_DIR,
+                fall_back=True,
+            )
+            written.append(platform.ReportFile(md_path, report.get("stale")))
+        return written
+
+    def report_paths():
+        return [
+            path for name in platform.REPOS
+            for json_path in [platform.report_path(name, until.isoformat(), platform.FRICTION_DIR)]
+            for path in (json_path, json_path.with_suffix(".md"))
+        ]
+
+    def ask(text, usage):
+        store = Store.open(root)
+        try:
+            platform_source.ask(store, text, usage)
+        finally:
+            store.close()
+
+    for line in platform.tick(
+        root, usage=platform.probe, open_ticket=lambda: platform.open_platform_ticket(root),
+        started=lambda: platform.started_runs(root), reports=reports, report_paths=report_paths, ask=ask,
+        dry_run=args.dry_run,
+    ):
+        print(line)
+
+
+def _platform_setup(args):
+    from deezlib import platform
+    from deezlib.superclanker.store import state_root
+
+    for line in platform.setup(REPO_ROOT, state_root(os.environ, Path.home()), Path.home(), args.apply):
+        print(line)
+
+
+def _platform_gate(args):
+    from deezlib import platform
+    from deezlib.superclanker.store import state_root
+
+    command = args.argv[1:] if args.argv[:1] == ["--"] else args.argv
+    return platform.gate(state_root(os.environ, Path.home()), command, args.wait)
+
+
+PLATFORM_VERBS = {
+    "usage": _platform_usage,
+    "tier": _platform_tier,
+    "friction": _platform_friction,
+    "tick": _platform_tick,
+    "setup": _platform_setup,
+    "gate": _platform_gate,
+}
+
+
+def cmd_platform(args):
+    from deezlib import platform
+    from deezlib.superclanker.store import SuperError
+
+    try:
+        return PLATFORM_VERBS[args.verb](args) or 0
+    except (platform.PlatformError, SuperError, OSError) as exc:
+        print(f"deez: {exc}", file=sys.stderr)
+        return 2
 
 
 def cmd_sync_feature_maps(args):
@@ -1118,6 +1438,7 @@ COMMANDS = {
     "clanker-hooks": cmd_clanker_hooks,
     "clanker-checkpoint": cmd_clanker_checkpoint,
     "super-clanker": cmd_super,
+    "platform": cmd_platform,
     "link": cmd_link,
     "doctor": cmd_doctor,
     "index": cmd_index,

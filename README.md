@@ -92,10 +92,10 @@ That is it. Everything else the router reaches for when a step needs it.
 
 ## usage
 
-`$clanker-mode` matches your task to one of twenty-six playbooks and runs it.
+`$clanker-mode` matches your task to one of twenty-seven playbooks and runs it.
 
 <details>
-<summary>the twenty-six playbooks</summary>
+<summary>the twenty-seven playbooks</summary>
 
 | playbook | for |
 |---|---|
@@ -116,6 +116,7 @@ That is it. Everything else the router reaches for when a step needs it.
 | [feature-plan](./skills/clanker-mode/playbooks/feature-plan.md) | a feature too large to build without a written plan. planned whole, built in the same run |
 | [agentic-loop](./skills/clanker-mode/playbooks/agentic-loop.md) | a multi-goal plan run as one bounded loop, dispatching to executor subagents |
 | [autonomous-run](./skills/clanker-mode/playbooks/autonomous-run.md) | one predicate, driven unattended until it holds. no delivery mid-run |
+| [platform](./skills/clanker-mode/playbooks/platform.md) | the platform team. one convention or refactor that makes the next feature cheaper, gated by blast radius |
 | [hillclimb](./skills/clanker-mode/playbooks/hillclimb.md) | one metric, driven to a target. one change, one measurement, keep or revert |
 | [eval](./skills/clanker-mode/playbooks/eval.md) | does a change to how an agent works actually help. blind candidates, one judge |
 | [authoring-a-skill](./skills/clanker-mode/playbooks/authoring-a-skill.md) | writing or editing a SKILL.md |

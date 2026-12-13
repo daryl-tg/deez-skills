@@ -9,7 +9,8 @@ import uuid
 from dataclasses import dataclass
 from pathlib import Path
 
-from deezlib.superclanker.pushes import report_trigger
+from deezlib import platform
+from deezlib.superclanker.pushes import push_report, report_trigger
 from deezlib.superclanker.domain import (
     Assignment,
     AssignmentState,
@@ -34,6 +35,8 @@ SESSION_FLAGS = (
 )
 NO_REPORT = "worker exited without a report"
 TICKET_MARK = ".ticket"
+PLATFORM_RULE = "platform"
+BUDGET_HOLDER = "platform-budget"
 _children = {}
 
 
@@ -218,12 +221,13 @@ def _marker(output):
     return output.with_suffix(".reaped")
 
 
-def _spawn(popen, argv, cwd, root, hub_root, output):
+def _spawn(popen, argv, cwd, root, hub_root, output, assignment_id):
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("w", encoding="utf-8") as out, \
             output.with_suffix(".err").open("w", encoding="utf-8") as err:
         process = popen(
-            argv, cwd=cwd, env=_environment(root, hub_root), stdin=subprocess.DEVNULL,
+            argv, cwd=cwd, env=_environment(root, hub_root) | {"DEEZ_SUPER_ASSIGNMENT": assignment_id},
+            stdin=subprocess.DEVNULL,
             stdout=out, stderr=err, start_new_session=True,
         )
     _children[process.pid] = process
@@ -237,8 +241,29 @@ def launch_prompt(brief):
     )
 
 
+def _budget_refusal(root, usage):
+    try:
+        reading = usage()
+    except platform.PlatformError as exc:
+        return f"usage unknown ({' '.join(str(exc).split())})"
+    return platform.check_budget(root, reading)
+
+
+def _hold_for_budget(store, root, ticket, assignment_id, usage):
+    if PLATFORM_RULE not in _load(store, Mandate, ticket.mandate_id).rules:
+        return
+    refusal = _budget_refusal(root, usage)
+    if refusal is None:
+        return
+    reason = f"platform budget: {refusal}; no turn started, ticket stopped"
+    report = store.report(assignment_id, ReportKind.failed, reason)
+    push_report(store, assignment_id, report)
+    store.stop(ticket.id, BUDGET_HOLDER, reason)
+    raise SuperError(f"{ticket.id}: {reason}")
+
+
 def launch(store, config, assignment_id, hub_root, root, dev_notes_root=None,
-           popen=subprocess.Popen):
+           popen=subprocess.Popen, usage=platform.probe):
     hub_root, root = Path(hub_root), Path(root)
     assignment = _load(store, Assignment, assignment_id)
     ticket = _load(store, Ticket, assignment.ticket_id)
@@ -250,6 +275,7 @@ def launch(store, config, assignment_id, hub_root, root, dev_notes_root=None,
     limit = config.workers.max_running
     if running >= limit:
         raise SuperError(f"{running} of {limit} workers running; {assignment_id} stays pending")
+    _hold_for_budget(store, root, ticket, assignment_id, usage)
     mandate = _load(store, Mandate, ticket.mandate_id)
     origin = store.ticket_origin(ticket.id)
     inputs = store.undelivered_inputs(ticket.id)
@@ -289,7 +315,7 @@ def launch(store, config, assignment_id, hub_root, root, dev_notes_root=None,
         "claude", "-p", "--agent", "clanker-agent", "--session-id", sid, *SESSION_FLAGS,
         *_model(config), launch_prompt(brief),
     ]
-    pid = _spawn(popen, argv, cwd, root, hub_root, _turn_log(where.log, assignment_id, 0))
+    pid = _spawn(popen, argv, cwd, root, hub_root, _turn_log(where.log, assignment_id, 0), assignment_id)
     started = store.start_assignment(assignment_id, sid, pid, cwd)
     store.mark_delivered([entry.id for entry in inputs])
     return started
@@ -323,14 +349,14 @@ def _start_turn(store, config, assignment, inputs, turn, hub_root, root, popen):
     ]
     pid = _spawn(
         popen, argv, assignment.worktree, root, hub_root,
-        _turn_log(root / "log", assignment.id, turn),
+        _turn_log(root / "log", assignment.id, turn), assignment.id,
     )
     started = store.start_assignment(assignment.id, assignment.session_id, pid, assignment.worktree)
     store.mark_delivered([entry.id for entry in inputs])
     return started
 
 
-def resume(store, config, assignment_id, hub_root, root, popen=subprocess.Popen):
+def resume(store, config, assignment_id, hub_root, root, popen=subprocess.Popen, usage=platform.probe):
     root = Path(root)
     assignment = _load(store, Assignment, assignment_id)
     if assignment.state is not AssignmentState.running or alive(assignment.pid):
@@ -339,10 +365,11 @@ def resume(store, config, assignment_id, hub_root, root, popen=subprocess.Popen)
     if not inputs:
         return None
     turns = _require_reaped(root / "log", assignment_id)
+    _hold_for_budget(store, root, _load(store, Ticket, assignment.ticket_id), assignment_id, usage)
     return _start_turn(store, config, assignment, inputs, turns, hub_root, root, popen)
 
 
-def revive(store, config, ticket_id, hub_root, root, popen=subprocess.Popen):
+def revive(store, config, ticket_id, hub_root, root, popen=subprocess.Popen, usage=platform.probe):
     root = Path(root)
     previous = store.assignment_for(ticket_id)
     if previous.state is not AssignmentState.ended or previous.session_id is None:
@@ -357,6 +384,7 @@ def revive(store, config, ticket_id, hub_root, root, popen=subprocess.Popen):
     limit = config.workers.max_running
     if running >= limit:
         raise SuperError(f"{running} of {limit} workers running; {ticket_id} waits for a slot")
+    _hold_for_budget(store, root, _load(store, Ticket, ticket_id), previous.id, usage)
     store.reopen(ticket_id)
     successor = store.succeed_assignment(ticket_id)
     return _start_turn(store, config, successor, inputs, 0, hub_root, root, popen)

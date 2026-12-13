@@ -17,7 +17,7 @@ from deezlib.superclanker.pushes import nudge, nudge_mark, nudge_path
 from deezlib.superclanker.sweep import leftovers as cwd_leftovers, sweep
 from deezlib.superclanker.store import Store, SuperError
 
-TERMINAL_PREFIX = "terminal:"
+INBOX_PREFIXES = ("terminal:", f"{config.PLATFORM_SOURCE}:")
 BACKOFF = "backoff"
 BACKOFF_FIRST_SECONDS = 30
 BACKOFF_CEILING_SECONDS = 600
@@ -84,7 +84,8 @@ def held_path(root):
 
 
 def inbox_path(root, thread_id):
-    return Path(root) / "inbox" / f"{thread_id.replace(':', '-')}.log"
+    platform = thread_id.startswith(f"{config.PLATFORM_SOURCE}:")
+    return Path(root) / "inbox" / f"{config.PLATFORM_ACTOR if platform else thread_id.replace(':', '-')}.log"
 
 
 def _append_atomic(path, text):
@@ -146,10 +147,10 @@ def _send_forge_replies(store, settings):
     return len(waiting - still_waiting), lines
 
 
-def _send_terminal_replies(store, root):
+def _send_inbox_replies(store, root):
     sent = 0
     for reply in store.unsent_replies():
-        if not reply.thread_id.startswith(TERMINAL_PREFIX):
+        if not reply.thread_id.startswith(INBOX_PREFIXES):
             continue
         _append_atomic(inbox_path(root, reply.thread_id), f"{reply.created_at}  {reply.text}\n")
         store.mark_sent(reply.id)
@@ -432,7 +433,7 @@ def one_pass(store, config, root, hub_root, wake=router.wake, launch=workers.lau
         elif inflight is None:
             woken = attempt(wake, store, config, root, hub_root)
             wake_id = woken and woken.wake_id
-    replies_sent = _send_terminal_replies(store, root)
+    replies_sent = _send_inbox_replies(store, root)
     forge_sent, undelivered = _send_forge_replies(store, config)
     errors.extend(undelivered)
     workers._write_atomic(heartbeat_path(root), now() + "\n")

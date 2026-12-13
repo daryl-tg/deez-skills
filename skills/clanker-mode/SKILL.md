@@ -254,6 +254,7 @@ before any task-specific todos. A step you skip stays in the list with
 | `playbooks/feature-plan.md` | A feature too large to build without a written plan. Planned whole, built in the same run |
 | `playbooks/agentic-loop.md` | A multi-goal plan run as one bounded loop |
 | `playbooks/autonomous-run.md` | One predicate, driven unattended until it holds |
+| `playbooks/platform.md` | The platform team. One convention or refactor that makes the next feature cheaper |
 | `playbooks/hillclimb.md` | One metric, driven to a target over many attempts |
 | `playbooks/eval.md` | Does a change to how an agent works actually help |
 | `playbooks/authoring-a-skill.md` | Writing or editing a SKILL.md |

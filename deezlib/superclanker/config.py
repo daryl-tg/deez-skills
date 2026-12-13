@@ -62,10 +62,16 @@ class SourcePolicy:
     poll_seconds: int = 120
 
 
+PLATFORM_SOURCE = "platform"
+PLATFORM_ACTOR = "platform-tick"
+
+
 def default_policy(name):
     if name == "terminal":
         operator = os.environ.get("USER", "operator")
         return SourcePolicy(name, True, SourceMode.explicit_only, (operator,))
+    if name == PLATFORM_SOURCE:
+        return SourcePolicy(name, True, SourceMode.candidates, bots=(PLATFORM_ACTOR,))
     return SourcePolicy(name)
 
 

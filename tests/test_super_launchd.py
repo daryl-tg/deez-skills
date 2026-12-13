@@ -42,6 +42,7 @@ class LaunchdTest(unittest.TestCase):
         self.addCleanup(patcher.stop)
         self.plist_path = self.agents / "com.dboon.super-clanker.plist"
         self.watchdog_path = self.agents / "com.dboon.super-watchdog.plist"
+        self.platform_path = self.agents / "com.dboon.platform-tick.plist"
         self.domain = f"gui/{os.getuid()}"
 
     def install(self, apply, root=None):
@@ -105,20 +106,60 @@ class LaunchdTest(unittest.TestCase):
         removed = launchd.uninstall(self.home, self.agents, apply=True)
         self.assertFalse(self.plist_path.exists())
         self.assertFalse(self.watchdog_path.exists())
-        self.assertEqual(self.launchctl_calls()[-2:], [
+        self.assertFalse(self.platform_path.exists())
+        self.assertEqual(self.launchctl_calls()[-3:], [
             ["bootout", f"{self.domain}/com.dboon.super-clanker"],
             ["bootout", f"{self.domain}/com.dboon.super-watchdog"],
+            ["bootout", f"{self.domain}/com.dboon.platform-tick"],
         ])
         self.assertEqual(planned, [
             f"would boot out com.dboon.super-clanker and remove {self.plist_path}",
             f"would boot out com.dboon.super-watchdog and remove {self.watchdog_path}",
+            f"would boot out com.dboon.platform-tick and remove {self.platform_path}",
         ])
         self.assertEqual(removed, [
             f"launchctl bootout {self.domain}/com.dboon.super-clanker exit 3",
             f"removed {self.plist_path}",
             f"launchctl bootout {self.domain}/com.dboon.super-watchdog exit 3",
             f"removed {self.watchdog_path}",
+            f"launchctl bootout {self.domain}/com.dboon.platform-tick exit 3",
+            f"removed {self.platform_path}",
         ])
+
+    def test_super_clanker_install_leaves_the_platform_tick_alone(self):
+        planned = self.install(apply=False)
+        self.install(apply=True)
+
+        self.assertFalse(any("platform" in line for line in planned), planned)
+        self.assertFalse(self.platform_path.exists())
+        self.assertFalse(any("com.dboon.platform-tick" in " ".join(call) for call in self.launchctl_calls()))
+
+    def test_the_platform_label_plans_and_writes_a_daily_tick(self):
+        labels = (launchd.PLATFORM_LABEL,)
+        planned = launchd.install(self.hub, self.root, self.home, self.agents, False, labels=labels)
+
+        self.assertIn(f"would create {self.platform_path}", planned)
+        self.assertIn(f"platform /hub/bin/deez platform tick daily at 03:00, state {self.root}", planned)
+
+        launchd.install(self.hub, self.root, self.home, self.agents, True, labels=labels)
+
+        self.assertEqual(plistlib.loads(self.platform_path.read_bytes()), {
+            "Label": "com.dboon.platform-tick",
+            "ProgramArguments": ["/hub/bin/deez", "platform", "tick"],
+            "StartCalendarInterval": {"Hour": 3, "Minute": 0},
+            "RunAtLoad": False,
+            "WorkingDirectory": str(self.root),
+            "StandardOutPath": str(self.root / "log" / "platform.out.log"),
+            "StandardErrorPath": str(self.root / "log" / "platform.err.log"),
+            "EnvironmentVariables": {
+                "PATH": f"{self.home}/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin",
+                "HOME": str(self.home),
+                "DEEZ_SUPER_STATE": str(self.root),
+            },
+        })
+        self.assertNotIn(
+            ["kickstart", "-k", f"{self.domain}/com.dboon.platform-tick"], self.launchctl_calls()
+        )
 
     def test_install_verb_plans_against_the_given_state_root(self):
         proof = self.tmp / "proof"

@@ -9,6 +9,8 @@ from deezlib.superclanker import config
 
 LABEL = "com.dboon.super-clanker"
 WATCHDOG_LABEL = "com.dboon.super-watchdog"
+PLATFORM_LABEL = "com.dboon.platform-tick"
+PLATFORM_HOUR = 3
 SYSTEM_PATH = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
 
 
@@ -20,11 +22,11 @@ def _target(home, agents_dir, label=LABEL):
     return _agents(home, agents_dir) / f"{label}.plist"
 
 
-def _job(label, verb, log_name, hub_root, root, home):
+def _job(label, verb, log_name, hub_root, root, home, command="super-clanker"):
     root, home = Path(root), Path(home)
     return {
         "Label": label,
-        "ProgramArguments": [str(Path(hub_root) / "bin" / "deez"), "super-clanker", verb],
+        "ProgramArguments": [str(Path(hub_root) / "bin" / "deez"), command, verb],
         "WorkingDirectory": str(root),
         "StandardOutPath": str(root / "log" / f"{log_name}.out.log"),
         "StandardErrorPath": str(root / "log" / f"{log_name}.err.log"),
@@ -47,12 +49,23 @@ def watchdog_plist(hub_root, root, home):
     return plistlib.dumps({**job, "StartInterval": interval, "RunAtLoad": False}).decode("utf-8")
 
 
-def _plists(hub_root, root, home, agents_dir):
-    return [
+def platform_plist(hub_root, root, home):
+    job = _job(PLATFORM_LABEL, "tick", "platform", hub_root, root, home, command="platform")
+    daily = {"Hour": PLATFORM_HOUR, "Minute": 0}
+    return plistlib.dumps({**job, "StartCalendarInterval": daily, "RunAtLoad": False}).decode("utf-8")
+
+
+SUPER_LABELS = (LABEL, WATCHDOG_LABEL)
+
+
+def _plists(hub_root, root, home, agents_dir, labels=SUPER_LABELS):
+    return [job for job in (
         (LABEL, _target(home, agents_dir), plist(hub_root, root, home)),
         (WATCHDOG_LABEL, _target(home, agents_dir, WATCHDOG_LABEL),
          watchdog_plist(hub_root, root, home)),
-    ]
+        (PLATFORM_LABEL, _target(home, agents_dir, PLATFORM_LABEL),
+         platform_plist(hub_root, root, home)),
+    ) if job[0] in labels]
 
 
 def _planned(path, wanted):
@@ -63,13 +76,18 @@ def _planned(path, wanted):
     return f"would replace {path} ({'unchanged' if current == wanted else 'changed'})"
 
 
-def plan(hub_root, root, home, agents_dir=None):
+def plan(hub_root, root, home, agents_dir=None, labels=SUPER_LABELS):
     deez = Path(hub_root) / "bin" / "deez"
     interval = config.load(root).watchdog.interval_seconds
+    jobs = _plists(hub_root, root, home, agents_dir, labels)
+    described = {
+        LABEL: f"daemon {deez} super daemon, state {Path(root)}",
+        WATCHDOG_LABEL: f"watchdog {deez} super watchdog every {interval}s, state {Path(root)}",
+        PLATFORM_LABEL: f"platform {deez} platform tick daily at {PLATFORM_HOUR:02d}:00, state {Path(root)}",
+    }
     return [
-        *(_planned(path, wanted) for _label, path, wanted in _plists(hub_root, root, home, agents_dir)),
-        f"daemon {deez} super daemon, state {Path(root)}",
-        f"watchdog {deez} super watchdog every {interval}s, state {Path(root)}",
+        *(_planned(path, wanted) for _label, path, wanted in jobs),
+        *(described[label] for label, _path, _wanted in jobs),
     ]
 
 
@@ -108,12 +126,12 @@ def _current(path):
 
 
 def install(hub_root, root, home, agents_dir=None, apply=False, run=subprocess.run,
-            sleep=time.sleep):
+            sleep=time.sleep, labels=SUPER_LABELS):
     if not apply:
-        return plan(hub_root, root, home, agents_dir)
+        return plan(hub_root, root, home, agents_dir, labels)
     (Path(root) / "log").mkdir(parents=True, exist_ok=True, mode=0o700)
     lines = []
-    for label, path, wanted in _plists(hub_root, root, home, agents_dir):
+    for label, path, wanted in _plists(hub_root, root, home, agents_dir, labels):
         loaded = _loaded(run, label)
         if loaded and _current(path) == wanted:
             lines.append(f"kept {path}")
@@ -136,7 +154,7 @@ def install(hub_root, root, home, agents_dir=None, apply=False, run=subprocess.r
 
 def uninstall(home, agents_dir=None, apply=False, run=subprocess.run):
     lines = []
-    for label in (LABEL, WATCHDOG_LABEL):
+    for label in (LABEL, WATCHDOG_LABEL, PLATFORM_LABEL):
         path = _target(home, agents_dir, label)
         if not apply:
             lines.append(f"would boot out {label} and remove {path}")
