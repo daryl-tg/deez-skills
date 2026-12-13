@@ -6,6 +6,17 @@ ships, and the admin dismisses, suspends, or suspends and bans, with a note for 
 community queue does the same for reported reviews and comments. Every decision lands in a
 record that is never edited. Clients read the package reports as JSON with an admin bearer.
 
+Re-driven 2026-12-14 on openmarket-registry `4da4467b` (`src/` unchanged since the 2026-12-12 pass;
+fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
+2.26.1210.2014 over the installed 1.26.1126.1735; lane 18176 with the community, scope review, SSO
+against a stub on 18178 and the 24-hex `aaaa…` account as admin): the 2026-12-12 scope, plus for the
+first time the community queue's remove and restore (a comment reported by form post, "open 1",
+remove without a reason 400 "Reason required", remove with one `done=remove`, "Removed by
+moderators." on the anonymous page, "closed 1", the audit with the reason, restore `done=restore`
+and the comment back, the anonymous 404) and the ban (the case's "Suspend + ban publisher" naming
+the publisher, `?done=ban`, the package's anonymous 403 `suspended` with the sentence, the banned
+account's publish 403 `publishing_banned`, the account page's "Unban publisher" and "Run ban again",
+the unban's `?done=unban`, the package read 200 again, and both rows in `/admin/audit`).
 Re-driven 2026-12-12 on openmarket-registry `4da4467b` (one CI-only commit since `fc9fa4bf`; `src/`
 unchanged; fresh detached worktree, Bun 1.3.14; HTTP only, with Bun `fetch` scripts, because Aside
 still reported a newer CLI, 2.26.1210.2014 over the installed 1.26.1126.1735; lane 18160 with SSO
@@ -91,7 +102,22 @@ review](./scope-review.md).
   package, and its owner's bearer still reads it (200).
 - `held-for-review`: with `OM_REGISTRY_SCOPE_REVIEW=on`, the queue opens with "Held for review N":
   see [Scope review](./scope-review.md).
-- Ban and remove: live verification pending.
+- `community-remove`: the queue row's "Remove" posts `POST /admin/community/moderate` (form:
+  `csrf`, `action` of `remove`, `restore` or `dismiss`, `subject=comment` or `review`, `id`,
+  `reason`, `back`). Remove without a reason answers 400 "Reason required"; with one it lands on
+  `<back>&done=remove`, the package page shows "Removed by moderators." in place of the comment
+  and "Comments 0", the report moves to `?status=closed`, and `/admin/community/audit` lists the
+  remove with its reason. `restore` (no reason needed) lands on `&done=restore` and brings the
+  comment back. The handler is `moderateForm` in `src/community/moderation/index.ts`.
+- `ban`: a case page whose package has a publisher offers "Suspend + ban publisher"
+  (`action=ban`, with the hidden `account_id`). It needs the note and the installers' sentence,
+  posted as `reason_shown`, and lands on `<back>?done=ban`. The reported package is then suspended
+  `via: "ban"` (an anonymous read answers 403 `suspended` with the sentence; from source, so is
+  every other open package of that account), the
+  account's publish answers 403 `publishing_banned` ("publishing is banned for this account:
+  <note>"), and `/admin/accounts/<account>` offers "Unban publisher" and "Run ban again". "Unban
+  publisher" (`action=unban`, a note, no sentence) lands on `?done=unban` and lifts exactly the
+  ban's suspensions; `/admin/audit` lists both (`ban` in `src/server/routes/moderation.ts`).
 
 ## How to get to it (user POV)
 
@@ -125,6 +151,15 @@ Preconditions:
 - **Community.** `$CR browser open $O/admin/community`, click "Dismiss" on the comment's row.
   Second view: "open 0", "closed 1", and `/admin/community/audit` lists the dismiss. The comment
   still shows on the package page.
+- **Remove and restore.** On a freshly reported comment, fill "Reason to remove" and click
+  "Remove". Second view: the anonymous package page shows "Removed by moderators." and not the
+  comment's text, and `/admin/community/audit` lists the reason. Then post `action=restore` for
+  the same `id`; the comment is back.
+- **Ban.** Report a package of `other-token`'s account (never `acct-dev`'s), open its case, fill
+  the note and the sentence, click "Suspend + ban publisher". Second view: an anonymous read of
+  that package answers 403 `suspended`, and a publish with `other-token` answers 403
+  `publishing_banned`. Unban from `/admin/accounts/<account>` before any later drive needs that
+  account; the package reads 200 again.
 
 ## Gotchas
 

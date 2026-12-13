@@ -5,6 +5,16 @@ package before publishing it, and manages what they published: yank and unyank a
 package's visibility, and delete a package for good. Every call is a `/v1` JSON route under
 `authenticate`, so a seed token drives all of it.
 
+Re-driven 2026-12-14 on openmarket-registry `4da4467b` (`src/` unchanged since the 2026-12-12 pass;
+fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
+2.26.1210.2014 over the installed 1.26.1126.1735; lane 18172 with the 2026-12-12 lane A env): the
+2026-12-12 scope, plus plans, boost and launch date, which that pass skipped: the plan on
+`@acme/desk-paid` read back from the summary, `{}` 422 `validation`, `other-token` 403 ("only
+@acme's owner can attach a plan"), a zero `plan_id` 422 `plan_id_mismatch` naming the right one, the
+free `@acme/desk` 409 `not_priced`; the mirror door's builtin `@om-core/orderbook-heatmap` (no key
+503, the `mirror` key 200), boost 5 and the launch date on the summary and in
+`/v1/search?include=builtin`, another account 403, `-1` 422 `invalid_boost` and `@acme` 403
+`boost_platform_only`.
 Re-driven 2026-12-12 on openmarket-registry `4da4467b` (one CI-only commit since `fc9fa4bf`; `src/`
 unchanged; fresh detached worktree, Bun 1.3.14; HTTP only, with Bun `fetch` scripts, because Aside
 still reported a newer CLI, 2.26.1210.2014 over the installed 1.26.1126.1735; lane 18160): `/v1/me`;
@@ -78,8 +88,6 @@ page](./watch-pack-and-trading-record.md) and [Community](./community.md).
 - `delete`: `DELETE /v1/packages/:scope/:name` answers `{"deleted":true,"name","versions"}`; the
   package then reads 410 `package_deleted`, and a new publish under the name answers 410 too.
 - Listing edits and grants: [Private packages and sharing](./private-packages-and-sharing.md).
-  Plans: live verification pending (from source, `PUT …/plan` needs a manifest with non-free
-  `pricing`, or it answers 409 `not_priced`).
 - `plans`: `PUT /v1/packages/@scope/name/plan` under the owner's bearer attaches a Solana payment
   plan to a priced package and answers `{"name","pricing","plan":{"chain","program_id","plan_id",
   "payout_owner","version","mints"}}`; `GET …/summary` then carries the same `plan`. The body is
@@ -88,7 +96,8 @@ page](./watch-pack-and-trading-record.md) and [Community](./community.md).
   422 `validation` with an issue per field, another account 403 `forbidden` ("only @acme's owner
   can attach a plan"), a wrong `plan_id` 422 `plan_id_mismatch` naming the right one, and a free
   package 409 `not_priced` ("publish a version with 'pricing' in its manifest before attaching a
-  plan") (`createPlanRoutes` in `src/server/routes/plan.ts`).
+  plan") (`createPlanRoutes` in `src/server/routes/plan.ts`). From source, a sale-backed package
+  answers 409 `sale_backed` before the body is checked.
 - `boost-and-launch`: `PATCH /v1/packages/:scope/:name/boost` with `{"boost":5}` and
   `…/launched-at` with `{"launched_at":"2026-12-01T00:00:00Z"}` answer
   `{"package","listing":{…,"boost","launched_at"},"resolved":{…}}` for a platform scope's owner;

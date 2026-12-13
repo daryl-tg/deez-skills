@@ -6,6 +6,16 @@ straight in, or mint an access key for a bot that manages the list. People with 
 install the package; everyone else gets nothing. The owner also edits the listing's name and
 description, and reads how many people saw the Indicator.
 
+Re-driven 2026-12-14 on openmarket-registry `4da4467b` (`src/` unchanged since the 2026-12-12 pass;
+fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
+2.26.1210.2014 over the installed 1.26.1126.1735; lane 18172 with the 2026-12-12 lane A env; lane
+18180 restarted with `OM_REGISTRY_REACH=on`): the 2026-12-12 scope, plus for the first time the
+owner's groups (create, 409, reserved 400, member add, unknown 404, the list's count, the events), a
+group grant on a watch pack and its missing-group 404, the personal links' salt (stable, 422 public,
+422 watch pack, 403 other), batch and CSV, the grant events and their 403, and the grants batch
+(bearer 403, service key `not_found`). Reach: the seen marks, the owner's read and another account's
+403, and `/v1/me/reach` answering another account 200 with no packages and a service key 403; the
+`seen-and-reach` text below was corrected.
 Re-driven 2026-12-12 on openmarket-registry `4da4467b` (one CI-only commit since `fc9fa4bf`; `src/`
 unchanged; fresh detached worktree, Bun 1.3.14; HTTP only, with Bun `fetch` scripts, because Aside
 still reported a newer CLI, 2.26.1210.2014 over the installed 1.26.1126.1735; lane 18160): private
@@ -114,15 +124,40 @@ younger than a UTC day.
   most 100 share notices go to one owner a UTC day (`share_notice_capped` after that).
 - `seen-and-reach`: with `OM_REGISTRY_REACH=on`, `POST …/seen` answers `{"recorded":true}` once a
   day per reader, `{"recorded":false}` after, and `{"recorded":false,"reason":"owner"}` for the
-  owner. `GET …/reach` and `GET /v1/me/reach` are owner-only (others get 403 `owner_only`) and
-  answer `people_30d`, `change_7d`, `daily` and `as_of`. A non-zero count was not seen live (see
+  owner. `GET …/reach` is owner-only (another account gets 403 `owner_only`) and answers
+  `package`, `people_30d`, `change_7d`, `daily` and `as_of`. `GET /v1/me/reach` answers any bearer
+  `{"generated_at","packages":[…]}` with the caller's own Indicators, so another account reads an
+  empty `packages`; only a service key gets 403 `owner_only` there (`myReach` in
+  `src/server/routes/package-reach.ts`). A non-zero count was not seen live (see
   Gotchas).
 - `run-access`: `GET …/:version/run-access` answers 204 to a caller who may run the version (the
   owner's bearer on a private row, anyone on a public one) and 403
   `{"error":{"code":"not_entitled",…},"verdict":"not_entitled"}` to another account; an unknown
   package answers 404 with `"verdict":"not_found"`. With only seed tokens, no bearer on a private
   row answers 503 `verifier_not_configured` (source: 401).
-- Groups, personal links and plans: live verification pending.
+- `groups`: an owner's groups under the owner's bearer. `POST /v1/groups` with `{"label":"vip"}`
+  answers `{"group":{…}}`; the same label again 409 `group_exists`, and `all` 400 `bad_request`
+  ("'all' is a reserved label"; from source `u`, `retail`, `members`, `events` and a label with
+  `:` or `/` are refused too).
+  `POST /v1/groups/vip/members` with `{"account_id"}` answers `{"member":{…,"status":"active"}}`,
+  an unknown group 404 `group_not_found`. `GET /v1/groups` lists `member_count`, `expiring_count`
+  and `expired_count`; `GET /v1/groups/events` lists the writes (`"action":"member-add"`). A grant
+  on a watch pack may name a group (`{"subject":{"type":"group","label":"vip"},"rights":[…]}`,
+  stored as `u:<owner>:vip`); a missing group answers 404 `group_not_found`. With
+  `OM_REGISTRY_MANAGE_BACKEND=tharamine` these doors answer retired instead (from source).
+- `personal-links`: on a private Indicator, `GET …/access/links/salt` answers `{"salt"}`, the same
+  each call; a public one 422 `not_invite_only`, a watch pack 422 `not_an_indicator` ("invite
+  links exist for Indicators only"), another account 403 `forbidden`. `POST …/access/links/batch`
+  with `{"links":[{"ref","until"?}]}` answers one chart-app `?indicator=…&join=…` URL per ref in
+  state `waiting`, and `GET …/access/links.csv` downloads `ref,url,state,until` rows (CRLF) as
+  `attachment; filename="<scope>-<name>-links.csv"` (`src/server/routes/package-sharing.ts`).
+- `grant-events`: `GET …/grants/events` answers the owner `{"events":[…]}` and another account
+  403 `forbidden` ("only @acme's owner can manage grants").
+- `grants-batch`: `POST /v1/grants/batch` with `{"aliases":[…]}` is a service door: a bearer gets
+  403 `forbidden` ("the grants batch read is a service surface"); a roster key with
+  `x-om-account-id` answers `{"results":[{"alias","status"}]}`. Only a migration writes aliases,
+  so a lane only sees `"status":"not_found"`.
+- Plans: see [Owner lifecycle](./owner-lifecycle.md) `plans`.
 
 ## How to get to it (user POV)
 
@@ -160,7 +195,13 @@ Preconditions:
   grant goes, it answers 200.
 - **Listing.** `PATCH $P` back to `public`, then `PATCH $P/listing` with a new description. Second
   view: `GET $P/summary`, `GET /v1/search?q=vol`, and the page's text.
-- **Reach.** `POST $P/seen -H "$X"` twice and once with `$H`. `GET $P/reach -H "$H"`.
+- **Reach.** `POST $P/seen -H "$X"` twice and once with `$H`. `GET $P/reach -H "$H"`, then with
+  `$X` (403). `GET $O/v1/me/reach` with `$H` lists the Indicator; with `$X` it is 200 and empty.
+- **Groups.** `POST $O/v1/groups -H "$H"` with `{"label":"vip"}` twice (200, 409), then
+  `POST $O/v1/groups/vip/members` with `{"account_id":"acct-other"}`. Second view:
+  `GET $O/v1/groups` reads `"member_count":1`, and `GET $O/v1/groups/events` lists the member-add.
+- **Personal links.** On a private Indicator: the salt twice, `POST $P/access/links/batch` with
+  `{"links":[{"ref":"a"}]}`, then `curl -sSi $P/access/links.csv -H "$H"`; the CSV holds row `a`.
 - **Run access.** With the package private and no grant:
   `curl -sS -w ' %{http_code}' $O/v1/packages/acme/vol-bands/1.0.0/run-access -H "$H"` reads 204,
   with `$X` 403 `not_entitled`; a public package reads 204 with no bearer, and `acme/no-such` 404.

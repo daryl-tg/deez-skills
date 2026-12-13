@@ -5,6 +5,14 @@ catalog, the commerce service reads a seller's terms state and activates grants 
 ledger posts package stats, and the paint checker posts verdicts. Each door admits only the
 services on its own roster, and an Enterprise read carries the tenant it is for.
 
+Re-driven 2026-12-14 on openmarket-registry `4da4467b` (`src/` unchanged since the 2026-12-12 pass;
+fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
+2.26.1210.2014 over the installed 1.26.1126.1735; lane 18172 with the 2026-12-12 roster; lane 18180
+restarted with `tharamine:svc-tharamine,orange:svc-orange`): the 2026-12-12 scope, plus for the
+first time the Enterprise distribution doors on a public Indicator (the association, the second
+tenant's 409, the read and the other tenant's 403, the missing client id 400, the `orange` key's 403
+`service_scope`, a tenant grant, the client-wide eligibility) and the retired seller status door's
+410.
 Re-driven 2026-12-12 on openmarket-registry `4da4467b` (one CI-only commit since `fc9fa4bf`; `src/`
 unchanged; fresh detached worktree, Bun 1.3.14; HTTP only, with Bun `fetch` scripts, because Aside
 still reported a newer CLI, 2.26.1210.2014 over the installed 1.26.1126.1735; lane 18160): the
@@ -108,7 +116,25 @@ agent pin was not driven on its own.
   buyer's tarball read of the agent turns 403 to 200, and the pack page links the agent for them.
   `…/deactivate` with `"reason":"refund"` ends the agent's row too (it gains `expires_at`), and the
   buyer reads 403 again.
-- Sales, managed activation and the other doors' writes: live verification pending.
+- `enterprise-distribution`: with a `tharamine` key on the roster, the Enterprise app binds an
+  Indicator to a tenant and reads its distribution. Every call sends `x-om-service-key` (another
+  roster name answers 403 `service_scope`, "distribution requires tharamine"),
+  `x-om-account-id` (the owner) and `x-om-distribution-client-id` (missing: 400 `bad_request`,
+  "trusted distribution tenant is required"). `PUT
+  /v1/internal/enterprise/wrun/packages/:scope/:name/distribution-association` with no body
+  answers `{"clientId","boundBy","boundAt"}`; another tenant then answers 409
+  `distribution_association_conflict`. `GET …/distribution` answers
+  `{"association","package","visibility","grants","events","publicAccessPossible"}`, and another
+  tenant 403 `distribution_tenant_mismatch`. `PUT …/distribution/grants` with
+  `{"target":{"kind":"tenant"},"rights":["discover","install"],"expiresAt":null}` answers
+  `{"kind":"saved","grant":{…,"subject":{"type":"tenant","id":"<clientId>"}}}`. `GET
+  …/:version/client-wide-eligibility`, with no account header, answers the version's `sha256`,
+  `wasmSha256` and a `reason`.
+- `seller-status-retired`: `POST /v1/internal/sellers/:seller/status` answers 410
+  `seller_status_push_retired` to anyone, key or not ("the registry no longer stores seller status;
+  it is read live from the money service"; `upsertSellerStatusDoor` in `src/server.ts`).
+- Sales, managed activation, `/v1/internal/tiers/rename` and the other doors' writes: live
+  verification pending.
 
 ## How to get to it (user POV)
 
@@ -123,6 +149,7 @@ Preconditions:
   and `REGISTRY_WRUN_KINDS=on`. The boot log prints `service door enabled (orange, om-ledger,
   paint-verdict, mirror)`. The roster names are the defaults (`orange` for commerce and catalog,
   `om-ledger`, `paint-verdict`, `mirror`).
+- For `enterprise-distribution`, add `tharamine:svc-tharamine` to `OM_REGISTRY_SERVICE_KEYS`.
 - A public Indicator published ([Publish a package](./publish-a-package.md)). `$CR doctor` passes.
 
 - **Catalog.** `curl -sS $O/v1/internal/enterprise/wrun/catalog -H 'x-om-service-key: svc-orange' -H 'x-om-enterprise-context: {"kind":"enterprise","clientId":"CLI-acme","site":"app.acme.test","groups":["app.acme.test:CLI-acme:all"]}'`
@@ -140,6 +167,11 @@ Preconditions:
 - **Admission.** For each door, a bodyless `POST` with no key, then with `svc-orange` and
   `-H 'x-om-account-id: acct-dev'`, then with the door's key, the same account header and
   `-H 'content-type: application/json' -d '{}'`.
+
+- **Distribution.** With `-H 'x-om-service-key: svc-tharamine' -H 'x-om-account-id: acct-dev' -H
+  'x-om-distribution-client-id: CLI-acme'`, `PUT` the association, repeat it with `CLI-other`
+  (409), `GET …/distribution` (and with `CLI-other`, 403), `PUT …/distribution/grants` with the
+  tenant target. Second view: `GET …/distribution` lists the grant.
 
 - **Pinned agent grant.** Publish the composite pack from
   [Watch pack page](./watch-pack-and-trading-record.md) with a price, under its own watch slug
