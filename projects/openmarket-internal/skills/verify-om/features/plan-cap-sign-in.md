@@ -1,5 +1,7 @@
 # A plan limit after signing in to another account
 
+*Re-driven 2026-12-14 (nightly), tree `2586b9c4fb` (origin/main, v0.511.0+internal), guest lane on 18172 through `bootstrap.internal.ts`, no provider signed in. The new door only: `usage plans` (default `--format json`) answered `{"providers":[],"cleared":null,"clear_lifted":null}`, `--format text` `No model provider is signed in.`; `usage plans --clear anthropic` `Cleared: nothing stood for anthropic` (JSON `cleared: "anthropic"`, `clear_lifted: false`); `--clear nosuch` exit 2 `usage_plans_unknown_provider` `No model provider is called nosuch.` Not re-driven: the sign-in clearing (needs a seeded provider sign-in and the TUI). Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261214/r1/` (not published to 8098) (`cli/up-*`).*
+
 *Re-checked 2026-11-22 (nightly), tree `01482928a5` (origin/main, v0.496.0+internal). A `Gotchas` section is added from the recipe's own preconditions, to meet the map's contract. Source spot-checked clean (`provider_cap_cleared`, `plan-usage.json`, `executeWizardChoice`). Nothing driven: it needs a provider sign-in and the `om chat` TUI.*
 
 *Verified: 2026-11-13, branch `daryl/plan-cap-follows-sign-in` commit `8011668d43` (on origin/main `2a163ffb81`), source `om chat` in tmux on a scratch home with no daemon. Gallery `http://127.0.0.1:8098/plan-cap-sign-in/r1/` (3 screenshots). Merged to main as `d6354e12f6` (#2479) on 2026-11-13.*
@@ -13,6 +15,7 @@ A provider's plan record lives in `<home>/plan-usage.json`. A cap read off the u
 - Another provider's record is left alone.
 - The footer's `<plan> used up` rung and `at N%` rung redraw on the next compose after any rewrite of the record.
 - The sign-in check after a paste dials the new account instead of answering `plan limit used up` from the old cap.
+- `usage-plans` (live 2026-12-14): `om usage plans [--refresh] [--clear <provider>]` reads the same record without the TUI. Per provider it prints a `Hold:` row (`used up until …`, `out of credit until …` or `none`). `--clear <provider>` lifts that provider's cap and logs `provider_cap_cleared` with `reason: operator`; it prints `Cleared: <provider> cap`, or `Cleared: nothing stood for <provider>` when nothing stood. The default format is JSON (`providers`, `cleared`, `clear_lifted`); an unknown id exits 2 `usage_plans_unknown_provider`.
 
 ## How to get to it (user POV)
 

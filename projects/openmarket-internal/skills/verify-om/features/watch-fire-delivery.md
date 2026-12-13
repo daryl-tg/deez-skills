@@ -55,7 +55,7 @@ Scripts are in `~/dev-notes-artifacts/om-watch-discord-signal-noise/run-artifact
 - Add an unarmed step with `om watch action add <watch> --ai "…" --tools none --label <name>` from a CLI process that has no model configured. The daemon needs a model in its env, or the card is never opened.
 - Drive logic belongs in bash script files. zsh does not word-split variables and `source` of a bash lib breaks its paths.
 
-## Traps
+## Gotchas
 
 - The lane runs the tree it booted with. Restart it after an edit.
 - A bare lane with a dummy model key sends `<watch> is broken … the credential was refused` to the channel. That is a real needs-you notice, not noise from the rig.

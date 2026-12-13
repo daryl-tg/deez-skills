@@ -1,5 +1,7 @@
 # Origin challenge backoff
 
+*Re-driven 2026-12-14 (nightly), tree `2586b9c4fb` (origin/main, v0.511.0+internal), guest lane on 18172 through `bootstrap.internal.ts` (`OM_FEED_ALLOW_LOOPBACK=1`, `OM_FEED_POLL_INTERVAL_MS=60000`), the bundled stub on 18111. Steps 1 to 3 and the recovery: `page-add … --prefer feed --every 60s` `feed_created`; after the flip one `challenge GET /rss` (19:21:02Z) and the lane line `reopen held until 19:36:02.498Z: 127.0.0.1 is challenging this machine; next try …`; `/healthz` `connection_state: reconnecting`, `reconnect_count: 0`, a `cooldown` with `until` and `error`; `watch show` reads `127.0.0.1 is challenging this machine since … · next try … · om's browser can read it` with the fix `om computer on` and JSON code `source_retry_waiting`; `watch run now` exit 2 `the daemon is reconnecting this watch's source …` with no request. With the stub flipped back to `ok` inside the window, the stub log held no `/rss` request for the whole 15 minutes, then one `ok GET /rss` at 19:36:02.520Z and the lane logged `reopened after the window` and `poll delivered=10`. Drift fixed: the status row now names the host. Not re-driven: the doubling, a 429 `Retry-After`, the dashboard row. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261214/r1/` (not published to 8098) (`cli/oc-*`, `http/healthz-held.json`).*
+
 *Re-driven 2026-11-21 (nightly), tree `3c4839c59d` (origin/main, v0.496.0+internal), guest lane on 18188 through `bootstrap.internal.ts` (`OM_FEED_ALLOW_LOOPBACK=1`, `OM_FEED_POLL_INTERVAL_MS=60000`), the bundled stub on 18111. Steps 1 to 3 through the first hold: `page-add … --prefer feed --every 60s` `feed_created`, one `challenge GET /rss` in the stub log, the lane line ending `reopen held until …: 127.0.0.1 is challenging this machine; next try …`, `/healthz` `connection_state: reconnecting` with a `cooldown`, and the row on `watch list`, `watch show` and its JSON. Drift fixed: the row's offer is now `om's browser can read it` with the fix `om computer on` while the browser is off. Not re-driven: the three-minute silence count, the recovery, the doubling, the dashboard row. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261121/r1/` (`cli/96`, `cli/98`).*
 
 *Re-driven 2026-11-09 (nightly), tree `5bfa0ccf6` (origin/main, v0.492.0), guest lane on 18143, booted with no guest 429. guest lane relaunched with `OM_FEED_ALLOW_LOOPBACK=1` and `OM_FEED_POLL_INTERVAL_MS=60000`: `watch page-add http://127.0.0.1:18147/rss --prefer feed --every 60s` `feed_created`, three `ok GET /rss`, the mode flipped to `challenge`, then exactly one `challenge GET /rss` in the following three minutes and one `reopen held until` lane line; `/healthz` `connection_state: reconnecting`, `reconnect_count` 0, a `cooldown` with `until`; `watch show` `FAULT source broken` and `Status: waiting · 127.0.0.1 is challenging this machine since Nov 9 03:28 · next try Nov 9 03:43 · Firecrawl can read it for you`. Recovery after the hold and the article fetches are not re-driven. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261109/r1/` (`cli/91`, `cli/100-101`, `origin/`).*
@@ -29,7 +31,7 @@
 
 When a site challenges the daemon's IP, every source on
 that host goes quiet together after the first challenged answer, one probe goes
-out per window, and the watch says so in one row: `the source is challenging
+out per window, and the watch says so in one row: `<host> is challenging
 this machine · next try <time>`. When the site answers again, the stream reopens
 with no reconnect counted. None of it needs an account.
 
@@ -40,12 +42,18 @@ with no reconnect counted. None of it needs an account.
   the drain's slots or writing rows.
 - `probe-once` sends exactly one request when the window ends; a second
   challenge doubles the window (15 min to 6 h).
-- `status-row` reads `the source is challenging this machine · next try <time>`
-  on `om watch show`, and `/healthz` carries the `cooldown` on the stream
-  metric. **The renderers disagree about the host on purpose**: the status row
-  says the generic `the source`, while the lane log and `/healthz` name it
-  (`127.0.0.1 is challenging this machine`). Grepping the row for the hostname
-  finds nothing.
+- `status-row` reads `<host> is challenging this machine since <time> · next try <time>`
+  on `om watch show` (live 2026-12-14: `127.0.0.1 is challenging this machine`;
+  the generic `the source` is used only when the host is not known), and
+  `/healthz` carries the `cooldown` on the stream metric. The row ends with an
+  offer: `om's browser can read it` (fix `om computer on`) while om's browser is
+  off, `Firecrawl can read it for you` (fix `om setup firecrawl`) with no key,
+  or `Firecrawl can read it if you allow it` (fix labelled `allow Firecrawl to
+  read <host>`, command `om setup firecrawl`) when a key is stored. A spent Firecrawl budget adds `· paid fetches
+  N of M` or `· Firecrawl credits used up`, or replaces the offer with `<host>
+  reads through Firecrawl at most hourly` (source,
+  `runner/watching/status-sentence.ts`, `withEscalationOffer` and
+  `cooldownFix`).
 - `recover` reopens the stream on a clean probe, logs `reopened after the
   window`, and clears the row.
 - `escalate` (v0.400.0) can retry an eligible refused fetch through an allowed
@@ -251,7 +259,10 @@ Steps:
   process, outside the daemon's hold. Repeating it while the origin is
   challenged adds a `challenge GET` line to the log and refuses. On
   2026-10-30 the refusal was `page_bot_wall_suspected` (exit 2), because the
-  fresh probe met the challenge itself; `page_origin_cooldown` is the other
+  fresh probe met the challenge itself. On 2026-12-14 the same probe of
+  `/article/1` (one `challenge GET /article/1`) answered exit 2
+  `page_origin_cooldown` with `<url> cannot be watched yet: its feed <url> did
+  not answer this machine just now.`; `page_origin_cooldown` is the other
   branch (`actions/watch/_page-leg.ts:987-990`). Run the Firecrawl no-key step only after the
   recovery proof, never inside the window you are proving silent.
 - **The status surfaces trail the hold line by several seconds.** Driven

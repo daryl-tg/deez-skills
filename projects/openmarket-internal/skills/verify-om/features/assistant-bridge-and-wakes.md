@@ -43,7 +43,13 @@ An AI assistant connected to the hosted MCP service reaches the user's own daemo
 - `call counts` (#2976, merged `717ab6be3c`; live on main 2026-12-10): each row adds `N calls this week, M refused` (first pages only; `assistant_list` gives `calls_7d` and `refused_7d`); `revoke` deletes the assistant's call rows.
 - `operator view`: `om assistants` rows, `Wake: <watch> to <host>, sent 3m ago, N skipped this hour`, `revoke`, `off`.
 
-## Driving it
+## How to get to it (user POV)
+
+1. Connect an AI assistant (Claude, ChatGPT, Grok) to the hosted OpenMarket MCP connector.
+2. Ask it about your watches: its first daemon call lets it in (or asks you, with `assistants.auto_allow off`).
+3. `om assistants` lists it; `om assistants block|rename|revoke <name>` manage it.
+
+## Driving it with control-om
 
 Ports from the agent range, all on 127.0.0.1: relay stand-in 18121, receiver 18122, hosted binary 18119, Mongo 18117, lane 18150. Stop each after the run.
 
@@ -57,14 +63,14 @@ Since 2026-11-20 the build, the Mongo container and the operator's stored key in
 6. Walk: `control-om om -- assistants` (no off row on a fresh home since #2673; before it, an off row and `assistants on`), a `watch_list` call (asks), `approve <id>`, the call again, `deposit`, `events/subscribe` with a `whsec_` secret and the receiver's URL, then commit a row with `control-om om -- event push <another assistant's inbox> --text ...`.
 7. A receiver that verifies each request itself: HMAC-SHA256 over `webhook-id.webhook-timestamp.body`, key = base64 of the secret after `whsec_`; it answers `{"type":"verification"}` with `{challenge}`.
 
-## What to expect
+### What to expect
 
 - A daemon call takes tens of milliseconds on the rig once the device is remembered.
 - A delivery arrives about 1 s after the row is accepted (the ingest pipeline is asynchronous).
 - 13 rows in under a minute give 10 deliveries and `3 skipped this hour`.
 - After `assistants revoke <asst_ id>` no further delivery arrives.
 
-## Driving it with a real assistant: Grok Bot (2026-11-06)
+### Driving it with a real assistant: Grok Bot (2026-11-06)
 
 *Driven on the top of the stack with a throwaway key, a stand-in gateway and a scratch lane daemon. No real credential was used.*
 
@@ -77,7 +83,7 @@ Since 2026-11-20 the build, the Mongo container and the operator's stored key in
 - Seen: row to the Bot's deposit landing back in its inbox took about 14 s.
 - Drive the Bot app as the memory note on Grok Bot automation says, with a session name of your own.
 
-## Operator-added bearer wakes, the instant ask and the bare handshake (2026-11-06)
+### Operator-added bearer wakes, the instant ask and the bare handshake (2026-11-06)
 
 *Driven on PR #2385 (branch `daryl/assistant-run-improvements`, `be779eb0c`) on the same loopback rig, and again on 2026-11-09 after the stack was rebased onto main as two PRs, #2350 and #2352 (branch `daryl/assistant-daemon-bridge`, `b41a2afc2`). Not merged.*
 
@@ -93,7 +99,7 @@ Since 2026-11-20 the build, the Mongo container and the operator's stored key in
 
 - Since the 2026-11-09 rebase the ask is an approval ledger row: ids are `apr_`, `om approvals list` shows it as `mcp assistant_allow`, and `om approve <id>` admits the next call. The row also fans out as a card to paired messenger DMs and the GUI.
 
-## Live host, driven with Grok Bot as the user (2026-11-10)
+### Live host, driven with Grok Bot as the user (2026-11-10)
 
 *Driven on the deployed internal host `https://om.mcp.openmarket.xyz` (WARP only), production gateway and relay, the operator's live daemon on om 0.493.0.*
 
@@ -104,7 +110,7 @@ Since 2026-11-20 the build, the Mongo container and the operator's stored key in
 - Seen: `watch_list` on a home with 94 watches answered 1.43 MB in about 5 s. The ask shows the key's label, and a CLI key reads `om <device>`. `om keys create` refuses when the stored key was itself minted.
 - Pending proof: an OAuth-minted token through the relay to the daemon, and identity across a token refresh. Both need the operator's browser consent.
 
-## Carded writes through `request_change` (on main since #2449, `92873997bb`, 2026-11-11)
+### Carded writes through `request_change` (on main since #2449, `92873997bb`, 2026-11-11)
 
 *Driven on a rig of the hosted binary, the stand-in gateway and relay, and a lane daemon on 18150 with a fake model and a webhook channel: the four separate tools on 2026-11-10, the folded tool on 2026-11-11 at `baf9897c05`.*
 
@@ -132,7 +138,7 @@ Pending proof:
 - A money chain refused on start: no venue on the rig.
 - The hosted chart, alert and watchlist tools answer `not_found` on this rig (the stand-in gateway returns 404), so a scenario that needs them says nothing about the product.
 
-## Search, then call: ten listed tools and a catalog (on main since #2470, `1107bf7c86`, 2026-11-12)
+### Search, then call: ten listed tools and a catalog (on main since #2470, `1107bf7c86`, 2026-11-12)
 
 *Driven on the same rig on 2026-11-12 across the branch's builds `a9478edd5`, `75692ba64` and `aa47768b05` (the PR commit `a47cd995ea` is those rebased onto main): the listings, `find`, `describe`, `read`, `change`, the money-reach refusals, the checks at the yes and the name check on create. Sixty real-client runs (Claude Code headless, Sonnet and Haiku) on the build before the review fixes, sixty on `75692ba64`.*
 
@@ -182,7 +188,7 @@ Pending proof:
 - Two assistants on one daemon (needs a second credential on the rig's gateway).
 - The daemon's unlisted `request_change` against a hosted build from main (unit-test proof only).
 
-## Answer budget, pages and agent runs (#2482, on main as `172a688d37` since 2026-11-13)
+### Answer budget, pages and agent runs (#2482, on main as `172a688d37` since 2026-11-13)
 
 *Driven on the rig on 2026-11-13 on build `01982b88d3` (the PR commit `983e706dc8` is that tree squashed and rebased): 120 watches written as files, one paper account, 200 journal events, the hosted binary on 18119, the lane on 18150. Evidence: `http://127.0.0.1:8098/assistant-answers/r1/`. Not driven live: the live daemon and the live hosted host do not carry it yet.*
 
@@ -209,7 +215,7 @@ Pending proof:
 - Deploy order is hosted first. With the hosted build from before this change, `read` of an answer over 12,000 characters stops at page 1, because that build refuses `page`. Read from the code and a review probe; no older hosted build was run against this daemon.
 - The owner's real home: an offline estimate from a saved answer gives two overview pages. Not driven live.
 
-## A lighter rig, the feed rule door and the feed tools (driven on main 2026-11-20)
+### A lighter rig, the feed rule door and the feed tools (driven on main 2026-11-20)
 
 *Driven on merged main `2d01b6b5d4` on two rigs: lane 18161 with the hosted om face on 18166, and lane 18141 with it on 18149.*
 

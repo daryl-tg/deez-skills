@@ -1,5 +1,7 @@
 # Retired kScript package kinds
 
+*Re-driven 2026-12-14 (nightly), tree `2586b9c4fb` (origin/main, v0.511.0+internal), guest lane on 18172 through `bootstrap.internal.ts`. Live: `search rsi --kind kscript-indicator` and `--kind kscript-library` exit 2 `kind_retired` with the `Use an Indicator instead` hint; `publish <dir> --dry-run` exit 2 `kind_retired` (`details.registry_code`); `install <dir>` exit 2 `@demo/x is a kScript package, and kScript packages are retired.`; `chart indicator schema @backquant/order-blocks` exit 2 with `details.indicatorType`; `chart indicator schema nonsense` still names `kScript (legacy) indicator package (@scope/name)` (the known gap); `open @om-core/rsi --print` answered `kind: wrun-indicator` 0.3.4. A default `search rsi --format text` ended `50 of 98 (next page: …)` with no retired count. Drift fixed: the text count line. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261214/r1/` (not published to 8098) (`cli/ks-*`).*
+
 *Re-checked 2026-11-22 (nightly), tree `01482928a5` (origin/main, v0.496.0+internal), guest lane on 18188 through `bootstrap.internal.ts`. `search rsi --kind kscript-indicator --format json` exits 2 `kind_retired` with the `--kind wrun-indicator` hint and no request sent. Not re-driven: `publish`, `install`, the chart reference, the MCP tools, `om open`. (`cli/40-search-retired.*`.) Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261122/r1/`*
 
 *Re-driven 2026-11-21 (nightly), tree `3c4839c59d` (origin/main, v0.496.0+internal), guest lane on 18188 through `bootstrap.internal.ts`. `search rsi --kind kscript-indicator --format json` exits 2 `kind_retired` with the `--kind wrun-indicator` hint; `open @om-core/rsi --print --format json` resolves `wrun-indicator` 0.3.4. Not re-driven: `publish`, `install`, the chart reference, the MCP tools. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261121/r1/` (`cli/76-*`).*
@@ -76,7 +78,10 @@ needs the registry.
   `--kind kscript-library` reads the same with its own kind. A default
   `search rsi --format json` returns `{results, total}`; `hidden: N` appears
   only when a retired row was dropped (`cmd/search.ts:130`), and the text form
-  then ends `N shown (K retired kScript package(s) left out)`. Production
+  then ends `N of <total> (K retired kScript package(s) left out)` (`N shown (…)`
+  only when the registry gives no total; with a `follow_capped` stop it reads
+  `N pages of retired kScript packages skipped, none listable yet`, source,
+  `cmd/search.ts`). Production
   returned no retired row on 2026-11-01, so `hidden` is source-only.
 - **Publish.** Write a directory holding only `om-package.json` with
   `{"spec_version":"1.1","kind":"kscript-indicator","name":"@demo/x","version":"1.0.0"}`

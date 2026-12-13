@@ -6,7 +6,7 @@
 
 A person publishes a watch with `om watch share`. Another person's daemon either follows it (the author's signed fires arrive over a relay topic) or installs it (a paused copy of the recipe that runs locally), or both.
 
-## Outcomes
+## Sub-features
 
 - `share-default-fires-only`: a new share with no mode flag is fires only (`Free | live fires only, recipe hidden`). `om install` and `om watch fork` of it exit 2 `this pack shares fires only; there is no recipe to install` with the follow command. `--with-recipe` ships both, `--recipe-only` the recipe alone.
 - `follow-public`: `om watch follow @scope/name --yes` lands `<scope>-<name>-follow`; an `om event push` on the author reaches the follower's `watch history` within seconds.
@@ -19,7 +19,7 @@ A person publishes a watch with `om watch share`. Another person's daemon either
 - `update-card`: `om packages update <pkg>` at a terminal shows the Approve card (what changed, Keeps, Undo); off a terminal it needs `--yes`.
 - `republish-follow`: a republished recipe is adopted by a standing follow with no review and fires keep arriving.
 
-## Known defects driven here (2026-12-09; three re-driven fixed 2026-12-10 on `ec1e258317`, 10 of 10 via dev-notes `rig/scripts/fixes-verify.sh`)
+### Known defects driven here (2026-12-09; three re-driven fixed 2026-12-10 on `ec1e258317`, 10 of 10 via dev-notes `rig/scripts/fixes-verify.sh`)
 
 - Fixed in #2985 (`7268bbd8db`): a folder share whose member streams the author's signal for the first time publishes; an install within ~5 s of it answers `stream_topic_opening` once (retry works).
 - Fixed in #2985: an update that drops a member a watch of yours reads keeps it as your own (`Keeps: <member> as your own watch: <reader> reads it`, `read it` for several readers); an unread dropped member shows `Retires: <member>; its history stays`. A yes given after a reader appeared or went is refused `roster_changed` (`<pkg>@<to>: a watch of yours started or stopped reading a member this version drops`) with nothing changed (source, `actions/packages/_cards.ts`).
@@ -29,7 +29,13 @@ A person publishes a watch with `om watch share`. Another person's daemon either
 - Fixed in #2985: `om watch fork` refuses a script-condition member with `install_script_condition`, exit 2. Re-driven on main `db6b2c691d` 2026-12-11 from a local pack directory with no registry; the words and the pack are in [watch-lifecycle-cli.md](watch-lifecycle-cli.md) (`fork-script-refusal`).
 - A pending knock on a deleted package still reads `waiting` minutes later.
 
-## Recipe
+## How to get to it (user POV)
+
+1. `om watch share <watch> --door public --yes --accept-terms` publishes a watch.
+2. On another daemon, `om watch follow @<scope>/<name> --yes` follows its fires; for a share that shows its recipe, `om install @<scope>/<name>` installs a copy (a fires-only share refuses it).
+3. `om packages update <pkg>` brings an installed copy up to the published version.
+
+## Driving it with control-om
 
 Bring the rig up per its README with `rig.env` sourced first (sourcing `env.sh` after it, never before, or `RIG_CA` points at a stale path and every registry call fails TLS). Then:
 
@@ -37,6 +43,6 @@ Bring the rig up per its README with `rig.env` sourced first (sourcing `env.sh` 
 2. `lane fol watch follow @person1/desk-signal --yes`; `lane pub event push desk-signal --text … --id fire-1`; poll `lane fol watch history person1-desk-signal-follow`.
 3. Terminal cards: drive `control-om om -- packages update <pkg> --format text` through `tty-drive.py` and snap at `Yes`.
 
-## Limitations
+## Gotchas
 
 Lanes ran the public edition (`control-om` starts `bootstrap.ts`); share and follow work there. No model, so ai steps were not run (an ai step also needs a channel: `watching_action_destination_unresolved`). Private and priced doors, chat cards, the registry page and money chains were not driven.

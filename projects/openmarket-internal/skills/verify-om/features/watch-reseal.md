@@ -1,5 +1,7 @@
 # Move watch legs stranded by an AI provider switch (`om watch reseal`)
 
+*Re-driven 2026-12-14 (nightly), tree `2586b9c4fb` (origin/main, v0.511.0+internal), guest lane on 18172 through `bootstrap.internal.ts`, no model, no sealed legs. Refusal only: `watch reseal --format json` exit 2 `reseal_nothing_to_move` / `No sealed leg is stranded on this home.` / `Nothing to move.`; the text form prints the same two lines. No drift. Source adds the text line `Changed since the card, left as is: <label>` and the CLI error code `watch_reseal_failed`. Not re-driven: every seeded-leg step. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261214/r1/` (not published to 8098) (`cli/rs-*`).*
+
 *Re-checked 2026-11-22 (nightly), tree `01482928a5` (origin/main, v0.496.0+internal), guest lane on 18188 through `bootstrap.internal.ts`. `watch reseal --format json` exits 2 `reseal_nothing_to_move`, `No sealed leg is stranded on this home.` Not re-driven: a seeded stranded leg, the card, `--yes`. (`cli/40-watch-reseal.*`.) Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261122/r1/`*
 
 *Re-checked 2026-11-21 (nightly), tree `3c4839c59d` (origin/main, v0.496.0+internal), guest lane on 18188 through `bootstrap.internal.ts`: `watch reseal --format json` exits 2 `reseal_nothing_to_move` `No sealed leg is stranded on this home.` Nothing else re-driven (the card and `--yes` need seeded legs). Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261121/r1/` (`cli/72`).*

@@ -1,5 +1,7 @@
 # Import another agent's setup
 
+*Re-driven 2026-12-14 (nightly), tree `2586b9c4fb` (origin/main, v0.511.0+internal), guest lane on 18172 through `bootstrap.internal.ts`, fixtures copied to scratch and `HOME` pointed at an empty scratch folder. **First live proof of the channel branch:** the lane had a default webhook channel from another recipe, so `migrate hermes --source … --dry-run --format text` planned `create watch Morning brief  new paused watch` (and FOMC reminder, Funding check, Weekly review) beside `create note Movers pulse`, `create role Hermes` and `skipped routine Disk sweep`; without `--yes` it exited 2 `Importing from Hermes needs confirmation.`; `--yes` ended `Next:` with one `om watch arm mig-hermes-<name>` per watch and `Hermes: imported (11 items)`, and the four `mig-hermes-*` watches list as `paused: start the steps · om watch arm …`; a second plan read `exists` on all 11 rows. `migrate openclaw` planned `Close recap`, `Breakout watch` and `conflict memory About the user`. `migrate grok-bot --source … --yes` ended `Grok Bot: imported (9 items)` with two paused watches, its `After import:` listing `Ingest: POST /ingest/v1/mig-grok-bot-scout-alert-intake` and `Rotate: om watch rotate-token …`; again, `already here; nothing new`. With no `--source` and an empty `~/Downloads`, `migrate grok-bot --dry-run` exited 0 with the export guide (`Source: no Grok Bot export in ~/Downloads`, `Step 1: …`). `migrate hermes` with no source exited 2 `No Hermes setup at <HOME>/.hermes.` Not re-driven: export and import, the bare detect. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261214/r1/` (not published to 8098) (`cli/mg-*`).*
+
 *Re-checked 2026-11-22 (nightly), tree `01482928a5` (origin/main, v0.496.0+internal), guest lane on 18188 through `bootstrap.internal.ts`. `migrate hermes --source <the repo's hermes fixture> --dry-run --format text` printed `Plan: nothing written yet`, the source and target, and `create` rows, and wrote nothing. Not re-driven: `--yes`, openclaw, grok-bot, a second run's skips. (`cli/85-migrate.out`.) Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261122/r1/`*
 
 *Re-checked 2026-11-21 (nightly), tree `3c4839c59d` (origin/main, v0.496.0+internal), guest lane on 18188 through `bootstrap.internal.ts`: `migrate hermes --dry-run` exits 2 `migrate_source_missing` `No Hermes setup at <home>/.hermes.` with the `--source <path>` hint. Nothing else re-driven. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261121/r1/` (`cli/82`).*
@@ -96,8 +98,18 @@ cp -R packages/cli/test/fixtures/migrate/{hermes,openclaw,grok-bot} <scratch>/
 - **Bare `om migrate` reads `~/Downloads`.** In a headless launchd session that
   read waited on macOS folder consent and never returned. Name the platform and
   pass `--source` in an unattended run.
-- Routines only become watches once the home has a default channel; a guest
-  lane has none, so `--yes` lands memories, the role and notes only.
+- Routines only become watches once the home has a default channel; a fresh
+  guest lane has none, so `--yes` lands memories, the role and notes only. Add
+  one first (`setup webhook … --allow-private-network`, the first channel is
+  the default) to drive the watch rows: on 2026-12-14 Hermes then imported 11
+  items and Grok Bot 9.
+- `migrate grok-bot` with no `--source` and no export in `~/Downloads` is not a
+  refusal: it prints the export guide and exits 0, and without `--dry-run`
+  writes `migrate/grok-bot/export-prompt.txt` (source). Point `HOME` at an
+  empty scratch folder so it never reads the operator's `~/Downloads`.
+- `migrate` takes no `--format` on an unknown platform's path:
+  `migrate bogus --format json` exits 1 `unknown option '--format'` before the
+  `migrate_unknown_source` refusal can answer.
 - **The import count depends on what is already in the home.** After a Hermes import, Grok Bot's `About the user` memory is a `conflict` (`a different memory holds this slug`), so `--yes` ends `Grok Bot: imported (6 items)`, not 7 (driven 2026-11-16). Both end with `Keys and tokens: not imported`.
 - The fixture folders carry `plan.json` and `anchors.json` for the product's
   tests; the CLI ignores them.

@@ -14,7 +14,13 @@
 - **Who decided.** `om watch history <watch>` titles the step row `Errand · decided by <provider/model>`; the JSON row carries `decided_by`. `om watch show <watch>` prints `last run decided by <provider/model>` under the step. `auto` prints neither.
 - **Fallback.** Under `jev`, a Jev fault, an unsure answer, no key, tools or text output go to the sealed model. A 402 from TypeSafe is a fault: `agent.log` gets one `jev_call` line with `status: 402` and the row names the sealed model.
 
-## Recipe
+## How to get to it (user POV)
+
+1. `om setup decision-model jev` (or a `provider/model`), or `/setup` in `om chat`, MODELS, the `decision` row.
+2. Arm an ai step that names no model; its card's `Decides` row names who answers.
+3. `om watch history <watch>` shows `decided by <provider/model>` on each run.
+
+## Driving it with control-om
 
 1. Boot a bare lane with a fake model and `--env TYPESAFE_API_KEY=…` (read the key from the owner's vault into a 0600 scratch file; copy nothing else). Set the same env on every CLI call.
 2. `curl -X POST /rpc/v1/model/connect {"baseUrl":"http://127.0.0.1:<fake>/v1","model":"fake"}`, then `model/set {connection}`: `/setup` shows MODELS only for a stored connection.

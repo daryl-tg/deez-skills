@@ -50,7 +50,13 @@ Learning updates your persona as you post, with no approval step. Any persona yo
   - `om persona show` names the card (`Your persona (card: Persona/<slug>.md)`) and has rows `Learning: on, updates apply as you post (om config set agent.persona_learning off)`, `Updated: <age> ago, from N of your messages`, `From: <tool>` and `Room drafts: first N of M lines` only when the digest leaves lines out.
   - `persona_show` and `--json` keep `card: boolean` and add `learning`.
 
-## Recipe
+## How to get to it (user POV)
+
+1. Sign in and post in your rooms; after 30 of your own posts a persona card is made and loaded.
+2. `om persona show` names the card and its `Learning:` row.
+3. `om config set agent.persona_learning off` stops learning; `om persona set` or `persona clear` replace or drop the text.
+
+## Driving it with control-om
 
 1. **Sign in a scratch home on a test account.** Run `OM_HOME=<scratch> OM_BIND=127.0.0.1:<agent port> bun packages/cli/src/bootstrap.ts login --headless-json` in the background, then hand the operator the `verificationUri`. Never use the operator's own home: a fold writes their real `Persona/<handle>.md`.
 2. **Set the persona before the daemon boots:** `persona set "<lines>"`, or `--source <tool>`.

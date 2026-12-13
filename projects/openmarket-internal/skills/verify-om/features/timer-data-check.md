@@ -1,5 +1,7 @@
 # A timer checks your own numbers
 
+*Re-driven 2026-12-14 (nightly), tree `2586b9c4fb` (origin/main, v0.511.0+internal), guest lane on 18172 through `bootstrap.internal.ts`, a loopback webhook sink on 18173 as channel `desk`. Steps 1 to 5 and 8 with a channel: the create printed `Check: steps below 10,000 (last over 1d, from steps)`; `watch preview` `Would send: steps 8,412, below 10,000`; at the next slot one `update` row `steps 8,412, below 10,000` and one POST titled `🔔 Steps check` (`event: watch_fired`); after pushing 12034 the slot wrote `irrelevant` `Checked: steps 12,034, not below 10,000`, `show` read `Last check: 19:24 UTC, steps 12,034, not below 10,000` and `Reads: clock fires (* * * * * UTC), and counts only if steps below 10,000`, preview `Would stay quiet: …`, and no POST; after `--check` with `within: 1m`, five slots wrote `No steps reading from steps since Dec 13 19:23` and the sink got exactly one POST `⚠️ Steps check: check has no reading`. Refusals live: `context:upstream:nosuch` exit 2 `watching_unknown_upstream` (`The check reads steps from "nosuch", a watch this home does not hold.`); `--check` on an `--inbound` create `--check applies only to a timer: pass it with --every or --at, or beside one --source every:<cadence> entry`; `--check` with `--clear-check` `--check and --clear-check name two answers; pass one`. No drift. Not re-driven: pause and resume, export and import, the feed check. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261214/r1/` (not published to 8098) (`cli/td-*`).*
+
 *Re-driven 2026-11-22 (nightly), tree `01482928a5` (origin/main, v0.496.0+internal), guest lane on 18188 through `bootstrap.internal.ts`. Steps 2, 3 and 6 without a channel: `event push steps-1122 --values '{"steps": 8412}'`, a per-minute check `lt 10000` with `within: 1d`; `watch preview` read `Would send: steps 8,412, below 10,000`; after one slot `watch show` read `Last check: 19:39 UTC, steps 8,412, below 10,000`; a check on a watch the home lacks exits 2 `watching_unknown_upstream` with the `Push the number into a watch first` hint. Not re-driven: deliveries, the quiet slot, the missing-data notice, import, a feed read. (`cli/87-*`.) Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261122/r1/`*
 
 *Re-driven 2026-11-21 (nightly), tree `3c4839c59d` (origin/main, v0.496.0+internal), guest lane on 18188 through `bootstrap.internal.ts`. Steps 2 to 4 with no webhook: the data watch `steps` (`--inbound --paused`, `accept_all`, resumed, one push with `--values '{"steps": 8412}'`), the check watch on `* * * * *`, one fire in `watch history steps-check` titled `steps 8,412, below 10,000`, `watch preview` `Would send: steps 8,412, below 10,000`, and the unknown upstream refusal `watching_unknown_upstream`. Not re-driven: delivery to a channel, quiet and holding slots, pause and resume, the feed read, the missing-data notice. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261121/r1/` (`cli/c0-*`).*
@@ -41,7 +43,10 @@ arriving, one notice goes out per episode.
   10,000`; `watch show` shows `Reads: clock fires (...), and counts only if
   steps below 10,000` and `Last check: HH:MM UTC, ...`.
 - `preview`: `watch preview <watch>` prints `Would send: ...`, `Would stay
-  quiet: ...` or `Would warn once: ...`, and writes no row.
+  quiet: ...`, `Would warn once: ...` or, with notify off, `Would fire (notify
+  is off): ...` (source), and writes no row. A late slot adds ` (checked late)`
+  and a check whose source left the watch reads `No <key> reading: its source
+  is no longer on this watch` (source).
 - `edit`: `watch edit <watch> --check '<json>'` and `--clear-check`.
 - `refusals`: `--check` on a source that is not a timer, `watch source remove`
   of a source a check reads, and an edge operator in a check each exit 2.
@@ -109,7 +114,7 @@ Needs a signed-in lane and a relay, not a bare lane. The rig is in [feed-quiet-n
   - Seen with three watches at one slot: all three wrote a `missing` row with `notice_owed: true`. Only the last clock in the tick's scan order was told. The other two wrote `notice_owed` on every later slot and sent nothing for 18 slots, with `errors=[]` in each tick log line and no `notis_notices` or outbox row. Seen with two watches too, where one was never told across 40 slots, a pause and resume, and a daemon restart.
   - Alone in its tick, each watch is told at once.
   - Expected: each watch gets its one notice per episode.
-  - Cause: not traced. A read-only probe of the stuck clock (`rig/probe-owed.ts`) finds every precondition of `sendOwedMissingNotice` true (`packages/cli/src/runner/timers/tick.ts:1585`), yet the send is never reached and `notice_told_at_ms` is never set. The state is in the store, since it survives a restart. The lead read `tick.ts:1502-1660` (`owedNoticeClocksByHome`, `sendOwedMissingNotice`) and found no logged error.
+  - Cause: not traced. A read-only probe of the stuck clock (`rig/probe-owed.ts`) finds every precondition of `sendOwedMissingNotice` true (`packages/cli/src/runner/timers/tick.ts`, `sendOwedMissingNotice`, near line 1590 on `2586b9c4fb`), yet the send is never reached and `notice_told_at_ms` is never set. The state is in the store, since it survives a restart. The lead read `tick.ts:1502-1660` (`owedNoticeClocksByHome`, `sendOwedMissingNotice`) and found no logged error.
   - The code is from #2463 (`74ca42aeed`), not #2642. Whether two source-read checks do the same was not tested.
   - Evidence `evidence/x1-missing-notice-owed.txt`, `evidence/x1-digest.txt`, `evidence/c7-history.txt`.
   - Step 8 above still holds with one check in the tick.

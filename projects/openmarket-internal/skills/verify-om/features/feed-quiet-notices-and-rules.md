@@ -1,5 +1,7 @@
 # A quiet feed is told once, and a rule reads a feed
 
+*Re-checked 2026-12-14 (nightly), tree `2586b9c4fb` (origin/main, v0.511.0+internal), guest lane on 18172 through `bootstrap.internal.ts`, not signed in. Guest-reachable parts only: `config get feeds.quiet_notices` `unset (default: on)` with its description; `/healthz` `loops[feed-quiet]` `verdict: inactive`, `reason: not signed in` (the loop's other inactive reasons are `no account username` and `feeds.quiet_notices is off`). No drift; one line reference moved. Not re-driven: every notice step (needs a signed-in lane and a relay). Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261214/r1/` (not published to 8098) (`cli/fq-*`, `http/healthz-held.json`).*
+
 *Verified: 2026-11-20, merged main `2d01b6b5d4` (#2642), real relay `9199a77`, in real time. Lane on 18161, hand-started on `bootstrap.internal.ts`, signed in to the made-up account `@rig`, with a webhook listener as the channel. Driven, 10 of 10 claims: one `Quiet:` and one `Back:` notice per feed across twelve 300 s passes and a restart, the 24 h first-sight rule, a watch's own feed left untold, `feeds.quiet_notices off`, one relay listing per pass, `observed_cadence_s` and `late_s`, a timer check reading a feed and firing once per reading, the assistant's `create_watch` with `feed_check` behind the owner's card, both money guards, and the job recipes served in three places and run against the rig. No model call. Stand-ins: the key check and the rooms relay for the assistant path only. Not driven: the 24 h edge itself, the providers' own schedulers, the host name `relay.openmarket.xyz`. One defect outside the claims is recorded in [timer-data-check.md](timer-data-check.md). Evidence root `~/Documents/dev-notes/om-2026-11-20-e2e-verify/run-artifacts/s5/` (`evidence/`, `rig/`). Gallery `http://127.0.0.1:8098/om-1120-e2e/s5/`.*
 
 An assistant's job pushes numbers into an `agent.*` feed on a cadence. When the feed goes quiet the owner hears once, and once more when it is back. A timer check can read a feed's newest reading and fire once per reading, with no model call. An assistant can set such a rule up, but only behind the owner's card. The hosted guide and both chart skills carry one recipe per provider for running the job.
@@ -56,7 +58,7 @@ Every script is in the evidence root's `rig/` folder. The relay harness makes it
 
 ### Time
 
-The quiet loop has no interval switch. A pass runs at boot and every 300 s (`HOUSEKEEPING_INTERVAL_MS`, `packages/cli/src/runner/index.ts:626`). Plan the drive around real passes.
+The quiet loop has no interval switch. A pass runs at boot and every 300 s (`HOUSEKEEPING_INTERVAL_MS`, `packages/cli/src/runner/index.ts:648`). Plan the drive around real passes.
 
 - Push old stamps as rows: `bin/om feed append agent.<name> --rows '[[<old ts>,50]]' --columns mood --cadence 1m`. The real relay's own rule then moves the feed: lagging past 2 cadences, stale past 10, offline at 900 s of silence.
 - Never backdate a store.

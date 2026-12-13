@@ -18,7 +18,7 @@
 
 *Verified 2026-11-09 on branch `daryl/generic-watches` (unmerged, tip `2f52879940`, on top of `daryl/watch-source-resolution` `ee1eb9a16`), bare lane on 18131, source build. Evidence: `http://127.0.0.1:8098/generic-watches-20261105/r4/` (r1 to r3 hold the earlier rounds; all four approved by the operator). r4 drove the ask door against a registry stand-in: `om want --set place=東京` and `Đà Nẵng` are taken and listed by label; a covered answer, an emoji-only answer, a value blank and a doubled `--set` each refuse in one line. Pending proof, source-supported only: the share's yes for a stream, a follow on a second machine, a registry install, the composer's offer on chat, the by-search way, a cancel mid-fill, the failed-seed status row and its repair (pinned in `watch-follow-answers.test.ts` and `page-activate-reading.test.ts`).*
 
-## What it is
+## Sub-features
 
 - A creator publishes one watch with blanks. Each person fills them and gets their own copy.
 - `om install <pack> --set name=value` fills every open source, proves it with one real read, and shows a card: one row per blank, `Source: <publisher> · <who vouches>`, `Now: <field> <value>`.
@@ -28,7 +28,13 @@
 - `om watch blank <watch> <blank> …` opens a blank on a watch the person built. A list file's rows are each proved by one read. The watch file does not change.
 - A copy's answers live in `<lane home>/accounts/guest/watch-overlay/<id>.json` (`answers`, `answer_labels`, `filled`). A creator's blanks live in `watch-blanks/<id>.json`.
 
-## Recipe
+## How to get to it (user POV)
+
+1. `om install <pack> --set <blank>=<value>` installs your own copy of a watch with blanks; the card shows each answer and the source row.
+2. `om watch edit <id> --set <blank>=<value>` changes an answer; `om watch show <id>` lists them.
+3. A creator opens a blank on their own watch with `om watch blank <watch> <blank> …`.
+
+## Driving it with control-om
 
 1. Boot a bare lane with a placeholder model credential, on the lane AND on every CLI call: `OM_API_KEY=om_dummy_proto`, every OM service URL at `http://127.0.0.1:9`, `OPENMARKET_LLM_PROVIDER=openai-compatible`, `OPENMARKET_LLM_BASE_URL=http://127.0.0.1:9/v1`, `OPENMARKET_LLM_MODEL=fake`, `OPENMARKET_LLM_API_KEY=fake`. Without the model variables, page activation refuses `No AI credential is configured`. A number source makes no model request.
 2. Stage a pack directory: `om-package.json` (`kind: "watch-pack"`) and `watches/haze.json`. The member is a page listener in `reading` mode (key `pm25`, path `$.current.pm2_5`, a rule) with `blanks` (a `row` blank `place`, a `number` blank `level`), `lists` (rows with `id`, `name`, `lat`, `lon` and a `source` cell) and `open_sources` (ways `list`, then `pattern`). `stream_ref.extra.recipe` must be `pageRecipeDigest` of the page block, or the install preflight refuses. Open-Meteo's air quality endpoint is a keyless real publisher for the rows.
