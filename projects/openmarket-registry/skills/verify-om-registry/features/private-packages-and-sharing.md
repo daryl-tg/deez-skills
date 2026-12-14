@@ -6,6 +6,14 @@ straight in, or mint an access key for a bot that manages the list. People with 
 install the package; everyone else gets nothing. The owner also edits the listing's name and
 description, and reads how many people saw the Indicator.
 
+Re-driven 2026-12-15 on openmarket-registry `7ddf6303` (two commits since `4da4467b`; neither
+touches these doors; fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a
+newer CLI, 2.26.1213.1715 over the installed 1.26.1126.1735; lane 18172 with the 2026-12-14 lane A
+env): the 2026-12-14 scope again, plus for the first time a group's reads (members, packages, the
+cross-group member search), rename with its 409, 404 and 400, delete and its second 404, the
+events for both; the owner's access keys at `/v1/me/access-keys` (mint, list, the package's own
+key list, patch, delete, every refusal); and `…/access/batch` (add, remove, the public package's
+`not_invite_only`, a bad shape, another account's 403).
 Re-driven 2026-12-14 on openmarket-registry `4da4467b` (`src/` unchanged since the 2026-12-12 pass;
 fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
 2.26.1210.2014 over the installed 1.26.1126.1735; lane 18172 with the 2026-12-12 lane A env; lane
@@ -145,6 +153,32 @@ younger than a UTC day.
   on a watch pack may name a group (`{"subject":{"type":"group","label":"vip"},"rights":[…]}`,
   stored as `u:<owner>:vip`); a missing group answers 404 `group_not_found`. With
   `OM_REGISTRY_MANAGE_BACKEND=tharamine` these doors answer retired instead (from source).
+- `group-reads-and-edits`: `GET /v1/groups/vip/members` answers `{"members":[{"account_id",
+  "granted_at","status":"active"}]}`, `GET /v1/groups/vip/packages` `{"packages":[{"package",
+  "grant_id","rights","source"}],"next_cursor":null}`, and `GET /v1/groups/members?q=acct-oth`
+  `{"members":[{"account_id","memberships":[{"label",…}]}]}`; an unknown group's members 404
+  `group_not_found`. `PATCH /v1/groups/vip` with `{"new_label":"vip2"}` answers
+  `{"renamed":true,"label":"vip2","members":1,"grants":1}` and the members follow; onto an existing
+  label 409 `group_exists`, an unknown group 404 `group_not_found`, a label with `:` 400
+  `bad_request`. `DELETE /v1/groups/gold` answers `{"deleted":true,"dangling_grants":0}`, again 404
+  `group_not_found`. `/v1/groups/events` lists `group-rename` and `group-delete` (with
+  `dangling_grants` and the member ids). Another account's `GET /v1/groups` does not see them.
+- `owner-access-keys`: `POST /v1/me/access-keys` with `{"label","packages":["@acme/vol-bands"]}`
+  (1 to 50 Indicators the caller owns) answers the key once (`{"id","label","packages",
+  "created_at","last_used_at":null,"key":"omk_…"}`, `cache-control: no-store`); the same key shows
+  on the package's `…/access/keys`. `GET /v1/me/access-keys` lists it without the secret, and
+  `PATCH /v1/me/access-keys/<id>` renames it. Refusals: a watch pack or another account's Indicator
+  400 `key_packages_invalid` ("@acme/desk is not an Indicator you own"), an extra field 400 ("the
+  body takes 'label' and 'packages' only"), an empty label 400, the access key itself as the bearer
+  403 `insufficient_scope`, another account's PATCH 404. `DELETE` answers 204 every time, also for
+  another account (whose call leaves the key live); after the owner's delete the key answers 401
+  `unauthorized` and a PATCH 404.
+- `access-batch`: `POST …/access/batch` with `{"add":[{"subject":"id:<account>"}],"remove":[…]}`
+  answers `{"added","updated","removed","not_found":[],"refused":[]}`, and the second view
+  `GET …/access` lists (then, after a remove, drops) the account. On a public package each add is
+  refused as `{"subject","code":"not_invite_only"}`; `{"add":"x"}` answers 400 `bad_request`;
+  another account 403 `forbidden` ("only @acme's owner can manage access"). From source, at most
+  500 items and the whole batch counts against the write budget.
 - `personal-links`: on a private Indicator, `GET …/access/links/salt` answers `{"salt"}`, the same
   each call; a public one 422 `not_invite_only`, a watch pack 422 `not_an_indicator` ("invite
   links exist for Indicators only"), another account 403 `forbidden`. `POST …/access/links/batch`
@@ -200,6 +234,16 @@ Preconditions:
 - **Groups.** `POST $O/v1/groups -H "$H"` with `{"label":"vip"}` twice (200, 409), then
   `POST $O/v1/groups/vip/members` with `{"account_id":"acct-other"}`. Second view:
   `GET $O/v1/groups` reads `"member_count":1`, and `GET $O/v1/groups/events` lists the member-add.
+  Then `GET $O/v1/groups/vip/members`, `…/vip/packages` and `$O/v1/groups/members?q=acct-oth`;
+  `POST` a second group `gold`, `PATCH $O/v1/groups/vip` with `{"new_label":"vip2"}` (200), then
+  `vip2` onto `gold` (409), `DELETE $O/v1/groups/gold` twice (200, 404); the events list both.
+- **Owner access keys.** `POST $O/v1/me/access-keys -H "$H"` with
+  `{"label":"bot","packages":["@acme/vol-bands"]}`; second view `GET $O/v1/me/access-keys` and
+  `GET $P/access/keys`. Then the refusals above, `PATCH` the label, `DELETE` twice (204, 204), and
+  `GET $P/access -H "authorization: Bearer <key>"` (401).
+- **Access batch.** With the Indicator private, `POST $P/access/batch -H "$H"` with
+  `{"add":[{"subject":"id:acct-third"}]}`; second view `GET $P/access`. Remove it the same way,
+  then make the package public and add again (`not_invite_only`).
 - **Personal links.** On a private Indicator: the salt twice, `POST $P/access/links/batch` with
   `{"links":[{"ref":"a"}]}`, then `curl -sSi $P/access/links.csv -H "$H"`; the CSV holds row `a`.
 - **Run access.** With the package private and no grant:

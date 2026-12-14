@@ -75,8 +75,11 @@ proved by the button's "Copied" and by `pbpaste` on the same machine.
 
 - `guide-off`: without the flag, every `/guide` path answers 404
   with the JSON body `{"error":{"code":"not_found",…}}`, and the home page holds no `/guide` link.
-- `guide-link`: with the flag, the header gains the link "Guide", between the two "Search
-  packages" boxes in snapshot order. The boot log prints
+- `guide-link`: with the flag, the header gains the link "Guide". With the community off it sits
+  in the header's actions after the "Search packages" box (the page's own "Search packages" form
+  follows in snapshot order; re-read 2026-12-15 on `7ddf6303`). With the community on there is no
+  header searchbox since `cd9229c0`, and from source "Guide" is the last link of the "Registry"
+  navigation, after Indicators (`communityHeader` in `src/pages.ts`). The boot log prints
   `registry: the om guide ENABLED (OM_REGISTRY_GUIDE=1)`.
 - `guide-index`: `/guide` answers 200 HTML with `cache-control: no-store`, and its CSP ends
   `media-src 'self'`, after the `font-src 'self'` every page carries (the guide's Inter and

@@ -10,8 +10,18 @@ clicked, opened from outside, saved or installed it this week), with its paper b
 it has a trading record; For you, Following and Saved are views of the same page that switch in
 place. The registry records what signed-in people do with watches (views, clicks, outside links,
 saves, installs) to rank them. A creator's OM Chat profile picture shows wherever the registry
-names a person.
+names a person. Since `cd9229c0` (!359) the bare home is a Discover page of shelves, the header
+links Discover, Watches, Agents and Indicators, `/indicators` lists the Indicators, and a
+publisher's page is a profile grouped by kind that `/saved`, `/following` and `/me` share.
 
+Re-driven 2026-12-15 on openmarket-registry `7ddf6303` (two commits since `4da4467b`, among them
+!359; fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
+2.26.1213.1715 over the installed 1.26.1126.1735; lane 18176 with the community, Indicators, watch
+packs, scope review and SSO against a stub on 18178, no people URL; lane 18186 with the community
+on and Indicators off): the 2026-12-14 scope again, plus the new home, header, account menu,
+`/indicators`, the profile by kind, the profile shell on `/saved`, `/following` and `/me`, and the
+row lists on `/agents`. With Indicators off `/indicators` answers 404 while the header still links
+it. `discover-home`, `saved`, `following-pages` and `agents-directory` below were corrected.
 Re-driven 2026-12-14 on openmarket-registry `4da4467b` (`src/` unchanged since the 2026-12-12 pass;
 fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
 2.26.1210.2014 over the installed 1.26.1126.1735; lane 18176 with the community, scope review and
@@ -162,13 +172,50 @@ and the search judge were off.
 
 ## Sub-features
 
-- `discover-home`: `/` shows the navigation "Registry" (Discover, Agents, Watches when watch packs
-  are on, Saved, Following), the searchbox "Search OpenMarket", h1 "Discover", "Surprise me", the
-  "Shelf" navigation (All, Watches, Indicators), the "Sort packages" navigation (Latest, Popular)
-  and a card per package with "Install @scope/name, N installs" and a ⋯ menu. Empty, it reads "NO
-  PACKAGES FOUND". "Popular" (`/?catalog=1&sort=installs`) ranks by the Popular-this-week score
-  since `ff7e05d7`: a package at least three people engaged with this week leads by that score,
-  and the rest follow by installs (`popularRankOf` in `src/community/discover/index.ts`).
+- `site-header`: every community page's header holds `nav.site-links` "Registry" with Discover
+  (`/`), Watches (`/watches`, only while watch packs are on), Agents (`/agents`), Indicators
+  (`/indicators`, shown even while Indicators are off) and, with the guide on, Guide last (from
+  source). The current page's link is `class="active" aria-current="page"` with a `span.site-pill`;
+  `/saved` and `/following` mark none. Saved and Following are no longer header links. There is
+  no header searchbox: the button "Search OpenMarket" (`aria-controls="header-search-dialog"`)
+  opens `dialog#header-search-dialog`, which holds the search form. Signed out the header ends
+  with "Sign in" (`a.btn.btn-small` to `/login`).
+- `account-menu`: signed in, the `details` "Open account menu" holds the name with "@scope · View
+  profile" (to `/@scope`, or `/me` for an account with no scope), Saved (`/saved`) and Following
+  (`/following`) with their counts as `<em>` above zero, "Your watches" (`/me#my-watches`), "Your
+  agents" (`/me#my-agents`), the Theme choice (`data-theme-choice` auto, light, dark), "Purchases
+  and selling" (`/me#selling`, only with `OM_COMMERCE=1`), "Account" (`/me#account`) and "Sign
+  out".
+- `discover-home`: bare `/` (no query but `home`, and no `om_shelf=indicators` cookie) is the
+  Discover home: `main.dh`, h1 "Discover" (signed in, "Welcome back, <username>"), the lede
+  "Watches, agents and indicators people are opening this week", then shelves
+  `section[data-home-section]` in the order `watches`, `indicators`, `followed` (signed in, only
+  when a followed author has work), `books`, `series`, `agents`, `posts`, each card
+  `[data-home-item="@scope/name"]` and each shelf linking out (Indicators to `/indicators`). An
+  empty shelf is left out. The home has no "Surprise me". Any other query (`/?catalog=1`,
+  `/?q=vol`, a filter or a page) and the cookie `om_shelf=indicators` keep the catalog
+  (`data-catalog-root`): h1 "Discover", "Surprise me", the "Shelf" navigation (All, Watches,
+  Indicators), the "Sort packages" navigation (Latest, Popular) and a card per package (title,
+  description, kind chip, `@author`, date, a price only when priced) with a ⋯ menu. Empty, the
+  catalog reads "NO PACKAGES FOUND". "Popular" (`/?catalog=1&sort=installs`) ranks by the
+  Popular-this-week score since `ff7e05d7`: a package at least three people engaged with this week
+  leads by that score, and the rest follow by installs (`popularRankOf` in
+  `src/community/discover/index.ts`).
+- `indicators-directory`: `/indicators` (needs `REGISTRY_WRUN_KINDS=on` as well as the community;
+  otherwise 404) shows h1 "Indicators", "Studies you add to an OpenMarket chart. Each row shows
+  what it draws.", the "Pane" chips (All, "Price overlays", "Lower pane", each with its count; the
+  current one `aria-current="page"`), a Sort (`?sort=popular|newest`), and one `li.lr-row` per
+  Indicator (`data-lr-name="@scope/name"`) with its legend "What it draws" (`data-glyph`, the
+  output's colour). `?pane=lower` keeps only the Indicators that draw in a lower pane. Agents are
+  never listed. Empty, it reads "No indicators yet.".
+- `profile-by-kind`: with the community on, `/@scope` is a profile: `h1.pf-name`, the handle and
+  facts, the tabs `nav.pf-tabs` "Profile" (Published with its count; the owner also gets Saved,
+  Following and Manage), the chips `nav.pf-kinds` "Kinds" (All, then each kind with a count,
+  `href="/@scope?kind=<kind>"`), and one `section.pf-kind[data-kind]` per kind in the order
+  watch-pack, agent-plugin, wrun-indicator, then the rest; each shows six and "Show all N"
+  (`a.pf-kind-all`) when it has more, and agents and Indicators are `ol.lr-list` rows.
+  `?kind=<kind>` shows that kind in full with its chip current; an unknown kind reads as All.
+  `/saved`, `/following` and `/me` carry the same shell with their own tab current.
 - `card-menu`: every card, catalog row, agents card, Watches post, Saved card, package-page trail
   card and author-page card carries a ⋯ menu (`cardActionsMenu` in `src/community/card-menu.ts`), a
   `<details>` whose summary is labelled "More actions for <title>". Open, it holds the buttons "Pin
@@ -331,11 +378,14 @@ and the search judge were off.
   it read "Follow on OpenMarket" before). It shows only when the author's account id is a 24-hex
   id and the registry has cached the author's username, which a comment or review by that author
   does; otherwise there is no control. Signed out, the link is "Sign in to follow @rival".
-- `following-pages`: `/following` has the navigation "Following sections" with "New releases" and
-  "Authors you follow N". `/following/authors` reads "YOUR PEOPLE", the searchbox "Search followed
-  authors", sort "Recently followed" and "Name", one row per followed author ("bobby", "@rival",
-  "Latest: @rival/w9 ↗", "Following") and "Someone worth discovering" with other authors and their
-  Follow controls.
+- `following-pages`: signed in, `/following` and `/following/authors` carry the profile shell with
+  the Following tab current (signed out, no shell), then the navigation "Following sections" with
+  "New releases" and "Authors you follow N". With the people relay, `/following/authors` holds the
+  searchbox "Search followed authors", sort "Recently followed" and "Name", one row per followed
+  author ("bobby", "@rival", "Latest: @rival/w9 ↗", "Following") and "Someone worth discovering"
+  with other authors and their Follow controls; the old "YOUR PEOPLE" and "A few good people change
+  the feed." intro is gone. With no people URL it shows h1 "Your people, in one place." and "This
+  sign-in cannot reach your follows.".
 - `creator-pictures`: a person's OM Chat picture shows in the header's account menu
   (`img.cm-avatar`), the Author box, the author page, the `/watches` rows and "Authors to follow"
   (`ws-ava`), comments (`th-avatar`), reviews (`rv-avatar`), agent cards and an agent's publisher
@@ -366,8 +416,9 @@ and the search judge were off.
 - `agents-directory`: `/agents` shows h1 "Agents", "Agents and skills for OpenMarket. Install one
   and it joins your roster, ready to mention in any room.", the navigations "Type" ("All 2", "Chat
   2") and "Sort" (Popular, Newest), the searchbox "Search agents", then the sections "From
-  OpenMarket" (platform scopes; absent on a lane) and "Community" with its count, a card per agent
-  with its type, name, tagline, scope, installs and ⋯ menu.
+  OpenMarket" (platform scopes; absent on a lane) and "Community" with its count, each an
+  `ol.lr-list` of rows (`li.lr-row[data-lr-name]`: title, by line, "Chat · N installs") where cards
+  stood before `cd9229c0`.
 - `surprise`: `/surprise` answers 303 to a package page with `?found=fresh` (to `/` when nothing
   is listed).
 - `discussion`: a package page shows h2 "Comments N" (`h2#the-conversation`) and the sort select
@@ -393,10 +444,11 @@ and the search judge were off.
   proof of use (see Gotchas). A posted review shows "Installed", the stars, the title, the body,
   "Helpful (0)" and "Delete your review"; the page header reads "4.0 (1 review)".
 - `saved`: a package page's Related card carries "Save @scope/name" for the other packages (the
-  Discover cards save through their ⋯ menu); it turns to "Unsave @scope/name". `/saved` shows "YOUR
-  SAVED FINDS", h1 "Keep a good thing close.", the Pinned shelf, then the saved cards (each with
-  the pressed button "Unsave @scope/name"), or "Your next good find belongs here." when empty;
-  anonymous, it answers 303 to `/login?next=%2Fsaved`.
+  Discover cards save through their ⋯ menu); it turns to "Unsave @scope/name". `/saved` is the
+  profile shell with the Saved tab current: h1 the viewer's name (`h1.pf-name`), "Surprise me", the
+  Pinned shelf, h2 "Saved", then one row per saved package (`li.cm-saved-row`, with "Unsave"), or
+  "Your next good find belongs here." when empty; "YOUR SAVED FINDS" and "Keep a good thing close."
+  are gone since `cd9229c0`. Anonymous, it answers 303 to `/login?next=%2Fsaved`.
 - `community-report`: "Report comment by @…" opens the dialog "Report this comment" with radios
   "Spam or manipulation", "Harassment or abuse" and "Private information" and "Send report". Sending
   shows "Thanks. A moderator will take a look." and the comment joins the community queue
@@ -409,7 +461,8 @@ and the search judge were off.
 
 ## How to get to it (user POV)
 
-- Open the registry's home; pick Discover, Agents, Watches or Saved in the header.
+- Open the registry's home; pick Discover, Watches, Agents or Indicators in the header, and Saved,
+  Following or "View profile" in the account menu.
 - Open a card's ⋯ menu to pin, save, copy or hide it; "Customize this page" orders and hides the
   page's sections.
 - On a package page, write in "Write a comment", or open Reviews and select "Write a review". On a
@@ -599,11 +652,9 @@ Preconditions:
   watch pack.
 - `find role link click --name "Report comment by @…"` changes only the hash; the dialog appears
   when the page is opened at `?report=<comment id>#report`.
-- "Sign out" is inside the header's closed account menu ("Open account menu"; it holds "@acme
-  OpenMarket account", "My watches" and "Sign out"; see
-  [Sign-in and the account page](./sign-in-and-account.md)), and inside the closed "Account
-  details" on `/me`: `find text "Account details" click`, then `find role button click --name
-  "Sign out" --exact`. A snapshot of `/me` with both closed has no "Sign out" button.
+- "Sign out" is inside the header's closed account menu ("Open account menu"; see `account-menu`
+  and [Sign-in and the account page](./sign-in-and-account.md)), and in the open Account section
+  of `/me` (`h2#account`), which needs no disclosure since `cd9229c0`.
 - A watch pack whose `parts` pin an agent carries the chip "Needs om with agents"
   (`span.cm-needs`) on its Discover card ([Watch pack page](./watch-pack-and-trading-record.md)
   `watch-parts`).
@@ -624,8 +675,8 @@ Preconditions:
   its summary (`summary[aria-label^="More actions"]`), then click the item by its text.
 - Customize's Reset puts back the default order and leaves hidden sections hidden; switch them on
   again before Done.
-- The header's Saved link carries its count with no space ("Saved1"), so match it with
-  `--name "Saved"` without `--exact`, or by its `/saved` href.
+- Saved is no longer a header link: it sits in the account menu with its count in an `<em>`
+  ("Saved1" read as one name), so match it by its `/saved` href.
 - From source (`src/community/discover/watches-page.ts`), the series and post heroes need a share
   with a public door and search v2 (`search.postsOf`); a lane with a dummy topics service shows only
   book and "Alerts when" heroes.

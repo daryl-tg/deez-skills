@@ -6,6 +6,14 @@ reach what they own: their watches and agents, the cover editor for a package's 
 listing editors. Signing out ends the browser session and shows a signed-out page. SSO is the only
 way in: the key door at `/login` was deleted in `34ba4c34`, and a box without SSO has no sign-in.
 
+Re-driven 2026-12-15 on openmarket-registry `7ddf6303` (two commits since `4da4467b`, among them
+!359; fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
+2.26.1213.1715 over the installed 1.26.1126.1735; lane 18172 with the community off against the
+orange stub on 18174, lane 18176 with it on against the stub on 18178): the 2026-12-12 scope again,
+plus `/me` as the profile shell on both lanes (`h1.pf-name`, the Manage tab current, "My
+watches", "My agents", and the Account section with "Signed in as", "Account ID" and Sign out) and
+the community header's account menu. `account-page` below was corrected: "Your profile", "View
+public profile", the "Account details" disclosure and "Manage what you share." are gone.
 Re-driven 2026-12-12 on openmarket-registry `4da4467b` (one CI-only commit since `fc9fa4bf`; `src/`
 unchanged; fresh detached worktree, Bun 1.3.14; HTTP only, with Bun `fetch` scripts, because Aside
 still reported a newer CLI, 2.26.1210.2014 over the installed 1.26.1126.1735; lane 18160 against the
@@ -118,12 +126,14 @@ pressed; the "My watches" Visibility and Sort comboboxes were left at their defa
   `OM_REGISTRY_SSO_FOLLOWS_GRANT=1 refuses OM_REGISTRY_WEB_TOKENS=on: a web token is a bearer the
   browser holds, and the grant registry keeps every credential server-side`
   (`src/follows-grant.ts`).
-- `account-page`: `/me` shows "Your profile", h1 with the username (or the account id when the
-  session has none), "Your published watches and agents, all in one place.", "View public
-  profile", the "Account details" disclosure ("Account <id>", "Sign out"), the region "My watches"
-  ("Manage what you share.", searchbox "Search watches", "Apply", comboboxes for visibility and
-  sort, "Showing N watches", and per pack "Edit" and "View →") and the region "My agents" with
-  "Edit" and "View" per agent. Only an internal session (the exchange answered `"internal":true`)
+- `account-page`: `/me` is the profile shell with the tab Manage current: `h1.pf-name` with the
+  username (or the account id when the session has none), the handle, "N packages N installs",
+  "Share profile", then "My watches" (`h2#my-watches`: searchbox "Search watches", "Apply",
+  comboboxes for visibility and sort, "Showing N watches", and per pack "Edit" and "View →"), "My
+  agents" (`h2#my-agents`, "Edit how each agent is listed without publishing a new version.", a
+  table Agent, Type, Installs, Version with "Edit" and "View" per agent), `#selling` only when it
+  has content, and "Account" (`h2#account`: "Signed in as <username>", "Account ID <id>" and a
+  "Sign out" button). Only an internal session (the exchange answered `"internal":true`)
   also gets "YOUR PACKAGES" with each package's `om install` line and "(used by om access grant)"
   beside the account id. Anonymous, `/me` answers 302 to `/login`.
 - `cover-editor`: an owner's package page shows the link "Edit" (`a.pk-edit-artwork`,
@@ -172,7 +182,8 @@ pressed; the "My watches" Visibility and Sort comboboxes were left at their defa
   and sends them back to the registry.
 - On the account page, select "Edit" beside a watch or an agent. On a package they own, select
   "Edit" on the cover.
-- Open the header's account controls and select "Sign out".
+- Open the header's account menu and select "Sign out", or use "Sign out" in the Account section
+  of `/me`.
 
 ## Driving it with control-om-registry
 

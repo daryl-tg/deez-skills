@@ -1,10 +1,22 @@
 # Package details
 
 A package page shows a published package to anyone allowed to see it: its title and summary, the
-price and install command, the details and author cards, and Readme, Versions and Contents tabs. An
-Indicator's page adds its outputs, params and inputs. An agent-plugin is hidden from the public
-while the community is off.
+price and install command, the details and author cards, and Readme, Versions and Contents tabs.
+Since `cd9229c0` (!359) agents and Indicators have their own page: a title head with the primary
+action, the sections that say what the package does (an agent's "Try saying", "What it can do"
+and Access; an Indicator's Plots, Settings and Inputs), and everything else in a closed Details
+disclosure, with no tabs. An agent-plugin is hidden from the public while the community is off.
 
+Re-driven 2026-12-15 on openmarket-registry `7ddf6303` (two commits since `4da4467b`, among them
+!359; fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
+2.26.1213.1715 over the installed 1.26.1126.1735; lanes 18172 with the community off and 18176
+with it on): the Indicator page (`@acme/vol-bands`, a lower-pane `@acme/osc-lower`, the wrun-7
+`@acme/bracket-bot` with its Strategy rows inside Details), the agent page (`@acme/desk-tutor`
+with the community on; `@acme/sweep` and its Engine facts in Access, signed in as the owner with
+the community off), an ontology-pack that keeps its tabs, and the internal-only gate (the page
+404 to a bearer and to another signed-in account, 200 to the owner's session). `package-header`,
+`package-tabs`, `package-side`, `indicator-block`, `strategy-block` and `agent-engine` below were
+corrected.
 Re-driven 2026-12-12 on openmarket-registry `4da4467b` (one CI-only commit since `fc9fa4bf`; `src/`
 unchanged; fresh detached worktree, Bun 1.3.14; HTTP only, with Bun `fetch` scripts, because Aside
 still reported a newer CLI, 2.26.1210.2014 over the installed 1.26.1126.1735; lane 18160): an
@@ -56,41 +68,61 @@ record](./watch-pack-and-trading-record.md); feeds have [Feeds](./feeds.md).
 
 ## Sub-features
 
-- `package-header`: h1 `@scope/name`, then "<version> · <kind label> · published <when> · by
-  @scope". The kind label is a display name: "ontology" for ontology-pack, "Indicator" for
-  wrun-indicator.
-- `package-tabs`: radios "Readme", "N Version(s)" and "Contents"; Versions shows a VERSION,
-  PUBLISHED, NOTE table. A package with no README reads "No README in this version."
-- `package-side`: "Free", the "Open in OpenMarket" button, `om install @scope/name` with a "Copy"
-  button, and Details rows (Installs, Version, Versions, Last published, Type, Package).
+- `package-header`: for kinds other than agents, Indicators and watch packs (an ontology-pack, for
+  one; watch packs have [their own head](./watch-pack-and-trading-record.md)), h1 `@scope/name`,
+  then "<version> · <kind label> · published <when> · by @scope". The kind label is a display name:
+  "ontology" for ontology-pack.
+- `package-tabs`: every kind but agents and Indicators (watch packs included) has radios
+  "Readme", "N Version(s)" and "Contents"; Versions shows a VERSION, PUBLISHED, NOTE table. A
+  package with no README reads "No README in this version."
+- `package-side`: the kinds `package-header` covers have "Free", the "Open in OpenMarket" button,
+  `om install @scope/name` with a "Copy" button, and Details rows (Installs, Version, Versions,
+  Last published, Type, Package).
 - `package-author`: the Author card links to `/@scope` with "N package · N installs".
-- `indicator-block`: an Indicator's Readme tab shows h2 "INDICATOR" with Outputs (OUTPUT, PLOT,
-  PANEL, STYLE), Params (NAME, DEFAULT, MIN, MAX), Inputs (INPUT, SOURCE, SELECTION) and
+- `indicator-page`: an Indicator's page has h1 `h1.wp` with its display name (not `@scope/name`),
+  the line `p.pk-draws` ("Draws over price · 2 lines, 2 settings", or "Draws in a lower pane · …"),
+  "Open on chart" (an `a.pk-btn` to the chart app when `OM_REGISTRY_CHART_APP_URL` is set, else a
+  muted `div.pk-btn`) and `om install` with "Copy install"; the sections Plots (`#plots`, a glyph
+  per output, `data-plot`, `--c:<colour>`), Settings (`#settings`, each param with its range) and
+  Inputs (`#inputs`, "close OHLCV close"); then a closed `details.wp-details` "Details" (Facts,
+  Provenance, Outputs, Readme, Versions, Contents). The rail's About reads Price, Version, Installs
+  and Pane. There are no tab radios, no "INDICATOR" heading and no "Type Indicator" row;
+  `?tab=versions` still answers 200 with a "← Overview" link.
+- `agent-page`: an agent's page has `h1.wp` with its title, the by line ending "· Chat agent" (or
+  the agent's other type), `button#open-om` "Open in OpenMarket" and Copy install in the head, the
+  sections "Try saying" (`#try-saying`), "What it can do" (`#what-it-can-do`) and Access
+  (`#access`: Tools, Project and Network rows, "No access" where it has none, and "Runs on om"
+  for an engine), then the closed Details. The rail's About reads Price, Type, Installs and
+  Version. No tab radios.
+- `indicator-block`: an Indicator's Details holds Outputs (OUTPUT, PLOT, PANEL, STYLE) and
   Provenance with the sheet's ABI (`wrun-1` for the default fixture, `wrun-7` for the strategy
-  fixture below).
-- `strategy-block`: an Indicator whose sheet has a `strategy` section adds "Strategy" with a
-  SETTING, VALUE table: the fields the sheet leaves unset read "<value> (default)" (ten rows on a
-  spot sheet, `initial_capital` through `instrument`), then one row for each of the SDK's six opt-in
-  keys the sheet sets off its default (`brackets_on_entry_bar`, `process_orders_on_close`,
-  `commission_per_contract`, `commission_per_order`, `allow_entry_in`, `max_drawdown_percent`). A
-  param link reads "param <name>". A key left at its default has no row. Then the NAME, KIND,
-  MEANING table of `strategy.order`, `strategy.fill`, `strategy.position` and `strategy.equity`.
+  fixture below); the params and inputs are the Settings and Inputs sections above.
+- `strategy-block`: inside Details, an Indicator whose sheet has a `strategy` section adds
+  "Strategy" with a SETTING, VALUE table: the fields the sheet leaves unset read "<value> (default)"
+  (ten rows on a spot sheet, `initial_capital` through `instrument`), then one row for each of the
+  SDK's six opt-in keys the sheet sets off its default (`brackets_on_entry_bar`,
+  `process_orders_on_close`, `commission_per_contract`, `commission_per_order`, `allow_entry_in`,
+  `max_drawdown_percent`). A param link reads "param <name>". A key left at its default has no row.
+  Then the NAME, KIND, MEANING table of `strategy.order`, `strategy.fill`, `strategy.position` and
+  `strategy.equity`.
 - `agent-engine`: an agent-plugin whose manifest `engine` ships the one JavaScript bundle (it
-  publishes only with `OM_REGISTRY_ENGINE_BUNDLE=on`) shows the Engine facts "Protocol
-  tool-engine-1", "Every platform, runs on om's runtime" and "Needs om 1.4.0 or later". From
-  source, not driven: a sheet stored from an older per-platform engine still lists its platforms
-  (`engineValue` in `src/agents/present.ts`).
-- `permissions-row`: the Details card's "Permissions" row reads "Runs JavaScript on om's runtime
-  as you" for a bundle engine and "none: pure data, nothing executes" for an Indicator
-  (`permissionsLine` in `src/pages.ts`; from source, an engine with declared permissions reads
-  "Runs its engine's code as you; <declared>"). The row is in the page's HTML but not in
-  `get text main`; read it with `curl -s $O/@scope/name | grep -o '<dt>Permissions</dt><dd>[^<]*'`.
+  publishes only with `OM_REGISTRY_ENGINE_BUNDLE=on`) shows, in its Access section under "Runs on
+  om", the Engine facts "Protocol tool-engine-1", "Every platform, runs on om's runtime" and "Needs
+  om 1.4.0 or later"; its rail's Type reads "Engine". From source, not driven: a sheet stored from
+  an older per-platform engine still lists its platforms (`engineValue` in `src/agents/present.ts`).
+- `permissions-row`: the Facts table's "Permissions" row inside Details reads "Runs JavaScript on
+  om's runtime as you" for a bundle engine and "none: pure data, nothing executes" for an Indicator
+  (`permissionsLine` in `src/pages.ts`; from source, an engine with declared permissions reads "Runs
+  its engine's code as you; <declared>"). The row is in the page's HTML but not in `get text main`;
+  read it with `curl -s $O/@scope/name | grep -o '<dt>Permissions</dt><dd>[^<]*'`.
 - `package-card`: `GET /v1/packages/:scope/:name/card.jpg` returns a JPEG share card, and the page's
   `og:image` names it with a `?v=` hash. The card exists only once an anonymous visitor has
   rendered the page; before that it answers 404.
 - `internal-only`: with `OM_REGISTRY_COMMUNITY` off, an agent-plugin's page, report page, `/v1`
   reads and tarball answer an anonymous caller the same 404 as an unknown package; the scope
-  owner's bearer reads the package, its summary and its tarball with 200.
+  owner's bearer reads the package, its summary and its tarball with 200. The page itself reads
+  only the browser session: 404 to a bearer and to another signed-in account, 200 to the owner's
+  SSO session.
 - `internal-only-off`: with `OM_REGISTRY_COMMUNITY=1` an agent-plugin is an ordinary listed
   package: its page answers 200 to anyone and search names it ([Community](./community.md)).
 - `private-variant`: a private package's page answers 404 to anonymous visitors; its owner, signed
@@ -122,8 +154,15 @@ Preconditions:
   `curl -sS -o /dev/null -w '%{http_code} %{content_type}' http://127.0.0.1:<port>/v1/packages/acme/btc-dip-alerts/card.jpg`
   reads `200 image/jpeg`; `curl -fsS …/@acme/btc-dip-alerts | grep og:image` names it.
 - **Indicator page.** On a `REGISTRY_WRUN_KINDS=on` lane with `@acme/vol-bands`, follow its
-  catalog row; `get text main` shows "INDICATOR", the Outputs, Params and Inputs tables and
-  "Type Indicator".
+  catalog row; `get text main` shows h1 "Volatility bands" (the display name), "Draws over price ·
+  2 lines, 2 settings", "Open on chart", Plots ("upper Line Price", "lower Line Price"), Settings
+  ("length 20 2 – 500", "mult 2 0.5 – 5"), Inputs ("close OHLCV close") and the closed "Details".
+  Over HTTP: `curl -s $O/@acme/vol-bands | grep -c 'name="pk-tab"'` reads 0. For a lower pane,
+  publish a sheet whose outputs have `panel:"lower"` (`makeWrunMetadata({outputs:[…]})`): its
+  page reads "Draws in a lower pane".
+- **Agent page.** With the community on, open `/@acme/desk-tutor`: h1 (the agent's title), "·
+  Chat agent", "Open in OpenMarket", "Try saying", "What it can do", Access with "No access" rows,
+  and the closed "Details".
 - **Strategy rows.** On the Indicator lane publish the wrun-7 strategy fixture from
   [Publish a package](./publish-a-package.md) (`@acme/bracket-bot`), open its page and read
   `get text main`: after "instrument spot (default)" come "brackets_on_entry_bar true",
@@ -136,11 +175,14 @@ Preconditions:
 - **Internal-only gate.** Publish the agent-plugin from [Publish a package](./publish-a-package.md).
   Anonymous: `curl -s -o /dev/null -w '%{http_code}' $O/@acme/desk-tutor` reads 404, and
   `diff <(curl -s $O/v1/packages/acme/desk-tutor) <(curl -s $O/v1/packages/acme/no-such)` is
-  empty. The same reads with `-H 'authorization: Bearer dev-token'` answer 200.
+  empty. `curl -s -o /dev/null -w '%{http_code}' -H 'authorization: Bearer dev-token'
+  $O/v1/packages/acme/desk-tutor` reads 200, while the page with the same bearer still reads 404;
+  signed in through SSO as `acct-dev` the page answers 200.
 
 ## Gotchas
 
-- The tab radios sit under the cover image, so a click by ref or by label is refused as covered.
+- Where a page has tabs (every kind but agents and Indicators), the tab radios sit under the
+  cover image, so a click by ref or by label is refused as covered.
   Click the visible label text with `find text "<label>" click --exact`.
 - A new package gets a generated cover; the image is not the package's own artwork.
 - The page reads only the browser session. With the community off, the owner's bearer opens an

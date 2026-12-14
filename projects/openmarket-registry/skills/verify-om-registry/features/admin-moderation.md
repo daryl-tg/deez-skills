@@ -5,7 +5,19 @@ the reports, the publisher and the reach; a case page shows the facts and what t
 ships, and the admin dismisses, suspends, or suspends and bans, with a note for the record. The
 community queue does the same for reported reviews and comments. Every decision lands in a
 record that is never edited. Clients read the package reports as JSON with an admin bearer.
+An account's page shows what the registry knows about it, lets the admin freeze or ban its
+publishing, and, given the username the person holds now, says whether their publishing name can
+follow it and what the next publish would do.
 
+Re-driven 2026-12-15 on openmarket-registry `7ddf6303` (`7ddf6303` adds the username check to the
+account page; fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer
+CLI, 2.26.1213.1715 over the installed 1.26.1126.1735; lane 18176 with the 2026-12-14 scope again;
+lane 18186 with the community, SSO against the orange stub on 18174, `acct-dev` as admin, and the
+direct tharamine topology against a stub on 18184 that answered `user-by-username`; lane 18172
+with no tharamine URL): the new `account-page` and `account-username-check` below, every verdict
+the stub could reach (rename, another account's username, no such user, the lookup down (503),
+already owned, claimed by another account), the frozen prefix, a frozen publish's 403
+`publishing_frozen`, unfreeze, and the lookup-absent verdict.
 Re-driven 2026-12-14 on openmarket-registry `4da4467b` (`src/` unchanged since the 2026-12-12 pass;
 fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
 2.26.1210.2014 over the installed 1.26.1126.1735; lane 18176 with the community, scope review, SSO
@@ -118,10 +130,38 @@ review](./scope-review.md).
   <note>"), and `/admin/accounts/<account>` offers "Unban publisher" and "Run ban again". "Unban
   publisher" (`action=unban`, a note, no sentence) lands on `?done=unban` and lifts exactly the
   ban's suspensions; `/admin/audit` lists both (`ban` in `src/server/routes/moderation.ts`).
+- `account-page`: `/admin/accounts/<account>` (admins only; 404 to others and for an account the
+  registry holds nothing about) has the sections Facts (`#acct-facts`), Decide (`#acct-decide`:
+  "Freeze publishing" or "Unfreeze publishing", "Ban publisher" or "Unban publisher" and "Run ban
+  again"), Publishing name (`#acct-name`), "Packages (N)" (`#acct-packages`: columns name, reports,
+  installs, sale, state; "no sale" or the listing's status with "blocks a rename" or "does not block
+  a rename"; state "open", and from source "suspended since …" or "held for review"), "Deleted names
+  (N)" (`#acct-deleted`, "No deleted names." when empty) and "History on this account"
+  (`#acct-history`). Freeze and unfreeze post `POST /admin/moderate` (`action=freeze|unfreeze`, a
+  note, no sentence) and land on `?done=<action>` ("Recorded: unfreeze."); while frozen the
+  account's publish answers 403 `publishing_frozen` ("publishing is frozen for this account:
+  <note>").
+- `account-username-check`: Publishing name holds a GET form to the same page with `username` ("the
+  username they hold now", button "Check"); a leading `@` is dropped. With `?username=` set,
+  `p.adm-verdict` says what the next publish would do, from the same decision the publish runs
+  (`decidePublishingRename` in `src/scope-rename.ts`), read without writing: "The next publish under
+  @<name> renames @<old> to @<name>, its packages and tarballs with it."; "“<name>” belongs to
+  another account, <link to its page>, so this account's publishing name cannot follow it."; "No
+  OpenMarket user is called “<name>”."; "This account already owns @<name>, so a publish under it
+  needs no rename."; "@<name> is already claimed by another account, <link>, so this account's scope
+  cannot move to it, and a publish under it answers 403 scope_forbidden."; and, from source, the
+  reserved, no-scope, several-scopes, same-scope and `sale_backed_scope` verdicts. A frozen or
+  banned account's verdict starts "Publishing is frozen for this account, so a publish answers 403
+  publishing_frozen before any rename. Once publishing reopens: …" (`publishing_banned` for a ban).
+  When tharamine's lookup fails the page answers 503 with "The username lookup did not answer, so
+  the verdict is unknown: …"; on a registry without the direct tharamine topology it reads "The
+  username lookup is not available on this registry (it needs the direct tharamine topology)".
 
 ## How to get to it (user POV)
 
 - An admin opens `/admin/reports`, or `/admin/community` for reviews and comments.
+- From a case or a queue, the publisher's link opens `/admin/accounts/<account>`; type the username
+  the person holds now into Publishing name and select "Check".
 - From a queue row, "open" leads to the case.
 
 ## Driving it with control-om-registry
@@ -160,6 +200,19 @@ Preconditions:
   that package answers 403 `suspended`, and a publish with `other-token` answers 403
   `publishing_banned`. Unban from `/admin/accounts/<account>` before any later drive needs that
   account; the package reads 200 again.
+- **Username check.** Boot a lane with `THARAMINE_INTERNAL_URL` at a Bun stub and any
+  `THARAMINE_INTERNAL_SERVICE_KEY` (the direct topology; it also needs the SSO identity envs, and
+  SSO needs `OM_REGISTRY_CHART_APP_URL`). The stub answers
+  `GET /api/v2/internal/packages/read/user-by-username/<name>` with `{"user_id","username"}`, a
+  miss with 404 `{"tag":"user_not_found"}`, and an outage with 500; give
+  `GET …/read/member-tokens/<id>` `{"tokens":[]}`. Publish `@oldscope/thing` with a third seed
+  token (`acct-x`) and `@acme/claim` with `dev-token`. Signed in as the admin, read
+  `/admin/accounts/acct-x?username=<name>` for a name the stub gives to `acct-x` (rename), to
+  another account, to no one, to `oldscope` (already owned), to `acme` (claimed by `acct-dev`),
+  and one it answers 500 for (503). Second view of the freeze: post `action=freeze` with the
+  Decide form's `csrf`, re-read the check (the frozen prefix), publish with the third token (403
+  `publishing_frozen`), then post `action=unfreeze` ("Recorded: unfreeze.") and publish again
+  (200). On a lane without the tharamine envs the check reads "not available".
 
 ## Gotchas
 

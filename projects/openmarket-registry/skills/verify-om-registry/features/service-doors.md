@@ -5,6 +5,11 @@ catalog, the commerce service reads a seller's terms state and activates grants 
 ledger posts package stats, and the paint checker posts verdicts. Each door admits only the
 services on its own roster, and an Enterprise read carries the tenant it is for.
 
+Re-driven 2026-12-15 on openmarket-registry `7ddf6303` (two commits since `4da4467b`; neither
+touches these doors; fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a
+newer CLI, 2.26.1213.1715 over the installed 1.26.1126.1735; lane 18172 with the 2026-12-12
+roster; lane 18180 restarted with `tharamine:svc-tharamine,orange:svc-orange`): the 2026-12-14
+scope again, plus for the first time the tier rename door (`tier-rename` below).
 Re-driven 2026-12-14 on openmarket-registry `4da4467b` (`src/` unchanged since the 2026-12-12 pass;
 fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
 2.26.1210.2014 over the installed 1.26.1126.1735; lane 18172 with the 2026-12-12 roster; lane 18180
@@ -133,8 +138,17 @@ agent pin was not driven on its own.
 - `seller-status-retired`: `POST /v1/internal/sellers/:seller/status` answers 410
   `seller_status_push_retired` to anyone, key or not ("the registry no longer stores seller status;
   it is read live from the money service"; `upsertSellerStatusDoor` in `src/server.ts`).
-- Sales, managed activation, `/v1/internal/tiers/rename` and the other doors' writes: live
-  verification pending.
+- `tier-rename`: `POST /v1/internal/tiers/rename` with
+  `{"owner_account_id","from_label","to_label"}` renames an owner's group on its Indicator grants
+  (`renameTier` in `src/server/routes/access-api.ts`). It takes only the `tharamine` key, and like
+  every service-key call it also needs `x-om-account-id` (any value). A group grant on an Indicator
+  stored as `u:acct-dev:vip` moves to `u:acct-dev:gold` (`{"updated":1}`; second view: the
+  package's `GET …/grants` reads `"subject_label":"gold"`), and the same call again answers
+  `{"updated":0}`. Refusals: no key, or the `orange` key, 403 `forbidden` ("the tier rename door is
+  the platform's (tharamine)"); an unknown key 401 `service_key_invalid`; the `tharamine` key with
+  no `x-om-account-id` 400 ("'X-OM-Account-Id' is required with a service key"); the same label
+  twice 400; a reserved label 400 ("to_label: 'all' is a reserved label").
+- Sales, managed activation and the other doors' writes: live verification pending.
 
 ## How to get to it (user POV)
 
@@ -180,6 +194,13 @@ Preconditions:
   `{"package":"@acme/combo-paid","account_id":"acct-other","source":"purchase","reason":"refund","txn_ref":"ord_n1","idempotency_key":"evt_n2"}`.
   For the buyer's side, run it on a lane with `OM_REGISTRY_COMMUNITY=1` and read
   `/tarballs/acme/dip-thesis/1.0.0.tgz` with `other-token` before, between and after.
+- **Tier rename.** On a lane whose roster has `tharamine:svc-tharamine` and `REGISTRY_WRUN_KINDS=on`,
+  publish an Indicator with `dev-token`, create the group `vip`
+  ([Private packages](./private-packages-and-sharing.md) `groups`) and grant it on the Indicator.
+  Then `curl -sS $O/v1/internal/tiers/rename -H 'x-om-service-key: svc-tharamine'
+  -H 'x-om-account-id: svc' -H 'content-type: application/json'
+  -d '{"owner_account_id":"acct-dev","from_label":"vip","to_label":"gold"}'` reads
+  `{"updated":1}`; second view: the Indicator's `GET …/grants` with `dev-token`.
 
 ## Gotchas
 

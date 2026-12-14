@@ -2,7 +2,16 @@
 
 A publisher's page at `/@scope` names the scope and lists its public, listed packages, with a count.
 The scope's owner and claim state read at `/v1/scopes/:scope`, and the page has its own share card.
+With the community on, the page is the publisher's profile, its packages grouped by kind
+([Community](./community.md) `profile-by-kind`).
 
+Re-driven 2026-12-15 on openmarket-registry `7ddf6303` (two commits since `4da4467b`, among them
+!359; fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
+2.26.1213.1715 over the installed 1.26.1126.1735; lane 18172 with the community off, lane 18176
+with it on): with the community off the page is unchanged ("registry / @acme", h1 `@acme`, "4
+public packages", the rows); with it on `/@acme` is the profile (`h1.pf-name`, the handle, the
+"Kinds" chips, `section.cm-made` "Published by @acme"), and the breadcrumb and the "N public
+packages" line are gone. `scope-page` below was corrected.
 Re-driven 2026-12-12 on openmarket-registry `4da4467b` (one CI-only commit since `fc9fa4bf`; `src/`
 unchanged; fresh detached worktree, Bun 1.3.14; HTTP only, with Bun `fetch` scripts, because Aside
 still reported a newer CLI, 2.26.1210.2014 over the installed 1.26.1126.1735; lane 18160): the scope
@@ -38,8 +47,12 @@ package was last driven 2026-12-02; a scope with only an unlisted kind was drive
 
 ## Sub-features
 
-- `scope-page`: breadcrumb "registry / @scope", h1 `@scope`, "N public package(s)", and "No public
-  packages yet." when none is listed.
+- `scope-page`: with the community off, breadcrumb "registry / @scope", h1 `@scope`, "N public
+  package(s)", and "No public packages yet." when none is listed. With the community on, the
+  profile shell instead: `h1.pf-name`, `p.pf-handle` "@scope", `p.pf-facts`, the "Profile" tabs,
+  the "Kinds" chips, and `section.cm-made` (`aria-label="Published by @scope"`) holding one
+  `section.pf-kind` per kind; no breadcrumb, no "Made by @scope", no "← Discover". The empty
+  state still reads "No public packages yet." (from source).
 - `scope-rows`: each listed package is a row (link `@scope/name`, kind label, version,
   description) that opens its package page.
 - `scope-api`: `GET /v1/scopes/:scope` returns `scope`, `claimed`, `owner_account_id` and
@@ -73,6 +86,7 @@ Preconditions:
 
 ## Gotchas
 
-- The scope page counts listed kinds only, so an ontology-pack-only scope reads "0 public packages"
-  while the package page's author card reads "1 package". Publish a listed kind to prove rows.
+- With the community off, the scope page counts listed kinds only, so an ontology-pack-only scope
+  reads "0 public packages" while the package page's author card reads "1 package". Publish a listed
+  kind to prove rows.
 - A scope nobody claimed answers a JSON 404, not an HTML page.
