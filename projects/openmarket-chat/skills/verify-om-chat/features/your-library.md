@@ -66,7 +66,7 @@ Archive renders `data-home-library-archive` (`LibraryView.tsx:8725`) with an
 - Import a folder into Your Library (`ImportFolderModal.tsx`; `homeImport=open`). The conversation To-dos panel is gone: `05df35a7` deleted `TodosPanel.tsx`, and a channel's right panel now offers only the Projects tickets panel ([projects.md](projects.md) / Channel panel).
 - **Canvas docs** (`CanvasPane.tsx`, passed as `renderCanvasBody` at `Shell.tsx:612`, `:668`, `:679`): a doc whose path ends in `.excalidraw` opens as an Excalidraw canvas in the doc pane instead of the Markdown editor (`lib/canvas-doc-kind.ts:68`).
 - **Drag a note into a folder** on the full page's tree (`onDragOver={onTreeDragOver}`, `LibraryView.tsx:3445`; the drop ends in `moveTreeItem`, `:2242-2265`, which calls `session.moveDoc`).
-- **Bulk move**: two or more selected notes raise a `toolbar` named **N notes selected** with **Move N notes to folder** (`LibraryView.tsx:3390-3409`), which opens `BulkDocMoveModal` (`Modals.tsx:233`, mounted at `LibraryView.tsx:4017-4025`). A note already in the target folder is left alone (`planTreeDocMoves`, `lib/doc-tree-selection.ts:93-112`).
+- **Bulk move**: two or more selected notes raise a `toolbar` named **N notes selected** with **Move N notes to folder** (`LibraryView.tsx:3390-3409`), which opens `BulkDocMoveModal` (`Modals.tsx:243`, mounted at `LibraryView.tsx:4017-4025`). A note already in the target folder is left alone (`planTreeDocMoves`, `lib/doc-tree-selection.ts:93-112`).
 
 ### In the doc pane and in chat
 

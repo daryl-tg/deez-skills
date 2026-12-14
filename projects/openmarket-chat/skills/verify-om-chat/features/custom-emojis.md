@@ -94,11 +94,22 @@ behind a flag. Drawing them in messages and reactions was never gated.
   and Right walk the rest. The Who-reacted dialog shows the same line
   (`CustomEmojiOrigin.tsx`, `ReactorsDialog.tsx:123`).
 - **Reactions** are the token `om://emoji/<id>`. A chip is named
-  ":name: N, you reacted" or ":name: N, not reacted" (`ReactionRow.tsx`), and
-  the reactors card reads ":name: N reactions" with the people. Hovering a
-  custom chip shows that card alone, with no `:name:` title tooltip
-  (`6cc50b22`). A server emoji draws bigger in a chip, at `--reaction-picture`
-  (`max(20px, 1.15em)`; 16 px on your own chip; `styles.css:5362`, `:19270`,
+  ":name: N, you reacted" or ":name: N, not reacted" (`ReactionRow.tsx`).
+  Hovering a custom chip shows the reactors card alone, with no `:name:` title
+  tooltip (`6cc50b22`). Since `d89aa5a2` and `82f04a65` the card's heading for
+  a server emoji is a column (`CustomReactionHeading`, `ReactionRow.tsx:364-378`;
+  `custom-emoji-card.css:139-183`): the picture in a reserved 128×64 box
+  (`object-fit: scale-down`, left-aligned, so a small picture keeps its own
+  size), then the `:name:` as a quiet caption (muted colour, 12 px, weight 400,
+  16 px line), then the bold "N reactions" line, then the people. The box is
+  held before the picture arrives and the name is asked for as the pointer
+  comes to rest (`ReactionRow.tsx:381-384`, `:721`, `:752`, `:761`), so an open
+  card does not resize. A picture that fails hides the box and leaves the name
+  and count. The **Who reacted with :name:** dialog, opened from the card's
+  "and N others" (`[data-reaction-more]`, `ReactionRow.tsx:938-948`; only when
+  the count is above the four preview names), carries the same heading. A
+  Unicode chip's card keeps its one-line "👍 N reactions" heading. A server emoji draws bigger in a chip, at `--reaction-picture`
+  (`max(20px, 1.15em)`; 16 px on your own chip; `styles.css:5362`, `:19285`,
   `f72bacbc`). Custom
   reactions play no scene (`lib/reaction-scenes.ts:286-287`).
 - **Picker** (`EmojiPicker.tsx`, `CustomEmojiSections.tsx`). Each server with
@@ -282,8 +293,9 @@ Driven 2026-12-01 with the session-capture shim:
   `button[aria-label=":smile-blob:"]` in **Choose an emoji**, sets
   `html[data-fixture-reaction="ops:116:om://emoji/aaaaaaaaaaaaaaaaaaaaaaa3"]`.
   The chip reads ":smile-blob: 1, you reacted", `aria-pressed="true"`.
-- **Reactors**: hovering the `:party-blob:` chip opens the reactors card,
-  ":party-blob: 3 reactions ana (ops), dax, mira".
+- **Reactors**: hovering the `:party-blob:` chip opens the reactors card. Its
+  text is ":party-blob:", then "3 reactions", then "ana (ops), dax, mira", on
+  separate lines under the picture box (since `d89aa5a2`).
 
 Driven 2026-12-02 (step blocks `n1202-emoji-*`):
 
@@ -327,6 +339,34 @@ The recipes are `run-artifacts/vomc-tools/steps-n1201.txt` (the
 `custom-emoji-*` blocks), `steps-n1202.txt` (the `n1202-emoji-*` blocks),
 `init/custom-emoji-api.js` and `init/custom-emoji-relay.js`.
 
+Driven 2026-12-15 (step blocks `n1215-reactors-*`, `/rooms/` only):
+
+- **Card heading**: wait for `button[data-emoji="om://emoji/aaaaaaaaaaaaaaaaaaaaaaa1"]`
+  inside the "server beside unicode" row (the fixture can take 10 s or more
+  to boot under load), tag it, then hover it. `[aria-label="Reaction preview
+  for :party-blob:"]` holds `.reaction-card-emoji`: `.reaction-card-picture`
+  128×64, its canvas `object-fit: scale-down`, `object-position: 0% 50%`; the
+  `.reaction-card-emoji-name` ":party-blob:" at 12px, weight 400, line height
+  16px, `rgb(154, 161, 168)` against the count's `rgb(194, 201, 209)` at
+  weight 600; box, name and "2 reactions" stack top to bottom with their left
+  edges aligned. The card measured 154×157 at open and 1.5 s later.
+- **Unicode card**: the 👍 chip in the same row opens "Reaction preview for
+  👍" with the one-line heading "👍 3 reactions" (14px) and no
+  `.reaction-card-emoji`.
+- **Failed picture**: without `emojiRelay` and the relay script, the card's
+  `om-emoji` has `data-failed`, `.reaction-card-picture` is `display: none`,
+  and ":party-blob:" and "2 reactions" stay.
+- **Dialog heading**: the fixture names at most three reactors, so a chip never
+  shows "and N others" by itself. Wrap `__om.fetchReactors` through the shim to
+  return `min(count, 12)` users per emoji, bump `__om.version`, call
+  `closeConfirm()`, then hover the `:wave:` chip (count 12, id ending `2`) in
+  the "twelve, with high counts" row. The card reads ":wave: 12 reactions ana
+  (ops), dax, mira, rho, and 8 others"; clicking `[data-reaction-more]` opens
+  `[role=dialog]` "Who reacted with :wave:", with the same 128×64 box
+  (`scale-down`), a 12px/400/16px ":wave:" caption and "12 reactions". Its
+  people list reads "Reactor details unavailable." because the stub does not
+  answer the full-roster read.
+
 ## Gotchas
 
 - **Pictures load only through the relay.** `serverEmojis` alone points at
@@ -344,7 +384,8 @@ The recipes are `run-artifacts/vomc-tools/steps-n1201.txt` (the
   AVIF, BMP, SVG and animated input (no small sample file on disk), the "doesn't
   support custom emojis yet" page, the edit box's `:` list and drawn emoji,
   the quick-reaction strip's custom recents, the **Who reacted with :name:**
-  dialog and its origin line (the fixture's hover card has no **more** door),
+  dialog's people list and origin line (the fixture's full-roster read answers
+  "Reactor details unavailable."; only its heading is driven, see 2026-12-15),
   the origin card's deleted and failed states, keyboard walking between
   emojis, a real OS clipboard, spoilered emojis and a custom emoji in a reply
   preview. These are unit-tested in `packages/chat-ui/test/settings/custom-emojis-page.test.tsx`,
@@ -354,7 +395,9 @@ The recipes are `run-artifacts/vomc-tools/steps-n1201.txt` (the
 
 ### Verification record
 
-**Last verified:** 2026-12-14 (nightly maintenance). **Product commit:** `5549214b` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-13 pass). **Scope:** The full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18189 in two streams, `/chat/` 18190, openscape 18191, run-owned lanes). All 446 block runs finished, so every block of this guide ran tonight, including the per-night sub-feature blocks that the 2026-12-13 pass did not reach. Each step was compared with the 2026-12-11 logs, and the `n1212` blocks with the 2026-12-13 logs: 3146 steps identical, 531 numbers only, and nine other differences. Those were random custom-emoji stand-in code points and a UUID, three sampled sheet and panel-exit states, and two load races (`sealed-copy-approve` step 09 and `nav-core` step 45) that matched when re-run alone. The same 25 known steps failed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261214/r1/`.
+**Last verified:** 2026-12-15 (nightly maintenance). **Product commit:** `fc7e2301` (GitLab origin/main; rooms-client 0.127.0; three commits past `5549214b`: a server emoji drawn large in the who-reacted card (`d89aa5a2`), its name as a quiet caption (`82f04a65`), and whole-role picks in Create Topic (`fc7e2301`)). **Scope:** the new reactors-card heading, by the kept step runner (agent-browser; `/rooms/` 18186, run-owned lane; `/chat/` has no custom-emoji seeds): blocks `n1215-reactors-hover-custom`, `-hover-unicode`, `-failed-picture` and `-dialog` (see "Driven 2026-12-15"). The 128×64 box, `scale-down` fit, 12px/400/16px muted caption, stable card size, the Unicode one-line heading, the failed-picture hide, and the dialog heading reached through a widened `fetchReactors` stub. The rest of the guide is carried by the full re-drive recorded in the README pass note. **Limitations:** the dialog's people list and origin line read "Reactor details unavailable." under the stub; the name prefetch was shown only as a card that does not resize. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261215/r1/`.
+
+**Previous record:** 2026-12-14 (nightly maintenance). **Product commit:** `5549214b` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-13 pass). **Scope:** The full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18189 in two streams, `/chat/` 18190, openscape 18191, run-owned lanes). All 446 block runs finished, so every block of this guide ran tonight, including the per-night sub-feature blocks that the 2026-12-13 pass did not reach. Each step was compared with the 2026-12-11 logs, and the `n1212` blocks with the 2026-12-13 logs: 3146 steps identical, 531 numbers only, and nine other differences. Those were random custom-emoji stand-in code points and a UUID, three sampled sheet and panel-exit states, and two load races (`sealed-copy-approve` step 09 and `nav-core` step 45) that matched when re-run alone. The same 25 known steps failed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261214/r1/`.
 
 **Previous record:** 2026-12-13 (nightly maintenance). **Product commit:** `5549214b` (GitLab origin/main; rooms-client 0.127.0; one commit past `d1f4be88`: dompurify 3.4.17 → 3.5.0, no source change). **Scope:** A time-boxed scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18189 in two streams, `/chat/` 18190, run-owned lanes), compared step by step with the 2026-12-11 logs. This guide's own blocks all ran. Over the 274 blocks that finished (440 ran on 2026-12-11), 1997 steps were identical and 338 differed only in numbers. The 20 other differences, in six blocks, came from pages that had not booted under load or from sampled panel-exit animation states. Re-running those six blocks alone matched 2026-12-11 apart from the samples. Every other failing step is a known one. **Limitations:** unchanged from the previous record. The older per-night sub-feature blocks that did not finish tonight keep their 2026-12-11 proof. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261213/r1/`.
 

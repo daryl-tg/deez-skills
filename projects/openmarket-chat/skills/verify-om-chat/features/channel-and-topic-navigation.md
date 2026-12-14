@@ -55,6 +55,9 @@ topics. The most-driven surface in the app and the cheapest one to prove.
   default** follow it. See "Category Notification Settings, and Create Topic
   opens the new topic" below.
 - **Copy topic link** in the channel ⋯ while a topic is open (`dedddfb3`).
+- **Pick a whole role in Create Topic** (`fc7e2301`): the people picker lists
+  the server's roles above the channel's members, and a role pick adds its
+  holders. See "Create Topic: pick a whole role beside people" below.
 - The right panel **slides out** on close instead of vanishing (`4453a6b9`):
   see "Right panel slide-out" below.
 - **Mark to revisit** on a channel or topic row (`c2933994`): a personal flag,
@@ -386,7 +389,8 @@ at `936f5b64`.
   Channel** and **Archive Channel** / **Delete Channel...** before **Copy
   channel ID** (2026-11-25).
   **Create Topic** opens the dialog **Create Topic in #signals** with a
-  **Make topic private** switch and **Create Topic** (`Modals.tsx:387`).
+  **Make topic private** switch, a people picker (roles above members since
+  `fc7e2301`) and **Create Topic** (`CreateTopicModal`, `Modals.tsx:410`).
 - **Category header** (`Sidebar.tsx:5480-5711`), 5 items on **category Desk,
   5 channels** in the bare fixtures since `c145ff65`: **Mark As Read** (only
   while a channel in it is unread), **Collapse Category**, **Mute Category**
@@ -421,7 +425,7 @@ at `936f5b64`.
   (`[data-topic-new]`, `:1255`) open the same create dialog, titled **Create
   Topic in #ops**. The topic views pass a label that already starts with `#`
   (`TopicListView.tsx:2979`); since `5cf93422` the modal strips leading `#`s
-  before adding its own (`Modals.tsx:477`), so every entrance reads one `#`.
+  before adding its own (`Modals.tsx:527`), so every entrance reads one `#`.
   The **Create Topic in ##ops** nit reported 2026-10-31 is fixed.
 
 Every verb here that changes state (`applyRoomPositions`, the archive and
@@ -605,6 +609,71 @@ agent-browser eval '(()=>{const o=window.__om;window.__opens=[];const p=o.openTo
   hash, on `/rooms/`.
 - A tagged or private create opened the topic before this change too. It was
   not re-driven tonight.
+
+### Create Topic: pick a whole role beside people (added 2026-12-15)
+
+**What the user sees** (`fc7e2301`; `CreateTopicModal`,
+`packages/chat-ui/src/components/Modals.tsx:445-781`; rules in
+`packages/chat-ui/src/lib/topic-create-role-picks.ts`):
+
+- Under the name box, **Search roles and members** (just **Search members**
+  when no role qualifies) and the picker. A **Roles** group sits above
+  **Members** (`.pick-group-label`, `Modals.tsx:664`, `:701`). Each role row
+  (`[data-role-option=<roleId>]`, `aria-pressed`) shows a colour dot
+  (`.pick-role-swatch`, the role colour or `--interactive-muted`), `@Name` and
+  how many of this channel's members hold it, not counting you ("3 members";
+  "N loaded members" when the roster is cut short or the server has 500 or
+  more members, `Modals.tsx:486-489`). `@everyone`, nameless roles and roles
+  no other channel member holds get no row (`topicRoleOptions`,
+  `topic-create-role-picks.ts:44`). Rows show only once the roster has loaded
+  and the room belongs to a server (`Modals.tsx:662`).
+- Search drops a leading `@` and matches role names and people alike, so
+  `@ops` keeps **@Ops Crew** and the member "ana (ops)". No match reads "No
+  roles or members match." (`Modals.tsx:779-781`).
+- Picking a role takes its holders from the channel's loaded roster at that
+  moment, ticks them, and puts a chip first in the tray: "@Go Backend · 3"
+  (`[data-picked-role]`, label "Remove role Go Backend (3 people)",
+  `Modals.tsx:617-627`). The tray's `data-picked-count` counts people, each
+  once, so two roles sharing a holder (3 + 2) read 4 and "4 members selected".
+- Removing a role chip (or unticking its row) drops only the people that role
+  brought who were not also picked on their own or through another picked role
+  (`topic-create-role-picks.ts:72`). Unticking a person a role brought takes
+  them out of every role; a role left empty loses its chip (`:83`). So pick a
+  person on their own BEFORE the role, or the click un-picks them.
+- **Create Topic** sends only user ids: `createTopic(room, name,
+  {memberUserIds})` in roster order (`Modals.tsx:512-518`,
+  `lib/topic-create.ts:39`). No role goes on the wire, and the topic carries no
+  live role. Every row is its own Tab stop; there is no arrow-key walking.
+
+**How to drive it** (`n1215-topic-roles-*`, both hosts, `?view=topics`, the
+session-capture shim). The stock fixtures offer only their own roles (on
+`/rooms/` only `traders`, held by ana), so seed two overlapping roles before
+opening the dialog:
+
+```bash
+agent-browser eval '(()=>{const o=window.__om;const hold={"u-ana":["rg"],"u-dax":["rg"],"u-mira":["rg","ro"],"u-rho":["ro"]};o.spaceRolesFor=()=>[{roleId:"rg",name:"Go Backend",color:"#3b82f6",position:3},{roleId:"ro",name:"Ops Crew",color:"#d19a3a",position:2}];o.memberRoleIds=(s,u)=>hold[u]||[];o.version=Number(o.version)+1;o.closeConfirm();return 1})()'
+# click the list's "New topic"; stub o.topics.createTopic as in the section above to record the call
+```
+
+Driven 2026-12-15 on `/rooms/` and `/chat/`, identical results:
+
+- Rows: `rg` "@Go Backend3 members" `rgb(59, 130, 246)` and `ro` "@Ops Crew2
+  members" `rgb(209, 154, 58)`, both `aria-pressed=false`, above the
+  members ana (ops), dax, mira, rho. `everyone`, a holderless role and a
+  blank-named role drew no row. Placeholder "Search roles and members".
+- Search `@ops`: roles `[ro]` and one member (ana (ops)); `zzz`: nothing and
+  "No roles or members match."
+- dax ticked alone, then **@Go Backend**: ana, dax, mira pressed, rho not;
+  tray "@Go Backend· 3" plus the dax chip, `data-picked-count` 3. Removing
+  the role chip leaves only dax pressed, count 1.
+- Both roles: chips "@Go Backend· 3" and "@Ops Crew· 2", count 4, "4 members
+  selected". Removing **@Ops Crew** drops rho and keeps mira (still in Go
+  Backend), count 3. Enter on the name "Rates desk follow-up" recorded
+  `["ops","Rates desk follow-up",{"memberUserIds":["u-ana","u-dax","u-mira"]}]`
+  and opened `["peek","ops","etf-flows-week"]`; the dialog closed.
+- Not driven: the "N loaded members" wording (needs a truncated roster or a
+  500-member server), a role whose holders change between pick and create,
+  and a private create with roles.
 
 ### Right panel slide-out (added 2026-11-25)
 
@@ -1057,7 +1126,7 @@ manage-server rights can do three things:
   row.
 
 **Create Category** gains an **Alert category** checkbox, with the hint "Shows
-the alert mark and how many of its channels are ringing." (`Modals.tsx:203-216`).
+the alert mark and how many of its channels are ringing." (`Modals.tsx:213-226`).
 The tick is held in `om.chat.pendingAlertCategories`, and the first channel
 that lands in the category writes the mark (`Sidebar.tsx:3441-3462`).
 
@@ -1729,7 +1798,9 @@ topic peek pane's chip (`TopicPeekPane.tsx:719-721`) was not driven.
 
 ### Verification record
 
-**Last verified:** 2026-12-14 (nightly maintenance). **Product commit:** `5549214b` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-13 pass). **Scope:** The full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18189 in two streams, `/chat/` 18190, openscape 18191, run-owned lanes). All 446 block runs finished, so every block of this guide ran tonight, including the per-night sub-feature blocks that the 2026-12-13 pass did not reach. Each step was compared with the 2026-12-11 logs, and the `n1212` blocks with the 2026-12-13 logs: 3146 steps identical, 531 numbers only, and nine other differences. Those were random custom-emoji stand-in code points and a UUID, three sampled sheet and panel-exit states, and two load races (`sealed-copy-approve` step 09 and `nav-core` step 45) that matched when re-run alone. The same 25 known steps failed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261214/r1/`.
+**Last verified:** 2026-12-15 (nightly maintenance). **Product commit:** `fc7e2301` (GitLab origin/main; rooms-client 0.127.0; three commits past `5549214b`: a server emoji drawn large in the who-reacted card (`d89aa5a2`), its name as a quiet caption (`82f04a65`), and whole-role picks in Create Topic (`fc7e2301`)). **Scope:** new section "Create Topic: pick a whole role beside people", driven by the kept step runner on `/rooms/` 18186 and `/chat/` 18187 (run-owned lanes): blocks `n1215-topic-roles-rows`, `-pick-remove` and `-submit`, identical on both hosts (role rows and counts above members, `@` search over roles and people, pick-time expansion, the tray chip, the removal rule, and `memberUserIds` on create). Citations into `Modals.tsx` were moved mechanically (24 endpoints content-checked). The rest of the guide is carried by the full re-drive recorded in the README pass note. **Limitations:** the "N loaded members" wording, a roster change between pick and create, and a private create with roles were not driven. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261215/r1/`.
+
+**Previous record:** 2026-12-14 (nightly maintenance). **Product commit:** `5549214b` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-13 pass). **Scope:** The full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18189 in two streams, `/chat/` 18190, openscape 18191, run-owned lanes). All 446 block runs finished, so every block of this guide ran tonight, including the per-night sub-feature blocks that the 2026-12-13 pass did not reach. Each step was compared with the 2026-12-11 logs, and the `n1212` blocks with the 2026-12-13 logs: 3146 steps identical, 531 numbers only, and nine other differences. Those were random custom-emoji stand-in code points and a UUID, three sampled sheet and panel-exit states, and two load races (`sealed-copy-approve` step 09 and `nav-core` step 45) that matched when re-run alone. The same 25 known steps failed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261214/r1/`.
 
 **Previous record:** 2026-12-13 (nightly maintenance). **Product commit:** `5549214b` (GitLab origin/main; rooms-client 0.127.0; one commit past `d1f4be88`: dompurify 3.4.17 → 3.5.0, no source change). **Scope:** A time-boxed scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18189 in two streams, `/chat/` 18190, run-owned lanes), compared step by step with the 2026-12-11 logs. This guide's own blocks all ran. Over the 274 blocks that finished (440 ran on 2026-12-11), 1997 steps were identical and 338 differed only in numbers. The 20 other differences, in six blocks, came from pages that had not booted under load or from sampled panel-exit animation states. Re-running those six blocks alone matched 2026-12-11 apart from the samples. Every other failing step is a known one. **Limitations:** unchanged from the previous record. The older per-night sub-feature blocks that did not finish tonight keep their 2026-12-11 proof. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261213/r1/`.
 
