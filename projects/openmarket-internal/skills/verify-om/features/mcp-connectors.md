@@ -1,5 +1,7 @@
 # MCP servers the owner connects
 
+*Re-checked 2026-12-15 (nightly), tree `97744ed86` (origin/main, v0.511.0+internal), one bare lane on 18140 through `bootstrap.internal.ts` (PR #24's wrapper from a scratch copy, pinned Bun 1.4.3, dummy data key, dead service URLs), the stand-in model on 18143 for the daemon: `connect list` with stdin at `/dev/null` reads `No connections. Add one with om connect add <name> --url <address>` and exits 0. #2999 (an expired sign-in listed with no new client registered) is source and test only: it needs an OAuth fixture whose token endpoint refuses a refresh with `invalid_client`. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261215/r1/` (`cli/60-connect-list.txt`).*
+
 *Re-driven 2026-11-22 (nightly), tree `01482928a5` (origin/main, v0.496.0+internal), guest lane on 18188 through `bootstrap.internal.ts`. The 2026-11-21 hang is reproduced under one condition: `connect list` prints its answer and then waits for stdin to close. With stdin at `/dev/null` it exited in 1 s (text and JSON); with stdin an open socket it was still running after 9 min 43 s; behind `(sleep 25) |` it returned at 25 s. Nothing else re-driven. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261122/r1/` (`cli/34-connect-*`).*
 
 *Re-checked 2026-11-21 (nightly), tree `3c4839c59d` (origin/main, v0.496.0+internal), guest lane on 18188 through `bootstrap.internal.ts`: `connect list` reads ``No connections. Add one with om connect add <name> --url <address>`` and `--format json` `[]`. One of four calls printed that line and then did not exit for eight minutes (stopped by hand); three later calls exited in a second (README gaps). Nothing else re-driven. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261121/r1/` (`cli/81-*`).*
@@ -22,6 +24,7 @@ The owner connects an MCP server at the terminal with `om connect add`. The agen
 - `om connect review <name>` shows each added or changed tool with the fields that changed, and re-pins on yes.
 - `connector_call` under `changes` runs a tool the server marks read only with no card, and paints a four-row card (`CONNECTION`, `TOOL`, `SENDS`, `MODE`) for any other.
 - Refusals: `connector_needs_review` after a tool changed, `connector_arguments_too_long_to_show`, `connector_outcome_unknown` after a dropped connection, `connector_unreachable`, `connector_needs_sign_in`.
+- `expired-listing` (#2999): when the server expires an OAuth connection's access token and its sign-in server refuses the refresh with `invalid_client`, listing the tools answers `connector_needs_sign_in` naming `om connect login`. It opens no browser and registers no new client; only `om connect login` does. Source and test only (`packages/cli/test/` connector fixture).
 - The existing `om connect` and `om connect <client>` still wire om into other clients.
 
 ## How to get to it (user POV)

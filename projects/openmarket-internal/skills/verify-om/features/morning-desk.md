@@ -1,5 +1,7 @@
 # Morning desk: a default-on brief of what mattered overnight
 
+*Re-driven 2026-12-15 (nightly), tree `97744ed86` (origin/main, v0.511.0+internal), one bare lane on 18140 through `bootstrap.internal.ts` (PR #24's wrapper from a scratch copy, pinned Bun 1.4.3, dummy data key, dead service URLs), the stand-in model on 18143 for the daemon. Only the new `news-brief-group` sub-feature (#2970) was driven, from a CLI with no model: both refusals, a raw-rollup group brief, the group schedule on and off, `--last` and `news brief list`. Not driven: the desk itself, a model-written group brief, the scheduled group run, `news_brief` over MCP. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261215/r1/` (`cli/30-*` to `cli/37-*`).*
+
 *Re-checked 2026-11-22 (nightly), tree `01482928a5` (origin/main, v0.496.0+internal), guest lane on 18188 through `bootstrap.internal.ts`. `watch brief --format json` answered a 24-hour `window` and a `lead` row for the probe watch's fire. Not re-driven: seeding, the brief in chat, `/desk`, coverage levels, a channel. (`cli/40-watch-brief.out`.) Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261122/r1/`*
 
 *Re-checked 2026-11-21 (nightly), tree `3c4839c59d` (origin/main, v0.496.0+internal), guest lane on 18188 through `bootstrap.internal.ts`: `watch brief --coverage high --format json` returned a `window`, `lead` rows for the night's fires and `coverage`; `--coverage bogus` exits 2 naming `low`, `normal` and `high`. Nothing else re-driven. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261121/r1/` (`cli/85-*`).*
@@ -39,6 +41,7 @@ Once a home channel (Telegram, Discord or Slack) and a model exist, the daemon i
 - `tui-feed`: plain `om chat` draws a multi-line step answer with its line breaks, bold subjects and one blank row under the header. A markdown link shows as `label (url)`.
 - `notis`: `om notis --watch <desk>` prints the brief's one-line summary under the desk's row. JSON `outputs[].text` is the same line.
 - `hand-install`: `om install @om-core/morning-desk` works with the network dead and lands the watch paused. A local folder of the same name is ignored.
+- `news-brief-group` (#2970): `om news brief --group <label>` (and `group` on `news_brief`) briefs only that watch group's enabled non-condition watches, and "since the last brief" counts from that group's own last brief. A label no watch carries exits 2 `watch_group_empty` with `Groups on this machine: <labels>.` (or `No watch carries a group yet; …` when none does). A group whose members are all paused or price conditions exits 2 `news_brief_group_no_feeds` naming each, for example `deskoff (paused)`. `--group <label> --schedule 08:00` answers `Daily brief for '<label>' scheduled for 08:00 (delivers to <channel>). Turn off: om news brief --group "<label>" --schedule off`. `--group <label> --last` prints that group's newest brief, and `news brief list` tags it `group <label>`. The closing `Watches needing you` section is the whole home's, not the group's.
 - `news-brief-row`: with a news brief schedule on, `/desk` adds `News brief: also on. Stop it: om news brief --schedule off`.
 
 ## How to get to it (user POV)
@@ -77,6 +80,8 @@ Recipe (scripts in `verify-r3/rig/` and `verify-r4/rig/`):
 ## Gotchas
 
 - `om watch run now` refuses a timer. Move the slot with `watch edit` instead.
+- A brief made by a CLI with no model is stored as a raw rollup (`(raw rollup: no LLM synthesized this run)`, `Connect an LLM for a synthesized brief: om init`). An inbound watch's fires are counted in it, but the coverage line still reads `from your 0 feeds`.
+- A group is the watch's `--group` label (`om watch edit <watch> --group <label>`), the same cohort `om watch list --group` shows.
 - A desk brought back after removal reads the previous 24 hours on its first run and can repeat what the removed desk sent.
 - `om notis` labels a silent run `saved` with the line `Errand fired on an event-watch match.`
 - The 200-character notice summary can cut a link off.

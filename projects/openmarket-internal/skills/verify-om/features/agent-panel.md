@@ -1,5 +1,7 @@
 # The dashboard agent panel
 
+*Re-driven 2026-12-15 (nightly), tree `97744ed86` (origin/main, v0.511.0+internal), one bare lane on 18140 through `bootstrap.internal.ts` (PR #24's wrapper from a scratch copy, pinned Bun 1.4.3, dummy data key, dead service URLs), the stand-in model on 18143 for the daemon. Only the daemon's chat door was driven, with curl, for two new sub-features. `compact-door` (#2997): `POST /chat/compact` with nothing stored answered 200 `nothing_to_compact`, a GET 405, a 600-character `keep` 400 and a numeric `keep` 400; after three turns it answered 502 `failed` (`Couldn't compact: the model's summary failed. Nothing changed. Run /compact again.`) and `messageCount` stayed 6, because the stand-in model cannot write a summary. `history-damage` (#2996): one stored row made unreadable, the lane restarted, and the next turn's `sent` context carried `[history: 1 earlier message could not be read]`. The panel was not reopened. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261215/r1/` (`http/40-*` to `http/51-*`).*
+
 *Re-driven 2026-12-13 (nightly), tree `2586b9c4fb` (origin/main, v0.511.0+internal), guest lane on 18160 through `bootstrap.internal.ts` (PR #24's wrapper), a real `build:dashboard` bundle (701,140 bytes) built before boot, driven through Aside's REPL at 1400x900, no model on the lane. `Ask your agent` on `/alerts` opened `region "Ask your agent"`: `Ask OpenMarket`, `Open full conversation`, `Close agent panel`, `region "Messages"` (`Ask about this page, or tell me what you want to do.`), `Message your agent` (placeholder `Ask about this page…`), a disabled `Send message`, `Preview shared page context` (`Watches`), `Remove page context`, the status `Same agent and history as om chat`, and `Explain watches` / `Help me get started here`. A filled message and `Send message` drew `article "Your message"` and the alert `No LLM API key configured. Run \`om init\`, or export OPENMARKET_LLM_KEY for this shell.` with `button "Reload conversation"` and `link "Check connections"`; the suggestions left. Not re-driven: `/agent`, a real reply. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261213/r1/` (`ui/06-agent-panel-error.png`).*
 
 *Re-driven 2026-11-22 (nightly), tree `01482928a5` (origin/main, v0.496.0+internal), guest lane on 18188 through `bootstrap.internal.ts`. With a fake model for the daemon: `Ask your agent` opened the panel (`Message your agent`, `Explain overview`, `Help me get started here`, the page-context buttons), one message drew the fake's reply in the panel, and `GET /chat/conversations` listed the thread with `messageCount` 2. The model received two requests (a title and the turn with 22 tools). Not re-driven: the guest refusal, view facts, paged market reads, `Open full conversation`. (Frame 04; `cli/53-*`.) Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261122/r1/`*
@@ -57,6 +59,19 @@ back a page at a time.
   `tool.result` frame's `result` carries `modelViewChars` (the result's size
   as the model reads it) and `capped` (past the tool's cap); the stored
   transcript has neither.
+- `compact-door` (#2997): `POST /chat/compact` with `{kind, contextId?, keep?}`
+  folds everything but the newest turn into one summary and answers 200
+  `{ok: true, message: "Compacted <n> messages into 1 summary"}`. It answers
+  200 `nothing_to_compact` (`Nothing to compact yet.`), 409
+  `turn_in_progress`, 503 `no_model`, 400 for a `keep` that is not text or is
+  500 characters or more, and 502 `failed` with `Nothing changed`. The TUI's
+  `/compact [what to keep]` runs the same pass.
+- `history-damage` (#2996): the first turn on a conversation whose stored
+  history cannot all be read carries one `[history: <what is missing>]` line
+  in its turn context, for example `1 earlier message could not be read`. It
+  also names rows missing from the order, tool results whose call is gone, and
+  a summary over rows no longer stored. Resumed `om chat` shows the same as a
+  `History:` row (source only).
 - `paged-reads` (#2330, #2389): on this lane a big `markets`, `points` or
   `option_chain` answer comes back one page of up to about 24k chars: a `page`
   header first (`page_number`, `pages`, `total_rows`, `shown`, `bounds`,
@@ -158,6 +173,12 @@ Preconditions:
   leaves the button disabled and the send silently does nothing, which reads as
   a broken surface. Driven both ways — the ref form works, the eval form does
   not.
+- The `/chat/turn` body field is `message`. A `text` field answers 400
+  `` `message` is required.``
+- A stored message must stay valid JSON (`CHECK json_valid(content)`). To make
+  one unreadable for `history-damage`, write `{"x":1}` over its `content` in
+  `agent_messages`, then restart the lane: the check runs once per
+  conversation per process.
 - The panel is global, not per page — it appears in snapshots of every route,
   including the watch-authoring dialogs, where it is noise.
 - `Remove page context` changes what the agent is told about. If a run ever does
