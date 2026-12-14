@@ -29,6 +29,23 @@ A watch sends a major fire at once. Routine items wait for one summary a day. Of
 - `housekeeping-quiet`: a new om build, the archive sweep, the library mirror, the relay outage card, a start after an unclean stop and alerts paused or resumed are recorded and sent nowhere. A crash is still sent. **Pending** on a lane; `notice-reach.test.ts` and `lifecycle-notifier.test.ts` cover it.
 - `repair-told-once`: a repair that needs the person is told once while its fault stands, and again only when the fault cleared and came back. **Pending** on a lane; `watch-repairs.test.ts` covers it.
 - `step-card-resume`: pausing a watch withdraws its pending step card, and resuming opens one again. A declined card is not asked again. **Pending** on a lane; `chain-card-drain.test.ts` covers it.
+- `feed-tag-major`: a major item on an OpenFeed whose feed marks it not urgent (`openfeed_tier: digest`) sends at once with its card, on an each-update and a daily watch alike. Any other `digest` item still reads `held for the summary at 08:00 · not urgent`. **Pending** on a lane; `openfeed-tier.test.ts` and `watch-delivery-lane.test.ts` cover it. Seen live, see below.
+- `credit-line-once`: a plan with a dead balance sends `<plan> is out of credit · top up to resume` once. A renewed 30 minute hold and a hold that ran out send nothing. `<plan> is back` follows only a call that succeeded. **Pending** on a lane; `plan-pressure-notice.test.ts` covers it. Seen live, see below.
+
+## Seen on a live home, 2026-12-14
+
+Read-only on the operator's own daemon, after #2973 (`939a130e30`), #2994 (`50bbe639dc`) and #2995 (`936c6f5a23`) merged. No lane, no change to a watch. Evidence is the home's `om notis` rows, its history rows and its log.
+
+- `sweep`: the first start moved 34 watches (`[watching] summary default moved 34 each watch(es) to the summary`) and sent one notice. The second start sent none.
+- Routine items: every accepted routine row read `held for the summary at 08:00 · not urgent` or `classifier notify=false`. None was sent alone in 478 judged items.
+- `housekeeping-quiet`: `runner started`, the unclean-stop line, catch-up rows and a library save refusal were recorded with `sends: []`.
+- `all-clear`: `✅ <watch> is working again`, body `<watch>: fixed after 9h`, delivered once to the watch's channel.
+- `step-card`: the first pass logged `[chain-card] first pass: 25 chains already waiting, recorded as asked` and opened no card.
+- `feed-tag-major`: before #2995 a `digest` major read `held for the summary at 08:00 · not urgent`. After it, a `digest` major on a watch with no send choice was judged at 05:50:15Z and sent at 05:50:16Z (`notified=1`, one channel).
+- `credit-line-once`: before #2994 the home got 43 out-of-credit lines and 10 back lines in a day. After it, a hold renewed at 05:38:56Z and one that ran out at 05:08:54Z sent nothing.
+- `repair-told-once`: the first start after #2973 told one standing repair again, because its fault code had changed from `source_lagging` to `provider_silent`. Expect one such line per watch on upgrade.
+
+Not seen live: `late-major`, `missed-major`, `quiet-breakthrough`, the 08:00 summary of a moved watch, `step-card-yes`, `step-card-messenger`.
 
 ## How to get to it (user POV)
 
