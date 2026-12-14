@@ -1,7 +1,7 @@
 ---- MODULE HostedCalls ----
 EXTENDS Naturals, FiniteSets
 
-CONSTANTS CallerKey, DaemonStalls, MaxLosses, MaxTradeAttempts, GateOnHostedName, UnscopedCheck
+CONSTANTS CallerKey, DaemonDedupes, DaemonStalls, MaxLosses, MaxTradeAttempts, GateOnHostedName, UnscopedCheck
 
 VARIABLES phase, inflight, losses, effects, attempts, orders, uncertain, ghost
 
@@ -25,7 +25,7 @@ SendFirst ==
 DaemonTakes ==
   /\ inflight > 0
   /\ inflight' = inflight - 1
-  /\ effects' = IF CallerKey /\ effects > 0 THEN effects ELSE effects + 1
+  /\ effects' = IF DaemonDedupes /\ effects > 0 THEN effects ELSE effects + 1
   /\ phase' = CASE phase = "sent1" -> "done"
                 [] phase = "sent2" -> "done2"
                 [] OTHER -> phase

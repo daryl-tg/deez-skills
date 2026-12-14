@@ -139,29 +139,32 @@ replica the per-pod counts would also merge by `$max`, undercounting; the chart 
 | --- | --- | --- |
 | `TradeNeedsTradeScope` | `change` with a trade tool runs only for a key holding `mcp:trade`. | pass |
 | `UnscopedNeverReachesDaemon` | A scope-less token never reaches the daemon. | pass |
-| `ForwardStoredOnce` | One forwarded call takes effect once on the daemon. | **finding** without an `id` |
+| `ForwardStoredOnce` | One forwarded call takes effect once on the daemon, even when it is sent twice. | pass |
 | `OneOrderPerIntent` | One trade intent places one order. | **finding** without an `idempotency_key` |
 
-Findings:
+`forwardToDaemon` sends to the remembered device, and on `accepted_timeout` (no accept frame in 15 s)
+forgets it, rediscovers and sends the same body again under a new request id, possibly to the same
+daemon. A daemon that stalled past 15 s (stalls of 24 s were measured on the mini) receives both. The
+second has no effect: a carded `change` finds its pending card (`approvals_pending_shape_idx`), a free
+change is idempotent, and a `deposit` without `id` is deduped by a content hash
+(`pushInboundEvent`, `actions/watch/push.ts`). Configuration `forward_stall` passes. The live
+orchestration eval showed the content dedupe: the same note deposited twice answered
+`"deduped": true` and the inbox grew by one.
 
-1. `forwardToDaemon` sends to the remembered device, and on `accepted_timeout` (no accept frame in
-   15 s) forgets it, rediscovers and sends the same body again under a new request id, possibly to the
-   same daemon. A daemon that stalled past 15 s (stalls of 24 s were measured on the mini) runs both.
-   A carded `change` is deduped by the daemon's pending-card index and a free change is idempotent, so
-   the harm is a `deposit` sent without `id` stored twice. Configuration `forward_stall_without_id`;
-   `forward_with_id` and `forward_no_stall` pass.
-2. A trade with no `idempotency_key` gets a fresh `otr_` request id per call (`trade.ts`), so a retry
+Finding: a trade with no `idempotency_key` gets a fresh `otr_` request id per call (`trade.ts`), so a retry
    after `relay_uncertain` or a client timeout can place a second order. Configuration
    `trade_without_key`; `trade_with_key` passes, assuming the gateway dedupes on `requestId`.
 
-Mutations: `trade_scope_on_carrier` (judge the scope on `change` instead of the hosted name in
+Mutations: `forward_stall_without_content_dedupe` (no content hash on an inbound event),
+`trade_scope_on_carrier` (judge the scope on `change` instead of the hosted name in
 `faceScopeRefusal`) and `unscoped_daemon_without_check` (no `unscoped` refusal in `scopeGate`) are
 violated.
 
 | Model | Code |
 | --- | --- |
 | `SendFirst`, `AcceptTimeout`, `DaemonTakes`, `Lose` | `forwardToDaemon`, `wentAway`, `discoverTarget`, `sendRemoteOperation` (`forward.ts`) |
-| `CallerKey` | `deposit`'s `id`; `order_place`'s `idempotency_key` |
+| `CallerKey` | `order_place`'s `idempotency_key` |
+| `DaemonDedupes` | the pending-card index; `pushInboundEvent`'s content hash for a `deposit` |
 | `TradeAttempt`, `uncertain` | `trade.ts`: `request_id = idempotency_key ?? otr_<random>`, `relay_uncertain` |
 | `Gate`, `GateOnHostedName`, `UnscopedCheck` | `requiredHostedScope`, `scopeGate` (`scope.ts`), `faceScopeRefusal` (`catalog-face.ts`) |
 
@@ -204,5 +207,5 @@ deployed ref.
 
 | Repository | Sync commit | Files and functions |
 | --- | --- | --- |
-| openmarket-internal | `398438c011` (deployed by om-chart-mcp `897a5ad`, 2026-12-08) | `hosted/auth.ts`: `CredentialVerifier.verify` (cache, rejected, stale grace). `hosted/om-access.ts`: `OmAccessGate.check`, `ask`, `read`, `remember`. `hosted/server.ts`: `serveCounted`, `serveRequest` order, `RequestHold`, `watchRequestCut`, `answerTrackedRequest`, `CUT_WORK_HOLD_MS`. `hosted/request-limits.ts`: `holdCaller`, `leave`. `hosted/binding.ts`: `underDataSlot`. `hosted/data-day-cap.ts`: `ready`, `refusal`, `count`, `read`, flush, `stop`. `hosted/forward.ts`: `forwardToDaemon`, `wentAway`. `hosted/trade.ts`: request id, `relay_uncertain`. `hosted/scope.ts`: `requiredHostedScope`, `scopeGate`. `hosted/catalog-face.ts`: `faceScopeRefusal` |
+| openmarket-internal | `398438c011` (deployed by om-chart-mcp `897a5ad`, 2026-12-08) | `hosted/auth.ts`: `CredentialVerifier.verify` (cache, rejected, stale grace). `hosted/om-access.ts`: `OmAccessGate.check`, `ask`, `read`, `remember`. `hosted/server.ts`: `serveCounted`, `serveRequest` order, `RequestHold`, `watchRequestCut`, `answerTrackedRequest`, `CUT_WORK_HOLD_MS`. `hosted/request-limits.ts`: `holdCaller`, `leave`. `hosted/binding.ts`: `underDataSlot`. `hosted/data-day-cap.ts`: `ready`, `refusal`, `count`, `read`, flush, `stop`. `hosted/forward.ts`: `forwardToDaemon`, `wentAway`. `hosted/trade.ts`: request id, `relay_uncertain`. `actions/watch/push.ts`: `pushInboundEvent` content hash. `hosted/scope.ts`: `requiredHostedScope`, `scopeGate`. `hosted/catalog-face.ts`: `faceScopeRefusal` |
 | om-chart-mcp | `897a5ad` | `monorepo.ref`; `charts/om-chart-mcp-internal/values.production.yaml`: one replica, `Recreate` |
