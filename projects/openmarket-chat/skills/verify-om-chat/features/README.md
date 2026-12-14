@@ -1256,7 +1256,16 @@ Nightly pass, 2026-12-15: product tree `fc7e2301` (GitLab origin/main; rooms-cli
 - **Live (`/rooms/` 18186, `/chat/` 18187, openscape 18188; agent-browser step runner):**
   - **Who-reacted card (`/rooms/`; `/chat/` has no custom-emoji seeds):** the 128×64 `scale-down` box, the muted 12px/400/16px `:name:` caption over the bold count, a card that keeps its size, the failed-picture hide and the Unicode one-line heading. The **Who reacted with :name:** dialog heading was reached by widening `__om.fetchReactors` through the shim. Recipe: custom-emojis.md, "Driven 2026-12-15".
   - **Create Topic role picks (both hosts, identical):** rows, search, pick, removal and the `memberUserIds` on create. Recipe: channel-and-topic-navigation.md, "Create Topic: pick a whole role beside people".
-- **Load:** the machine ran at load 15–46 (other sessions' renderers), and fixture pages intermittently stayed on the unbooted "composed-shell fixture" title. The delta blocks wait for boot and were re-run alone where a page never booted.
+- **Load:** the machine ran at load 15–53 (other sessions' renderers), and fixture pages intermittently stayed on the unbooted "composed-shell fixture" title. The delta blocks wait for boot and were re-run alone where a page never booted.
+- **Re-drive, complete:** all 446 block runs finished on `fc7e2301`. The first pass left 156 blocks failing, most of them pages that never booted, and others that never booted but returned empty readings without failing. They were re-run alone in four passes; the later passes used the runner's opt-in boot wait (`VOMC_BOOT_WAIT=1`: a shell page is polled for its title and reloaded once, and any other `tools/visual/` page is polled for body text).
+  - **Compared step by step** with the 2026-12-14 logs: 3017 steps identical and 458 numbers only. The other differences are:
+    - unbooted first attempts
+    - four random values (custom-emoji stand-in code points and a UUID)
+    - sampled panel and sheet exit states
+    - the `/chat/` URL rewrite on two opens
+    - `nav-core` step 45, a known race
+    - two delta changes: the `:party-blob:` popover text now repeats the name caption (`n1202-emoji-pictures-relay` step 07), and the + menu's **Create Thread** dialog lists **ROLES** ("@traders · 1 member") above **MEMBERS** on both hosts (`n1209-plus-menu` step 09; composer-and-sending.md updated)
+  - **Failing steps:** the same 25 known steps, plus `open-world__world-solo` step 10, which read the camera 5 s after open. Probed alone with a long poll, the world became ready after 9.6 s with a 3-vector camera, so this is load, not a regression. `daemon-deadline-20s` was re-proved with a boot poll: two reads aborted at about 19.6 s, at most 4 in flight.
 - **Aside:** not used tonight. `aside guide` reports CLI 2.26.1213.1715 against the installed 1.26.1126.1735, and updating is the operator's call.
 - **Inventory:** 300 rows, `unmapped` 3, counted mechanically.
 - **Evidence:** `http://127.0.0.1:8098/vomc-nightly-20261215/r1/`.

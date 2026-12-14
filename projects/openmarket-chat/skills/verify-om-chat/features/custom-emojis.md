@@ -309,7 +309,10 @@ Driven 2026-12-02 (step blocks `n1202-emoji-*`):
   id ending in 2 reads "Private server :wave:".
 - **Chip hover**: a custom chip's `om-emoji` has `data-quiet`, no `title`, no
   `aria-haspopup`; hovering the `:party-blob:` chip shows only the reactors
-  popover, ":party-blob: 3 reactions ana (ops), dax, mira".
+  popover. Its `textContent` read ":party-blob: 3 reactions ana (ops), dax,
+  mira" on 2026-12-02; since `d89aa5a2` it reads ":party-blob: :party-blob: 3
+  reactions ana (ops), dax, mira" (the picture's label, then the name caption;
+  `n1202-emoji-pictures-relay` step 07, 2026-12-15).
 - **Chip size**: on `tape=emoji-reactions` every chip is 24 px tall and a
   server emoji's picture is 20 px, beside 24 px Unicode-only chips.
 - **Drawn in the box**: `:party-b`, Tab: the box holds `U+10FC2E` and a space,
