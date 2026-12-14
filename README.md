@@ -447,6 +447,7 @@ description is not what makes a runtime truncate its catalogue; the total is.
 | `formal-hosted-mcp` |  | claude, codex | Model-check the hosted om MCP face (om.mcp.openmarket.xyz) with TLA+: key and access checks, request and data slots, the day cap, daemon forwarding, trade retr… |
 | `formal-install-edges` |  | claude, codex | Model-check the install-edge protocol between the om daemon and the registry (openEdge/closeEdge, install receipt, retraction queue). Use after a change to ins… |
 | `formal-mcp-consent` |  | claude, codex | Model-check om's MCP consent protocols with TLA+: the carded assistant path (change, owner card, executor) and the MCP capital arm window. Use after a change t… |
+| `formal-tool-call-outcome` |  | claude, codex | TLA+ check that every cut-off om agent tool call gets one honest outcome. Use after changing runtime.ts dispatch/stop/persist, the tool-call journal, the conve… |
 | `formal-watch-compose` |  | claude, codex | Property checks and a real-ask usefulness eval for om's watch_compose. Use after a change to the parse, the compose plan, search-leg pace, the all-good hold or… |
 | `kolint` |  | claude, codex | YAML config audits against Go structs: schema, defaults, required fields, and unknowns. |
 | `kubectl-logs` |  | claude, codex | Kubernetes deployment pod log capture with the bundled kubectl-logs script. |
@@ -548,6 +549,7 @@ description is not what makes a runtime truncate its catalogue; the total is.
 | `openmarket-chat-app` | [verify-openfloor](./projects/openmarket-chat-app/skills/verify-openfloor/SKILL.md) | [Feature map](./projects/openmarket-chat-app/skills/verify-openfloor/features/README.md) |
 | `openmarket-internal` | [formal-hosted-mcp](./projects/openmarket-internal/skills/formal-hosted-mcp/SKILL.md) | — |
 | `openmarket-internal` | [formal-mcp-consent](./projects/openmarket-internal/skills/formal-mcp-consent/SKILL.md) | — |
+| `openmarket-internal` | [formal-tool-call-outcome](./projects/openmarket-internal/skills/formal-tool-call-outcome/SKILL.md) | — |
 | `openmarket-internal` | [formal-watch-compose](./projects/openmarket-internal/skills/formal-watch-compose/SKILL.md) | — |
 | `openmarket-internal` | [verify-om](./projects/openmarket-internal/skills/verify-om/SKILL.md) | [Feature map](./projects/openmarket-internal/skills/verify-om/features/README.md) |
 | `openmarket-registry` | [formal-install-edges](./projects/openmarket-registry/skills/formal-install-edges/SKILL.md) | — |
