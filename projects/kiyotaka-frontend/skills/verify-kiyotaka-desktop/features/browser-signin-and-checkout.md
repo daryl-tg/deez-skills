@@ -22,7 +22,7 @@ Since `f4bb7f889b` (after `e86b5bebe9`) every dead end of the return, checkout-r
 window with the shared state page (`src/components/common/StatePage.vue`): the mascot, an `h1`, an optional detail
 line and one pill, on the page ground with no card and `role="alert"`. Its root keeps the page's old testid and adds
 `<id>-mark`, `-title`, `-detail` and `-action`; the working states keep their card.
-On 2026-12-14, on tree `d6a48d4bcd` (`origin/main`, 33 commits after `597a708095`; `src/pages/desktop/` and `src/utility/desktop/` unchanged), on 2026-12-13, on tree `597a708095` (`origin/main`, 34 commits after `18619218fb`; `src/pages/desktop/` unchanged, and `49e7a4c6dd` deleting `src/icons/dynamic/StateMark.vue`, so `StatePage.vue` draws the mascot itself again with the same `-mark`, `-eyes` and `-glance` testids), on 2026-12-12, on tree `18619218fb` (77 commits after `61e5181b22`; the mascot then drawn by `StateMark.vue`), on 2026-12-11, on tree `61e5181b22` (`origin/main`, 143 commits after `a73b7098c5`; `src/pages/desktop/` and `src/utility/desktop/` unchanged), and on 2026-12-10, on tree `a73b7098c5`, Aside's Chromium on the dev lane
+On 2026-12-15, on tree `5bb4b10984` (`origin/main`, 39 commits after `d6a48d4bcd`; `src/pages/desktop/` and `src/utility/desktop/` unchanged), agent-browser's headless Chromium on the dev lane (Aside's daemon on the mini listened on its port and answered nothing in 30 s) read the same states: the return page valid, the NinjaTrader and cTrader handoff and `cancelled` states, the invalid state page for a non-app target and for a bad attempt id; the checkout-return page paid, canceled, portal, `?kind=bogus` invalid, and a paid bag with and without its id; the signin page signed out, landing on `/chart/auth?redirect=/desktop/signin`; and super search's one "desktop app" result, over a chart that drew no candles ("Connection lost. Reconnecting..."). The first cold load of the return page's valid state, at a load average of about 27, showed the boot failure page ("Startup is taking longer than expected", `[failed to load external] main.ts`); a retry drew the card after a 31 s boot. Evidence: `nightly-20261215-desktop/chromium-pages/`. On 2026-12-14, on tree `d6a48d4bcd` (`origin/main`, 33 commits after `597a708095`; `src/pages/desktop/` and `src/utility/desktop/` unchanged), on 2026-12-13, on tree `597a708095` (`origin/main`, 34 commits after `18619218fb`; `src/pages/desktop/` unchanged, and `49e7a4c6dd` deleting `src/icons/dynamic/StateMark.vue`, so `StatePage.vue` draws the mascot itself again with the same `-mark`, `-eyes` and `-glance` testids), on 2026-12-12, on tree `18619218fb` (77 commits after `61e5181b22`; the mascot then drawn by `StateMark.vue`), on 2026-12-11, on tree `61e5181b22` (`origin/main`, 143 commits after `a73b7098c5`; `src/pages/desktop/` and `src/utility/desktop/` unchanged), and on 2026-12-10, on tree `a73b7098c5`, Aside's Chromium on the dev lane
 read the page states below, although the lane's backend host still did not resolve and `doctor`
 failed on it. These pages call no backend: the lane's only proxy errors were the token refresh, the service notices
 and the live-feed server list. It read the return page valid, the NinjaTrader and cTrader handoff and `cancelled`
@@ -174,7 +174,7 @@ shell half of sign-in and checkout (the button, the waiting screen, the exchange
   with `desktop-return-open`, and wipes the hash. Only that callback and a NinjaTrader or cTrader return record pass
   (`src/utility/desktop/return-target.util.ts`; cTrader since `c588843264`); any other `#to` shows the state page
   `desktop-return-invalid`: `-title` "This sign-in link is not valid", `-detail` "Start the sign-in again from the
-  desktop app." and `-action` "Open the chart", a plain link to `/chart/` (live 2026-12-14, `d6a48d4bcd`, 2026-12-13, `597a708095`, 2026-12-12, `18619218fb`, and 2026-12-11, `61e5181b22`; until
+  desktop app." and `-action` "Open the chart", a plain link to `/chart/` (live 2026-12-15, `5bb4b10984`, 2026-12-14, `d6a48d4bcd`, 2026-12-13, `597a708095`, 2026-12-12, `18619218fb`, and 2026-12-11, `61e5181b22`; until
   `f4bb7f889b` one line in the card, "This sign-in link isn't valid. Start again from the app.")
 - `return-ninjatrader-page` `/desktop/return#to=<openmarket://return?id=ninjatrader.<32 hex>&payload=<base64url>>`
   (`a2c0975b7b`). A payload of `{"handoff":"<43 characters>"}` reads "Signed in to NinjaTrader. Open OpenMarket to
@@ -389,6 +389,12 @@ Preconditions:
 
 ## Gotchas
 
+- When `aside repl` answers "Could not connect to Aside at http://127.0.0.1:21420" while `lsof` shows its daemon
+  listening (2026-12-15: no answer to a plain `curl` in 30 s), the daemon is wedged; it is the operator's, so do not
+  restart it. Read the pages with `control-kiyotaka-desktop browser` (agent-browser) and the recipe above, and say so in
+  the run notes. Under a load average near 27 the first cold load of a page can show the app's boot failure page
+  ("Startup is taking longer than expected", `[failed to load external] main.ts`) or keep `#skeleton-loader` past
+  40 s; open the PNG, and read the page again before calling it a miss (the retry booted in 31 s).
 - The deployed pages are no stand-in for the dev lane. On 2026-11-20 Playwright's headless Chromium asked
   `https://openmarket.xyz/chart/desktop/return`, `/chart/desktop/checkout-return`, `/chart/desktop/sign` and `/chart/`
   itself, and each answered Cloudflare's interstitial ("Performing security verification", "Verify you are human")
