@@ -390,6 +390,17 @@ indicators were not driven.
   add, which is walled (source).
 - `ind-settings-search` a long built-in's settings card filters its rows in
   place from a search field.
+- `ind-built-bars` since `2fccc35cf0` the Visible Range Volume Profile
+  runs on a range chart (plain visible-range scope, engine
+  `builtBarsProfileWindowLevel` 2 on the pinned `1329.185`), and since
+  `2811b0c3d6` a tick chart runs a person's own browser Indicator that
+  asks only for the chart's timeframe and plain `ohlcv` and `time` inputs;
+  the refusals and handles are in
+  [the ticker bar's range and tick charts](./symbol-search-and-ticker-bar.md).
+  Since `c1206ac087` an ETF Flows, ETF Premium Rate or ETF Holdings row
+  on `This chart` moves to what a fresh add opens when the chart goes to
+  a market that is no US listing (a coin, an index future). Source only
+  (2026-12-15, `5bb4b10984`).
 - `ind-settings-one-ground` (`0ef5a6db58`) an indicator's settings window,
   floating, draws its rows on the window's own ground
   (`--floating-window-bg`, no card behind the rows, a 1 px hairline

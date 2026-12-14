@@ -368,6 +368,15 @@ s). NOT driven: the process-suspend lane and a real machine sleep.
   bar carries session code 4 with its trade date (`24d26cd99e`). Source,
   2026-12-08 on `5affe8a380`; the driven 2026-11-19 caption below is the
   old `04:00 to 20:00`.
+  Since `1b8df52a32` an extended-hours stock on **Price only** (the
+  POLYGON feed) draws its 45m, 2h, 4h, 6h, 8h and 12h bars on the
+  gateway's 04:00 New York grid (Trades-feed bars keep UTC boundaries),
+  and `bb12009d56` drops the cached candles once for that move. Since
+  `4dcc1bdc1d` an RTH/ETH switch on a count market (stocks, forex) keeps
+  both edges of the view in time; the candle count changes with it.
+  Source only (2026-12-15, `5bb4b10984`). Recipe: guest on AAPL 4h Price
+  only with ETH, read the first bar's open time in New York (04:00, 08:00,
+  …), then flip RTH and compare the first and last visible bar times.
 - `boot-axis-menu-held` a row the price or time axis menu greys out shows
   no check mark, whatever its saved setting (`76e87ad4f6`).
 - `boot-guest-mode-btn` a guest-token session shows `Guest mode` as plain

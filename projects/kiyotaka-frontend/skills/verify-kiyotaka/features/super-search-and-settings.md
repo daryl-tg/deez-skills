@@ -398,6 +398,56 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
   `src/components/academy/social/cards/make/maker/SocialCallMaker.vue`).
   Source only (2026-12-09, `e86b5bebe9`): a no-session lane under the
   override reads the door as `guest`, so it should list no such row.
+  **Clan trades** (`ba35e31903`, `3ef45bec88`; behind `om-social-network`
+  only, signed in, desktop; product doc
+  `docs/features/academy/clan-trades.md`): a clan member shares live
+  positions with chosen clans. Doors: the Board panel's menu
+  (`social-rail-menu-btn`, then `social-rail-menu-trades` `Clan trades`),
+  Board settings' Trades page (`social-settings-nav-trades`, row
+  `social-settings-trades-clans-row`, button
+  `social-settings-trades-clans` `Choose clans`), and two Super Search
+  rows in the `social` provider, `social:clan-trades` (`clan trades`,
+  `clan positions`) opening the panel and `social:clan-trades-share`
+  (`share my positions`, `stop sharing trades`) opening the sharing sheet.
+  The panel (`clan-trades-panel`, head `clan-trades-head`, tabs
+  `clan-trades-tab-<item>`, filters `clan-trades-everyone`,
+  `clan-trades-picked`, `clan-trades-live`, rows `clan-trade-row-<id>`,
+  empty and gate states `clan-trades-none`, `clan-trades-gate`,
+  `clan-trades-refused`, a person with no clan `clan-trades-no-clan`)
+  pairs with a read-only chart layer: entry lines with the person's face
+  on the entry candle (ids prefixed `om-clan-trade:`, at most 8 people
+  drawn, a face press picks or unpicks) and a legend
+  (`clan-trade-legend`). A member's clan page carries a Trades block on a
+  wide window (`social-clan-trades`). The sharing sheet
+  (`clan-trade-sheet`, `clan-trade-sheet-share`, per clan
+  `clan-trade-sheet-open-<clanId>`, `-mode-<mode>`, `-when-<when>`,
+  `-stop`) has venue doors in the order Hyperliquid (the Board's wallet
+  row), NinjaTrader (the chart's broker connection; Allow opens
+  `clan-trade-ask` and waits up to 30 s), Bybit and Binance (a read-only
+  mainnet key in `clan-trade-key`, both fields masked). Reads go to
+  `API_ENDPOINT/social` (`/clan-trades/mine`, `/clans/:clanId/positions`,
+  `/clan-trades/keys`). Source only (2026-12-15, `5bb4b10984`).
+  **The Post dialog and the call maker** (`533ad50725`, `a470e7a7d1`):
+  the floating Post dialog now carries the feed box's Article and Call
+  tools (`social-composer-call`; not on a reply, quote or edit); Article
+  hands the draft to the desk and the dialog closes, and Call opens the
+  maker from the dialog. The maker (600x542) gains a bar-size row
+  (`social-call-maker-sizes`, `social-call-maker-size-<1m|5m|15m|1h|4h|1d|1w>`)
+  and draws candles for every chartable market, not crypto only, read in
+  the browser under the account's own access; `social-call-maker-chart-none`
+  reads `No candles for this market`, a failure `Candles did not load`
+  with `social-call-maker-bars-retry`. **The `@` list tags people only**
+  (`abb753c1f4`): no indicator, layout or overlay rows in the composer,
+  replies, the lens menu or Board search; a bare `@` lists the people the
+  viewer follows; a guest or an ended session gets the sign-in row
+  (`academy-mention-sign-in`, `academy-lens-sign-in`,
+  `social-search-sign-in`) before any request. Source only (2026-12-15,
+  `5bb4b10984`). Recipe: signed in with the override and a clan, open
+  `social-rail-menu-trades` and expect `clan-trades-panel`; search
+  `clan trades`; open the Post dialog and expect `social-composer-call`,
+  then the maker's `social-call-maker-size-1h` on a stock; type `@` and
+  expect only people. A no-session lane can prove only the `@` sign-in
+  row.
   **The 2026-12-11 Board redesign is taken back out** (`49e7a4c6dd`,
   then `93a78bd12d` for the clan frame built on it; source only,
   2026-12-13, `597a708095`). Still gone on `d6a48d4bcd`: the desktop
@@ -864,7 +914,9 @@ DS="document.querySelector('#tc-container-0').__vueParentComponent.setupState"
   `!jwt.isGuest`, which a no-session lane reads `false`, so a real guest
   should not see `Articles` (source). The settings nav is seven pages:
   profile, privacy (`Privacy and safety`), notifications, feed, messages,
-  trades (`Verified trades`) and blocked (`Blocked and muted`). The push
+  trades (`Verified trades`; since `ba35e31903` also `Clan trades`,
+  `social-settings-trades-clans`, see the Clan trades note above, source)
+  and blocked (`Blocked and muted`). The push
   groups now read Conversations `3 of 4 on` (Replies, Mentions, Messages,
   and the new `Links to your articles`), Reactions `2 of 3 on` (Omifies,
   Likes `In app only`, Replies marked Helped, My cards `Kept, forked,

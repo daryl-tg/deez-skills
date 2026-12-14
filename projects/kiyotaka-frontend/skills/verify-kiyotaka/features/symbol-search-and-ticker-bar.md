@@ -403,12 +403,30 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
   community or store package, Ichimoku, Pivot Points, Zig Zag, Bar
   Statistics, heatmaps, footprint, TPO, hosted runs and indicator alerts
   stay refused. The Fixed Range Volume Profile tool draws on a range
-  chart (still greyed on a tick chart). The Visible Range Volume Profile
-  runs on a range chart only at its plain visible-range scope and only
-  once the engine reports `builtBarsProfileWindowLevel` 1; the pinned
-  engine `1329.180` does not (its build carries no such capability), so
-  it is still refused there
-  (`src/utility/chart/built-bars-profile-engine.util.ts`). A range chart
+  chart (still greyed on a tick chart). Since `2fccc35cf0` the Visible
+  Range Volume Profile runs on a range chart at its plain visible-range
+  scope: its window is the bars in view, from the source candle of the
+  left-edge bar to one source candle past the next drawn bar (or to now
+  when the newest bar is in view), and it needs the engine's
+  `builtBarsProfileWindowLevel` 2, which the pinned engine `1329.185`
+  reports (`src/utility/chart/built-bars-profile-engine.util.ts`,
+  `src/indicators/controls/visible-range-volume-profile/range-chart-window.ts`).
+  It stays refused on a tick chart, and the session profiles, the
+  Aggregated twin, footprint, heatmaps and TPO stay refused on a range
+  chart. Since `2811b0c3d6` a tick chart runs a person's own browser
+  Indicator (an own, community or store package, or an editor draft)
+  when it asks only for the chart's own timeframe and plain `ohlcv` and
+  `time` inputs (`bar_open_sec`, `trade_date`, `session`): a strategy,
+  another timeframe, other inputs, a hosted run or a row budget below the
+  drawn bars refuse after the add with a parked legend line
+  (`packages/wrun-chart-host/src/utility/wrun/wrun-tick-run.util.ts`). A
+  range chart keeps its cleared built-ins above and refuses the rest.
+  Range fixes since `eb24274710`, `0772df9ab7` and `ab4c60a861`: the price
+  scale lands under the loading cover with no glide after the first
+  screen, the cover stays up through a market switch and the time tiers
+  redraw once, and a dragged (Manual) price scale refits until the new
+  market's first screen is complete (debug ring `range-first-screen`).
+  Source only (2026-12-15, `5bb4b10984`). A range chart
   also gains `Phantom bars` in Chart settings (`phantom-bars-setting-row`,
   title `Fill price gaps with empty bars`; `axis.rangeBars.phantomBars`),
   one undo step per flip (`Phantom bars on` / `off`), and a Super Search
@@ -424,13 +442,32 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
   `d6a48d4bcd`).
   Source only (2026-12-13, `597a708095`; product docs
   `docs/features/chart/range-charts.md`, `tick-charts.md`).
-  Tick bars are crypto and CME futures only. Super Search finds `100R`,
+  Tick bars are crypto, CME futures and, since `0f6b362f74`, US stocks on
+  the Trades feed (built in the browser from the consolidated tape: the
+  EQUITIES tape read, then the stocks gate's per-print TRADE). A stock on
+  Price only refuses with `Price only has no trades to count. Switch the
+  chart to Trades for a tick chart.` (`stock-price-feed`). Without the
+  real-time add-on a stock's tape is 905 s late, so its bars are about 15
+  minutes late. `NYSE` names no tape, so the door waits up to 15 s on the
+  tape lookup (a size pick 3 s) and keeps the saved size on a miss; a
+  failed wait draws an empty series with `history-unavailable`
+  (`8475611680`). A Regular chart never reads past the last 16:00 close
+  (13:00 on an early close), and the count restarts at 09:30 New York
+  (Regular) or 20:00 (Extended). Since `d380965baf` crypto (`crypto`,
+  `hip3`) at `10T`, `100T` and `1000T` scrolls back through stored tick
+  bars (`TRADE_AGG_BY_COUNT`, 1,500 bars a page, up to 40,000), and the
+  left wall card then reads `Tick charts go back up to 40,000 bars. Pick
+  a time interval to see further.`; CME, stocks and `1T` stay
+  browser-built and stop at the oldest loaded bar with the older
+  `historyReach` card (`src/utility/chart/trade-count-stored.util.ts`,
+  `src/components/dialogs/EndOfDataInfoToast.vue`). Source only
+  (2026-12-15, `5bb4b10984`). Super Search finds `100R`,
   `range 100`, `100T`, `tick 100`, `1 tick` and `1 trade per bar`
   (`rangeSizes.ts`, `tradeCountSizes.ts`); a bare `1` or `10` names no
   tick size. Refusals are toasts such as `This symbol has no
   listed price step yet, so it has no range sizes.`, `This size needs
   1-second candles. Sign in, or pick a larger size.` and `Tick charts are
-  on crypto and CME futures markets.` The 4.64.0 launch window `Range
+  on crypto, CME futures and US stocks on the Trades feed.` The 4.64.0 launch window `Range
   charts.` (`release-spotlight-range-charts-try-btn` `Try a range chart`
   opens the dial at the range row; `-not-now-btn` `Not now`) opens only
   for a signed-in account with the flag on, never a guest. Guest recipe on

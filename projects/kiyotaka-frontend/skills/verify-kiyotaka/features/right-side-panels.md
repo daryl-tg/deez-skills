@@ -45,7 +45,10 @@ panel's `alert-list-settings-btn` raised `Verify your email to unlock Price
 Alerts` (see `rp-alerts`). Source, not driven (signed-in, walled or a
 broker account): the alert line's new `Line Style` row (Solid, Dashed,
 Dotted; `e1b0b75496`); a locked-on `Show on` chip in Objects drawn at full
-strength (`33bb897862`) and a row dropped on `Drop here to ungroup` judged
+strength (`33bb897862`; it reached the screen only with `1580a3087f`,
+which beats Quasar's `!important` disabled opacity of 0.6: a locked-on
+chip reads opacity `1`, an off disabled chip `0.5`; source, 2026-12-15)
+and a row dropped on `Drop here to ungroup` judged
 by the pointer's height across the whole row (`73939fcafa`); Rithmic's
 `Stay connected` login kept across a browser quit (`efd7b15b56`) and its
 worker opening a socket only to a Rithmic gateway (`b7342da924`);
@@ -485,67 +488,112 @@ panels, which a guest is not offered.
   York on NYSE session days (`src/utility/screener/us-snapshot-refresh.ts`,
   `src/utility/screener/format.ts`). Source only (2026-12-13,
   `597a708095`); the cadence shows only as a network read in that window.
-- `rp-markets-pages` (`f8cc061254`, no flag) full pages (Markets and
-  Economy, and since `e8b78589ed` ETFs, below) open to every
-  desktop reader, guests included (`meta.authorized` gives a guest the
-  guest pass its reads need; a phone is sent to `/`;
-  `src/router/guards/market-pages.guard.ts`). `/markets` (`markets-page`,
-  title `Markets`) shows Indices (18 tiles), US stocks, Crypto, Futures
-  (never for a guest), Forex, US Treasury yields, ETFs and Economy
+- `rp-markets-pages` (`f8cc061254`, no flag) full pages (Markets, one
+  page per country since `b46fc49513`, and since `e8b78589ed` ETFs, below)
+  open to every desktop reader, guests included (`meta.authorized` gives a
+  guest the guest pass its reads need; a phone is sent to `/`;
+  `src/router/guards/market-pages.guard.ts`). **There is no Economy page
+  any more (`b46fc49513`):** `src/pages/economy/` is gone, and with it
+  `economy-page`, `economy-ranking`, `economy-world-map`,
+  `economy-country-count` and `economy-gdp-panel`. The routes `Economy`,
+  `EconomyCountries` and `EconomyCountry` stay only for old links and
+  render nothing (`NoopComponent`); the guard answers them. `/markets`
+  (`markets-page`, title `Markets`) shows Indices (18 tiles), US stocks, Crypto,
+  Futures (never for a guest), Forex, US Treasury yields, ETFs and Economy
   sections (`markets-section`, `markets-section-economy`, the jump row
-  `markets-jumps`), a heat-map hero (`mh-hero-map`), a country menu and a
-  find field in the page frame (`mp-page-back`, `mp-page-find`);
-  `/markets/<slug>` is one country's version. `/economy` (`economy-page`,
-  title `Economy`) shows one country's official numbers by topic
-  (`economy-tab-strip`, `economy-country-numbers`, `economy-gdp-panel`),
-  and `/economy/countries` ranks every country by one number
-  (`economy-ranking`, `economy-world-map`, `economy-country-count`). A
-  country word is read in full and redirected with the query kept:
-  `/markets/us` to `/markets/usa`, `/markets/world` to `/markets`,
-  `/economy/world` to `/economy/countries`, an unknown word to the bare
-  page. Back (`mp-page-back`) returns to the chart the page was opened
-  from (query keys `workspace` and `chart`), else `/`. Doors: the
-  Products menu's `Markets` row and Super Search's `Markets` and
-  `Economy` page rows (`open-markets`, `open-economy`; desktop only,
-  `src/composables/superSearch/providers/markets-pages.ts`); `All
-  indices`, `All futures` and `All pairs` open the chart with
-  `?symbolSearch=indices|futures|forex`. The economy numbers come from
-  `API_ENDPOINT/economy`; an empty store shows a whole-page load failure
-  with Retry. Source only (2026-12-13, `597a708095`; product doc
-  `docs/features/search/markets-pages.md`). Guest recipe: open
-  `/chart/markets`, expect `markets-page` and no Futures section; open
-  `/chart/markets/us` and expect `/chart/markets/usa`; open
-  `/chart/economy/countries` and expect `economy-ranking`; at a phone
-  width expect `/`.
+  `markets-jumps`) and a heat-map hero (`mh-hero-map`). The Economy section
+  lists the 10 largest economies (`economy-hub-row`); its door reads `All
+  <n> countries` and, open, `Fewer countries`; `#economy` lands on it
+  closed and `#countries` open; a row opens that country's page at
+  `#cp-economy`. The door that read `Heat map` reads `Heatmap`
+  (`f60eb64b1c`), and row pictures are round. `/markets/<slug>` is its own
+  page (`src/pages/markets/CountryPage.vue`, `country-page`, part bar
+  `cp-part-nav`, parts `cp-part-<part>`): a hero (`cp-hero`,
+  `cp-hero-period`, `cp-hero-exchange`, `cp-hero-decision`, `cp-glance`),
+  Today (`cp-part-today`, element id `cp-today`), This week (`cp-part-week`,
+  `cp-week-tab`, `cp-week-day`, `cp-week-more`), Economy (`cp-part-economy`
+  holding `cp-economy`: six figures, a history with
+  Compare `cp-compare-button` and `cp-compare-menu`, `cp-line-chart`,
+  `cp-pick-row`, the tables `economy-tab-strip`,
+  `economy-country-numbers`, `economy-table-row`, and `All <n> numbers`
+  `cp-economy-door` opening a list with `cp-economy-find`), Stocks (US
+  only, `cp-part-stocks`, `cp-stocks-map`), Rates and currency
+  (`cp-part-rates`, `cp-yield-curve`) and ETFs and futures (US only,
+  `cp-part-funds`); the address hash is the element id (`#cp-economy`); a part with nothing to show folds away, and a
+  country with nothing at all goes to `/markets`. Economy row names are in
+  title case with the country cut off the front (`cbbf245227`), and a
+  number is matched by any code of its series, so a euro-area member shows
+  the euro rate (`1058c01798`). The page frame's bar (`MpPageFrame`) is the
+  OpenMarket logo (`mp-page-logo`, a link to the landing site in a new
+  tab; `4cf782c0e1`), Back (`mp-page-back`), the title and the country
+  button (`mp-country-button`, `mp-country-menu` with `mp-country-search`,
+  `mp-country-row`); the find field `mp-page-find` is gone. Redirects keep
+  the query: `/markets/us` to `/markets/usa`, `/markets/world` or an
+  unknown word to `/markets`, `/economy` to `/markets/usa#cp-economy`,
+  `/economy/<slug>` to `/markets/<slug>#cp-economy` (an unknown word to
+  the US one), `/economy/countries` and `/economy/world` to
+  `/markets#countries`. Back (`mp-page-back`) returns to the chart the page
+  was opened from (query keys `workspace` and `chart`), else `/`. Doors:
+  the Products menu's `Markets` row and Super Search's `Markets` and
+  `Economy` rows (`open-markets`, `open-economy`; desktop only,
+  `src/composables/superSearch/providers/markets-pages.ts`); `open-economy`
+  now lands on `/markets#economy`. `All indices`, `All futures` and `All
+  pairs` open the chart with `?symbolSearch=indices|futures|forex`. Since
+  `acce2f1c31` the pages keep their last answers on the device (IndexedDB
+  `kiyo-market-pages`: economy reads 7 days, quotes and lists 10 minutes),
+  so a second visit paints at once. Source only (2026-12-15,
+  `5bb4b10984`; product doc `docs/features/search/markets-pages.md`).
+  Guest recipe at 1440x900: open `/chart/markets`, expect `markets-page`,
+  `mp-page-logo`, no `mp-page-find` and no Futures section; open
+  `/chart/markets/us` and expect `/chart/markets/usa` with `country-page`
+  and `cp-part-nav`; open `/chart/economy` and expect
+  `/chart/markets/usa#cp-economy`; open `/chart/economy/countries` and
+  expect `/chart/markets#countries` with `markets-section-economy` open
+  (`Fewer countries`); at a phone width expect `/`.
   **The ETFs page** (`e8b78589ed`, no flag, route `Etfs`) is a third
   page under the same guard and frame: `/etfs` (`etf-page`, body
   `ep-body`) is the US page, `/etfs?country=<eu|ca|jp|au|in|tw|cn|hk|kr>`
   a non-US market; an empty, unknown or upper-case code and `us` are
-  rewritten in place, and the `workspace` and `chart` keys stay. The US
-  page shows a hero (`ep-us-hero`: `ep-heat-map` with `ep-heat-group`,
-  `ep-breadth-counts`, `ep-breadth`, `ep-net-flow`, `ep-top-gainer`), bar
-  cards (`ep-bar-cards`, `ep-bar-card`, `ep-bar-row`), fund lists
-  (`ep-list-row`, `ep-fund-table`, `ep-fund-row`), ready screens
-  (`ep-screens`, `ep-screen`) and `ep-open-screener`; a tile hover shows
-  `ep-hover-card`. A non-US page shows `ep-intl-hero` (`ep-largest-fund`,
-  `ep-median-fee`) and `ep-countries`, with no See all, no screener
-  door, and rows that open nothing. The country menu (`mp-country-button`,
-  `mp-country-menu`, `mp-country-row`) has no search field. A US fund
-  opens on the chart; See all, a screen and `Open the Screener` open the
-  chart with the Screener on that screen. Reads are `GET /etf/page` and
-  `/etf-intl/page?market=XX`; the US page re-reads every minute in US
-  market hours while the tab is visible. Loading reads `Loading ETFs…`,
-  a failure `Couldn't load ETFs` (`mp-state` `data-state="failed"`,
-  `mp-state-retry`). Doors: the Products menu's first row and Super
-  Search `ETFs` (`open-etfs`, aliases `etfs`, `etf page`, `funds`,
-  desktop only). This is not the ETF screener panel nor the Markets
-  page's ETFs section. Source only (2026-12-14, `d6a48d4bcd`;
+  rewritten in place, and the `workspace` and `chart` keys stay. Since
+  `c2f42f95b6` the page is a few full-width pieces with no boxed cards,
+  one shape for every market, and the `d6a48d4bcd` handles (`ep-us-hero`,
+  `ep-heat-map`, `ep-breadth`, `ep-net-flow`, `ep-top-gainer`,
+  `ep-bar-cards`, `ep-fund-table`, `ep-intl-hero`, `ep-largest-fund`,
+  `ep-median-fee` and the rest) are gone. The US page reads, in order:
+  the bar's `Open the Screener` (`ep-open-screener`), the hero (`ep-hero`:
+  a round flag, `Held in US ETFs` and the figure `ep-figure`,
+  `ep-hero-fig`), the day's moves (`ep-moves`, `ep-moves-down`,
+  `ep-moves-up`), the wall of tiles (`ep-wall`, `ep-wall-group`,
+  `ep-tile`, See all `ep-wall-door`; a hover shows `ep-hover-card`), the
+  money (`ep-money`, `ep-bubbles`), companies (`ep-companies`,
+  `ep-company`, `ep-company-segment`), ready screens (`ep-screens`,
+  `ep-screen`, `ep-pane`, `ep-pane-row`, `ep-pane-door`) and countries
+  (`ep-countries`, `ep-country`). A non-US page (`bddefa8de1`) carries
+  its flag beside `Held in <country> ETFs` and a figure in its own
+  currency (`… CAD`), the same moves and wall coloured by the funds' NAV
+  change, no See all and tiles that open nothing, companies, and two
+  tables (`ep-open-table`, `ep-open-row`: Largest funds and Lowest fees);
+  it has no `ep-open-screener`. China, India and Taiwan have no fund
+  sizes, so their hero reads `<country> ETFs` over a fund count. The bar
+  line is `<n> funds · Prices as of <day>` (US) or `· NAV as of <day>`.
+  The country menu here is the plain one (no `mp-country-search`). A US
+  fund opens on the chart; See all, a screen and `Open the Screener`
+  open the chart with the Screener on that screen. Reads are `GET
+  /etf/page` and `/etf-intl/page?market=XX`; the US page re-reads every
+  minute in US market hours while the tab is visible. Loading reads
+  `Loading ETFs…`, a failure `Couldn't load ETFs` (`mp-state`
+  `data-state="failed"`, `mp-state-retry`). Doors: the Products menu's
+  first row and Super Search `ETFs` (`open-etfs`, aliases `etfs`, `etf
+  page`, `funds`, desktop only). This is not the ETF screener panel nor
+  the Markets page's ETFs section. Source only (2026-12-15, `5bb4b10984`;
   `src/pages/etfs/EtfPage.vue`, product doc
   `docs/features/search/etf-page.md`). Guest recipe at 1440x900: open
-  `/chart/etfs`, expect `etf-page`, `ep-us-hero` and `ep-open-screener`;
-  pick Canada in `mp-country-button` and expect `?country=ca`,
-  `ep-intl-hero` and no `ep-open-screener`; open `?country=CA` and expect
-  `?country=ca`; at a phone width expect `/`.
+  `/chart/etfs`, expect `etf-page`, `ep-hero` reading `Held in US ETFs`,
+  `ep-wall`, `ep-money` and `ep-open-screener`; pick Canada in
+  `mp-country-button` and expect `?country=ca`, `ep-hero` with a `CAD`
+  figure, `ep-wall` with no `ep-wall-door`, `ep-open-table` and no
+  `ep-open-screener`; open `?country=CA` and expect `?country=ca`; at a
+  phone width expect `/`.
 - `rp-heatmap` the heatmap seat opens an on and off switch.
 - `rp-options` the Options button opens the Options panel (signed-in).
   Since `2d36de9553` and `dbb88b9bd5` an arrow beside it,
@@ -625,6 +673,30 @@ panels, which a guest is not offered.
   redraws its pictures in the page's green and red. Source only
   (2026-12-14, `d6a48d4bcd`); all of it needs a signed-in session, and
   the flag for the desk parts.
+  Since `5bb4b10984` the desk's chain takes the width its shown columns
+  need (at rest still `clamp(560px, 48.5%, 660px)`), and a drag line
+  (`options-desk-split`, a `role="separator"` strip on the views' left
+  edge) resizes it live, stopping at 560 px for the chain and 700 px for
+  the views; a double click resets it. The width is kept in
+  `localStorage['kiyotaka:options-desk:chain-width']`. The views
+  toolbar's last control is Close (`options-desk-views-close`, an X named
+  `Close`): it removes `options-desk-lens-body`, lights no view name, lets
+  the ladder span both toolbars and writes `views=closed` to the address
+  and `localStorage['kiyotaka:options-desk:views-closed']` (`1`). Close
+  and reopen are history steps, so Back undoes a close; a view name, a
+  price in the chain (Strategy) or a contract (its card) reopens the
+  views; any other `views` value is dropped and marks the link repaired.
+  A link with no `views`, `move`, `option` or non-default view opens the
+  way the browser last left it, so clear both keys before a desk recipe.
+  The line is absent while the views are closed, when the panes stack
+  (under 1000 px) and under about 1260 px. Source only (2026-12-15,
+  `5bb4b10984`; `src/pages/options/OptionsDeskPage.vue`,
+  `src/utility/options/desk/desk-pane-width.util.ts`). Recipe: signed in
+  with the flag at 1440 px, open
+  `/chart/options?symbol=SPY&venue=opra&lens=strategy`, drag
+  `options-desk-split` to both stops, press `options-desk-views-close`,
+  expect `views=closed` and no `options-desk-lens-body`, reload, then
+  Back.
 - `rp-calendars` (`4688168592`) the `Events` panel is now `Calendars`, one
   panel with `Economic`, `Earnings`, `Dividends` and `IPOs` tabs
   (`calendars-panel`, `calendars-tab-<econ|earn|div|ipo>`, `calendars-list`,
