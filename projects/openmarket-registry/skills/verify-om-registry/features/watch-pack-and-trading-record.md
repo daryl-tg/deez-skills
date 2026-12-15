@@ -1,16 +1,29 @@
 # Watch pack page and trading record
 
-A watch pack's page shows its watches: a "When / Then" section that names the sources it listens
-to, each with its site's logo, and the steps it runs, and for a watch whose steps trade, a "Trading
-record" section above it. The creator's om pushes the record, and the
-page draws it as an account curve with a performance panel per range, then scrolling lists of open
-positions, closed trades with their profit or loss, the signals behind them and the fills, and
-how many times the judge was asked and how many of those it traded. A pack
-whose manifest carries `parts` also shows its steps, the agents they run and the paper book, and the
-agent's own page lists the watches that use it. A priced pack shows its results and never its edge:
-no recipe, no blanks, and a trading record cut down to closed trades. The catalog lists watch packs
-under their own "Watch packs" card, with a badge naming the account a trading pack uses.
+A watch pack's page shows its watches: a "When / Then" section that names the sources it listens to,
+each with its site's logo, and the steps it runs, and for a watch whose steps trade, a "Trading
+record" section above it. The creator's om pushes the record, and the page draws it as an account
+curve with a performance panel per range, then scrolling lists of open positions, closed trades with
+their profit or loss, the signals behind them and the fills, and how many times the judge was asked
+and how many of those it traded. A pack whose manifest carries `parts` also shows its steps, the
+agents they run and the paper book, and the agent's own page lists the watches that use it. A priced
+pack shows its results and never its edge: no recipe, no blanks, and a trading record cut down to
+closed trades. The catalog lists watch packs under their own "Watch packs" card, with a badge naming
+the account a trading pack uses. A creator can also share a watch live: followers get its posts, and
+its recipe only when the creator ships it. With `OM_REGISTRY_WATCH_PAGE_V2` on (as in production),
+every watch pack's page leads with a cover head and two buttons, drops its tabs and action card, and
+folds the developer's facts into Details.
 
+Re-driven 2026-12-16 on openmarket-registry `25a32e59` (!361, the one `src/` commit since
+`7ddf6303`; fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer
+CLI, 2.26.1215.1717 over the installed 1.26.1126.1735; lanes 18130 (community on) and 18132 (off)
+with the v2 page and search v2 on, 18134 with the v2 page off and then on with venue checks off, all
+against one relay stub on 18138; lane 18172 for the 2026-12-12 scope): proved for the first time,
+live shares published with a device proof, and with them `installable-page`, `follow-only-page`,
+`latest-posts`, `series-block`, `live-follow` and `wanted-list`; also the served half of
+`blanks-dropdown`, a wallet-proven real-money record (`record-real`), and the same packs with the v2
+page off. Not driven: anything a browser computes (the dropdown opening, the `--set` answer reaching
+the copied line, "Show N more", sizes), a Polymarket record and the "wallet isn't proven" words.
 Re-driven 2026-12-12 on openmarket-registry `4da4467b` (one CI-only commit since `fc9fa4bf`; `src/`
 unchanged; fresh detached worktree, Bun 1.3.14; HTTP only, with Bun `fetch` scripts, because Aside
 still reported a newer CLI, 2.26.1210.2014 over the installed 1.26.1126.1735; lane 18160 with watch
@@ -133,24 +146,65 @@ current kind yet." was not reachable (see Gotchas).
 
 ## Sub-features
 
-- `watch-page`: breadcrumb "@scope / name", the pack name, its account badge ("Paper trading";
-  a real-money step reads its venue, "Hyperliquid"),
-  radios "Overview", "N Version(s)" and "Contents", then the "Trading record" panel for a pack
-  whose steps trade, then When / Then (`when-then`). The SOURCES ("1 market rule") and STEPS ("2
-  steps · 1 chain") headings are gone since `caeca839`. The Watch pack card's Permissions fact
-  reads "Paper trades only, no venue orders" for paper steps and "Real venue orders, once you arm
-  it" for an order step.
-  No rail carries "Place on a chart" or a `?place=` link (removed in `1e43a6fc`). Every section
-  title (Trading record, This watch works in N steps, Paper book, Blanks, Make it yours, Series,
-  Latest posts, Comments) has one 22px sentence-case size.
-  The head (since `fc9fa4bf`, !357, on both watch pages): the title `h1.wp` (inside `div.wp-title`
-  with the account badge) is 26px, 24px on a phone, and the description under it (`p.pitch`) is
-  15px on 23px lines in the second text colour. Wider than a phone, the column beside the 192px
-  cover is at least the cover's height, with the follow buttons (`.wp-acts`) pushed to its foot,
-  so a head that fits ends on the cover's bottom edge; a head with no buttons, such as a recipe
-  pack's, grows its description to that edge instead. A longer description runs on past the cover
-  and always shows whole. The owner's cover "Edit" sits under that column. From the served markup
-  and stylesheet; the rendered layout is not yet driven in a browser.
+- `watch-page` (with `OM_REGISTRY_WATCH_PAGE_V2` off; on, see `installable-page` and
+  `follow-only-page`): breadcrumb "@scope / name", the pack name, its account badge ("Paper
+  trading"; a real-money step reads its venue, "Hyperliquid"), radios "Overview", "N Version(s)" and
+  "Contents", then the "Trading record" panel for a pack whose steps trade, then When / Then
+  (`when-then`). The SOURCES ("1 market rule") and STEPS ("2 steps · 1 chain") headings are gone
+  since `caeca839`. The Watch pack card's Permissions fact reads "Paper trades only, no venue
+  orders" for paper steps and "Real venue orders, once you arm it" for an order step. No rail
+  carries "Place on a chart" or a `?place=` link (removed in `1e43a6fc`). Every section title
+  (Trading record, This watch works in N steps, Paper book, Blanks, Make it yours, Series, Latest
+  posts, Comments) has one 22px sentence-case size. The head (since `fc9fa4bf`, !357, on both watch
+  pages): the title `h1.wp` (inside `div.wp-title` with the account badge) is 26px, 24px on a phone,
+  and the description under it (`p.pitch`) is 15px on 23px lines in the second text colour. Wider
+  than a phone, the column beside the 192px cover is at least the cover's height, with the follow
+  buttons (`.wp-acts`) pushed to its foot, so a head that fits ends on the cover's bottom edge; a
+  head with no buttons (a recipe pack's with the v2 page off) grows its description to that edge
+  instead. A longer description runs on past the cover and always shows whole. The owner's cover
+  "Edit" sits under that column. From the served markup and stylesheet; the rendered layout is not
+  yet driven in a browser.
+- `installable-page`: with `OM_REGISTRY_WATCH_PAGE_V2` set to exactly `1`, `true` or `on` (since
+  `25a32e59`, `installActsHtml` in `src/pages.ts`), every watch pack that is not follow-only (a
+  recipe share, an install-only pack, a priced pack) is `main.pk.wp2` with no tab radios, no meta
+  line and no action card. The head ends in `div.wp-acts`: first `button#open-om`, then the copy
+  line `div.wp-copy[data-copy]`:
+
+  | Pack and reader | Button (`data-open`, `data-verb`) | Copied line and its label |
+  |---|---|---|
+  | has a recipe, free | "Install" (`install`, `install`) | `om install @scope/name`, "Copy install" |
+  | priced, not bought, monthly | "Subscribe" (`buy`, `subscribe`) | `om buy @scope/name`, "Copy command" |
+  | priced, not bought, one-time | "Buy" (`buy`, `buy`) | `om buy @scope/name`, "Copy command" |
+  | its owner | `div.pk-btn.muted` "Your watch" | the install or `om watch follow @scope/name` line |
+
+  With a live share, a line above the buttons reads "last post N ago" or "no post yet"
+  (`p.wp-live`). The body runs Blanks, Series, When / Then, the trading record, the parts and the
+  comments, then a closed `details.wp-details` "Details" ("permissions, file fingerprint,
+  versions") with Facts, Versions and Contents. The rail's About reads Price, Install ("Runs on
+  your machine", or "Nothing to install" for a share with no recipe) and Last post, or Installs when
+  there is no share. With the community on, Reviews leads the rail, and `?tab=versions` and
+  `?tab=contents` open under "← Overview"; with it off those queries change nothing.
+- `follow-only-page`: with the v2 page on, a free share with no recipe (`share_mode:
+  "fires_only"`) has the same shape with Follow (`data-open="follow"`) and "Copy to SDK", which
+  copies `om watch follow <origin>/@scope/name`. Its Details say "what each post carries, signer,
+  file fingerprint" and list the post kinds with their fields, "Up to 20 posts an hour.", Signer,
+  Topic and Door. About reads "Nothing to install". With the v2 page off the same share keeps the
+  tabs, says "The recipe stays with the author: nothing to install, nothing to read on your
+  machine. You follow the author's copy." and shows no post, only "Last post 6 days ago".
+- `latest-posts`: on a public door's follow-only page, `section.wt#latest-posts` "Latest posts"
+  lists the posts the registry saw, newest first: the headline, its short age ("6d") and, for a
+  post with a link, a card naming the site ("upbit.com") that opens in a new tab. Six show; the
+  rest sit behind `label[for="posts-full"]` "Show 1 more". With none it reads "No posts yet. The
+  first one appears here the moment it lands.". A `knock` door shows the time alone, never a post.
+- `blanks-dropdown`: since `25a32e59` a blank with listed answers is served as
+  `select[data-blank][data-ui-combo]`, with the v2 page on or off, and the page's script
+  (`COMBO_SCRIPT` in `src/ui/controls.ts`) puts a flat button over it. From source: the list opens
+  under the button, or above it when there is no room; eight or more answers add the box "Search
+  place…", which ignores case and accents and can say "No matches"; arrows, Home, End and Enter
+  pick; Escape and Tab close. Without the script the native select stays. With the v2 page on, an
+  answer goes into the head's copy line (`.wp-copy[data-blank-base]`) as `--set place=<answer>`;
+  with it off, into the rail's command. Opening and picking need a browser: live verification
+  pending.
 - `when-then`: `section#when-then` (`src/pages.ts` `whenThenSection`) opens with a heading and one
   sentence. A watch with steps reads "This watch works in 2 steps" and "It listens to 1 source,
   runs 1 AI step, then keeps a paper book." (a real-money step: "then trades real money."); a
@@ -175,9 +229,18 @@ current kind yet." was not reachable (see Gotchas).
   served CSS since `f87db906`; a browser read "TRADING RECORD" before), the badge, "Reported by
   the creator's om" and "No record received yet."
 - `record-hidden`: from source (`src/trading-record-page.ts` `HIDDEN_WORDS`), a stored record that
-  no longer fits the step reads "No record of this step's current kind yet.", and a real record
-  with no wallet proof reads "Record received, its wallet isn't proven yet.". Live verification
-  pending for both.
+  no longer fits the step reads "No record of this step's current kind yet.", and a real record with
+  no wallet proof reads "Record received, its wallet isn't proven yet.". Live verification pending
+  for both. The door refuses a real record with no wallet proof, so the second needs a record stored
+  before that rule.
+- `record-real`: an order step takes a `basis:"real"` record only with its wallet proof
+  (`ownership`, an EIP-191 signature bound to the package, watch, step, venue and address). No proof
+  answers 422 `invalid_trading_record` ("ownership: a real record carries the wallet's ownership
+  proof"), a proof signed for another package 422 `ownership_invalid`. Stored, the panel wears
+  "Hyperliquid", reads money as "-5.00 USDC", and adds the Address row, "Wallet proven by its
+  signature · <time> UTC", "Funding payments are not included", a runs table for two runs (Run 1,
+  Run 2) and a "Fills N" tab whose rows say how each fill checked ("Not checked" with
+  `OM_REGISTRY_TRADING_RECORD_VENUE_CHECKS=off`).
 - `record-shown`: after a record lands, the panel leads with a headline: "Return since <Mon D>",
   plus ", as of <Mon D> <hh:mm> UTC" when the record is more than ten minutes old, then the signed
   money ("-$10.00", red with a down arrow for a loss) and the percent in brackets without a sign
@@ -259,18 +322,33 @@ current kind yet." was not reachable (see Gotchas).
   answers 400 `unknown_blank` ("@acme/desk has no blank city") because the recipe has no list-backed
   blank (a body without a list-key `answer` answers 400 `bad_request` first); an anonymous `GET
   …/wanted` answers `{"wanted":[]}`.
+- `live-follow`: on a live share `GET …/follow` (and `…/<version>/follow`) answers 200 with
+  `"access":"follow"`, `entitled`, the `share` tuple, `contract`, `door_policy`,
+  `alert_pack_proof`, a `manifest` cut to what a follower may see, the `feed` when it names one, and
+  `member` (the watch's slug) only when the recipe ships. A `knock` door answers 200 with
+  `"entitled":false`. A priced share answers 402 to an anonymous reader and 200 to its owner.
+  Suspended, it answers 401 `not_entitled`.
+- `wanted-list`: a reader asks for an answer a list-backed blank does not cover with `POST
+  …/wanted` `{"blank":"place","answer":"osaka","label":"Osaka"}`: 201 with `"count":1`, the same ask
+  again 200 with the same count. A covered answer is 409 `already_covered` ("install it with --set
+  place=Seoul"), a number blank 400 `blank_not_askable`. `DELETE` with the same body withdraws it
+  (`"count":0`), and again answers 404 `ask_not_found`. The owner reads the answer by name
+  ("Wanted: Osaka · 1 person" under Blanks, and in `GET …/wanted`); everyone else reads "Wanted:
+  other answers · 1 ask" while fewer than three people asked.
 - `priced-results-only`: a priced pack's record keeps the headline, the Performance panel, the
   curve and a "Trades N" tab, and drops the Positions, Signals and Fills tabs, every "Thesis", the
   delay note and the address row. In place of the open positions it reads "Open positions are shown
   once they close.", whether or not one is open (`LISTED_IN.results` and `OPEN_HELD_WORDS` in
   `src/trading-record-page.ts`). Driven anonymously; from source the owner sees the same.
 - `priced-no-recipe`: a priced pack's page has no When / Then section, Blanks or "Contents" tab
-  (driven anonymously; from source, for every viewer). A one-time price reads "Buyers get the recipe." and a subscription "Subscribers get the
-  recipe." (`RECIPE_GOES_TO` in `src/pages.ts`). The rail reads "5 USDC once" with "Buy · $5 once"
-  or "9 USDC / mo" with "Subscribe · $9 / month", then `om buy @scope/name`. The catalog row carries
-  the badge "9 USDC / month" (or "5 USDC once") and "Takes your answers" when it has blanks. The
-  free twin still shows its sources ("What this watch listens to", "It listens to 1 source."), the
-  blank "Alert above" and Blanks ("2 blanks").
+  (driven anonymously; from source, for every viewer). A one-time price reads "Buyers get the
+  recipe." and a subscription "Subscribers get the recipe." (`RECIPE_GOES_TO` in `src/pages.ts`).
+  With the v2 page off the rail reads "5 USDC once" with "Buy · $5 once" or "9 USDC / mo" with
+  "Subscribe · $9 / month", then `om buy @scope/name`; with it on the head carries Buy or Subscribe
+  (`installable-page`) and the rail only the price. The catalog row carries the badge "9 USDC /
+  month" (or "5 USDC once") and "Takes your answers" when it has blanks. The free twin still shows
+  its sources ("What this watch listens to", "It listens to 1 source."), the blank "Alert above" and
+  Blanks ("2 blanks").
 - `priced-blanks`: `GET …/summary` and `POST /v1/packages/metadata` leave `blanks` out of a priced
   pack for an anonymous caller and another account, and carry them for the owner
   (`blanksShownTo` in `src/server/routes/packages.ts`). A search row of a priced pack keeps
@@ -299,22 +377,21 @@ current kind yet." was not reachable (see Gotchas).
   `dependency_ref_unknown_watch` ("referenced by 'eth-dip', but no step of that watch in parts runs
   this agent at this version") and `dependency_unused` (a pin with no reference).
 - `last-repair`: a manifest `last_repair: {"at": <ISO instant>}` puts "repaired 3 days ago" on the
-  page's trust line, and with no series it stands alone; it is a label that checks the Versions
-  tab. An `at` with no offset answers 422 `invalid_manifest` ("last_repair.at: Invalid ISO
-  datetime"); a posted manifest without it against a tarball with it answers 422
-  `manifest_mismatch` ("last_repair: posted null but tarball has …").
+  page's trust line, and with no series it stands alone; it is a label that checks the Versions tab
+  (from source, with the v2 page on it links to `#versions` inside Details). An `at` with no offset
+  answers 422 `invalid_manifest` ("last_repair.at: Invalid ISO datetime"); a posted manifest without
+  it against a tarball with it answers 422 `manifest_mismatch` ("last_repair: posted null but
+  tarball has …").
 - `expect-block`: a recipe member may carry `expect`, keyed by source name, with `cadence` and
   `max_age`; it publishes (200), and the member in the tarball comes back unchanged.
-- `series-block`: from source, a live share whose manifest names a `feed` shows a Series block,
-  `section.wt#series` with h2 "Series" and, since `f87db906`, one recessed `div.wp-series-panel`
-  holding in order the series title with its interval (`div.wp-series-head`), the trust line
-  ("checked 2 hours ago · data as of 21 Nov · source lagging"), the chart flush in the panel (one
-  reading draws as a point with its value and date), the facts as divided rows
-  (`table.feed-facts`: Read by, Range, Cadence, Values and the provider rows) and last a full-width
-  "Open on charts" outline button with the OpenMarket mark (`a.wp-series-open`). Live
-  verification pending: it needs a followable share. The same words on a feed's page are proved in
+- `series-block`: a live share whose manifest names a `feed` shows `section.wt#series` with h2
+  "Series" and one `div.wp-series-panel`, with the v2 page on or off: the series title with its
+  interval ("Odds 1m"), the trust line ("checked 2 minutes ago · data as of 15 Dec 20:58 UTC ·
+  live"), the chart, the facts (`table.feed-facts`: "Read by anyone", "Range 40 to 59 %", "Cadence
+  every 1 m", Values) and last the full-width "Open on charts". From source, one reading draws as a
+  point with its value and date. The trust words for a lagging source are proved in
   [Feeds](./feeds.md).
-- Real-money records, followable packs, share links and a wanted list: live verification pending.
+- Polymarket records, share links and a paid follower's page: live verification pending.
 
 ## How to get to it (user POV)
 
@@ -330,6 +407,14 @@ Preconditions:
   `WATCH_PACK_KINDS_ENABLED=on ALERT_TOPICS_URL=http://127.0.0.1:9 ALERT_TOPICS_SERVICE_KEY=lane-dummy OM_REGISTRY_ALERT_SHARE_ORIGIN=https://registry-lane.invalid OM_REGISTRY_STATIC_TOKENS='{"dev-token":{"account_id":"acct-dev","tier":"pro"},"other-token":{"account_id":"acct-other","tier":"pro"}}' $CR up`.
   The second token is the other account for the refusals and the receipts.
   A recipe-only pack never calls the topics service, so the dummy URL is enough.
+- For a live share, point `ALERT_TOPICS_URL=http://127.0.0.1:<stub>/api/v2/watch-topics` and
+  `FEEDS_RELAY_ORIGIN=http://127.0.0.1:<stub>` at one small stub, and add
+  `OM_REGISTRY_WATCH_PAGE_V2=on OM_REGISTRY_SEARCH_V2=1` and SSO (the approval page needs a
+  session). The stub answers `GET …/watch-topics/identity`
+  (`{"service":"openmarket-relay","instance":"lane","contracts":"2.0.0"}`), `…/<topic>` (the topic
+  row), `…/<topic>/last-fire` (`{"topic_id","ledger_epoch","last_fire"}`), `…/<topic>/audience`
+  (`{"active_count":2}`) and `PUT …/<topic>/moderation`, plus the `head`, `record` and `bars` feed
+  reads. The boot log reads `stream service bound to openmarket-relay lane`.
 - `$CR doctor` passes.
 
 - **Build the pack.** From the driven worktree, write the tarball with the repo's tarball builders
@@ -352,6 +437,28 @@ Preconditions:
   `image/png`). For the other marks publish a pack whose watch has page sources on reuters.com and
   on a host with no bundled logo, and one with a timer source: the first names a bundled PNG, the
   second the favicon URL, the third a letter. `curl -sI` the page and read `img-src`.
+- **Share a watch live.** Enrol the signer: `POST /v1/devices/d0d1d2d3d4d5/enrollments` with
+  `ANVIL_ADDRESS` from `test/alert-share-helpers.ts`, approved on its page
+  ([Devices](./devices.md)). Build the manifest with `followableFields({topicId,
+  doorPolicy:"public"})` and, for posts only, `share_mode:"fires_only"` with
+  `carries:[watchCarryCode("salt", name)]`. Put the `pendingTopic(…)` row in the stub with
+  `registry_origin` set to the lane's share origin, then `POST /v1/publish` with a third form field
+  `proof` holding `mintProof({…, origin: <share origin>})`: 200. Set the stub's row to
+  `"status":"active"`. Refusals: before the approval 403 `device_not_enrolled`, without `proof` 422
+  `proof_required`, a priced share on a public door 422 `invalid_manifest` ("a priced live signal
+  requires a private door").
+- **The v2 pages.** Read the share, a haze pack (`test/haze-fixture.ts`, `hazeShapedRaw()` with more
+  than eight places) and a priced pack anonymously and as the owner:
+  `curl -s $O/@acme/haze | grep -o '<div class="wp-acts">.*</b></div></div>'` shows the two buttons,
+  and `grep -c 'name="pk-tab"'` reads 0. Restart without `OM_REGISTRY_WATCH_PAGE_V2` for the tabs.
+- **Posts.** Set the stub's last fire and open the page; change it and open the page again a minute
+  later, once per post, until seven have landed.
+- **Follow and wanted.** `GET $O/v1/packages/@acme/<share>/follow` anonymously, then the asks of
+  `wanted-list` on the haze pack with `other-token`, reading `…/wanted` and the page as both.
+- **A real-money record.** On a lane with `OM_REGISTRY_TRADING_RECORD_VENUE_CHECKS=off` (on, a fill
+  check calls the venue) publish the order step from the kind-change recipe below with
+  `id:"buy"`, and `PUT` a `basis:"real"` snapshot passed through `provenSnapshot(snapshot,
+  "@acme/<pack>")` from `test/trading-record-ownership-helpers.ts`.
 - **Push a paper record.** Write a `TradingRecordSnapshot` (`watch:"btc-dip"`, `step_id:"book"`,
   `basis:"paper"`, `venue:"market_data"`, `currency:"USD"`, `delay_s:0`, `marks:[]`, `as_of` two
   hours in the past, one run with `equity` points and four fills: a buy and a sell at a profit, then
@@ -443,6 +550,13 @@ Preconditions:
 
 ## Gotchas
 
+- The registry reads a topic's last fire, not its history: a post it never polled never shows.
+  A page view polls at most once a minute, the index job every five minutes.
+- Search v2 scans the packages at boot and every ten minutes. On a lane with the community off, a
+  share published after boot shows only its newest post and is missing from `rank=relevance` until
+  the next scan; with the community on, a publish joins at once.
+- The page keeps a last fire for three seconds, so a reload right after a post lands can still read
+  "No posts yet.".
 - The row's "Paper trading" and "watch pack" badges are not in `snapshot -c`; read them with
   `get text main` or the screenshot.
 - From source, not driven: with `WATCH_PACK_KINDS_ENABLED=on` and only an http public URL the boot

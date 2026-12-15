@@ -5,6 +5,11 @@ its limits, its fee and how it runs. A subscriber's billing activates a subscrip
 subscriber sets their size and venue address on it, and the provider's runner reads its roster of
 subscribers and the event log of every change. Nobody else reads a provider's roster.
 
+Re-driven 2026-12-16 on openmarket-registry `25a32e59` (!361, the one `src/` commit since
+`7ddf6303`; fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer
+CLI, 2.26.1215.1717 over the installed 1.26.1126.1735; lane 18172 with the 2026-12-12 scope again;
+lane 18126 with the `pen` key): proved for the first time, `managed-state`, `managed-heartbeat`,
+`managed-presence` and the `provider_mismatch` refusal.
 Re-driven 2026-12-12 on openmarket-registry `4da4467b` (one CI-only commit since `fc9fa4bf`; `src/`
 unchanged; fresh detached worktree, Bun 1.3.14; HTTP only, with Bun `fetch` scripts, because Aside
 still reported a newer CLI, 2.26.1210.2014 over the installed 1.26.1126.1735; lane 18160): publish,
@@ -55,8 +60,22 @@ were not driven; the page was read only for its status, not its text.
   another account answers 403 `forbidden` ("a provider may read only their own roster").
   `GET /v1/roster/:provider/events?since=0` lists every change: `created` by `service:billing`
   with the order id, then `updated` by the subscriber, each with its `row_version` and the entry
-  as it stood (`managedApi` in `src/server/routes/managed.ts`).
-- State changes, heartbeat, presence, cancel and refund: live verification pending.
+  as it stood (`createManagedRoutes` in `src/server/routes/managed.ts`).
+- `managed-state`: `POST …/managed/:account/state` with `{"state":"killed","reason":"…"}` under the
+  provider's bearer answers the row with `"changed":true`, and `"changed":false` when repeated. With
+  no reason it answers 400 ("'reason' is required for active -> killed transitions"). A move the
+  caller may not make (the subscriber asking for `lapsed`) answers 409 `invalid_transition` with
+  `allowed_actors`. The roster's events list the change.
+- `managed-heartbeat`: `POST …/managed/:account/heartbeat` under the subscriber's bearer answers
+  `{"ok":true,"at","state":"active"}`; the provider gets 403 ("heartbeats accept the subscriber's
+  own bearer only").
+- `managed-presence`: `POST /v1/managed/presence` with a service key on the pen roster (`pen` by
+  default), `x-om-account-id` and
+  `{"provider_id","package","om_account_id","venue_address","pen_id", "connection_id","at"}` answers
+  `{"ok":true,"expires_at"}` three minutes ahead, and the roster entry then carries
+  `presence_expires_at`. Another venue address answers 409 `venue_mismatch`, another service's key
+  403 `service_scope`. `DELETE` with the same body answers `"removed":true`.
+- Cancel and refund: live verification pending.
 
 ## How to get to it (user POV)
 
@@ -68,7 +87,7 @@ were not driven; the page was read only for its status, not its text.
 Preconditions:
 
 - A lane with both seed tokens and the commerce key:
-  `OM_REGISTRY_SERVICE_KEYS="orange:svc-orange"`. `$CR doctor` passes.
+  `OM_REGISTRY_SERVICE_KEYS="orange:svc-orange,pen:svc-pen"`. `$CR doctor` passes.
 
 - **Publish.** From the driven worktree, build the tarball with `makePackageTarGz(manifest,
   [{name:"README.md",data:"# Funding arb\n"},{name:"managed/manifest.json",data:JSON.stringify(LISTING)}])`
@@ -83,11 +102,15 @@ Preconditions:
   `{"size_usd":100,"venue_address":"0xabababababababababababababababababababab"}`.
 - **Roster.** `GET $O/v1/roster/acct-dev` with `dev-token`, then with `other-token` (403), then
   `GET $O/v1/roster/acct-dev/events?since=0` with `dev-token`.
+- **Heartbeat, presence, kill.** After the arm: the heartbeat with `other-token` and then
+  `dev-token` (403); the presence write with `svc-pen`, then with another venue address (409) and
+  with `svc-orange` (403), reading `presence_expires_at` in the roster, then its `DELETE`; the state
+  change with no reason (400), with one, and again. Do the kill last.
 
 ## Gotchas
 
-- From source, not driven: a `provider.id` that is not the publishing account fails the publish
-  with `provider_mismatch` (`src/managed-strategy.ts`).
+- A `provider.id` that is not the publishing account fails the publish with 403
+  `provider_mismatch` (`src/managed-strategy.ts`).
 - The activation call needs no bearer; the service key is the caller. The test sends
   `x-om-account-id` too; the lane accepted the call with `orange-outbox` there.
 - On 2026-12-06 the provider also granted the subscriber the package (`POST …/grants`) before

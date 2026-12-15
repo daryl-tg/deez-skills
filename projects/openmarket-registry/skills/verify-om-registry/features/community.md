@@ -14,6 +14,15 @@ names a person. Since `cd9229c0` (!359) the bare home is a Discover page of shel
 links Discover, Watches, Agents and Indicators, `/indicators` lists the Indicators, and a
 publisher's page is a profile grouped by kind that `/saved`, `/following` and `/me` share.
 
+Re-driven 2026-12-16 on openmarket-registry `25a32e59` (!361, the one `src/` commit since
+`7ddf6303`; fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer
+CLI, 2.26.1215.1717 over the installed 1.26.1126.1735; lane 18176 with the 2026-12-15 scope again;
+lane 18130 with the community, the v2 watch page, search v2 and live shares against a relay stub on
+18138): the section a package page marks in the header, the flat switcher's stylesheet, the series
+and post heroes on `/watches` with "+ 3 more" and "Open in charts", `last_post_at` and `series` in
+`/watches/live`, the home's `series` and `posts` shelves, the v2 watch page's Reviews rail, and for
+the first time `comment-actions` (reply, vote, edit, delete and their refusals) and the review's
+Helpful, report and delete. The pill's slide, the search dialog and the hover card were not driven.
 Re-driven 2026-12-15 on openmarket-registry `7ddf6303` (two commits since `4da4467b`, among them
 !359; fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
 2.26.1213.1715 over the installed 1.26.1126.1735; lane 18176 with the community, Indicators, watch
@@ -175,8 +184,12 @@ and the search judge were off.
 - `site-header`: every community page's header holds `nav.site-links` "Registry" with Discover
   (`/`), Watches (`/watches`, only while watch packs are on), Agents (`/agents`), Indicators
   (`/indicators`, shown even while Indicators are off) and, with the guide on, Guide last (from
-  source). The current page's link is `class="active" aria-current="page"` with a `span.site-pill`;
-  `/saved` and `/following` mark none. Saved and Following are no longer header links. There is
+  source). The current page's link is `class="active" aria-current="page"` with a `span.site-pill`.
+  Since `25a32e59` a package page marks its kind's section (`packageNavSection` in
+  `src/server.ts`): a watch pack Watches (while that link shows), an Indicator Indicators, an agent
+  Agents. Any other kind, `/@scope`, `/me`, `/saved` and `/following` mark none. The switcher has no
+  track: muted labels, and a flat tint behind the active one (served stylesheet; the look needs a
+  browser). Saved and Following are no longer header links. There is
   no header searchbox: the button "Search OpenMarket" (`aria-controls="header-search-dialog"`)
   opens `dialog#header-search-dialog`, which holds the search form. Signed out the header ends
   with "Sign in" (`a.btn.btn-small` to `/login`).
@@ -305,20 +318,20 @@ and the search judge were off.
   and the ⋯ menu, then the watch art, h2 "<title>" and the install pill: a button "Install, N
   installs" showing the count. One hero follows. With a paper record it is the book: the image "$"
   named "Money step · paper book", "Return since start", the figure ("-0.20%"), a curve image named
-  "<title> book, N points." and P&L, Win, Trades and Drawdown. Without one it is "Alerts when
-  <first source>" ("Alerts when 📈 BINANCE_FUTURES:BTCUSDT"). The foot reads the price chip for a
-  priced watch, the "$" badge for a money step, "Runs an agent" for a pack that pins an agent, and
-  "no alert yet" or "last alert …". From source (`watchPostHtml` in
-  `src/community/discover/watches-page.ts`): a watch with posts shows its newest alert lines with
-  "+ N more" after three, a series watch a chart card with the chip "Open in charts" to
-  `<chart app>/new?symbol=OM:feed:<scope>/<name>` (only with `OM_REGISTRY_CHART_APP_URL`), and a
-  book with a series the tabs "Return" and "Live chart". Hovering a handle for about 0.4 s shows
-  the profile card `div.ws-pcard.is-shown`: the picture, the follow control, the name ("bobby"),
-  "@scope", "Publishes watches on <keywords>." and "N watches", "N installs"; Escape hides it.
-  Signed out the control is the link "Sign in to follow @scope"; signed in it is the button
-  "Follow @scope" (the row's own control stays hidden, `data-ws-follow-for`). From source, coming
-  back to `/watches` restores the loaded rows and the scroll position (`om-ws-kept` in
-  `sessionStorage`).
+  "<title> book, N points." and P&L, Win, Trades and Drawdown. Without one it is "Alerts when <first
+  source>" ("Alerts when 📈 BINANCE_FUTURES:BTCUSDT"). The foot reads the price chip for a priced
+  watch, the "$" badge for a money step, "Runs an agent" for a pack that pins an agent, and "no
+  alert yet" or "last alert …". A live share on a public door, with search v2 on, shows its newest
+  alert lines ("2h ago Upbit notice number 7") with "+ 3 more" after three (`watchPostHtml` in
+  `src/community/discover/watches-page.ts`); one that names a feed shows a chart card with the chip
+  "Open in charts" to `<chart app>/new?symbol=OM:feed:<scope>/<name>` (only with
+  `OM_REGISTRY_CHART_APP_URL`); from source, a book with a series shows the tabs "Return" and "Live
+  chart". Hovering a handle for about 0.4 s shows the profile card `div.ws-pcard.is-shown`: the
+  picture, the follow control, the name ("bobby"), "@scope", "Publishes watches on <keywords>." and
+  "N watches", "N installs"; Escape hides it. Signed out the control is the link "Sign in to follow
+  @scope"; signed in it is the button "Follow @scope" (the row's own control stays hidden,
+  `data-ws-follow-for`). From source, coming back to `/watches` restores the loaded rows and the
+  scroll position (`om-ws-kept` in `sessionStorage`).
 - `watches-paging`: without the script the last row is followed by the link "Keep exploring" to
   `/watches?after=<sort key>:<@scope/name>` (for Popular the score, or `-2^53` plus the install
   requests for a watch below the engagement tier, as in `after=-9007199254740992%3A%40rival%2Fw6`;
@@ -336,10 +349,11 @@ and the search judge were off.
   link with `next=%2Fwatches%3Ftab%3Dsaved`; signed in with none it reads "Nothing saved yet",
   "Save a watch with its bookmark and it lands here." and a "See every watch" button. The empty
   states' "See every watch" buttons switch in place (`watches-views`).
-- `watches-live`: `GET /watches/live?names=@a/b,…` (at most 12 names) answers, with
-  `cache-control: private, max-age=30`, an object per listed watch pack with something to say:
-  `book`, and from source `series` and `last_post_at`. Without a relay a watch with no record is
-  left out (`{"@acme/desk":{"book":"-0.20%"}}`). No names, an empty list or a bad name answers 400
+- `watches-live`: `GET /watches/live?names=@a/b,…` (at most 12 names) answers, with `cache-control:
+  private, max-age=30`, an object per listed watch pack with something to say: `book`, `series`
+  (`html`, the drawn chart, for a share that names a feed) and `last_post_at` (a share on a public
+  door that has posted). Without a relay a watch with no record is left out
+  (`{"@acme/desk":{"book":"-0.20%"}}`). No names, an empty list or a bad name answers 400
   `bad_request` ("names: a comma-separated list of @scope/name").
 - `watch-post-save`: the row's bookmark "Save <title>" posts to `/@scope/name/save`; the menu then
   offers "Unsave", and the left rail's "Saved N" moves without a reload. With `Accept:
@@ -430,6 +444,14 @@ and the search judge were off.
   and answers 303 to `?sort=new&notice=comment-posted#comment-<id>`. A posted comment shows on
   the anonymous page. Its author sees Reply, Quote, Share, Edit and Delete; others see "Upvote
   comment by @…", "Downvote comment by @…", Reply, Quote, Share and "Report comment by @…".
+- `comment-actions`: a reply posts the same form with `parent=<comment id>`. `POST
+  /@scope/name/discussion/<id>/vote` with `dir=1` or `-1` answers 303, or with `Accept:
+  application/json` `{"ok":true,"state":{"score":3,"mine":1}}`; a comment starts at 1, its author's
+  own. `…/<id>/edit` with `body` lands on `?notice=comment-edited#comment-<id>` and marks the
+  comment "edited"; `…/<id>/delete` lands on `?notice=comment-deleted#discussion`, and a comment
+  with replies reads "Deleted by the author." above them. A vote on your own comment (403 "You
+  cannot vote on your own comment.") and an edit of someone else's (403 "Only the person who wrote
+  it can do that.") are refused.
 - `comment-images`: with `OM_REGISTRY_COMMENT_IMAGE_DIR` set (default `./data/comment-images`;
   from source, S3 when `S3_BUCKET` is set), the comment form is `multipart/form-data` with a file
   input `name="image"` (`image/png`, `image/jpeg`, `image/webp`; from source, not driven: at most
@@ -442,20 +464,22 @@ and the search judge were off.
   "Write a review" form (combobox "Version", radios "1 star" to "5 stars", "Your experience in one
   line", "What worked? What could be better?", "Post review") appears only for an account with
   proof of use (see Gotchas). A posted review shows "Installed", the stars, the title, the body,
-  "Helpful (0)" and "Delete your review"; the page header reads "4.0 (1 review)".
+  "Helpful (0)" and "Delete your review"; the page header reads "4.0 (1 review)". Another reader's
+  `POST /@scope/name/reviews/<id>/helpful` turns it to "Helpful (1)" and a second one back; on your
+  own review it answers 403 "You cannot mark your own review helpful.". "Delete your review" posts
+  `/@scope/name/reviews/delete`.
 - `saved`: a package page's Related card carries "Save @scope/name" for the other packages (the
   Discover cards save through their ⋯ menu); it turns to "Unsave @scope/name". `/saved` is the
   profile shell with the Saved tab current: h1 the viewer's name (`h1.pf-name`), "Surprise me", the
   Pinned shelf, h2 "Saved", then one row per saved package (`li.cm-saved-row`, with "Unsave"), or
   "Your next good find belongs here." when empty; "YOUR SAVED FINDS" and "Keep a good thing close."
   are gone since `cd9229c0`. Anonymous, it answers 303 to `/login?next=%2Fsaved`.
-- `community-report`: "Report comment by @…" opens the dialog "Report this comment" with radios
-  "Spam or manipulation", "Harassment or abuse" and "Private information" and "Send report". Sending
-  shows "Thanks. A moderator will take a look." and the comment joins the community queue
-  ([Admin moderation](./admin-moderation.md)).
-- Images, review reports, the 21st pin, drag reordering, and the Watches page's series and post
-  heroes, "+ N more", "Open in charts", the back restore and the live numbers' flash: live
-  verification pending. So are the `pinned` and `profile` click sources, a prerendered page's
+- `community-report`: a review is reported the same way (`subject=review`). "Report comment by @…"
+  opens the dialog "Report this comment" with radios "Spam or manipulation", "Harassment or abuse"
+  and "Private information" and "Send report". Sending shows "Thanks. A moderator will take a look."
+  and the comment joins the community queue ([Admin moderation](./admin-moderation.md)).
+- The 21st pin, drag reordering, and the Watches page's back restore and the live numbers' flash:
+  live verification pending. So are the `pinned` and `profile` click sources, a prerendered page's
   beacon, Popular this week's fill rows and per-publisher cap, its 10-minute rebuild, and the Mongo
   engagement store.
 
@@ -467,8 +491,9 @@ and the search judge were off.
   page's sections.
 - On a package page, write in "Write a comment", or open Reviews and select "Write a review". On a
   follow-only watch page (watch page v2) there are no tabs: its rail's Reviews section shows the
-  average and five "Rate N stars" links that open the review form (from source, `renderReviewsSide`;
-  live verification pending, it needs a followable share).
+  average, or "No ratings yet", and five links "Rate 1 star" to "Rate 5 stars"
+  (`a.rv-rate-star`) that open the review form at `?tab=reviews&rating=N#write-review`, through
+  `/login` when signed out. With the v2 page on this holds for every watch pack.
 - On a package page's Author box, select "Follow @<username>"; open Following in the header to see
   the people you follow.
 
@@ -677,9 +702,10 @@ Preconditions:
   again before Done.
 - Saved is no longer a header link: it sits in the account menu with its count in an `<em>`
   ("Saved1" read as one name), so match it by its `/saved` href.
-- From source (`src/community/discover/watches-page.ts`), the series and post heroes need a share
-  with a public door and search v2 (`search.postsOf`); a lane with a dummy topics service shows only
-  book and "Alerts when" heroes.
+- The series and post heroes need a live share with a public door, and the post hero also
+  `OM_REGISTRY_SEARCH_V2=1`; the recipe is in [Watch pack page](./watch-pack-and-trading-record.md)
+  ("Share a watch live"). The page's list is kept for a minute, so a first post takes that long to
+  show. A lane with a dummy topics service shows only book and "Alerts when" heroes.
 - The `/watches` install pill counts install requests: `pkg.downloads`, which the summary reports
   as `{"value","basis":"install_requests"}`, which the versionless resolve
   `GET /v1/packages/:scope/:name` bumps (`incrementDownloads` in `src/server/routes/packages.ts`).

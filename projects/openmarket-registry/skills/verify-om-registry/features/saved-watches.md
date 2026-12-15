@@ -5,6 +5,11 @@ up. Each saved watch is a versioned record: a create, then updates that name the
 change, then a delete that leaves a tombstone. Each account also has one stable salt that its om
 clients share. Both are the account's own: no other account can read them.
 
+Re-driven 2026-12-16 on openmarket-registry `25a32e59` (!361, the one `src/` commit since
+`7ddf6303`; fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer
+CLI, 2.26.1215.1717 over the installed 1.26.1126.1735; lane 18172 with the 2026-12-12 scope again;
+lane 18126): proved for the first time, `credential-scan`, `size-limit`, `since-paging` and
+`runs-on`.
 Re-driven 2026-12-12 on openmarket-registry `4da4467b` (one CI-only commit since `fc9fa4bf`; `src/`
 unchanged; fresh detached worktree, Bun 1.3.14; HTTP only, with Bun `fetch` scripts, because Aside
 still reported a newer CLI, 2.26.1210.2014 over the installed 1.26.1126.1735; lane 18160): the salt
@@ -59,7 +64,17 @@ the 413 size limits and the list's `since` paging were not driven.
   422 `saved_watch_invalid`.
 - `saved-delete`: `DELETE /v1/saved-watches/:id` with the current `If-Match` answers 204; the
   record stays with `deleted_at` set and a new revision. A stale `If-Match` answers 409.
-- The credential scan, runs-on and size limits: live verification pending.
+- `credential-scan`: a watch whose text holds a key answers 422 `saved_watch_holds_a_secret` ("the
+  saved watch looks like it holds a key") with `"matches":[{"entry":"morning-watch",
+  "kind":"aws_access_key_id"}]`. The answer never repeats the key, and nothing is stored.
+- `size-limit`: a `body` over 8 MiB answers 413 `saved_watch_too_large` ("a saved watch can hold at
+  most 8 MiB").
+- `since-paging`: `GET /v1/saved-watches?since=1` lists only the records changed after revision 1; a
+  `since` that is not a whole number (`abc`, `-1`) answers 400 `invalid_since`. From source,
+  `next_since` appears past 500 records.
+- `runs-on`: `PUT /v1/saved-watches/:id/runs-on` with `{"device_id":"<12 hex>","running":true}`
+  answers `{"runs_on":["<device>"],"generation":0}`, and `false` takes it off. A device the account
+  has not enrolled answers 404 `device_not_found`, a malformed id 422 `saved_watch_runs_on_invalid`.
 
 ## How to get to it (user POV)
 
@@ -83,6 +98,10 @@ Preconditions:
   409 `saved_watch_changed` with the stored record.
 - **Update.** Change the label, `PUT` with `If-Match: 1` (revision 2), and again with `If-Match: 1`
   (409).
+- **Scan, size, paging, runs-on.** Create a watch labelled `x AKIAIOSFODNN7EXAMPLE` (AWS's published
+  example key; 422, then the record read is 404) and one with a `body` of 8 MiB plus one byte (413).
+  Create `morning-watch` and `evening-watch` and read `?since=1`. For `runs-on` enrol
+  `0a1b2c3d4e5f` first ([Devices](./devices.md) `auto-approve`).
 - **Delete.** `DELETE` with `If-Match: <current revision>` (204). Second view: the list shows the
   record with `deleted_at`.
 

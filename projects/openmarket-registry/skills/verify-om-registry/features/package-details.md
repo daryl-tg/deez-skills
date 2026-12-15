@@ -7,6 +7,10 @@ action, the sections that say what the package does (an agent's "Try saying", "W
 and Access; an Indicator's Plots, Settings and Inputs), and everything else in a closed Details
 disclosure, with no tabs. An agent-plugin is hidden from the public while the community is off.
 
+Re-driven 2026-12-16 on openmarket-registry `25a32e59` (!361, the one `src/` commit since
+`7ddf6303`; fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer
+CLI, 2.26.1215.1717 over the installed 1.26.1126.1735; lane 18172 with the 2026-12-15 scope again,
+lanes 18130, 18132 and 18134 for the tabs of a watch pack): `package-tabs` below was corrected.
 Re-driven 2026-12-15 on openmarket-registry `7ddf6303` (two commits since `4da4467b`, among them
 !359; fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
 2.26.1213.1715 over the installed 1.26.1126.1735; lanes 18172 with the community off and 18176
@@ -72,7 +76,8 @@ record](./watch-pack-and-trading-record.md); feeds have [Feeds](./feeds.md).
   one; watch packs have [their own head](./watch-pack-and-trading-record.md)), h1 `@scope/name`,
   then "<version> · <kind label> · published <when> · by @scope". The kind label is a display name:
   "ontology" for ontology-pack.
-- `package-tabs`: every kind but agents and Indicators (watch packs included) has radios
+- `package-tabs`: every kind but agents and Indicators (and, with `OM_REGISTRY_WATCH_PAGE_V2` on as
+  in production, watch packs: [`installable-page`](./watch-pack-and-trading-record.md)) has radios
   "Readme", "N Version(s)" and "Contents"; Versions shows a VERSION, PUBLISHED, NOTE table. A
   package with no README reads "No README in this version."
 - `package-side`: the kinds `package-header` covers have "Free", the "Open in OpenMarket" button,
@@ -181,7 +186,7 @@ Preconditions:
 
 ## Gotchas
 
-- Where a page has tabs (every kind but agents and Indicators), the tab radios sit under the
+- Where a page has tabs (`package-tabs`), the tab radios sit under the
   cover image, so a click by ref or by label is refused as covered.
   Click the visible label text with `find text "<label>" click --exact`.
 - A new package gets a generated cover; the image is not the package's own artwork.

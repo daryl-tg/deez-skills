@@ -4,6 +4,11 @@ Anyone, signed in or not, can report a package from its page: pick a reason, add
 The page confirms the report and the package is queued for review. Clients send the same report as
 JSON, and each reporter gets a small budget of reports per minute.
 
+Re-driven 2026-12-16 on openmarket-registry `25a32e59` (!361, the one `src/` commit since
+`7ddf6303`; fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer
+CLI, 2.26.1215.1717 over the installed 1.26.1126.1735; lane 18172 with the scope below again; lane
+18126 with `OM_REGISTRY_CLIENT_IP_HEADER=x-real-ip`): six reports from six `x-real-ip` addresses all
+201, and six from six `cf-connecting-ip` addresses counted as one reporter, the sixth 429.
 Re-driven 2026-12-12 on openmarket-registry `4da4467b` (one CI-only commit since `fc9fa4bf`; `src/`
 unchanged; fresh detached worktree, Bun 1.3.14; HTTP only, with Bun `fetch` scripts, because Aside
 still reported a newer CLI, 2.26.1210.2014 over the installed 1.26.1126.1735; lane 18160): the JSON
@@ -87,6 +92,8 @@ Preconditions:
 
 - `find text "Spam or name-squatting" click` finds nothing, with or without `--exact`: the label's
   text is a bare text node beside the input. Check the radio by its ref.
+- `OM_REGISTRY_CLIENT_IP_HEADER` names the header that carries the reporter's address (default
+  `cf-connecting-ip`). With it set to another name, `cf-connecting-ip` is ignored.
 - Without a `cf-connecting-ip` header every lane caller is the one "anon" reporter, stored through
   `putReport`, and all of them share one budget of five. A distinct `cf-connecting-ip` gives a
   reporter of its own, stored through `upsertOpenReport`.

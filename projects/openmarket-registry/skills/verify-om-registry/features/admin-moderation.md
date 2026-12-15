@@ -9,6 +9,11 @@ An account's page shows what the registry knows about it, lets the admin freeze 
 publishing, and, given the username the person holds now, says whether their publishing name can
 follow it and what the next publish would do.
 
+Re-driven 2026-12-16 on openmarket-registry `25a32e59` (!361, the one `src/` commit since
+`7ddf6303`; fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer
+CLI, 2.26.1215.1717 over the installed 1.26.1126.1735; lanes 18176 and 18186 with the 2026-12-15
+scope again; lane 18130 with a live share against a relay stub): proved for the first time,
+`relay-hold`, and a reported review in the community queue (removed, restored).
 Re-driven 2026-12-15 on openmarket-registry `7ddf6303` (`7ddf6303` adds the username check to the
 account page; fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer
 CLI, 2.26.1213.1715 over the installed 1.26.1126.1735; lane 18176 with the 2026-12-14 scope again;
@@ -112,6 +117,13 @@ review](./scope-review.md).
   Anonymous `/v1` reads, the tarball and the page then answer 403 `suspended` ("@scope/name is
   suspended by moderation: <sentence>", with `reason` and `suspended_at`), search drops the
   package, and its owner's bearer still reads it (200).
+- `relay-hold`: suspending a watch shared live also tells the relay. Each of its topics gets `PUT
+  <ALERT_TOPICS_URL>/<topic>/moderation` with `{"state":"suspended","reason":"<the installers'
+  sentence>","via":"suspend","at"}`, and lifting it sends `"state":"active","via":"unsuspend"` with
+  a null reason. The record gains a second row, action `relay`, "relay: 1 topic suspended", beside
+  the `suspend` row. While it is held `GET …/follow` answers 401 to an anonymous reader. From source
+  (`relayTakedown` in `src/server/routes/moderation.ts`), a ban does the same for every shared watch
+  of the account, and a relay that does not answer is recorded and never blocks the action.
 - `held-for-review`: with `OM_REGISTRY_SCOPE_REVIEW=on`, the queue opens with "Held for review N":
   see [Scope review](./scope-review.md).
 - `community-remove`: the queue row's "Remove" posts `POST /admin/community/moderate` (form:
@@ -120,7 +132,8 @@ review](./scope-review.md).
   `<back>&done=remove`, the package page shows "Removed by moderators." in place of the comment
   and "Comments 0", the report moves to `?status=closed`, and `/admin/community/audit` lists the
   remove with its reason. `restore` (no reason needed) lands on `&done=restore` and brings the
-  comment back. The handler is `moderateForm` in `src/community/moderation/index.ts`.
+  comment back. A review goes through the same steps with `subject=review`: removed, it leaves the
+  Reviews view and its rating. The handler is `moderateForm` in `src/community/moderation/index.ts`.
 - `ban`: a case page whose package has a publisher offers "Suspend + ban publisher"
   (`action=ban`, with the hidden `account_id`). It needs the note and the installers' sentence,
   posted as `reason_shown`, and lands on `<back>?done=ban`. The reported package is then suspended

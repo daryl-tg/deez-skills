@@ -5,6 +5,11 @@ the person opens it signed in, sees which machine and key will publish as their 
 approves or denies. Their Devices page then lists every machine, where each one can be renamed or
 removed. om reads the same list over the API, and anyone can read a device's public key record.
 
+Re-driven 2026-12-16 on openmarket-registry `25a32e59` (!361, the one `src/` commit since
+`7ddf6303`; fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer
+CLI, 2.26.1215.1717 over the installed 1.26.1126.1735; lane 18172 with the 2026-12-12 scope again;
+lane 18126 with auto-approve): proved for the first time, `key-rotation` and `auto-approve`, and a
+device's key used to publish a live share.
 Re-driven 2026-12-12 on openmarket-registry `4da4467b` (one CI-only commit since `fc9fa4bf`; `src/`
 unchanged; fresh detached worktree, Bun 1.3.14; HTTP only, with Bun `fetch` scripts, because Aside
 still reported a newer CLI, 2.26.1210.2014 over the installed 1.26.1126.1735; lane 18160 with SSO):
@@ -70,7 +75,12 @@ not waited for.
 - `deny`: "Deny" on the approval page shows "Not added" and "<label> was not added. Run om init on
   that machine to ask again."; the enrollment read answers `{"state":"denied","device":null}` and
   the device never joins `GET /v1/devices`.
-- Key rotation: live verification pending.
+- `key-rotation`: enrolling a known device id with another signer, once approved, keeps one device
+  and raises its `key_epoch` to "2"; the old key moves to `key_history` with its `from` and `to`.
+  The same signer again changes nothing.
+- `auto-approve`: with `OM_REGISTRY_DEVICES_AUTO_APPROVE=1` (a local switch; from source the boot
+  refuses it under `NODE_ENV=production`) the enrollment answers 201 with `"state":"approved"` and
+  the `device` at once, so a lane needs no SSO to enrol one.
 
 ## How to get to it (user POV)
 
@@ -98,6 +108,8 @@ Preconditions:
   `GET /v1/devices` carries the new label.
 - **Remove.** Click "Remove device…", then the button "Remove device". The URL is
   `/devices?removed=$DEV`. Second view: `GET /v1/devices` and the public read show `revoked_at`.
+- **Rotate.** Enroll `$DEV` again with `0x2222222222222222222222222222222222222222` and approve it;
+  `GET /v1/devices` shows one device at `"key_epoch":"2"` with the old signer in `key_history`.
 - **Deny.** Enroll another device id (`0b1b2c3d4e5f`), open its `approve_url` and click "Deny" by
   its name. Second view: the enrollment read answers `"state":"denied"`.
 

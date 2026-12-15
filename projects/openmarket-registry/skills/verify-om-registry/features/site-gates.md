@@ -3,8 +3,13 @@
 Three switches change what the whole registry lets a caller write. The terms gate asks a
 publisher to accept the current marketplace terms before a publish creates a listing. The geo
 gate refuses every write from a blocked country or region, while reads stay open. A `guest` tier
-account cannot publish unless the registry allows guest publishing.
+account is not let in at all unless the registry allows guest publishing.
 
+Re-driven 2026-12-16 on openmarket-registry `25a32e59` (!361, the one `src/` commit since
+`7ddf6303`; fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer
+CLI, 2.26.1215.1717 over the installed 1.26.1126.1735; lane 18180 with the 2026-12-12 scope again;
+lane 18126 with `OM_REGISTRY_ALLOW_GUEST_PUBLISH=1`): the guest refused on a read too (`guest-tier`
+corrected), and let in with the switch on.
 Re-driven 2026-12-12 on openmarket-registry `4da4467b` (one CI-only commit since `fc9fa4bf`; `src/`
 unchanged; fresh detached worktree, Bun 1.3.14; HTTP only, with Bun `fetch` scripts, because Aside
 still reported a newer CLI, 2.26.1210.2014 over the installed 1.26.1126.1735; lane 18168):
@@ -56,14 +61,17 @@ terms gate's checkbox on the browser forms, `OM_BLOCKED_REGIONS` set by hand, an
   publish runs.
 - `geo-gate`: with `OM_REGISTRY_GEO_GATE=on` the boot log reads `geo gate ON: blocks countries KP
   and regions UA-43,UA-14,UA-09,UA-40 on writes`: with `OM_BLOCKED_REGIONS` unset the four regions
-  are the default. A write whose `cf-ipcountry` is a blocked country, or whose `cf-ipcountry` and
-  `cf-region-code` make a blocked region (`UA` and `43`), answers 403 `region_blocked` ("OpenMarket
-  marketplace payments and publishing are not available in your region."): the report door and an
-  owner's `PATCH` alike. The same region code under another country (`US`, `43`) passes the gate,
-  and so does `MY`. A read from a blocked country answers as usual (`src/geo-gate.ts`; the gate runs
-  in `dispatch` before any route).
-- `guest-tier`: a seed token with `"tier":"guest"` publishing answers 401 `unauthorized` ("a valid
-  bearer token is required") while `OM_REGISTRY_ALLOW_GUEST_PUBLISH` is not `1` (`src/auth.ts`).
+  are the default. From source (`DEFAULT_BLOCKED_COUNTRIES` in `src/geo-gate.ts`), with
+  `OM_BLOCKED_COUNTRIES` unset the countries are CU, IR and KP. A write whose `cf-ipcountry` is a
+  blocked country, or whose `cf-ipcountry` and `cf-region-code` make a blocked region (`UA` and
+  `43`), answers 403 `region_blocked` ("OpenMarket marketplace payments and publishing are not
+  available in your region."): the report door and an owner's `PATCH` alike. The same region code
+  under another country (`US`, `43`) passes the gate, and so does `MY`. A read from a blocked
+  country answers as usual (`src/geo-gate.ts`; the gate runs in `dispatch` before any route).
+- `guest-tier`: while `OM_REGISTRY_ALLOW_GUEST_PUBLISH` is not `1`, a seed token with
+  `"tier":"guest"` answers 401 `unauthorized` ("a valid bearer token is required") on every route
+  that needs a bearer, `GET /v1/me` as well as a publish: the verifier drops it (`src/auth.ts`).
+  With the switch at `1` both answer 200.
 
 ## How to get to it (user POV)
 
@@ -91,7 +99,8 @@ Preconditions:
   gate refused `@acme/terms-probe`. Aim them at a published package to see the report land.
   `GET /v1/packages/acme/terms-ind` with `cf-ipcountry: KP` answers 200, and `PATCH` of its
   visibility with `dev-token` and `KP` answers 403.
-- **Guest.** Publish an ontology-pack with `guest-token`: 401 `unauthorized`.
+- **Guest.** `GET /v1/me` and an ontology-pack publish with `guest-token`: 401 `unauthorized`. On a
+  lane with `OM_REGISTRY_ALLOW_GUEST_PUBLISH=1` both answer 200.
 
 ## Gotchas
 

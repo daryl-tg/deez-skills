@@ -4,6 +4,12 @@ A publisher sends a package to the registry with `POST /v1/publish`: a manifest 
 `om-package.json` matches it, under a bearer the registry's verifier accepts. The answer names the
 package's page, and the version is then readable through the API and downloadable as a tarball.
 
+Re-driven 2026-12-16 on openmarket-registry `25a32e59` (!361, the one `src/` commit since
+`7ddf6303`; fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer
+CLI, 2.26.1215.1717 over the installed 1.26.1126.1735; lane 18172 with the 2026-12-12 scope again;
+lanes 18130, 18126 and 18128): proved for the first time, `live-share-publish`, the message and
+`retry-after` of `new-name-limit` under `OM_REGISTRY_NEW_NAME_REFILL_MINUTES`, and the refusal of a
+feed with the switch off.
 Re-driven 2026-12-12 on openmarket-registry `4da4467b` (one CI-only commit since `fc9fa4bf`; `src/`
 unchanged; fresh detached worktree, Bun 1.3.14; HTTP only, with Bun `fetch` scripts, because Aside
 still reported a newer CLI, 2.26.1210.2014 over the installed 1.26.1126.1735; lane 18160): an
@@ -84,6 +90,12 @@ scope is in [Scope review](./scope-review.md).
   `verifier_not_configured` when the only verifier is seed tokens.
 - `listed-publish`: a wrun-indicator (with `REGISTRY_WRUN_KINDS=on`) publishes and lists; an
   agent-plugin publishes on any lane but stays internal-only while the community is off.
+- `live-share-publish`: a watch pack whose manifest carries a `share` tuple publishes only with a
+  third form field, `proof`, signed by a device the account enrolled. No `proof` answers 422
+  `proof_required`; a signer the account has not enrolled answers 403 `device_not_enrolled` ("… om
+  init enrolls the publishing device"); a priced share on a public door answers 422
+  `invalid_manifest`. The recipe, with its relay stub, is in [Watch pack
+  page](./watch-pack-and-trading-record.md) ("Share a watch live").
 - `wrun-gate`: a sheet with `abi_version: "wrun-7"` and a `strategy` section that sets the SDK's
   opt-in keys publishes. A bad opt-in answers 422 `invalid_wrun_metadata`, for example
   `wrun/metadata.json: strategy.max_drawdown_percent: max_drawdown_percent must be a number literal >= 0 and <= 100`,
@@ -105,8 +117,10 @@ scope is in [Scope review](./scope-review.md).
   not driven: with the switch on, malformed `scopes` or `scope_details` in `plugin.json` answer
   422 `invalid_agent_scopes`.
 - `new-name-limit`: each account publishes five new names at once, then one every ten minutes; the
-  next new name answers 429 `new_name_limit` with `next_at` (from source, also a `retry-after`
-  header). The message adds "Existing packages take new versions now."
+  next new name answers 429 `new_name_limit` with `next_at` and a `retry-after` header.
+  `OM_REGISTRY_NEW_NAME_BURST` and `OM_REGISTRY_NEW_NAME_REFILL_MINUTES` set the two numbers, and
+  the message names them ("1 at once, then 1 every 2 minutes") and adds "Existing packages take new
+  versions now."
 - `package-read`: `GET /v1/packages/:scope/:name` returns kind, latest, publisher, owner,
   `tarball_url`, `sha256` and the version list.
 - `package-summary`: `GET …/summary` adds keywords, first and latest publish times, downloads,
