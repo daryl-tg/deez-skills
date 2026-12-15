@@ -29,6 +29,14 @@ The hosted chart MCP (`packages/cli/src/hosted/`, built by `bun run --cwd packag
 
 ## Sub-features
 
+- `chart-edit-contract` (PR #3004, rig only, not merged): the service from source at `1bf876fbc`, the real collab-service, and storage, sign-in and market data stand-ins. No chart tab, no OAuth.
+  - **Misplaced setting:** `chart_indicator_add` with `period: 200` beside `settings` answers `invalid_arguments`, nothing is sent, and the hint shows `{"settings":{"period":200}}`. On main it answers `ok` and adds an EMA with no period.
+  - **`applied`:** every chart edit answers what the chart holds after it, or `applied_note`.
+  - **Left-out `chartIndex`:** one pane is used; two panes refuse and name both.
+  - **Connections:** `markets` opens none (`/healthz` `sockets` stays 0). With the cap at 96, 60 of 60 chart keys connect after 150 price-only keys; on main 0 of 60 do.
+  - **List:** `/`, `/chatgpt` and `/directory` answer the same list, 117,816 characters for read and chart.
+  - **Pending:** an open chart tab, OAuth, ChatGPT and Codex.
+
 - `product-analytics` (PR #2993, rig only): analytics are on when `OM_HOSTED_POSTHOG_KEY` is set. `OM_HOSTED_POSTHOG_HOST` defaults to `https://us.i.posthog.com` and must be https or loopback http; another value exits 2 with `OM_HOSTED_POSTHOG_HOST must be an https URL, or an http URL on a loopback address`. `OM_HOSTED_POSTHOG_ENV` (default `production`) becomes `om_env` on every event.
   - **Boot lines:** `analytics: posthog <host> env=<env>`, or `analytics off: OM_HOSTED_POSTHOG_KEY unset`.
   - **Listing:** every listed tool gains an optional `context`, which is never in `required`.
