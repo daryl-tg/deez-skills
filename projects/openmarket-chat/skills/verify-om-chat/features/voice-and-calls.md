@@ -22,14 +22,19 @@ ring card is `IncomingCallCard.tsx` (`Shell.tsx:4314`). The tones live in
   **Connecting to voice**, "Joining #room" and **Cancel voice join**.
 - **Live dock** (`VoiceDock.tsx:108-336`): a kicker (**Voice connected**,
   **Call connected** or **Ringing...**, `:113-122`), the title with an "N in
-  voice" count for a room or group call (`:158-160`), participant chips, then
+  voice" count, or "Just you" when nobody else is there, for a room or group
+  call (`:158-160`), "Microphone unavailable: <error>" when the mic fails
+  (`:201-205`), participant chips, then
   **Click to listen** (`:205-216`), **Mute microphone** / **Unmute
   microphone** (`:223-224`), **Deafen** / **Restore call audio** (`:253-254`),
   **Voice devices** (`:266`) and **Leave voice** (`:325-326`).
 - **Ended dock** (`VoiceDock.tsx:90-105`): `data-state="ended"`, "Call ended —
   {reason}", **Rejoin**, and a live region with the same line.
-- **DM call**: the DM header pill reads **Join call (N in call)**
-  (`ChannelToolbar.tsx:163-165`). Pressing it rings: the dock reads
+- **DM call**: **Call @peer** in the DM header (**Call <group>** for a group,
+  `ChannelToolbar.tsx:102-132`) rings the other side; a pending message
+  request hides it. **Join call (N in call)** (`:149-175`) is a second button
+  that appears only while someone is already in the call, and joins without
+  ringing. After **Call @peer** the dock reads
   **Ringing...** and **Calling @peer**, with no count (`VoiceDock.tsx:132-135`).
   Once the peer answers it reads **Call connected** and **@peer**. A group call
   carries the room-style count.
@@ -43,14 +48,17 @@ ring card is `IncomingCallCard.tsx` (`Shell.tsx:4314`). The tones live in
   synthesised WAV data URIs, the outgoing ring every 2200 ms
   (`call-sounds.ts:41`, `:209-214`). The real incoming ring starts in
   `presentIncomingCall` (`session.ts:21521`).
-- **Share your screen** appears only when `screenShareSupported()` is true,
-  which is the desktop shell (`VoiceDock.tsx:235-242`). Not driven.
+- **Share your screen** appears only when you may publish and
+  `screenShareSupported()` is true, which is the desktop shell (`VoiceDock.tsx:235-242`). Not driven.
 
 ## How to get to it (user POV)
 
-In a channel where people are talking, press **Join voice** in the header. The
-dock opens at the bottom with mute, deafen, devices and leave. In a DM, press
-**Join call** to ring the other person. When someone calls you, a card pops up
+In a channel where people are talking, press **Join voice** in the header. To
+start the first call in a quiet channel, open **More channel actions** and
+choose **Join voice**; the header pill shows only once someone is in the call
+(`LiveCallPill.tsx:21-22`). The dock opens at the bottom with mute, deafen,
+devices and leave. In a DM, press **Call @peer** to ring the other person, or
+**Join call** to enter a call that is already running. When someone calls you, a card pops up
 with **Accept** and **Decline**.
 
 ## Driving it with control-om-chat
@@ -134,6 +142,15 @@ Set `voice.call.phase = "connected"`: kicker **Call connected**, title
 **@ana**. Set `voice.target = {kind:"group-dm", conversationId:"g1",
 label:"Launch crew"}`: the title reads **Launch crew** with **2 in voice**.
 
+### Call or join from a DM header (`n1216-dm-call-doors`, added 2026-12-16)
+
+`?view=dm&dm=ana&alerts=quiet` with the shim: set `o.voice = null`,
+`o.voiceJoining = null`, `d.request = undefined`, record `startDmCall` and
+`joinDmCall`, and let `dmVoiceRosterFor` answer `[]`. Both hosts: the header
+has **Call @ana** and no pill; pressing it calls `startDmCall("ana")`. With one
+person in `dmVoiceRosterFor`, **Join call (1 in call)** appears beside it and
+calls `joinDmCall` with the conversation id, with no second ring.
+
 ### Incoming call card (`n1129-incoming-call-card`)
 
 Open `shell-fixture.html?view=room&alerts=quiet`. Stub `acceptIncomingCall`
@@ -194,7 +211,9 @@ Not proved: the session call sites that ring on a live frame, and `/chat/`.
 
 ### Verification record
 
-**Last verified:** 2026-12-15 (nightly maintenance). **Product commit:** `fc7e2301` (GitLab origin/main; rooms-client 0.127.0; three commits past `5549214b`: the server-emoji who-reacted card heading (`d89aa5a2`, `82f04a65`) and whole-role picks in Create Topic (`fc7e2301`)). **Scope:** The full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187, openscape 18188, run-owned lanes). The machine ran at load 15–53, so pages that stayed unbooted were re-run alone (four passes, the later ones waiting for boot) until all 446 block runs had finished on this tree, including every block of this guide. Compared step by step with the 2026-12-14 logs: the same 25 known steps failed; the remaining differences were random stand-in values, sampled sheet and panel states, load races that matched when re-run alone, and the delta changes recorded in the README pass note. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261215/r1/`.
+**Last verified:** 2026-12-16 (nightly maintenance). **Product commit:** `3d43e5a7` (GitLab origin/main; rooms-client 0.127.0; one commit past `fc7e2301`, a Docker base-image digest with no source change). **Scope:** Corrected and driven on both hosts: **Call @peer** rings, **Join call** joins. Also corrected from source: how to start a channel call, "Just you", the microphone error and who may share a screen. Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 459 block runs finished, including every block of this guide, and matched the 2026-12-15 logs step by step apart from last night's load failures, random stand-in values and sampled panel states. **Limitations:** Real LiveKit audio. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261216/r1/`.
+
+**Previous record:** 2026-12-15 (nightly maintenance). **Product commit:** `fc7e2301` (GitLab origin/main; rooms-client 0.127.0; three commits past `5549214b`: the server-emoji who-reacted card heading (`d89aa5a2`, `82f04a65`) and whole-role picks in Create Topic (`fc7e2301`)). **Scope:** The full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187, openscape 18188, run-owned lanes). The machine ran at load 15–53, so pages that stayed unbooted were re-run alone (four passes, the later ones waiting for boot) until all 446 block runs had finished on this tree, including every block of this guide. Compared step by step with the 2026-12-14 logs: the same 25 known steps failed; the remaining differences were random stand-in values, sampled sheet and panel states, load races that matched when re-run alone, and the delta changes recorded in the README pass note. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261215/r1/`.
 
 **Previous record:** 2026-12-14 (nightly maintenance). **Product commit:** `5549214b` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-13 pass). **Scope:** The full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18189 in two streams, `/chat/` 18190, openscape 18191, run-owned lanes). All 446 block runs finished, so every block of this guide ran tonight, including the per-night sub-feature blocks that the 2026-12-13 pass did not reach. Each step was compared with the 2026-12-11 logs, and the `n1212` blocks with the 2026-12-13 logs: 3146 steps identical, 531 numbers only, and nine other differences. Those were random custom-emoji stand-in code points and a UUID, three sampled sheet and panel-exit states, and two load races (`sealed-copy-approve` step 09 and `nav-core` step 45) that matched when re-run alone. The same 25 known steps failed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261214/r1/`.
 

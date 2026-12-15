@@ -67,8 +67,10 @@ topics. The most-driven surface in the app and the cheapest one to prove.
   list below.
 - **Add to Desk** / **Remove from Desk** on a channel row (back since
   `ef0b1869`), stored in `om.chat.desk`.
-- **Categories** (since `8c286fa9`, `12f1ea24`): stored order, drag or **Move
-  category up/down**, and **Mark as alert category**, including from **Create
+- **Categories** (since `8c286fa9`, `12f1ea24`): stored order, drag or
+  **Move to...** › **Move up** / **Move down** (a move that cannot apply is
+  left out, and a lone category has no **Move to...** row), and **Mark as
+  alert category** / **Unmark alert category**, including from **Create
   Category**. These need manage-server rights. See Categories: order, move and
   alert mark below.
 - **Focus** nests every topic that needs you under its channel (`235ed08e`).
@@ -1598,6 +1600,24 @@ row (seq 30); after `delete t.createdByUserId` and a remount, none. Driven
 2026-11-29 at `49bc8c00` on `/rooms/` and `/chat/`, identical on both. The
 topic peek pane's chip (`TopicPeekPane.tsx:719-721`) was not driven.
 
+### Copied links in a new topic's intro (added 2026-12-16)
+
+`composeAnchorProvenance` (`lib/topic-create.ts`) with `defangMentionTokens`
+(`lib/mention-defang.ts`), run on both hosts (`n1216-topic-intro-defang`): a
+source message "ping om://user/<id> and om://role/r-devops and @dax see
+om://msg/ops/9" becomes "ping Nova and unknown role and dax see om://msg/ops/9"
+under "From ana in #ops · om://msg/ops/104". So a new topic's intro notifies
+nobody. The post itself was not driven.
+
+### A cold open waits for its JOIN (added 2026-12-16)
+
+`lib/lane-join-gate.ts`, both hosts (`n1216-lane-join-gate`): a waiter for a
+room stays pending until `releaseLaneJoinWaiters(owner, room)` names that room,
+and gives up by itself after 4 s (`LANE_JOIN_WAIT_CAP_MS`). With
+`__om.topicHistoryLive = () => true`, the topic list asks `openTopicLane` for
+`ops` (`n1216-topic-lane-seed`). The real JOIN and HISTORY order needs a
+relay.
+
 ## Gotchas
 
 - **Typing in the topic peek composer blanks both fixtures unless the draft
@@ -1798,7 +1818,9 @@ topic peek pane's chip (`TopicPeekPane.tsx:719-721`) was not driven.
 
 ### Verification record
 
-**Last verified:** 2026-12-15 (nightly maintenance). **Product commit:** `fc7e2301` (GitLab origin/main; rooms-client 0.127.0; three commits past `5549214b`: a server emoji drawn large in the who-reacted card (`d89aa5a2`), its name as a quiet caption (`82f04a65`), and whole-role picks in Create Topic (`fc7e2301`)). **Scope:** new section "Create Topic: pick a whole role beside people", driven by the kept step runner on `/rooms/` 18186 and `/chat/` 18187 (run-owned lanes): blocks `n1215-topic-roles-rows`, `-pick-remove` and `-submit`, identical on both hosts (role rows and counts above members, `@` search over roles and people, pick-time expansion, the tray chip, the removal rule, and `memberUserIds` on create). Citations into `Modals.tsx` were moved mechanically (24 endpoints content-checked). The rest of the guide is carried by the full re-drive recorded in the README pass note. **Limitations:** the "N loaded members" wording, a roster change between pick and create, and a private create with roles were not driven. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261215/r1/`.
+**Last verified:** 2026-12-16 (nightly maintenance). **Product commit:** `3d43e5a7` (GitLab origin/main; rooms-client 0.127.0; one commit past `fc7e2301`, a Docker base-image digest with no source change). **Scope:** New: copied links in a topic intro, the JOIN gate and the topic-lane request, both hosts. The category **Move to...** wording is corrected from source. Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 459 block runs finished, including every block of this guide, and matched the 2026-12-15 logs step by step apart from last night's load failures, random stand-in values and sampled panel states. **Limitations:** A real relay. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261216/r1/`.
+
+**Previous record:** 2026-12-15 (nightly maintenance). **Product commit:** `fc7e2301` (GitLab origin/main; rooms-client 0.127.0; three commits past `5549214b`: a server emoji drawn large in the who-reacted card (`d89aa5a2`), its name as a quiet caption (`82f04a65`), and whole-role picks in Create Topic (`fc7e2301`)). **Scope:** new section "Create Topic: pick a whole role beside people", driven by the kept step runner on `/rooms/` 18186 and `/chat/` 18187 (run-owned lanes): blocks `n1215-topic-roles-rows`, `-pick-remove` and `-submit`, identical on both hosts (role rows and counts above members, `@` search over roles and people, pick-time expansion, the tray chip, the removal rule, and `memberUserIds` on create). Citations into `Modals.tsx` were moved mechanically (24 endpoints content-checked). The rest of the guide is carried by the full re-drive recorded in the README pass note. **Limitations:** the "N loaded members" wording, a roster change between pick and create, and a private create with roles were not driven. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261215/r1/`.
 
 **Previous record:** 2026-12-14 (nightly maintenance). **Product commit:** `5549214b` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-13 pass). **Scope:** The full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18189 in two streams, `/chat/` 18190, openscape 18191, run-owned lanes). All 446 block runs finished, so every block of this guide ran tonight, including the per-night sub-feature blocks that the 2026-12-13 pass did not reach. Each step was compared with the 2026-12-11 logs, and the `n1212` blocks with the 2026-12-13 logs: 3146 steps identical, 531 numbers only, and nine other differences. Those were random custom-emoji stand-in code points and a UUID, three sampled sheet and panel-exit states, and two load races (`sealed-copy-approve` step 09 and `nav-core` step 45) that matched when re-run alone. The same 25 known steps failed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261214/r1/`.
 

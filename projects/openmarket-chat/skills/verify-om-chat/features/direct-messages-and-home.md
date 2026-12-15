@@ -37,8 +37,8 @@ conversation, and the friends surfaces that feed it.
 - The public-channel browse board.
 - Inbox and message search openers — **mobile only**, see Gotchas.
 - Edit a group DM's name and picture, and add a mutual connection to it (`RenameGroupDmModal.tsx`, `AddGroupMemberModal.tsx`). Since `5607d23e` any member who may rename can also set or remove a group picture, which `GroupFaces` draws on the DM list row, the conversation header and the rail tile instead of the stacked member faces; with no picture, or a picture that fails to load, the stacked faces stay. Since `4b6f42b4` the dialog has three doors: the group's title in the conversation header, **Edit group settings** in the group's sidebar row menu, and **Edit group settings** in its Members panel. A 1:1 row has no such item.
-- **Typing indicator**: "ana is typing" above a DM composer (needs an `ephemeral` stub; `dmTyping=peer` is stale).
-- **Change Name** (`NameEditModal`, `Modals.tsx:825`, mounted at `Shell.tsx:4826`): your display name everywhere, or a nickname in one server, with **Clear nickname** and **Save**.
+- **Typing indicator**: "ana is typing..." above a DM composer (needs an `ephemeral` stub; `dmTyping=peer` is stale).
+- **Change Name** (`NameEditModal`, `Modals.tsx:825`, mounted at `Shell.tsx:4826`): your display name everywhere, or a nickname in one server, with **Save** and **Clear nickname** (**Clear name** for the everywhere scope, `Modals.tsx:1027`).
 - **Emoji in the DM tape** (`c21a22f6`, `46a36074`, `f1b152fc`): an emoji-only DM line draws at 48 px (`.jumbo-emoji` on the body, `dm-jumbo` on the row), and emoji beside text draw at the channel's 1.375 ratio through `.msg-emoji-text` (`ChatPane.tsx:3846`, `:4399`; `styles.css:3627`). Wrapped DM lines no longer get an extra emoji margin. Driven 2026-12-02 on `/rooms/` only (`tape=dm-emoji` and `tape=emoji-text` are root-fixture seeds): `?view=dm&dm=ana&tape=dm-emoji&serverEmojis=16` gives emoji-only rows with `dm-jumbo` and a 48 px font; `tape=emoji-text` gives text rows with `msg-emoji-text` and `--letter-tile-scale` 1.375, and with the relay stub's pictures a DM emoji is 22 px with a `-2.1px` top margin at 14 px text, where the channel's is 24 px and `-2.25px` at 15 px: the same 0.15 em, no DM-only margin. See [composer-and-sending.md](composer-and-sending.md), "Emoji size".
 - **Copy Message Link** on a DM message and following a DM message link: see [message-actions.md](message-actions.md) and [channel-and-topic-navigation.md](channel-and-topic-navigation.md).
 
@@ -339,6 +339,13 @@ dialog ("Report @handle" with **Harassment**, **Spam or scam**, **Other** and
 person") points it at the product's own dialog code; driven that way
 2026-11-29 on `/rooms/`, the banner's **Report** opened **Report @ana**.
 
+**Ignore, Decline, Report and Block (2026-12-16, both hosts).** Add
+`d.peerUserId` (24 hex) to the seeded DM and stub `displayNameFor` and
+`requestResolvedIdentity`; the strip then shows all five buttons. **Ignore**
+calls `closeDm`, **Decline** `declineDmRequest`, **Report**
+`openDmReportDialog` and **Block** `confirmBlockUserById`, each once with the
+peer (`n1216-dm-request-strip`). The verbs are recorded, not run.
+
 ### Message requests row (added 2026-11-01)
 
 `?requests=N` (`shell-fixture.tsx:3423-3434`, 0–9) knocks N strangers onto
@@ -438,6 +445,13 @@ first peek closes before the second opens. The step block is `n1129-dm-peek-stat
 `14-dm-peek-failed-rooms.png`. The fetch answers are stubs; a real empty or
 failing DM history was not driven.
 
+### Focus returns to the Members panel (added 2026-12-16)
+
+`/rooms/` `?view=dm&dm=OM%20chatters&panel=members#/dm/OM%20chatters`: focus a
+`[data-member-id]` row and press Enter. **Profile for dax** opens and takes
+focus; Escape closes it, the panel stays, and focus is back on the same row
+(`n1216-members-focus`). Confirms stacked over the panel were not driven.
+
 ## Gotchas
 
 - **`rail=counts` is a `/rooms/` seed only.** The `/chat/` fixture has no
@@ -516,7 +530,9 @@ failing DM history was not driven.
 
 ### Verification record
 
-**Last verified:** 2026-12-15 (nightly maintenance). **Product commit:** `fc7e2301` (GitLab origin/main; rooms-client 0.127.0; three commits past `5549214b`: the server-emoji who-reacted card heading (`d89aa5a2`, `82f04a65`) and whole-role picks in Create Topic (`fc7e2301`)). **Scope:** The full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187, openscape 18188, run-owned lanes). The machine ran at load 15–53, so pages that stayed unbooted were re-run alone (four passes, the later ones waiting for boot) until all 446 block runs had finished on this tree, including every block of this guide. Compared step by step with the 2026-12-14 logs: the same 25 known steps failed; the remaining differences were random stand-in values, sampled sheet and panel states, load races that matched when re-run alone, and the delta changes recorded in the README pass note. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261215/r1/`.
+**Last verified:** 2026-12-16 (nightly maintenance). **Product commit:** `3d43e5a7` (GitLab origin/main; rooms-client 0.127.0; one commit past `fc7e2301`, a Docker base-image digest with no source change). **Scope:** New: **Ignore**, **Decline**, **Report** and **Block** on the request strip (both hosts) and focus returning to the Members panel (`/rooms/`). Corrected: **Clear name** and the typing text. Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 459 block runs finished, including every block of this guide, and matched the 2026-12-15 logs step by step apart from last night's load failures, random stand-in values and sampled panel states. **Limitations:** A real request and confirms stacked over Members. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261216/r1/`.
+
+**Previous record:** 2026-12-15 (nightly maintenance). **Product commit:** `fc7e2301` (GitLab origin/main; rooms-client 0.127.0; three commits past `5549214b`: the server-emoji who-reacted card heading (`d89aa5a2`, `82f04a65`) and whole-role picks in Create Topic (`fc7e2301`)). **Scope:** The full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187, openscape 18188, run-owned lanes). The machine ran at load 15–53, so pages that stayed unbooted were re-run alone (four passes, the later ones waiting for boot) until all 446 block runs had finished on this tree, including every block of this guide. Compared step by step with the 2026-12-14 logs: the same 25 known steps failed; the remaining differences were random stand-in values, sampled sheet and panel states, load races that matched when re-run alone, and the delta changes recorded in the README pass note. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261215/r1/`.
 
 **Previous record:** 2026-12-14 (nightly maintenance). **Product commit:** `5549214b` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-13 pass). **Scope:** The full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18189 in two streams, `/chat/` 18190, openscape 18191, run-owned lanes). All 446 block runs finished, so every block of this guide ran tonight, including the per-night sub-feature blocks that the 2026-12-13 pass did not reach. Each step was compared with the 2026-12-11 logs, and the `n1212` blocks with the 2026-12-13 logs: 3146 steps identical, 531 numbers only, and nine other differences. Those were random custom-emoji stand-in code points and a UUID, three sampled sheet and panel-exit states, and two load races (`sealed-copy-approve` step 09 and `nav-core` step 45) that matched when re-run alone. The same 25 known steps failed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261214/r1/`.
 

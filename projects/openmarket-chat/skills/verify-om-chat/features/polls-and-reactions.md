@@ -6,11 +6,17 @@ who reacted.
 ## Sub-features
 
 - **Poll card** (`packages/chat-ui/src/components/PollCard.tsx`; the closed rule now lives in `lib/poll-closed.ts`): one button per
-  option, named `<option>\n<votes> · <percent>`, plus **Show results** and
-  **Close poll**.
-- **A reply to a poll** (`ccaa2b89`) is quoted as italic "Poll: <question>" with the composer's poll glyph (`[data-reply-glyph="poll"]`), on the room quote and the **Replying to** strip; see [message-actions.md](message-actions.md). Neither shell fixture seeds a poll in `#ops`, so this is unit-tested only.
+  option, named `<option>\n<votes> · <percent>`, under "Pick one" or "Pick one or more",
+  the vote count and "closes <date>" when it has a deadline. **Show results**
+  is always there. **Remove my vote** shows once you have voted, and **Close
+  poll** for who may close it; both go when the poll closes ("Final results").
+  Tapping your own pick clears it on a single-choice poll; on a multi-choice
+  one it says "Multi-choice ballots clear whole: use Remove my vote".
+- **A reply to a poll** (`ccaa2b89`) is quoted as italic "Poll: <question>" with the composer's poll glyph (`[data-reply-glyph="poll"]`), on the room quote and the **Replying to** strip; see [message-actions.md](message-actions.md). Driven 2026-12-16 with a seeded poll, both hosts (see "Poll controls and a reply to a poll" below).
 - **Poll composer** (`PollComposer.tsx`): a `Create poll in #<channel>` form with
-  **Add option** and **Post poll**. (**Create another poll** is a gallery
+  **Add option**, **Allow choosing multiple answers**, **Closes** (**Poll
+  duration**: No time limit, 1 hour, 8 hours, 24 hours, 7 days) and **Post
+  poll**. (**Create another poll** is a gallery
   control in `tools/visual/fixture.tsx:1190`, not part of the composer.)
 - **Closed-poll results** (`PollResultsDialog.tsx`): `Final results · N votes`
   with per-option percentages.
@@ -164,6 +170,23 @@ fall 1178 / shake 1229 / pulse 1062 with this exact recipe. Check
 result as a product fault, and give motion proofs their own freshly opened
 session.
 
+### Poll controls and a reply to a poll (added 2026-12-16)
+
+Both hosts:
+
+- `PollCard` mounted with a multi-choice poll you voted in
+  (`n1216-poll-controls`): "Pick one or more · 3 votes · closes <date>", **Show
+  results** and **Remove my vote**. Tapping your own pick gives the "ballots
+  clear whole" notice and no vote; tapping another votes; on a single-choice
+  poll tapping your pick removes it. Closed, it reads "Final results" and keeps
+  **Show results** only.
+- `PollComposerModal` mounted: **Allow choosing multiple answers** and the five
+  **Poll duration** choices.
+- A poll row seeded into `#ops` (`text: ""`, `poll: {question, options, multi,
+  closed}`) plus a reply with `inReplyTo` quotes it as "Poll: Ramen & tacos?".
+  A reply to a message with no text, poll or file reads "Click to see message"
+  (`n1216-poll-reply-quote`).
+
 ## Gotchas
 
 - **The reaction tools are hidden until the row is hovered.** On
@@ -237,7 +260,9 @@ them tiles; `regional_indicator_q` → Q first.
 
 ### Verification record
 
-**Last verified:** 2026-12-15 (nightly maintenance). **Product commit:** `fc7e2301` (GitLab origin/main; rooms-client 0.127.0; three commits past `5549214b`: a server emoji drawn large in the who-reacted card (`d89aa5a2`), its name as a quiet caption (`82f04a65`), and whole-role picks in Create Topic (`fc7e2301`)). **Scope:** the reaction-row bullet now names the server-emoji card heading, proved on `/rooms/` by the `n1215-reactors-*` blocks (custom-emojis.md, "Driven 2026-12-15"). The rest of the guide is carried by the full re-drive recorded in the README pass note. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261215/r1/`.
+**Last verified:** 2026-12-16 (nightly maintenance). **Product commit:** `3d43e5a7` (GitLab origin/main; rooms-client 0.127.0; one commit past `fc7e2301`, a Docker base-image digest with no source change). **Scope:** New: poll controls, the composer's choices and a reply to a poll, both hosts. Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 459 block runs finished, including every block of this guide, and matched the 2026-12-15 logs step by step apart from last night's load failures, random stand-in values and sampled panel states. **Limitations:** Real votes. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261216/r1/`.
+
+**Previous record:** 2026-12-15 (nightly maintenance). **Product commit:** `fc7e2301` (GitLab origin/main; rooms-client 0.127.0; three commits past `5549214b`: a server emoji drawn large in the who-reacted card (`d89aa5a2`), its name as a quiet caption (`82f04a65`), and whole-role picks in Create Topic (`fc7e2301`)). **Scope:** the reaction-row bullet now names the server-emoji card heading, proved on `/rooms/` by the `n1215-reactors-*` blocks (custom-emojis.md, "Driven 2026-12-15"). The rest of the guide is carried by the full re-drive recorded in the README pass note. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261215/r1/`.
 
 **Previous record:** 2026-12-14 (nightly maintenance). **Product commit:** `5549214b` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-13 pass). **Scope:** The full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18189 in two streams, `/chat/` 18190, openscape 18191, run-owned lanes). All 446 block runs finished, so every block of this guide ran tonight, including the per-night sub-feature blocks that the 2026-12-13 pass did not reach. Each step was compared with the 2026-12-11 logs, and the `n1212` blocks with the 2026-12-13 logs: 3146 steps identical, 531 numbers only, and nine other differences. Those were random custom-emoji stand-in code points and a UUID, three sampled sheet and panel-exit states, and two load races (`sealed-copy-approve` step 09 and `nav-core` step 45) that matched when re-run alone. The same 25 known steps failed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261214/r1/`.
 

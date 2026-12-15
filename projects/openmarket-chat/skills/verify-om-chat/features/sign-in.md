@@ -28,6 +28,11 @@ supplies its own `device-auth` and `voucher` modules through
   (`src/lib/zkp.ts:40`). Any other start failure shows the server's
   `message` or `error`, otherwise "sign-in failed (<status>)" (`:159`). The
   card never migrates such an account, and nothing connects.
+- **Two-factor code:** an account with two-factor on gets a second card after
+  **Log In**: **Two-factor code**, "Enter the code from your authenticator
+  app.", a focused **Code** field and **Verify** (`Login.tsx:132-139`,
+  `:186-240`). An empty code reads "This field is required"; a wrong one shows
+  the server's message under the field.
 - **Device code, requesting:** **Log in from your terminal**, "Approve this
   code where om is already logged in.", then "Requesting a code..." while the
   code request is in flight.
@@ -120,6 +125,18 @@ Expected readings, the same on both hosts:
 blocks are `n1210-signin-first-state` (the card, the door, and back) and
 `n1210-signin-no-credential` in `run-artifacts/vomc-tools/steps-n1210.txt`.
 
+### The two-factor card (`n1216-signin-twofa`, added 2026-12-16)
+
+Mount `Login` as above and wrap `window.fetch`: `auth-v2/start` answers
+`{userId, B:"AAAA", kdf:{algorithm:"sha256",version:1}, timestamp:"1"}`,
+`auth-v2/complete` answers `{twoFAEnabled:true, userId:"enc-u1"}`, and
+`auth-v2/verifyTwoFA` a 401 with a message. Fill the two fields and press **Log
+In**. Both hosts: the **Two-factor code** card shows with `#login-twofa`
+focused; **Verify** with no code reads "This field is required"; with `123456`
+it posts `{userId:"enc-u1", code:"123456"}`, shows the server's message and
+connects nothing. A correct code needs a real session exchange and was not
+driven.
+
 ## Gotchas
 
 - **This proves the card, not the boot.** The hosted boot decision
@@ -145,7 +162,9 @@ blocks are `n1210-signin-first-state` (the card, the door, and back) and
 
 ### Verification record
 
-**Last verified:** 2026-12-15 (nightly maintenance). **Product commit:** `fc7e2301` (GitLab origin/main; rooms-client 0.127.0; three commits past `5549214b`: the server-emoji who-reacted card heading (`d89aa5a2`, `82f04a65`) and whole-role picks in Create Topic (`fc7e2301`)). **Scope:** The full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187, openscape 18188, run-owned lanes). The machine ran at load 15–53, so pages that stayed unbooted were re-run alone (four passes, the later ones waiting for boot) until all 446 block runs had finished on this tree, including every block of this guide. Compared step by step with the 2026-12-14 logs: the same 25 known steps failed; the remaining differences were random stand-in values, sampled sheet and panel states, load races that matched when re-run alone, and the delta changes recorded in the README pass note. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261215/r1/`.
+**Last verified:** 2026-12-16 (nightly maintenance). **Product commit:** `3d43e5a7` (GitLab origin/main; rooms-client 0.127.0; one commit past `fc7e2301`, a Docker base-image digest with no source change). **Scope:** New: the two-factor card, both hosts, with a scripted auth door. Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 459 block runs finished, including every block of this guide, and matched the 2026-12-15 logs step by step apart from last night's load failures, random stand-in values and sampled panel states. **Limitations:** A correct code and a real session. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261216/r1/`.
+
+**Previous record:** 2026-12-15 (nightly maintenance). **Product commit:** `fc7e2301` (GitLab origin/main; rooms-client 0.127.0; three commits past `5549214b`: the server-emoji who-reacted card heading (`d89aa5a2`, `82f04a65`) and whole-role picks in Create Topic (`fc7e2301`)). **Scope:** The full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187, openscape 18188, run-owned lanes). The machine ran at load 15–53, so pages that stayed unbooted were re-run alone (four passes, the later ones waiting for boot) until all 446 block runs had finished on this tree, including every block of this guide. Compared step by step with the 2026-12-14 logs: the same 25 known steps failed; the remaining differences were random stand-in values, sampled sheet and panel states, load races that matched when re-run alone, and the delta changes recorded in the README pass note. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261215/r1/`.
 
 **Previous record:** 2026-12-14 (nightly maintenance). **Product commit:** `5549214b` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-13 pass). **Scope:** The full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18189 in two streams, `/chat/` 18190, openscape 18191, run-owned lanes). All 446 block runs finished, so every block of this guide ran tonight, including the per-night sub-feature blocks that the 2026-12-13 pass did not reach. Each step was compared with the 2026-12-11 logs, and the `n1212` blocks with the 2026-12-13 logs: 3146 steps identical, 531 numbers only, and nine other differences. Those were random custom-emoji stand-in code points and a UUID, three sampled sheet and panel-exit states, and two load races (`sealed-copy-approve` step 09 and `nav-core` step 45) that matched when re-run alone. The same 25 known steps failed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261214/r1/`.
 

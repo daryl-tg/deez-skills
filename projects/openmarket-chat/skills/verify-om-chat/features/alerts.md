@@ -23,8 +23,11 @@ in [settings-and-appearance.md](settings-and-appearance.md).
   feeds and Log feeds, one button per feed, plus **New alert...** and **All
   alerts**.
 - **Feed peek on the board** (`AlertsBoard.tsx:342-372`, `AlertFeedPeek.tsx:91`):
-  pointing at a feed row opens a dialog named **<feed> at a glance**. It holds
-  the feed name, its class (**Ring** or **Log**) and one stat line. A Ring
+  pointing at a feed row opens a dialog named **<feed> at a glance**. It holds the
+  feed name, its class as a shape (the word **Ring** or **Log** is for screen
+  readers only) and one stat line. A Log feed with a series draws a trend line
+  (**daily volume, 30 days**) and reads "3 today · +50% vs prior month"; with
+  no series it reads "4 open" (2026-12-16, both hosts). A Ring
   feed with a 30-day series adds 30 bars (**daily trigger counts, 30 days**,
   each titled like "Oct 18 · 1") and reads "67% answered · 3 open · 4m to
   ack". With no series the chart is absent and the line reads **3 open**.
@@ -278,6 +281,68 @@ list; at 390 they still share one top (486 px), at 43, 61 and 68 px wide. The
 Logged cards carry one **Window** field. The gallery has no card with enough
 fields to wrap, so the wrap itself is pending. `/chat/` has no card gallery.
 
+### The channel's Alerts tab, mounted alone (added 2026-12-16)
+
+`?panel=alerts` fails to load on the fixtures (see Gotchas), but `AlertsPanel` needs
+no session: mount it with a stub store through the mount helper
+([README.md](README.md), "Mount a component or module on a shell page").
+
+```js
+__mount("components/AlertsPanel.tsx","AlertsPanel",{alerts,roomId:"ops",roomLabel:"#ops",
+  canManage:true,selfId:"u-self",nameFor,onJumpToSeq,openConfirm},
+  "position:fixed;top:0;right:0;bottom:0;width:380px;z-index:50;overflow:auto;background:var(--bg-primary)")
+```
+
+`alerts` must answer `feeds`, `selectedFeedId`, `feedViewClaimed`,
+`ensureFeedDetail`, `setActiveFeedView`, `setSelectedFeed`, `detailFor` (`{feed,
+triggers, loading, hasMore, error}`), `viewerFor`, `tapeFeedFilter`,
+`setTapeFeedFilter`, `setMuted`, `silenceAll`, `resolveAll`, `archive`, `patch`,
+`sweepKeep` and `loadMoreTriggers`. Keep the mount's `z-index` under the menu
+layer, or it covers the gear menu. The kept block is `n1216-alerts-panel`
+(stub store in `init/n1216-mounts.js`).
+
+Read on both hosts with five triggers (two open, one acked, one silenced, one
+resolved) on a feed in tuning:
+
+- Groups named "Needs someone, 2", "Being handled, 1", "Fixed, waiting to
+  clear, 1" and "Cleared this week, 1" (folded until pressed). The chip reads
+  "Tuning · 3d left", the acked card "Dax · quiet", the silenced one "until it
+  clears". A card press calls `onJumpToSeq` with its anchor.
+- **Demote now** on the noise banner patches the class to `diagnostic`.
+- The gear menu: **Silence everything here until it clears**, **Mark all fixed
+  (4)**, **Show only this feed in the chat**, **Mute for me**, **Owner and
+  on-fire action**, **Archive feed**. "Mark all 4 cards fixed?", "Silence
+  everything in store-5xx?" and "Archive store-5xx?" each ask first, then call
+  `resolveAll`, `silenceAll(…, null)` and `archive`. The filter row turns into
+  a checked `menuitemcheckbox`.
+
+This proves the panel, not the store or the wire.
+
+### Silence a card, then Unsilence it (added 2026-12-16)
+
+Mount `AlertMessageRow` (`components/AlertMessageRow.tsx:500`) with `{entry,
+room, alerts, canAct:true, nameFor, onDiscuss}`, where `alerts.feeds` lists the
+feed and `silence` / `unsilence` re-render the row with the new `entry.alert`.
+Both hosts (`n1216-alert-silence`): the pill reads **Firing**; the Silence
+menu's **For 4 hours** calls `silence("ops", feed, trigger, <now + 4 h>)`; the
+pill reads "Silenced until <time>" with "Silenced by Kyle" and **Unsilence**,
+which brings back **Firing**. **Until it clears (I fixed it)** passes `null` and
+reads "Silenced until it clears".
+
+### Create and convert a feed (added 2026-12-16)
+
+- `AlertCreateDialog` is pure props (`{roomLabel, canAlarm, onCreate,
+  onClose}`). Both hosts (`n1216-alert-create-convert`): no textarea and no
+  "Notes"; **Create Ring** sends `{name, class:"alarm",
+  actionLine:"investigate"}`; **Log** then **Create Log** sends `{name,
+  class:"diagnostic"}`; with `canAlarm:false` the Ring radio is disabled.
+- `settings/ConvertChannelHost.tsx` needs `socialConfig()`, `roomLabel`,
+  `alerts.hasLiveFeedFor` and `alerts.create`, plus a `window.fetch` stub for
+  `/rooms/<id>/webhooks`. With no webhooks it shows the create form. **Create
+  webhook** runs `POST` webhook, `alerts.create`, then the binding `PATCH`.
+  While the `PATCH` was held the form stayed whole and the button read
+  "Creating..."; on release it was replaced by the webhook URL in one step.
+
 ## Gotchas
 
 - **The `notesForRoom` crash is gone on both hosts.** Since `6945438c` nothing
@@ -302,16 +367,18 @@ fields to wrap, so the wrap itself is pending. `/chat/` has no card gallery.
   `alerts=board` the strip reads `display: flex`, padding `7px 12px` and a
   tinted band on both hosts (2026-11-26). Frames from before `27156df5` showed
   the strip and board as unstyled text; do not compare against them.
-- **`?panel=alerts` blanks the whole shell on both hosts.** It is the
+- **`?panel=alerts` reads "Alerts could not load" on both hosts** (corrected
+  2026-12-16). It is the
   channel's Alerts tab (`AlertsPanel.tsx`, mounted at `RightPanels.tsx:452-462`
   and opened in the product by `session.openAlertsTab`). The fixture's
   plain-object `alertsStub` (`shell-fixture.tsx:1647`) lacks members the
   panel reads, among them `feedViewClaimed`, `selectedFeedId`,
   `setSelectedFeed`, `tapeFeedFilter` and `setTapeFeedFilter`. Which one throws
-  first was not isolated. No error boundary wraps the panel, so `#root`
-  unmounts to an empty page, with only React's "An error occurred in the
-  <AlertsPanel> component" warning in the console (2026-10-29, `cdfb1b0f`).
-  The Alerts tab is live verification pending. Since `158ea9dd` and
+  first was not isolated. Until `5dcb1a7d` made the tab a lazy surface this
+  blanked the whole page; now the channel stays up (16 rows) and the panel
+  shows "Your conversation is still connected. This surface can be loaded
+  again." with **Try again** and **Reload OM Chat**. Prove the panel by mounting
+  it alone, above. Since `158ea9dd` and
   `5dcb1a7d` the tab is lazy (`lazy-surfaces.tsx`) and grouped:
   - **Needs someone**, **Being handled** and **Fixed, waiting to clear**
     (`AlertsPanel.tsx:58-61`);
@@ -327,7 +394,9 @@ fields to wrap, so the wrap itself is pending. `/chat/` has no card gallery.
 
 ### Verification record
 
-**Last verified:** 2026-12-15 (nightly maintenance). **Product commit:** `fc7e2301` (GitLab origin/main; rooms-client 0.127.0; three commits past `5549214b`: the server-emoji who-reacted card heading (`d89aa5a2`, `82f04a65`) and whole-role picks in Create Topic (`fc7e2301`)). **Scope:** The full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187, openscape 18188, run-owned lanes). The machine ran at load 15–53, so pages that stayed unbooted were re-run alone (four passes, the later ones waiting for boot) until all 446 block runs had finished on this tree, including every block of this guide. Compared step by step with the 2026-12-14 logs: the same 25 known steps failed; the remaining differences were random stand-in values, sampled sheet and panel states, load races that matched when re-run alone, and the delta changes recorded in the README pass note. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261215/r1/`.
+**Last verified:** 2026-12-16 (nightly maintenance). **Product commit:** `3d43e5a7` (GitLab origin/main; rooms-client 0.127.0; one commit past `fc7e2301`, a Docker base-image digest with no source change). **Scope:** The Alerts tab's panel, the Silence and **Unsilence** card, and the create and convert dialogs were mounted with stub stores on both hosts; the Log feed peek too; the `?panel=alerts` note is corrected. Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 459 block runs finished, including every block of this guide, and matched the 2026-12-15 logs step by step apart from last night's load failures, random stand-in values and sampled panel states. **Limitations:** A real alerts store and the dialogs' own doors. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261216/r1/`.
+
+**Previous record:** 2026-12-15 (nightly maintenance). **Product commit:** `fc7e2301` (GitLab origin/main; rooms-client 0.127.0; three commits past `5549214b`: the server-emoji who-reacted card heading (`d89aa5a2`, `82f04a65`) and whole-role picks in Create Topic (`fc7e2301`)). **Scope:** The full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187, openscape 18188, run-owned lanes). The machine ran at load 15–53, so pages that stayed unbooted were re-run alone (four passes, the later ones waiting for boot) until all 446 block runs had finished on this tree, including every block of this guide. Compared step by step with the 2026-12-14 logs: the same 25 known steps failed; the remaining differences were random stand-in values, sampled sheet and panel states, load races that matched when re-run alone, and the delta changes recorded in the README pass note. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261215/r1/`.
 
 **Previous record:** 2026-12-14 (nightly maintenance). **Product commit:** `5549214b` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-13 pass). **Scope:** The full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18189 in two streams, `/chat/` 18190, openscape 18191, run-owned lanes). All 446 block runs finished, so every block of this guide ran tonight, including the per-night sub-feature blocks that the 2026-12-13 pass did not reach. Each step was compared with the 2026-12-11 logs, and the `n1212` blocks with the 2026-12-13 logs: 3146 steps identical, 531 numbers only, and nine other differences. Those were random custom-emoji stand-in code points and a UUID, three sampled sheet and panel-exit states, and two load races (`sealed-copy-approve` step 09 and `nav-core` step 45) that matched when re-run alone. The same 25 known steps failed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261214/r1/`.
 

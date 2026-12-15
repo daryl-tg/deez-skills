@@ -6,7 +6,9 @@ photos and videos as a grid, documents as a list (`7e3f0cde`, #chat 3391).
 ## Sub-features
 
 - **The door in a channel or topic** is a row in the header's **More channel
-  actions** menu, between **Summon your om** and **Channel settings**. It reads
+  actions** menu, just above **Channel settings**. In the chat pane it follows
+  **Your agents...**; in the topics list header it follows **Summon your om**
+  (both read live 2026-12-16, both hosts). It reads
   **Media and files**, or **Topic media and files** while a topic is open
   (`packages/chat-ui/src/components/ConversationMediaEntry.tsx:44-52`,
   `ChatPane.tsx:1386`). The topics list header carries the same row
@@ -35,7 +37,9 @@ photos and videos as a grid, documents as a list (`7e3f0cde`, #chat 3391).
   ones aren't listed here" (`ConversationMediaDialog.tsx:235-240`; the cap is
   source only).
 - **Empty, loading and failure copy.** "Loading what was shared...", "No photos
-  or videos shared here yet." / "No files shared here yet." with the footer
+  or videos shared here yet." / "No files shared here yet." (while older pages
+  remain, "No photos or videos in the messages loaded so far.",
+  `ConversationMediaDialog.tsx:167-168`) with the footer
   "Nothing shared yet", and "Couldn't load what was shared: <reason>" with
   **Retry** (`:167`, `:226`).
 - **Reopening keeps what was loaded** (`bc2ffd55`, #chat 3413;
@@ -168,6 +172,37 @@ merge reads them, as the root seed's pages now carry them
 kept 31 tiles on the first frame, and a counter in the page function read
 `[0,1,0]`.
 
+### Image and Video unavailable, loading and Retry (added 2026-12-16)
+
+Mount the host's own `MediaGallery` (`app:lib/media-ui.tsx`, which carries the
+media provider; the bare shared component throws "Media UI requires its
+application host") over a real `Attachments` seam
+(`lib/attachments-seam.ts:314`) whose `/attachment-url` mint a `window.fetch`
+stub answers. Give the seam `{token, spaceIdForRoom, destroyed, emitTimeline,
+scheduleWake, toast}` and let the stub session delegate `signedUrlFor`,
+`signingFailedFor`, `signedUrlHardExpiresAtFor` and `refreshSignedUrl` to it.
+The attachment's type field is `mime`. Both hosts (`n1216-media-retry-ui`):
+
+| The mint answers | The tile |
+|---|---|
+| 429 with `Retry-After: 30` | `data-loading`, named "Loading held.png", no Retry box |
+| 404 (image) | "Image unavailable" and **Retry** |
+| **Retry**, then 200 | one new mint, the picture at its natural size, the box gone |
+| 404 (`video/mp4`) | "Video unavailable" and **Retry** |
+
+At the seam alone (`n1216-media-retry-seam`), a key refused with a plain 500
+still answers "loading" after the first refusal and after the 2 s re-ask, and
+has failed once the 5 s and 10 s re-asks are spent.
+
+### On-screen images sign first (added 2026-12-16)
+
+Module-level, both hosts (`n1216-sign-demand-queue`, `n1216-sign-demand-seam`):
+a key with only far viewers waits (`attachmentSignWaits` true) and
+`Attachments.peek` mints nothing; a near viewer declared for it makes the next
+`peek` mint once. `createNewestFirstQueue(1)` runs the newest waiting task
+first (C before B). The viewport observer itself and the desktop
+`omShell.daemonOrigin` ladder were not driven.
+
 ## Gotchas
 
 - The seed ignores its target, so a channel, a topic and a DM all list the same
@@ -203,7 +238,9 @@ kept 31 tiles on the first frame, and a counter in the page function read
 
 ### Verification record
 
-**Last verified:** 2026-12-15 (nightly maintenance). **Product commit:** `fc7e2301` (GitLab origin/main; rooms-client 0.127.0; three commits past `5549214b`: the server-emoji who-reacted card heading (`d89aa5a2`, `82f04a65`) and whole-role picks in Create Topic (`fc7e2301`)). **Scope:** The full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187, openscape 18188, run-owned lanes). The machine ran at load 15–53, so pages that stayed unbooted were re-run alone (four passes, the later ones waiting for boot) until all 446 block runs had finished on this tree, including every block of this guide. Compared step by step with the 2026-12-14 logs: the same 25 known steps failed; the remaining differences were random stand-in values, sampled sheet and panel states, load races that matched when re-run alone, and the delta changes recorded in the README pass note. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261215/r1/`.
+**Last verified:** 2026-12-16 (nightly maintenance). **Product commit:** `3d43e5a7` (GitLab origin/main; rooms-client 0.127.0; one commit past `fc7e2301`, a Docker base-image digest with no source change). **Scope:** New: loading, unavailable, **Retry** and the video form over the real attachments seam, and on-screen-first signing as modules, both hosts. Corrected: where the menu row sits, and the empty text while older pages remain. Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 459 block runs finished, including every block of this guide, and matched the 2026-12-15 logs step by step apart from last night's load failures, random stand-in values and sampled panel states. **Limitations:** The viewport observer and the desktop image ladder. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261216/r1/`.
+
+**Previous record:** 2026-12-15 (nightly maintenance). **Product commit:** `fc7e2301` (GitLab origin/main; rooms-client 0.127.0; three commits past `5549214b`: the server-emoji who-reacted card heading (`d89aa5a2`, `82f04a65`) and whole-role picks in Create Topic (`fc7e2301`)). **Scope:** The full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187, openscape 18188, run-owned lanes). The machine ran at load 15–53, so pages that stayed unbooted were re-run alone (four passes, the later ones waiting for boot) until all 446 block runs had finished on this tree, including every block of this guide. Compared step by step with the 2026-12-14 logs: the same 25 known steps failed; the remaining differences were random stand-in values, sampled sheet and panel states, load races that matched when re-run alone, and the delta changes recorded in the README pass note. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261215/r1/`.
 
 **Previous record:** 2026-12-14 (nightly maintenance). **Product commit:** `5549214b` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-13 pass). **Scope:** The full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18189 in two streams, `/chat/` 18190, openscape 18191, run-owned lanes). All 446 block runs finished, so every block of this guide ran tonight, including the per-night sub-feature blocks that the 2026-12-13 pass did not reach. Each step was compared with the 2026-12-11 logs, and the `n1212` blocks with the 2026-12-13 logs: 3146 steps identical, 531 numbers only, and nine other differences. Those were random custom-emoji stand-in code points and a UUID, three sampled sheet and panel-exit states, and two load races (`sealed-copy-approve` step 09 and `nav-core` step 45) that matched when re-run alone. The same 25 known steps failed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261214/r1/`.
 

@@ -1014,6 +1014,54 @@ Not proved: the store's own answer. Whether a real store accepts a create
 from a position-0 delegate, or a move by an administrator holder, needs a
 relay. The fixture proves what the editor offers and what it sends.
 
+### Ticket labels on the Projects page (added 2026-12-16)
+
+The **Projects** server page is listed when `session.todos.modeFor(spaceId)` is
+not null (`settings/ServerSettings.tsx:232-239`). Define `todos` on
+`Object.prototype` before load (the settings fixtures do not spell it), with
+`readMode()` returning a promise and `labels()` returning `{labels,
+canManage}`; the kept init is `projects-labels.js`. Route:
+`settings-fixture.html?host=server&perms=owner&page=projects`.
+
+- Both hosts (`n1216-projects-labels`): three label rows with ticket counts and
+  **Rename**, **Merge**, **Delete**. **New label** with "Mobile-web" reads
+  `"Mobile web" already has that name`, because case, spaces, dashes and
+  underscores do not make a new name. Create, rename and **Label managers** call
+  the store; **Merge** opens "Merge 'Billing'". With `canManage` false the rows
+  have no buttons and there is no **New label**.
+- `/rooms/` with `&emojis=1` (`n1216-projects-confirms`): **Delete** asks
+  `Delete "Billing"?`, the switch asks before turning Projects off, and turning
+  it on reads "Switch on Projects? … Tickets come back for everyone."
+
+### A setting that fails to save (added 2026-12-16)
+
+On `settings-fixture.html?host=user&page=notifications`, wrap `window.fetch` so
+`PUT …/notification-settings` answers 500, flip **Direct messages** and press
+**Save Changes**. Both hosts: the receipt turns into `role="alert"`
+(`.ui-save-receipt.is-error`) reading "Notification settings were not saved".
+
+### Upload a chat background (added 2026-12-16)
+
+Mount `ChatBackgroundSettings` with a `chatBackgroundHost` (`attachments()`
+giving `stage`, `upload`, `removeChatBackground`; `downscale`; `toast`). Both
+hosts (`n1216-chat-bg-upload`): a picked PNG uploads as `chat-background`,
+writes `om.chat.chatBackground`, sets `data-chat-background` on `<html>` and
+toasts "Chat background updated". A second picture deletes the first object
+after it is stored, but only a key shaped
+`chat-backgrounds/<user>/<uuid>.png|jpeg|webp`. A failed upload keeps the old
+picture and reads "The picture could not be uploaded." The real
+`POST /users/chat-background` was not driven.
+
+### Drag and save an avatar crop (added 2026-12-16)
+
+Mount `settings/AvatarCropDialog.tsx` with a 400×200 half-red, half-blue PNG
+(`n1216-avatar-crop-keys`, both hosts). **Avatar position** starts at "50% from
+left"; Shift+ArrowRight twice reads 90%, **Home** returns to 50%, and dragging
+the picture left ends at 100%. **Save** then hands over a 200×200 `avatar.png`
+that is blue at its left edge; saved without moving, the left edge is red
+(`/rooms/`). The
+upload itself is the caller's and was not driven.
+
 ## Gotchas
 
 - **The shell fixtures do not paint a seeded chat background at boot.** The
@@ -1101,7 +1149,9 @@ relay. The fixture proves what the editor offers and what it sends.
 
 ### Verification record
 
-**Last verified:** 2026-12-15 (nightly maintenance). **Product commit:** `fc7e2301` (GitLab origin/main; rooms-client 0.127.0; three commits past `5549214b`: the server-emoji who-reacted card heading (`d89aa5a2`, `82f04a65`) and whole-role picks in Create Topic (`fc7e2301`)). **Scope:** The full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187, openscape 18188, run-owned lanes). The machine ran at load 15–53, so pages that stayed unbooted were re-run alone (four passes, the later ones waiting for boot) until all 446 block runs had finished on this tree, including every block of this guide. Compared step by step with the 2026-12-14 logs: the same 25 known steps failed; the remaining differences were random stand-in values, sampled sheet and panel states, load races that matched when re-run alone, and the delta changes recorded in the README pass note. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261215/r1/`.
+**Last verified:** 2026-12-16 (nightly maintenance). **Product commit:** `3d43e5a7` (GitLab origin/main; rooms-client 0.127.0; one commit past `fc7e2301`, a Docker base-image digest with no source change). **Scope:** New: ticket labels on the Projects page, a failing save, a chat-background upload and the avatar crop, both hosts (the label confirms on `/rooms/`). Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 459 block runs finished, including every block of this guide, and matched the 2026-12-15 logs step by step apart from last night's load failures, random stand-in values and sampled panel states. **Limitations:** The real upload doors and a real labels store. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261216/r1/`.
+
+**Previous record:** 2026-12-15 (nightly maintenance). **Product commit:** `fc7e2301` (GitLab origin/main; rooms-client 0.127.0; three commits past `5549214b`: the server-emoji who-reacted card heading (`d89aa5a2`, `82f04a65`) and whole-role picks in Create Topic (`fc7e2301`)). **Scope:** The full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187, openscape 18188, run-owned lanes). The machine ran at load 15–53, so pages that stayed unbooted were re-run alone (four passes, the later ones waiting for boot) until all 446 block runs had finished on this tree, including every block of this guide. Compared step by step with the 2026-12-14 logs: the same 25 known steps failed; the remaining differences were random stand-in values, sampled sheet and panel states, load races that matched when re-run alone, and the delta changes recorded in the README pass note. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261215/r1/`.
 
 **Previous record:** 2026-12-14 (nightly maintenance). **Product commit:** `5549214b` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-13 pass). **Scope:** The full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18189 in two streams, `/chat/` 18190, openscape 18191, run-owned lanes). All 446 block runs finished, so every block of this guide ran tonight, including the per-night sub-feature blocks that the 2026-12-13 pass did not reach. Each step was compared with the 2026-12-11 logs, and the `n1212` blocks with the 2026-12-13 logs: 3146 steps identical, 531 numbers only, and nine other differences. Those were random custom-emoji stand-in code points and a UUID, three sampled sheet and panel-exit states, and two load races (`sealed-copy-approve` step 09 and `nav-core` step 45) that matched when re-run alone. The same 25 known steps failed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261214/r1/`.
 

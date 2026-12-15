@@ -226,7 +226,7 @@ Read the gotchas for where the line now falls.
   without the underline run). So a backdrop run is no longer only a
   `composer-token` or a `[data-code-region]`.
 - The GIF picker: **Choose emoji or GIF** → **GIFs** opens dialog **Choose a GIF** with **Search KLIPY**; `?view=gif` is a standalone sizing harness (`/rooms/` only; the `/chat/` fixture has no GIF view).
-- **Invite card**, **opening-room queue**, **recovery nudge**, the printable-key focus handoff and the 28-entry slash list (each in its own section below, each with the stub it needs).
+- **Invite card**, **opening-room queue**, **recovery nudge**, the printable-key focus handoff and the 29-entry slash list (each in its own section below, each with the stub it needs).
 - **A channel post over the cap is refused before it is queued** (`48046754`). The cap is 10,000 characters (`ROOM_MESSAGE_MAX_LENGTH`, `lib/dm-protocol.ts:13-16`). Every door into the room outbox runs the same check, `fitsSendCap` (`lib/session.ts:39189`): `postToRoom` (`:14390`), `postToRoomDurably` (`:14424`) and the two composer dispatchers (`:13890`, `:14242`, `:14254`). A longer post raises the toast "Too long for a message (10000 max)", paints no "sending" row and leaves the box as typed. Driven 2026-12-09 at the method level, see "Too-long and refused channel posts" below.
 - **A refused or too-long queued post stays failed and is never sent again by itself** (`2e381978`). A queued post over the cap is refused when a flush reaches it (`sendQueued`, `lib/session.ts:14668-14679`) and on **Retry** (`refireNow`, `:19479`). A server error that names a queued post marks it refused too (`:10344-10348`), except `NOT_IN_ROOM`, which is about the socket's membership (`:2104`). A refused post keeps its text across a reload, shows failed with **Retry** and **Delete**, and no reconnect flush wires it again (`refuseQueuedSend`, `:14769`). **Retry** clears the mark (`retrySend`, `:19558-19567`). Before, one 16,700-character post was re-sent on every reconnect with 70 posts stuck behind it.
 - **A socket that drops soon after reconnecting waits for the backoff** (`ff9cc630`). The first drop of a session, and a drop after the socket stayed up 30 s (`ROOM_IMMEDIATE_RECONNECT_STABLE_MS`, `lib/session.ts:1053`), redial at once; a quicker drop takes rooms-client's jittered backoff (`wireLifecycle`, `:6896-6916`). Driven 2026-12-09 at the method level.
@@ -1669,6 +1669,73 @@ actions, submitting **Create Thread**, a real capture or canvas, the picked
 file's conversion, and the menu inside a topic or a sealed composer (where
 thread, poll, apps, import and capture are withheld by source).
 
+### Typed ticket verbs on a server on Projects (added 2026-12-16)
+
+Use the people stub, the Projects stub ([projects.md](projects.md)) and the
+shim, then give `__om.todos` a recording `create` and `update` (the stub's own
+answers never settle, so a send would hang) and set
+`__om.isAppAccount = () => false`. Both hosts (`n1216-ticket-verb-composer`):
+`!todo Fix the feed` creates a ticket titled "Fix the feed" from `ops`, clears
+the box and toasts "Ticket !7 created. Everyone in this server can see it.";
+`!unassign @ghost` with no ticket attached toasts "Pick a ticket first".
+
+`ticketVerbCall` (`lib/todos/verbs.ts:124`) run alone (`n1216-ticket-verb-pure`):
+
+| Typed | Result |
+|---|---|
+| `!claim` on a ticket | assigns you and moves it to `in_progress` |
+| `!assign @nova` | sends `assigneeHandle: "nova"`; the store resolves the name, known or not |
+| `!assign` with no name, or `!unassign @ghost` | needs a person, which toasts "Name a member of this server: !<op> @name" |
+| `!claim` with no ticket | needs a ticket |
+
+### Allow an agent from the `@` list (added 2026-12-16)
+
+`/rooms/` only. Wrap `window.fetch` after load to answer `/healthz` with
+`roster.capabilities.operations` holding `instances.read` and
+`instances.grant`, `GET …/roster/instances` with `{id, name, owner}` rows,
+`GET …/roster/readiness` with a `no_grant` item, and `POST
+…/instances/<id>/grant` with the full receipt (`credentialId`, `minted`,
+`already`, `noticeId`, `noticeText`). Wait about 3.5 s, then type `@sc`: the row
+reads "scout can't post here yet · Enter allows it". Enter posts `{"room":
+"ops"}` to the grant route once and leaves `@scout ` in the box
+(`n1216-roster-allow-picker`). `/chat/` reads its roster over Remote Control and
+was not driven.
+
+### Sends that take a while (added 2026-12-16)
+
+- **A slow DM send keeps newer words.** Replace `__om.sendToActiveDurably` with
+  a promise you release by hand. Send "first words", type "first words and then
+  more" while it hangs, then release: the box keeps "and then more", and one
+  message was sent (`n1216-dm-send-slow-commit`, both hosts).
+- **Uploading line, several files.** With two live uploads at 40% and 60%, a
+  failed one and one in another channel, the parked row reads "Uploading 2
+  files · 50%"; one file left reads "Uploading a.pdf · 100%"; once
+  `deliveryState` answers `sending` the line goes (`n1216-uploading-handoff`,
+  both hosts). A real upload was not driven.
+
+### What the screen reader hears (added 2026-12-16)
+
+Mount `components/TapeAnnouncer.tsx` and re-render it with new props (both
+hosts, `n1216-typing-announcer`, `n1216-arrival-announcer`):
+
+- Typing: "Ana is typing", "Ana and Bo are typing", "Several people are
+  typing", and "Rex is thinking" for an agent.
+- Arrivals: "New message from Dax" for one, "2 new messages" for a burst. Your
+  own send, older history loaded above, and a switch of conversation say
+  nothing. Each announcement clears itself after the window, so watch the
+  region with a `MutationObserver` instead of reading it late.
+
+### Load a blocked picture, and trusted hosts (added 2026-12-16)
+
+Post a row (shim) whose text is `![desk icon](<origin>/<host>/icons/icon-192.png)`.
+The pill reads "Load image desk icon from this site"; pressing it swaps in the
+picture (192 px wide, `referrerPolicy="no-referrer"`) on both hosts.
+`remoteImagePolicy` (`components/Markdown.tsx:383`) says giphy.com and
+assets.openmarket.xyz load by themselves, `evilgiphy.com` and `example.com` do
+not, and a cross-origin `http:` or `ftp:` address is refused. Under reduced
+motion nothing loads by itself; the fixtures set that class on `<html>`, so
+remove it before testing this.
+
 ## Gotchas
 
 - **The connection strip waits out a grace delay.** `?connection=reconnecting`
@@ -1849,7 +1916,9 @@ reader of the owner record; the unit test covers it.
 
 ### Verification record
 
-**Last verified:** 2026-12-15 (nightly maintenance). **Product commit:** `fc7e2301` (GitLab origin/main; rooms-client 0.127.0; three commits past `5549214b`: the server-emoji who-reacted card heading (`d89aa5a2`, `82f04a65`) and whole-role picks in Create Topic (`fc7e2301`)). **Scope:** the full scripted re-drive (see the README pass note; all 446 block runs finished on this tree). It also showed that the + menu's **Create Thread** dialog now lists **ROLES** ("@traders · 1 member") above **MEMBERS** on both hosts (`n1209-plus-menu` step 09); the paragraph says so now. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261215/r1/`.
+**Last verified:** 2026-12-16 (nightly maintenance). **Product commit:** `3d43e5a7` (GitLab origin/main; rooms-client 0.127.0; one commit past `fc7e2301`, a Docker base-image digest with no source change). **Scope:** New: ticket verbs, the several-files uploading line, a slow DM send, spoken announcements and loading a blocked picture on both hosts; allowing an agent from the `@` list on `/rooms/`. Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 459 block runs finished, including every block of this guide, and matched the 2026-12-15 logs step by step apart from last night's load failures, random stand-in values and sampled panel states. **Limitations:** A real upload, outbox and roster daemon. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261216/r1/`.
+
+**Previous record:** 2026-12-15 (nightly maintenance). **Product commit:** `fc7e2301` (GitLab origin/main; rooms-client 0.127.0; three commits past `5549214b`: the server-emoji who-reacted card heading (`d89aa5a2`, `82f04a65`) and whole-role picks in Create Topic (`fc7e2301`)). **Scope:** the full scripted re-drive (see the README pass note; all 446 block runs finished on this tree). It also showed that the + menu's **Create Thread** dialog now lists **ROLES** ("@traders · 1 member") above **MEMBERS** on both hosts (`n1209-plus-menu` step 09); the paragraph says so now. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261215/r1/`.
 
 **Previous record:** 2026-12-14 (nightly maintenance). **Product commit:** `5549214b` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-13 pass). **Scope:** The full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18189 in two streams, `/chat/` 18190, openscape 18191, run-owned lanes). All 446 block runs finished, so every block of this guide ran tonight, including the per-night sub-feature blocks that the 2026-12-13 pass did not reach. Each step was compared with the 2026-12-11 logs, and the `n1212` blocks with the 2026-12-13 logs: 3146 steps identical, 531 numbers only, and nine other differences. Those were random custom-emoji stand-in code points and a UUID, three sampled sheet and panel-exit states, and two load races (`sealed-copy-approve` step 09 and `nav-core` step 45) that matched when re-run alone. The same 25 known steps failed. New tonight on both hosts: the rest of the path in "Unsafe markup and links in a message stay inert". The payload was sent from the composer and written into a `doc=server` doc, and a real Excalidraw thumbnail export ran through `canvasPublishAdapter`. Canvas text such as `phone one=1` loses its thumbnail, which is reported as a product gap. **Limitations:** a canvas card drawing a stored thumbnail fetched from the server was not driven; otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261214/r1/`.
 

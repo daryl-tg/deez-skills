@@ -17,10 +17,14 @@ Two desktop-only screens that appear instead of the chat.
 
 ## Sub-features
 
-- **Automatic retry:** the first crash reloads the page once after 250 ms and
-  stamps `sessionStorage["om.desktop.render-recovery.v1"]`
+- **Automatic retry:** every crash paints the card at once. The first crash
+  also reloads the page after 250 ms and stamps
+  `sessionStorage["om.desktop.render-recovery.v1"]`
   (`DesktopErrorBoundary.tsx:18-30`, `:56-59`). A second crash within five
-  minutes shows the card instead.
+  minutes does not reload, so the card stays. 60 s of stable mounting clears
+  the stamp (`:43-49`), and **Try Interface Again** sets it (`:72-79`).
+  Corrected 2026-12-16: the card was on screen 69–353 ms after a first crash,
+  already reading "tried the interface again once", before the reload landed.
 - **Crash card:** "OM Chat could not finish drawing this screen" and "OM Chat
   already tried the interface again once. Your account, messages, and local
   OpenMarket data are unchanged." (`:92`). Buttons:
@@ -35,9 +39,11 @@ Two desktop-only screens that appear instead of the chat.
   (`done` ✓, `now` ●, `todo`); optional commands in code blocks; and action
   buttons whose labels come from the renderer's table (for example
   **Use my own OpenMarket…**, **Show manual steps**, **Back**, **Copy details
-  for support**, **Quit**). Pressing an action disables every button until the
-  request settles (`setup-renderer.ts:203`, `:218-222`). **Copy details for
-  support** reads **Copied** for two seconds (`:209`).
+  for support**, **Quit**). Pressing any action except **Copy details
+  for support** disables every button until the request settles
+  (`setup-renderer.ts:203`, `:218-222`). **Copy details for support** returns
+  earlier (`:206-216`): it disables nothing, and reads **Copied** for two
+  seconds only when the copy succeeded.
 - **Malformed state:** the window shows "Fixing things", "OM Chat setup state is
   unavailable." and "Quit OM Chat and reinstall the signed application.", with
   no buttons (`:162`).
@@ -121,7 +127,9 @@ recipes in full: blocks `n1207-desktop-crash-screen` and
 
 ### Verification record
 
-**Last verified:** 2026-12-15 (nightly maintenance). **Product commit:** `fc7e2301` (GitLab origin/main; rooms-client 0.127.0; three commits past `5549214b`: the server-emoji who-reacted card heading (`d89aa5a2`, `82f04a65`) and whole-role picks in Create Topic (`fc7e2301`)). **Scope:** The full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187, openscape 18188, run-owned lanes). The machine ran at load 15–53, so pages that stayed unbooted were re-run alone (four passes, the later ones waiting for boot) until all 446 block runs had finished on this tree, including every block of this guide. Compared step by step with the 2026-12-14 logs: the same 25 known steps failed; the remaining differences were random stand-in values, sampled sheet and panel states, load races that matched when re-run alone, and the delta changes recorded in the README pass note. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261215/r1/`.
+**Last verified:** 2026-12-16 (nightly maintenance). **Product commit:** `3d43e5a7` (GitLab origin/main; rooms-client 0.127.0; one commit past `fc7e2301`, a Docker base-image digest with no source change). **Scope:** Corrected and driven (`/rooms/`): the crash card paints on the first crash, before the reload. The **Copy details for support** behaviour is corrected from source. Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 459 block runs finished, including every block of this guide, and matched the 2026-12-15 logs step by step apart from last night's load failures, random stand-in values and sampled panel states. **Limitations:** Unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261216/r1/`.
+
+**Previous record:** 2026-12-15 (nightly maintenance). **Product commit:** `fc7e2301` (GitLab origin/main; rooms-client 0.127.0; three commits past `5549214b`: the server-emoji who-reacted card heading (`d89aa5a2`, `82f04a65`) and whole-role picks in Create Topic (`fc7e2301`)). **Scope:** The full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187, openscape 18188, run-owned lanes). The machine ran at load 15–53, so pages that stayed unbooted were re-run alone (four passes, the later ones waiting for boot) until all 446 block runs had finished on this tree, including every block of this guide. Compared step by step with the 2026-12-14 logs: the same 25 known steps failed; the remaining differences were random stand-in values, sampled sheet and panel states, load races that matched when re-run alone, and the delta changes recorded in the README pass note. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261215/r1/`.
 
 **Previous record:** 2026-12-14 (nightly maintenance). **Product commit:** `5549214b` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-13 pass). **Scope:** The full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18189 in two streams, `/chat/` 18190, openscape 18191, run-owned lanes). All 446 block runs finished, so every block of this guide ran tonight, including the per-night sub-feature blocks that the 2026-12-13 pass did not reach. Each step was compared with the 2026-12-11 logs, and the `n1212` blocks with the 2026-12-13 logs: 3146 steps identical, 531 numbers only, and nine other differences. Those were random custom-emoji stand-in code points and a UUID, three sampled sheet and panel-exit states, and two load races (`sealed-copy-approve` step 09 and `nav-core` step 45) that matched when re-run alone. The same 25 known steps failed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261214/r1/`.
 
