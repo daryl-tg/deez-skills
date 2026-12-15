@@ -389,6 +389,9 @@ Preconditions:
 
 ## Gotchas
 
+- When `aside guide` ends with "Aside CLI <version> is available", stop the browser steps and report them as blocked: the
+  operator updates Aside, and agent-browser is no substitute for that stop. On 2026-12-16 (`2.26.1215.1717` over
+  `1.26.1126.1735`) no page in this guide was read for that reason. The line is the guide's last, so read to the end.
 - When `aside repl` answers "Could not connect to Aside at http://127.0.0.1:21420" while `lsof` shows its daemon
   listening (2026-12-15: no answer to a plain `curl` in 30 s), the daemon is wedged; it is the operator's, so do not
   restart it. Read the pages with `control-kiyotaka-desktop browser` (agent-browser) and the recipe above, and say so in
