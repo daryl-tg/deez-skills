@@ -441,9 +441,10 @@ panels, which a guest is not offered.
   `screener-heatmap` with `screener-heatmap-tile-<id>`. A guest opens it
   (`available: always`). New doors: the top bar's `Products` button
   (`nav-products-door`, desktop only) opens `nav-products-menu` with
-  `ETFs` first and `Markets` second for every reader, guests included
-  (`nav-products-etfs-btn` since `e8b78589ed`, `nav-products-markets-btn`
-  since `f8cc061254`; they open the ETFs and Markets pages, see
+  `ETFs`, `World` and `Calendar` for every reader, guests included
+  (`nav-products-etfs-btn`, `nav-products-markets-btn`, which kept its id
+  when the row was renamed from `Markets` in `e97965bf28`, and
+  `nav-products-calendar-btn` since `ee79749bba`; they open full pages, see
   `rp-markets-pages`), then, signed in only, `Options`
   (`nav-products-options-btn`; since `d541356d07` there is no `Tools`
   head; a rule follows a row only when another row comes after it,
@@ -471,11 +472,14 @@ panels, which a guest is not offered.
   (the bare `Screener` row and the ETF screens stay); every
   `/screener/*` and `/heatmap/*` address ends on `/`
   (`src/router/guards/screener-page.guard.ts`); and `nav-products-door`
-  holds `ETFs`, `Markets` and, signed in, `Options`. Since `f8cc061254`
+  holds `ETFs`, `World`, `Calendar` and, signed in, `Options`. Since `f8cc061254`
   the door shows for every desktop reader (`offered` is only the panel's
   `canOffer`, `NavProductsDoor.vue`), so a guest gets a `Products`
-  button with `ETFs` and `Markets` (source, 2026-12-14, `d6a48d4bcd`;
-  before `f8cc061254` a guest had no door).
+  button with `ETFs`, `World` and `Calendar` (source, 2026-12-16,
+  `435636987f`; before `f8cc061254` a guest had no door). Since
+  `f94dc856ec` a column heading or a Columns row too narrow for its name
+  shows the whole name in a tooltip on hover or focus, and one that fits
+  shows none (`src/components/common/CutLabel.vue`).
   To see the markets, set `localStorage['kiyo.flag-overrides']` to
   `{"screener-all-markets":true}` and reload; the override is read only
   on a dev build or for an internal role (`src/store/feature-flags.ts`),
@@ -488,73 +492,133 @@ panels, which a guest is not offered.
   York on NYSE session days (`src/utility/screener/us-snapshot-refresh.ts`,
   `src/utility/screener/format.ts`). Source only (2026-12-13,
   `597a708095`); the cadence shows only as a network read in that window.
-- `rp-markets-pages` (`f8cc061254`, no flag) full pages (Markets, one
-  page per country since `b46fc49513`, and since `e8b78589ed` ETFs, below)
-  open to every desktop reader, guests included (`meta.authorized` gives a
-  guest the guest pass its reads need; a phone is sent to `/`;
-  `src/router/guards/market-pages.guard.ts`). **There is no Economy page
-  any more (`b46fc49513`):** `src/pages/economy/` is gone, and with it
-  `economy-page`, `economy-ranking`, `economy-world-map`,
-  `economy-country-count` and `economy-gdp-panel`. The routes `Economy`,
-  `EconomyCountries` and `EconomyCountry` stay only for old links and
-  render nothing (`NoopComponent`); the guard answers them. `/markets`
-  (`markets-page`, title `Markets`) shows Indices (18 tiles), US stocks, Crypto,
-  Futures (never for a guest), Forex, US Treasury yields, ETFs and Economy
-  sections (`markets-section`, `markets-section-economy`, the jump row
-  `markets-jumps`) and a heat-map hero (`mh-hero-map`). The Economy section
-  lists the 10 largest economies (`economy-hub-row`); its door reads `All
-  <n> countries` and, open, `Fewer countries`; `#economy` lands on it
-  closed and `#countries` open; a row opens that country's page at
-  `#cp-economy`. The door that read `Heat map` reads `Heatmap`
-  (`f60eb64b1c`), and row pictures are round. `/markets/<slug>` is its own
-  page (`src/pages/markets/CountryPage.vue`, `country-page`, part bar
-  `cp-part-nav`, parts `cp-part-<part>`): a hero (`cp-hero`,
+- `rp-markets-pages` (`f8cc061254`, no flag) full pages (World, one page
+  per country, ETFs and the Calendar page, the last two below) open to
+  every desktop reader, guests included (`meta.authorized` gives a guest
+  the guest pass its reads need; a phone is sent to `/`;
+  `src/router/guards/market-pages.guard.ts`). **Since `e97965bf28` the
+  Markets page is World at `/world`** (the route is still named `Markets`,
+  the root testid is still `markets-page`, the title reads `World`), and a
+  country is `/world/<slug>`. Gone with it: the heat-map hero
+  (`mh-hero-map`) and the US stocks, US Treasury yields and ETFs sections.
+  The page reads, in order:
+  - the globe hero (`world-hero`): six measure buttons (`world-measure`
+    with `data-measure` and `aria-pressed`, group `Measures`: `Growth`,
+    the default, `Inflation`, `Interest rate`, `Unemployment`, `Debt`,
+    `Stocks today`), the scale `world-scale`, and the globe, a
+    `<canvas role="img">` named `The world, coloured by <measure>`. A
+    country cannot be picked through the canvas by handle: use the list
+    (`world-list`, `world-row` with `data-country` and `aria-pressed`, ten
+    largest economies, or the index countries under Stocks today).
+    Pointing at a row turns the globe and shows the hover card, which has
+    no testid (`.world-globe__tip`); a press picks the country, a second
+    press clears it. The picked country's line is `world-selection`
+    (`world-selection-name`, `world-selection-open` `Open <country>`);
+    with none picked its door is `world-selection-all` `All <n>
+    countries`.
+  - Economy (`markets-section-economy`, rows `economy-hub-row`, door `All
+    <n> countries`, open `Fewer countries`), then `markets-section` with
+    `data-sec` `indices`, `forex`, `crypto` and `futures` (never for a
+    guest). The jump row is `markets-jumps` (`markets-jump`, `data-jump`)
+    and names only the sections drawn. `#economy` lands on Economy closed,
+    `#countries` open; a row opens that country's page at `#cp-economy`.
+    `All indices`, `All futures` and `All pairs` open the chart with
+    `?symbolSearch=indices|futures|forex`.
+
+  A country page (`src/pages/markets/CountryPage.vue`, `country-page`,
+  part bar `cp-part-nav`, parts `cp-part-<part>`) has a hero (`cp-hero`,
   `cp-hero-period`, `cp-hero-exchange`, `cp-hero-decision`, `cp-glance`),
   Today (`cp-part-today`, element id `cp-today`), This week (`cp-part-week`,
-  `cp-week-tab`, `cp-week-day`, `cp-week-more`), Economy (`cp-part-economy`
-  holding `cp-economy`: six figures, a history with
-  Compare `cp-compare-button` and `cp-compare-menu`, `cp-line-chart`,
-  `cp-pick-row`, the tables `economy-tab-strip`,
-  `economy-country-numbers`, `economy-table-row`, and `All <n> numbers`
-  `cp-economy-door` opening a list with `cp-economy-find`), Stocks (US
-  only, `cp-part-stocks`, `cp-stocks-map`), Rates and currency
-  (`cp-part-rates`, `cp-yield-curve`) and ETFs and futures (US only,
-  `cp-part-funds`); the address hash is the element id (`#cp-economy`); a part with nothing to show folds away, and a
-  country with nothing at all goes to `/markets`. Economy row names are in
-  title case with the country cut off the front (`cbbf245227`), and a
-  number is matched by any code of its series, so a euro-area member shows
-  the euro rate (`1058c01798`). The page frame's bar (`MpPageFrame`) is the
-  OpenMarket logo (`mp-page-logo`, a link to the landing site in a new
-  tab; `4cf782c0e1`), Back (`mp-page-back`), the title and the country
-  button (`mp-country-button`, `mp-country-menu` with `mp-country-search`,
-  `mp-country-row`); the find field `mp-page-find` is gone. Redirects keep
-  the query: `/markets/us` to `/markets/usa`, `/markets/world` or an
-  unknown word to `/markets`, `/economy` to `/markets/usa#cp-economy`,
-  `/economy/<slug>` to `/markets/<slug>#cp-economy` (an unknown word to
-  the US one), `/economy/countries` and `/economy/world` to
-  `/markets#countries`. Back (`mp-page-back`) returns to the chart the page
-  was opened from (query keys `workspace` and `chart`), else `/`. Doors:
-  the Products menu's `Markets` row and Super Search's `Markets` and
-  `Economy` rows (`open-markets`, `open-economy`; desktop only,
-  `src/composables/superSearch/providers/markets-pages.ts`); `open-economy`
-  now lands on `/markets#economy`. `All indices`, `All futures` and `All
-  pairs` open the chart with `?symbolSearch=indices|futures|forex`. Since
-  `acce2f1c31` the pages keep their last answers on the device (IndexedDB
-  `kiyo-market-pages`: economy reads 7 days, quotes and lists 10 minutes),
-  so a second visit paints at once. Source only (2026-12-15,
-  `5bb4b10984`; product doc `docs/features/search/markets-pages.md`).
-  Guest recipe at 1440x900: open `/chart/markets`, expect `markets-page`,
-  `mp-page-logo`, no `mp-page-find` and no Futures section; open
-  `/chart/markets/us` and expect `/chart/markets/usa` with `country-page`
-  and `cp-part-nav`; open `/chart/economy` and expect
-  `/chart/markets/usa#cp-economy`; open `/chart/economy/countries` and
-  expect `/chart/markets#countries` with `markets-section-economy` open
-  (`Fewer countries`); at a phone width expect `/`.
+  `cp-week-tab`, `cp-week-day`, `cp-week-more`, and the door `cp-week-door`
+  `Calendar`, which opens the Calendars panel for a reader who has it and
+  the Calendar page for everyone else), Economy (`cp-part-economy` holding
+  `cp-economy`: six figures, a history with Compare `cp-compare-button`
+  and `cp-compare-menu`, `cp-line-chart`, `cp-pick-row`, the tables
+  `economy-tab-strip`, `economy-country-numbers`, `economy-table-row`, and
+  `All <n> numbers` `cp-economy-door` opening a list with
+  `cp-economy-find`), Stocks (US only, `cp-part-stocks`, `cp-stocks-map`),
+  Rates and currency (`cp-part-rates`, `cp-yield-curve`) and ETFs and
+  futures (US only, `cp-part-funds`); the address hash is the element id
+  (`#cp-economy`); a part with nothing to show folds away, and a country
+  with nothing at all goes to `/world`. Economy row names are in title
+  case with the country cut off the front (`cbbf245227`), and a number is
+  matched by any code of its series, so a euro-area member shows the euro
+  rate (`1058c01798`).
+
+  The shared frame's bar (`MpPageFrame`) is the OpenMarket logo
+  (`mp-page-logo`, a link to the landing site in a new tab), the title and
+  the country button (`mp-country-button`, `mp-country-menu` with
+  `mp-country-search`, `mp-country-row`). **There is no Back button since
+  `c24cb30786`** (`mp-page-back` is gone): the browser's own Back leaves a
+  page and returns to the place it was scrolled to. The chart a page was
+  opened from, where a market press opens, rides in the history entry's
+  state (`mpOrigin`), so the address no longer carries `workspace` and
+  `chart`; an old link's keys are read once and dropped. Every old address
+  redirects in one hop: `/markets` to `/world`, `/markets/us` to
+  `/world/usa`, `/markets/world` or an unknown word to `/world`,
+  `/economy` to `/world/usa#cp-economy`, `/economy/<slug>` to
+  `/world/<slug>#cp-economy` (an unknown word to the US one),
+  `/economy/countries` and `/economy/world` to `/world#countries`.
+  **On a lane the address loses `/chart`:** `127.0.0.1` and `localhost`
+  are root hosts like `openmarket.xyz`, so World, country and ETFs
+  addresses are rewritten to `/world`, `/world/<slug>` and `/etfs` (off
+  only if the `root-addresses` flag is minted off;
+  `src/router/home-address.ts`). Both forms open; assert the pathname
+  without the base. The Calendar page keeps `/chart/calendar`.
+
+  Doors: the Products menu's `World` row (the testid is still
+  `nav-products-markets-btn`) and Super Search's `World` (`open-markets`,
+  still found by `markets`) and `Economy` (`open-economy`, to
+  `/world#economy`), desktop only. The pages keep their last answers on
+  the device (IndexedDB `kiyo-market-pages`), so a second visit paints at
+  once. Source only (2026-12-16, `435636987f`; product doc
+  `docs/features/search/markets-pages.md`). Guest recipe at 1440x900: open
+  `/chart/world`, expect `/world`, `markets-page`, `world-hero`, `Growth`
+  pressed, ten `world-row`, no `mp-page-back` and no Futures section;
+  press `world-row[data-country=US]` and expect `world-selection-open`
+  `Open United States`; press `world-measure[data-measure=stocks]` and
+  expect the list to change; press `world-selection-open` and expect
+  `/world/usa` with `country-page`. Then open `/chart/markets/us` and
+  expect `/world/usa`, `/chart/economy` and expect
+  `/world/usa#cp-economy`, `/chart/economy/countries` and expect
+  `/world#countries` reading `Fewer countries`; at a phone width expect
+  `/`.
+
+  **The Calendar page** (`ee79749bba`, no flag, route `Calendar`) is
+  `/calendar` (Economic), `/calendar/earnings`, `/calendar/dividends` and
+  `/calendar/ipos`; any other tail goes to `/calendar`. It is open to a
+  guest, unlike the Calendars panel (`rp-calendars`). Root
+  `calendar-page`; tabs `cal-tabs` with `cal-tab-<econ|earn|div|ipo>`
+  (`Economic`, `Earnings`, `Dividends`, `IPOs`, the current one
+  `aria-current="page"`); a country menu on Economic only
+  (`calendar-page-country`, `?country=jp`); a lead (`cal-lead`); a week
+  strip on every tab but IPOs (`cal-week`, `cal-week-prev`,
+  `cal-week-next`, `cal-week-day` with `data-day`, `cal-week-more`); and
+  the list (`cal-list`, `cal-list-search` reading `Search events` or
+  `Search companies`, `cal-list-count`, `cal-list-row`, the filters
+  `cal-list-seg-<id>`: High, Medium and high (the default) and All on
+  Economic, Large companies and All on Dividends, Upcoming and Listed on
+  IPOs; nothing found reads `cal-list-empty`). Loading and failure are
+  `mp-state` and `mp-state-retry`. Doors: the Products menu's `Calendar`
+  row (`nav-products-calendar-btn`), a country page's `cp-week-door`, and
+  Super Search: a reader without the Calendars panel, a guest included,
+  gets four rows (`open-calendar-<econ|earn|div|ipo>`: `Economic
+  calendar`, `Earnings calendar`, `Dividend calendar`, `IPO calendar`)
+  that open the page on that tab; a reader with the panel gets one row
+  `Calendar` (`open-calendar`) beside the panel's own four. Source only (2026-12-16, `435636987f`;
+  `src/pages/calendar/CalendarPage.vue`, product doc
+  `docs/features/search/calendar-page.md`). Guest recipe: Products, then
+  `Calendar`, expect `calendar-page` with `cal-tab-econ` current; press
+  `cal-tab-earn` and expect `/chart/calendar/earnings`; press `cal-tab-ipo` and
+  expect no `cal-week`; open `/chart/calendar/xyz` and expect
+  `/chart/calendar`; type `calendar` in Super Search and expect the four rows.
+
   **The ETFs page** (`e8b78589ed`, no flag, route `Etfs`) is a third
   page under the same guard and frame: `/etfs` (`etf-page`, body
   `ep-body`) is the US page, `/etfs?country=<eu|ca|jp|au|in|tw|cn|hk|kr>`
   a non-US market; an empty, unknown or upper-case code and `us` are
-  rewritten in place, and the `workspace` and `chart` keys stay. Since
+  rewritten in place; since `c24cb30786` an old link's `workspace` and
+  `chart` keys move into the history entry's state. Since
   `c2f42f95b6` the page is a few full-width pieces with no boxed cards,
   one shape for every market, and the `d6a48d4bcd` handles (`ep-us-hero`,
   `ep-heat-map`, `ep-breadth`, `ep-net-flow`, `ep-top-gainer`,
@@ -584,11 +648,17 @@ panels, which a guest is not offered.
   `Loading ETFs…`, a failure `Couldn't load ETFs` (`mp-state`
   `data-state="failed"`, `mp-state-retry`). Doors: the Products menu's
   first row and Super Search `ETFs` (`open-etfs`, aliases `etfs`, `etf
-  page`, `funds`, desktop only). This is not the ETF screener panel nor
-  the Markets page's ETFs section. Source only (2026-12-15, `5bb4b10984`;
+  page`, `funds`, desktop only). This is not the ETF screener panel. Since
+  `84441433a5` release 4.66.0 opens a launch window once on a computer for
+  a signed-in account older than a week, never a guest
+  (`etf-launch-hero`, `Over <n> ETFs across nine markets.`,
+  `release-spotlight-etf-page-open-btn` `Open ETFs`,
+  `release-spotlight-etf-page-not-now-btn` `Not now`); it also stays in
+  the Release notes page. Source only (2026-12-16, `435636987f`;
   `src/pages/etfs/EtfPage.vue`, product doc
   `docs/features/search/etf-page.md`). Guest recipe at 1440x900: open
-  `/chart/etfs`, expect `etf-page`, `ep-hero` reading `Held in US ETFs`,
+  `/chart/etfs`, expect the address `/etfs`, `etf-page`, `ep-hero` reading
+  `Held in US ETFs`,
   `ep-wall`, `ep-money` and `ep-open-screener`; pick Canada in
   `mp-country-button` and expect `?country=ca`, `ep-hero` with a `CAD`
   figure, `ep-wall` with no `ep-wall-door`, `ep-open-table` and no
@@ -682,21 +752,29 @@ panels, which a guest is not offered.
   toolbar's last control is Close (`options-desk-views-close`, an X named
   `Close`): it removes `options-desk-lens-body`, lights no view name, lets
   the ladder span both toolbars and writes `views=closed` to the address
-  and `localStorage['kiyotaka:options-desk:views-closed']` (`1`). Close
-  and reopen are history steps, so Back undoes a close; a view name, a
-  price in the chain (Strategy) or a contract (its card) reopens the
-  views; any other `views` value is dropped and marks the link repaired.
-  A link with no `views`, `move`, `option` or non-default view opens the
-  way the browser last left it, so clear both keys before a desk recipe.
+  and `localStorage['kiyotaka:options-desk:views-closed']` (`1`). A press
+  on Close, or on a view name, a price in the chain (Strategy) or a strike
+  that reopens the views, is a history step, so Back undoes a close; only
+  such a press writes or removes the key. Since `8b24ad3ad9` a contract
+  the page shows by itself (a link's `option`, a search pick) opens the
+  views in place with no step. Any other `views` value is dropped and
+  marks the link repaired. A new visit by a link with no `views`, `move`,
+  `option` or non-default view opens the way the browser last left it, so
+  clear both keys before a desk recipe; a reload, or Back onto an entry the
+  desk already showed, follows that entry's address instead (`88bf3053a8`).
+  Since `fc2f192d7a` the whole price cell
+  (`options-desk-ladder-<call|put>-<bid|ask>`) is the press that adds a
+  leg, not only the number; a side with no quote is disabled.
   The line is absent while the views are closed, when the panes stack
-  (under 1000 px) and under about 1260 px. Source only (2026-12-15,
-  `5bb4b10984`; `src/pages/options/OptionsDeskPage.vue`,
+  (under 1000 px) and under about 1260 px. Source only (2026-12-16,
+  `435636987f`; `src/pages/options/OptionsDeskPage.vue`,
   `src/utility/options/desk/desk-pane-width.util.ts`). Recipe: signed in
   with the flag at 1440 px, open
   `/chart/options?symbol=SPY&venue=opra&lens=strategy`, drag
   `options-desk-split` to both stops, press `options-desk-views-close`,
-  expect `views=closed` and no `options-desk-lens-body`, reload, then
-  Back.
+  expect `views=closed` and no `options-desk-lens-body`; reload and expect
+  them still closed; press Back and expect the views open again; press the
+  empty edge of an `options-desk-ladder-call-ask` cell and expect a leg.
 - `rp-calendars` (`4688168592`) the `Events` panel is now `Calendars`, one
   panel with `Economic`, `Earnings`, `Dividends` and `IPOs` tabs
   (`calendars-panel`, `calendars-tab-<econ|earn|div|ipo>`, `calendars-list`,
@@ -705,7 +783,8 @@ panels, which a guest is not offered.
   Earnings panel and its `earnings` seat are gone. Super Search rows
   `Economic calendar`, `Earnings calendar`, `Dividend calendar` and `IPO
   calendar` open the panel on their tab. Signed in only: a guest is not
-  offered it. Source only (2026-12-10, `bf129a8550`;
+  offered it (a guest's four rows of the same names open the Calendar page,
+  `rp-markets-pages`). Source only (2026-12-10, `bf129a8550`;
   `src/components/calendars/CalendarsPanel.vue`; product doc
   `docs/features/news/calendars.md`). **Since `b28f92ec26` the Calendars
   panel is dark behind `calendars-panel`, and the Events and Earnings
@@ -714,7 +793,9 @@ panels, which a guest is not offered.
   `Events` stored type reads `Events`, a separate `Earnings` panel is
   offered (`available: marketEventsOn() && !calendarsPanelOn()` in
   `src/constants/panels.constants.ts`) with its seat and Super Search row,
-  and the four calendar rows are absent (Super Search lists `Events`).
+  and the panel's four calendar rows are absent (Super Search lists
+  `Events`; since `ee79749bba` four rows of the same names open the
+  Calendar page instead).
   With it on the title reads `Calendars`, the testids above render, and
   Earnings is no longer offered (a saved Earnings row opens the Calendars
   panel on its Earnings tab). Both states need a signed-in session; the

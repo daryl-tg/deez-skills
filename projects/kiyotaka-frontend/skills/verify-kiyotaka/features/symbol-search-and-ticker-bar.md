@@ -389,8 +389,8 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
   names the tier), and since `830514d408` a stock's first-screen loader
   lowers once its fast history is in. A chart type on built bars: a tick
   chart takes Heikin Ashi and keeps it entering or leaving (`0869bef008`),
-  a range chart still refuses it and lands on candles, and Volume
-  candles, Footprint and TPO stay greyed on both
+  and since `98573ceb6a` Volume candles too; a range chart refuses both
+  and lands on candles, and Footprint and TPO stay greyed on both
   (`builtBarsWearPlotType`, `src/utility/chart/range-chart-gates.util.ts`).
   Indicators on a range chart (`241de83955`, `597a708095`): besides the
   10 built-ins cleared before (SMA, EMA, WMA, HMA, VWMA, Bollinger Bands,
@@ -403,17 +403,28 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
   community or store package, Ichimoku, Pivot Points, Zig Zag, Bar
   Statistics, heatmaps, footprint, TPO, hosted runs and indicator alerts
   stay refused. The Fixed Range Volume Profile tool draws on a range
-  chart (still greyed on a tick chart). Since `2fccc35cf0` the Visible
+  chart and, since `98573ceb6a`, on a tick chart. Since `2fccc35cf0` the Visible
   Range Volume Profile runs on a range chart at its plain visible-range
   scope: its window is the bars in view, from the source candle of the
   left-edge bar to one source candle past the next drawn bar (or to now
   when the newest bar is in view), and it needs the engine's
-  `builtBarsProfileWindowLevel` 2, which the pinned engine `1329.185`
-  reports (`src/utility/chart/built-bars-profile-engine.util.ts`,
+  `builtBarsProfileWindowLevel` 2, which the engine reports since
+  `1329.185` (pinned now: `1329.190`) (`src/utility/chart/built-bars-profile-engine.util.ts`,
   `src/indicators/controls/visible-range-volume-profile/range-chart-window.ts`).
-  It stays refused on a tick chart, and the session profiles, the
-  Aggregated twin, footprint, heatmaps and TPO stay refused on a range
-  chart. Since `2811b0c3d6` a tick chart runs a person's own browser
+  The session profiles, the Aggregated twin, footprint, heatmaps and TPO
+  stay refused on both. **Built-ins on a tick chart** (`98573ceb6a`,
+  `5e161cc8cd`; `TRADE_COUNT_ROW_RULES`,
+  `src/utility/chart/range-chart-gates.util.ts`): VWAP on every anchor but
+  `Custom`, the Visible Range Volume Profile at its visible-range scope
+  (zoomed too far out it reads `Zoom in to see the profile. …`), and
+  Cumulative Volume Delta, Volume Delta and Buy/Sell Volume Ratio for the
+  chart's own market. A delta row on another or several venues, a CVD
+  drawn as candles or over a rolling window, and a market whose volume
+  units are not proven (CME and stocks among them) show an empty row
+  reading `Off on a tick chart. Pick a time interval to use it.` Bar
+  Statistics, Big Trades, CVD Flow Dominance, Pivot Points and Volume
+  Bubbles are refused in the Indicators list
+  (`wrun-tick-builtins.leaf.ts`). Since `2811b0c3d6` a tick chart runs a person's own browser
   Indicator (an own, community or store package, or an editor draft)
   when it asks only for the chart's own timeframe and plain `ohlcv` and
   `time` inputs (`bar_open_sec`, `trade_date`, `session`): a strategy,
@@ -426,7 +437,12 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
   screen, the cover stays up through a market switch and the time tiers
   redraw once, and a dragged (Manual) price scale refits until the new
   market's first screen is complete (debug ring `range-first-screen`).
-  Source only (2026-12-15, `5bb4b10984`). A range chart
+  Since `65577a2cc8`, `91bdc99a14` and `f1d6eb935a` a seconds range chart
+  fills its first screen in one round of requests and the cover lowers as
+  soon as a screen of bars is drawn. Since `12c848c7d1` the price under a
+  range size in the interval menu holds its place from the moment the menu
+  opens (`.tb-dial__range-price`, `.is-out` until it is known). Source only
+  (2026-12-16, `435636987f`). A range chart
   also gains `Phantom bars` in Chart settings (`phantom-bars-setting-row`,
   title `Fill price gaps with empty bars`; `axis.rangeBars.phantomBars`),
   one undo step per flip (`Phantom bars on` / `off`), and a Super Search
@@ -453,15 +469,28 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
   failed wait draws an empty series with `history-unavailable`
   (`8475611680`). A Regular chart never reads past the last 16:00 close
   (13:00 on an early close), and the count restarts at 09:30 New York
-  (Regular) or 20:00 (Extended). Since `d380965baf` crypto (`crypto`,
-  `hip3`) at `10T`, `100T` and `1000T` scrolls back through stored tick
-  bars (`TRADE_AGG_BY_COUNT`, 1,500 bars a page, up to 40,000), and the
-  left wall card then reads `Tick charts go back up to 40,000 bars. Pick
-  a time interval to see further.`; CME, stocks and `1T` stay
-  browser-built and stop at the oldest loaded bar with the older
-  `historyReach` card (`src/utility/chart/trade-count-stored.util.ts`,
-  `src/components/dialogs/EndOfDataInfoToast.vue`). Source only
-  (2026-12-15, `5bb4b10984`). Super Search finds `100R`,
+  (Regular) or 20:00 (Extended). A tick chart scrolls back through stored
+  bars, up to 40,000, on crypto (`crypto`, `hip3`; since `d380965baf`, and
+  at `1T` too since `98573ceb6a`) and, since `98573ceb6a`, on a CME
+  contract and a US stock on Trades at `10T`, `100T` and `1000T`, where the
+  read reaches back 2, 14 and 90 days and the stored bars are drawn only
+  when the browser's own trades rebuild them. The left wall card then
+  reads `Tick charts go back up to 40,000 bars. Pick a time interval to
+  see further.`; `1T` on CME and stocks has no stored bars and keeps the
+  `historyReach` card (`On a tick chart, bars are built from recent trades
+  only. Older history comes later.`)
+  (`src/utility/chart/trade-count-stored.util.ts`,
+  `src/components/dialogs/EndOfDataInfoToast.vue`). The store began
+  keeping these bars only days ago on CME and stocks, so a short history
+  there is not a regression by itself. Since
+  `22b674fa7c` a continuous CME tick chart (`NQ1!`) with back-adjustment
+  off draws the previous contract's stored bars before the roll, one
+  contract back at most, also after that contract expired (`043361b6eb`);
+  back-adjusted it draws the lead contract only, and where the store
+  cannot prove the join it draws nothing before the roll. A tick bar that
+  shares its second with a neighbour prints milliseconds on the time axis.
+  A market with no recent trades says so over the empty plot
+  (`tick-chart-empty-line`). Source only (2026-12-16, `435636987f`). Super Search finds `100R`,
   `range 100`, `100T`, `tick 100`, `1 tick` and `1 trade per bar`
   (`rangeSizes.ts`, `tradeCountSizes.ts`); a bare `1` or `10` names no
   tick size. Refusals are toasts such as `This symbol has no
@@ -794,6 +823,14 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
   a non-tester with the flag on is refused with `venue is not released
   yet`. A guest reads all three flags off. Source only (2026-12-10,
   `bf129a8550`; `packages/wrun-chart-host/src/utility/chart/cfd-otc.leaf.ts`).
+- `sym-type-ahead` (`6bd744e918`) letters typed on the chart open the
+  symbol dialog, and every key typed before its box takes focus is kept
+  and lands in the box in order (before, all but the first were lost and a
+  second key could shut the dialog). With Super Search open and its box
+  out of focus, typing returns to that box and opens no symbol dialog.
+  Guest recipe: with the chart focused and no dialog open, type `apple`
+  quickly and expect the whole word in `input[data-search-box]`. Source
+  only (2026-12-16, `435636987f`; `src/utility/keyboard/typeAhead.ts`).
 - `sym-script-keys` the search box takes letters of any script, digits and
   combining marks typed key by key (`Привет`, `ú`), besides the operators
   and `_ : . ! |`; before `6238c0b110` a non-Latin key was dropped

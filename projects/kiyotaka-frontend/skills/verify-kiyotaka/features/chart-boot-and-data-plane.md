@@ -350,7 +350,40 @@ s). NOT driven: the process-suspend lane and a real machine sleep.
 - `boot-countdown` a chart with no stored choice shows the candle countdown
   under the last price; a chart where it was switched off stays off, and a
   calendar interval shows none. It reads `00:01` through a bar's last
-  second and disappears at the close, never `00:00` (`67ecabd28f`).
+  second and disappears at the close, never `00:00` (`67ecabd28f`). Since
+  `0998786c45` (engine `1329.190`) a shut market prints its status word in
+  that place instead: `Closed`, `Pre-market`, `After-hours` or
+  `Overnight`, the same word that leads `market-closure-note`. It shows
+  only with the countdown and Market status both on and the newest bar
+  stale, never on a range or tick chart. It is drawn on the canvas, so the
+  proof is a crop of the price axis. Guest recipe: AAPL on a weekend, 1h,
+  expect `Closed` under the last price. Source only (2026-12-16,
+  `435636987f`; `src/components/chart/MarketClosureNote.vue`).
+- `boot-shared-capsule` (`85999a0769`, no flag) on a desktop, someone
+  else's chart says so in a capsule over the top of the chart that takes no
+  row (`shared-chart-capsule`, `role=status`): `Shared chart` (or `@<name>'s
+  chart` when the API names the owner), what the viewer's plan locks, `your
+  changes are not saved`, then `Share` (`shared-chart-capsule-share-btn`)
+  and `Save a copy` (`shared-chart-capsule-save-copy-btn`). It stands down
+  while the save, broker quote or stopped-prices capsule shows, and full
+  chart mode hides it. A phone keeps the strip
+  (`tier-clamp-banner-save-copy-btn`) with no Share. A guest can reach it, but needs the address of a
+  workspace someone else shared. Source only (2026-12-16, `435636987f`;
+  `src/components/banners/SharedChartCapsule.vue`, product doc
+  `docs/features/account/tier-clamp.md`).
+- `boot-session-notice` when real-time data moves to another device, the
+  notice over the pane (`cme-pane-handoff`, `cme-pane-handoff-resume-btn`
+  `Resume here`), or a dialog when no chart of that market is on screen
+  (`cme-handoff-resume-btn`, `cme-handoff-dismiss-btn`), picks its words by
+  market and by what is proven (`7d6be16512`, `09bedb2ae2`): only after a
+  real-time frame does it say `Real-time CME is active on another device`
+  (or `Real-time OPRA …`, `Real-time US stocks data …`) with the
+  exchange's licensing terms; otherwise `CME data is active on another
+  device` and `Your plan covers CME data on one device at a time.` The
+  underlined term (`gate-rule-term`) opens `gate-rule-card`, which has a
+  link to the exchange's document only in the real-time case. Source only
+  (2026-12-16, `435636987f`; `src/composables/cme/useCmeSessionHandoff.ts`);
+  it needs one account with that data on two devices.
 - `boot-index-stand-in` US100 and US500 on the index venue draw older
   candles than the vendor's 2026-09-24 intraday start, built from their
   Hyperliquid perpetuals (`xyz:XYZ100` from trade date 2025-12-03,

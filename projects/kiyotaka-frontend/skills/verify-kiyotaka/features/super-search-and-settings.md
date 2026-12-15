@@ -448,6 +448,27 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
   then the maker's `social-call-maker-size-1h` on a stock; type `@` and
   expect only people. A no-session lane can prove only the `@` sign-in
   row.
+  **The call is the post** (`2762bc20a6`): an om whose one card is a call
+  its own author made is drawn as a call post, with no frame: the fields
+  Market, then Above, Below, Stays in or Path, then By or Until
+  (`social-call-block`, `social-call-status`), over a chart that runs to
+  the row's edges. Track sits beside the `…` menu (`<row testid>-track`),
+  and the author gets none. Any other call (several cards, someone else's
+  call, a quote, an article, the guest om page) keeps the frame, with
+  Track as `social-call-track`. The separate call page is gone: a call's
+  address shows the om itself, larger, with `Share` in the action row.
+  Track is done in place (`c0e33905be`): the pill reads `Tracking`, no
+  chart or page opens, and a second press while the first is running does
+  nothing (`fb1c953f3c`). A call past its target reads `at the target`
+  (`c52a47a845`). **Join requests** (`e29b1d0d99`): up to three show whole
+  with their note and `Accept`, `Decline` and `View profile`
+  (`social-clans-members-request-<userId>`, `-accept-`, `-decline-`,
+  `-profile-<userId>`), more scroll; an invitation's one way in is the
+  clan poster's button, as `social-clans-page-pass` has none. A stale clan
+  trade row is dimmed and shows its clock only then (`e5fb725516`). On a
+  phone the notification center opened on another tab no longer clears the
+  Board count (`0126466a5e`). Source only (2026-12-16, `435636987f`); all
+  of it needs a signed-in session with the override and Board data.
   **The 2026-12-11 Board redesign is taken back out** (`49e7a4c6dd`,
   then `93a78bd12d` for the clan frame built on it; source only,
   2026-12-13, `597a708095`). Still gone on `d6a48d4bcd`: the desktop

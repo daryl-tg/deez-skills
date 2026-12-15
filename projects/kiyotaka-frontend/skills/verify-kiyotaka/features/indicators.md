@@ -391,8 +391,12 @@ indicators were not driven.
 - `ind-settings-search` a long built-in's settings card filters its rows in
   place from a search field.
 - `ind-built-bars` since `2fccc35cf0` the Visible Range Volume Profile
-  runs on a range chart (plain visible-range scope, engine
-  `builtBarsProfileWindowLevel` 2 on the pinned `1329.185`), and since
+  runs on a range chart (plain visible-range scope). Since `98573ceb6a`
+  and `5e161cc8cd` a tick chart runs VWAP (not the `Custom` anchor), the
+  Visible Range Volume Profile, the Fixed Range tool, Cumulative Volume
+  Delta, Volume Delta and Buy/Sell Volume Ratio; the three delta rows draw
+  on crypto books with proven units and read `Off on a tick chart. Pick a
+  time interval to use it.` elsewhere. Since
   `2811b0c3d6` a tick chart runs a person's own browser Indicator that
   asks only for the chart's timeframe and plain `ohlcv` and `time` inputs;
   the refusals and handles are in
@@ -400,7 +404,13 @@ indicators were not driven.
   Since `c1206ac087` an ETF Flows, ETF Premium Rate or ETF Holdings row
   on `This chart` moves to what a fresh add opens when the chart goes to
   a market that is no US listing (a coin, an index future). Source only
-  (2026-12-15, `5bb4b10984`).
+  (2026-12-16, `435636987f`).
+- `ind-back-adjust` (`6cbf5a27cf`) on a continuous future (`NQ1!`) with
+  the footer's back-adjustment on, every indicator's own price read carries
+  the adjustment the candles carry, so a price indicator no longer steps
+  away from the candles before a roll
+  (`footer-back-adjust-toggle-btn`). Source only (2026-12-16,
+  `435636987f`); it needs a CME chart with history across a roll.
 - `ind-settings-one-ground` (`0ef5a6db58`) an indicator's settings window,
   floating, draws its rows on the window's own ground
   (`--floating-window-bg`, no card behind the rows, a 1 px hairline

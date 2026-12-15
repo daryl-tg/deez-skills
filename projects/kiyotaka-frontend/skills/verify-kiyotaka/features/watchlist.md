@@ -172,7 +172,13 @@ UNVERIFIED, because this stack cannot be signed into by an agent — see Gotchas
   the step keys walk the list in the order it was last shown, even with
   the panel closed. Source only (2026-12-11, `61e5181b22`;
   `src/components/watchlist/TableSettingsDialog.vue`); the ticker pill and
-  the Super Search row are the guest-side checks, not driven.
+  the Super Search row are the guest-side checks, not driven. Since
+  `bfc7a6c611` the Add columns list carries the same switch as a row,
+  `Crypto change from 00:00 UTC`
+  (`watchlist-settings-library-utc-day-toggle`, `aria-pressed` true on UTC
+  day), under the 24h change column; it is the one account setting, so the
+  `Crypto change window` control moves with it. Source only (2026-12-16,
+  `435636987f`).
 
 ## How to get to it (user POV)
 

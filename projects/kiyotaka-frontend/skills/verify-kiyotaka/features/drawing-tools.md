@@ -387,6 +387,27 @@ the cancelled creation, the right-click menu and the magnet.
   `1329.169` (`8bc53eaabc`) folds only the forming bar into fixed-range
   profiles, anchored VWAP and the span tools on each tick; no visible
   change is expected.
+- `dt-fib-level-text` (`a23b56bd31`) each level row of a Fib Retracement,
+  a Trend-Based Fib Extension and a Fib Channel takes a text of your own
+  (`levels-text-<i>`, named `Level text`, placeholder `Text`, inside
+  `levels-row-<i>` on the settings card's levels list), drawn after the
+  ratio and the price. A cleared field removes it; time fibs, Gann and
+  pitchforks have no field. Guest recipe: draw a Fib Retracement, open its
+  settings, type in `levels-text-3`, expect the words on that level in a
+  frame, clear it and expect them gone. Source only (2026-12-16,
+  `435636987f`; `src/components/objects/LevelsGrid.vue`).
+- `dt-template-words` (`5a904571bb`, `8c8d1348ab`) a template saved from a
+  Text, Anchored Text, Note, Anchored Note, Callout or Comment keeps its
+  words and fills an empty box only; a box that already holds words keeps
+  them and takes the style. A template saved before this change never
+  writes words. Doors: `tqb-templates-btn`, then
+  `settings-template-save-as` and `settings-template-<id>`. Source only
+  (2026-12-16, `435636987f`).
+- `dt-ruler-under-hide` (`c3751e407f`, `c0415b77c4`, engine `1329.187`)
+  with all drawings hidden, the Ruler
+  (`floating-toolbar-ruler-btn`) still measures and the hidden drawings stay hidden. Guest recipe: draw one
+  line, hide all drawings, measure with the Ruler, expect the measure in a
+  frame and the line still absent. Source only (2026-12-16, `435636987f`).
 - `dt-text-bold-italic` (`221a211eda`, `85be1f88df`, engine `1329.180`)
   every drawing with text offers Bold and Italic in its settings card's
   text section: `tool-text-bold` beside the size chips, or
