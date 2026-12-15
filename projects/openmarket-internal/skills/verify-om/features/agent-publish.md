@@ -1,5 +1,7 @@
 # Publish an agent you made (om agent publish, agent_publish)
 
+*Re-driven 2026-12-16 (nightly), tree `780b8a62f` (origin/main, v0.511.0+internal), one bare lane on 18140 through `bootstrap.internal.ts` (dummy data key, stand-in model on 18143). #3003's `publish-binds-dry-run` through `package_publish` in `om chat`, against a stand-in registry on 18142 that hashed each upload. Not driven: an armed MCP publish (this session's harness is refused `capital_yolo_harness`), a real registry, `om agent publish`. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261216/r1/` (`tui/10-*` to `tui/14-*`, `cli/20-*` to `cli/24-*`).*
+
 *Re-driven 2026-12-03 (nightly), tree `ea78ecf6a4` (origin/main, v0.505.0+internal), guest lane on 18152 through `bootstrap.internal.ts`. First live proof of #2879 (`watch-with-agent` below) on dry runs: `agent create --file draft.json --yes` made `vompricer` with no model (its sample answers `No LLM API key configured`); a watch whose `ai` step names it answers `share_choice_required` `vom-ag3 has an agent: pick what ships`; `--with-recipe` reads `Agent: vompricer publishes as @your-username/vompricer v0.1.0, public (new)`, `Agent listing: answers what a coin is trading at, from live market data · cover: registry's automatic one` and `Needs om with agents: public om can't run vompricer`; `--fires-only` reads `Agent: vompricer stays home`. Found by driving: an agent installed from a folder with `om install <dir>` blocks both (README known gaps). Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261203/r1/` (`cli/share-ag3-*`, `cli/share-agent*`).*
 
 *Re-checked 2026-11-27 (nightly), tree `68d49523c` (origin/main, v0.498.1+internal), guest lane on 18184 through `bootstrap.internal.ts`. #2733's platform visibility rule, live on a fixture folder: `om publish <dir> --dry-run` on an `om-package.json` of kind `agent-plugin` named `@openmarket/held-agent` with no `visibility` exits 2 `visibility_required` before any network call; the same manifest with `"visibility":"private"` passes that check and stops at `plugin has no plugin.json`. Not driven: `om agent publish` itself (needs a registry stand-in), the engine-install trust ask (`--trust-publisher`). Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261127/r1/` (`cli/guest-refusals.txt`).*
@@ -17,6 +19,11 @@
 - Card rows `Package`, `Version`, `Name`, `Tagline`, `Tags`; question `Publish agent <name> to the registry?`. A dry run raises no card.
 - Refusals: `not_local` (the agent did not come from this home), `not_found` (no staged folder), `package_deleted` (the coordinate was deleted on the registry).
 
+- `publish-binds-dry-run` (#3003, live 2026-12-16): `package_publish` ships only the bytes its dry run showed.
+  - The dry run returns `plan.sha256`; the real call passes it as `sha256`. The registry stand-in received exactly that digest.
+  - With no `sha256` the call is refused before any card: `dry_run_required: publishing needs the dry run's sha256; no card was raised`, hint `Preview with dry_run=true, then publish with its plan.sha256 as sha256.`
+  - A file edited while the card is open, then `y`: the job ends `failed`, code `package_changed`, and nothing is uploaded.
+  - The card never shows the digest. `om publish <dir> --yes` at a terminal needs no `sha256`.
 - `platform-visibility` (added 2026-11-27, #2733): an `agent-plugin` package under `@openmarket` or `@om-core` must name `visibility` to publish. `om publish`, `om watch publish` and `package_publish` (with `--dry-run` and `--validate` too) refuse it first:
   - `{"error":"visibility_required","message":"@openmarket/held-agent names no visibility, so it would publish public.","hint":"Add \"visibility\" to om-package.json: \"private\", \"unlisted\" or \"public\"."}`, exit 2.
   - Every other scope and kind keeps the public default.
@@ -54,6 +61,8 @@ echo '{"spec_version":"1.3","kind":"agent-plugin","name":"@openmarket/held-agent
 control-om om -- publish "$SCRATCH/held-agent" --dry-run     # exit 2 visibility_required
 # add "visibility":"private" and run it again: the next refusal (plugin has no plugin.json) proves the rule passed
 ```
+
+To drive `publish-binds-dry-run`, point `OM_REGISTRY_URL` at a stand-in that answers `GET /v1/health`, 404 for lookups, and `POST /v1/publish` (multipart field `tarball`; log its sha256). Have the stand-in model call `package_publish` with the arguments you want. Turn auto-approve off with shift+tab first, or the publish runs with no card.
 
 ## Gotchas
 

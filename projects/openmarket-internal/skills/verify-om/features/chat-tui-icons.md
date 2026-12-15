@@ -1,5 +1,7 @@
 # Chat TUI icon modes (`chat.icons`)
 
+*Re-driven 2026-12-16 (nightly), tree `780b8a62f` (origin/main, v0.511.0+internal), one bare lane on 18140 through `bootstrap.internal.ts` (dummy data key, stand-in model on 18143). First drive of `ascii`, the `OM_TUI_ICONS` override and the glyphs since the pages were rebuilt. The watch page's title drew U+1F440, `oo` and U+F0208 for emoji, ascii and nerd, by the override and by the stored setting; `chat.icons maybe` exits 2. **Drift fixed:** the `/watches` list draws no icon on its rows in any mode. Not driven: the What's new button, an override that disagrees with a stored value on the watch page. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261216/r1/` (`tui/40-*` to `tui/46-*`).*
+
 *Re-driven 2026-11-21 (nightly), tree `3c4839c59d` (origin/main, v0.496.0+internal), guest lane on 18188 through `bootstrap.internal.ts`, `om chat` on a fake model in a private tmux at 170x45. `config get chat.icons` `emoji`; `config set chat.icons maybe` exits 2 `chat.icons must be one of: emoji, nerd, ascii.`; the card `Nerd Font icons` is `23 of 23`, reached with ctrl+x `.` 22 times; ctrl+x `w` stored `nerd` (`stored_as: tui.icons`), and `config set chat.icons emoji` put it back. Drift fixed: the ordinal. Not re-driven: the glyphs on screen in each mode, `ascii`, `OM_TUI_ICONS`. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261121/r1/` (`cli/58`, `cli/59`).*
 
 *Re-driven 2026-11-10 (nightly), tree `c9bc93a355` (origin/main, v0.493.1), guest lane on 18143 with a fake model on 18144, tmux 140x40: ctrl+x `.` paged from `1 of 16` to `Nerd Font icons` at `16 of 16`. The `[ Turn it on ]` press was not re-driven. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261110/r1/` (`tui/tui-04-whatsnew-16.txt`).*
@@ -20,12 +22,12 @@
 
 *Verified: 2026-11-02, branch `daryl/tui-nerd-icons` at `2be28d04d` (PR #2247, off origin/main `5cf89fe95`). Source CLI on lane 18131 with a fake model on 18132, in a herdr pane, with no `OM_TUI_ICONS` set. Plain `om chat` showed the What's new card `Nerd Font icons` with `[ Turn it on ]`. ctrl+x listed `w What's new: turn it on`. `w` stored `chat.icons = nerd` (`stored as tui.icons`) and closed the card. `/watches` in the same session drew the title eye as U+F0208, and the inbound, filings and X rows as U+F01C, U+F19C and U+F099. Before the press the same rows were 👀 📥 📄 🐦. On main since `587ce2d0b` (#2247). Not driven: `ascii` mode, `OM_TUI_ICONS` outranking a stored value, the page tabs' source icons.*
 
-`om chat` draws the watch and source icons on `/watches` and its pages in one of three modes: `emoji` (the default), `nerd` (Nerd Font glyphs) or `ascii` (a source letter padded to two cells such as `F ` or `X `, `packages/contracts/src/source-row.ts:68`; `oo` for a watch, `cli/src/shared/tui-icons.ts:43`). The `chat.icons` setting picks the mode, and `OM_TUI_ICONS` overrides it for one session. `om chat` offers `nerd` on its What's new card, as the entry after `Workspace is now the default` (#2254, v0.487.0), and the icons switch in the open session without a restart.
+`om chat` draws its icons in one of three modes: `emoji` (the default), `nerd` (Nerd Font glyphs) or `ascii` (two letters, such as `oo` for a watch, `cli/src/shared/tui-icons.ts`). Look at a watch page's title line: `👀 <label>`, `oo <label>` or the nerd eye. The rows of the `/watches` list carry no icon (2026-12-16; the pages were rebuilt in #2309). The `chat.icons` setting picks the mode, and `OM_TUI_ICONS` overrides it for one session. `om chat` offers `nerd` on its What's new card, as the entry after `Workspace is now the default` (#2254, v0.487.0), and the icons switch in the open session without a restart.
 
 ## Sub-features
 
 - `whats-new-try`: the card `Nerd Font icons` and its `[ Turn it on ]` button (ctrl+x `w` while that entry is on screen) store `chat.icons = nerd`. It is the last entry in the workspace (`23 of 23` at `3c4839c59d`, live 2026-11-21; `16 of 16` at `c9bc93a355`, live; `15 of 15` at `05f450fc5`; `14 of 14` at `50fcc594b`; one fewer in plain chat): page to it with ctrl+x `.` (or the card's `›`), and back with ctrl+x `,`.
-- `live-switch`: the next `/watches` draw in the same session uses the new mode.
+- `live-switch`: the next watch page opened in the same session uses the new mode (last driven 2026-11-03; on 2026-12-16 chat was restarted between modes).
 - `config-key`: `om config get chat.icons` names the key, the `emoji or nerd or ascii` rule and the `tui.icons` row.
 - `env-override`: `OM_TUI_ICONS=nerd|ascii|emoji` outranks the stored setting; an unknown value falls back to the setting.
 
@@ -37,9 +39,9 @@ Run `om chat` (the workspace by default; `--no-workspace` shows no card), wide e
 
 1. Seed a few watches with different source kinds (`watch create … --source feed:…`, `--source x:@…`, an inbound watch).
 2. Start chat with no override: `OM_TUI_ICONS= OM_LANE_PORT=<port> control-om om -- chat`, in a terminal multiplexer pane that can be read back.
-3. Read the card, open `/watches`, and capture the emoji rows. Esc.
+3. Read the card, open `/watches`, press `2` for ALL and Enter on a watch, and capture its title line. Esc.
 4. Press ctrl+x then `.` until the card reads `Nerd Font icons` (`What's new · 23 of 23` on a fresh home at `3c4839c59d`, live 2026-11-21; the ordinal moves as releases add entries), then ctrl+x and `w`. Check `control-om om -- config get chat.icons` reads `nerd`.
-5. Open `/watches` again and read the code points of the first glyph on each row (private-use code points U+E000 to U+F8FF and U+F0000 and up mean nerd mode).
+5. Open the same watch page again and read the code point of the glyph before its name (private-use code points U+E000 to U+F8FF and U+F0000 and up mean nerd mode).
 
 ## Gotchas
 

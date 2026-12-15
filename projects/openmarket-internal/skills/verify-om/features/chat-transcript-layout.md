@@ -1,5 +1,7 @@
 # Chat transcript layout (`om chat`)
 
+*Re-driven 2026-12-16 (nightly), tree `780b8a62f` (origin/main, v0.511.0+internal), one bare lane on 18140 through `bootstrap.internal.ts` (dummy data key, stand-in model on 18143). Tool rows, the approval card, the away band, a live fire band, the plain layout at 71 columns and the replay, plus #3000's `email-code-mask`. **Drift fixed:** `om chat` has no `--resume` flag; a plain launch resumes. A replay is not identical to the live chat (`replay`). Not driven: colours, chimes, a rewrap. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261216/r1/` (`tui/02-*`, `tui/03-*`, `tui/12-*`, `tui/32-*`, `tui/33-*`, `cli/30-*`).*
+
 *Re-driven 2026-11-21 (nightly), smoke depth, tree `3c4839c59d` (origin/main, v0.496.0+internal), guest lane on 18188 through `bootstrap.internal.ts`, `om chat` on a fake model on 18189 in a private tmux at 170x45, workspace mode. The away banner `While you were away · 2 events, 2 stories` with its two fire rows, a sent line as the `┃` panel, an unlabelled two-paragraph reply wrapped inside the pane, later fire and digest rows for the pass's other watches. Not re-driven: colours, replay, the spinner, chimes, the 71-column layout. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261121/r1/` (`cli/55`).*
 
 *Re-driven 2026-11-09 (scheduled maintenance), tree `0d3d29cd27` (origin/main, v0.493.0), bare lane on 18145 (dummy `OM_API_KEY`, dead service URLs) with a scripted fake model on 18144. A sent line in the `┃` panel and the fake reply unlabelled and indented (`Fake answer 5: a plain two-line reply.`). Evidence: `http://127.0.0.1:8098/verify-om-maint-20261109/r1/`.*
@@ -37,14 +39,15 @@ frame itself (sidebar, cards, ctrl+x) is `chat-workspace-tui.md`.
 - `fire-band` — a watch or alert fire is a warm tinted band with a bold clay `om` mark. No left bar: a solid left bar belongs to your message only.
 - `away-band` / `catchup-band` — "While you were away" and `/catchup` use the same band; stories in aligned columns, age right-aligned. At 71 columns the title cuts with `…`.
 - `notice-strip` — jobs, spend, follows, relay, stand-downs, the beta countdown and update notices sit on a faint strip with a toned label.
-- `replay` — `om chat --resume` replays the conversation exactly as it looked live, under a faint `resuming from N prior turns · M earlier messages not shown` marker.
+- `replay` — launching `om chat` on a home with a conversation replays it under a faint `resuming from N prior turns` marker, with ` · M earlier messages not shown` when older ones are left out. Your messages and om's replies come back as they looked. Tool rows, `!` runs, approval cards and job rows do not, and an answered card returns as a message of yours reading `[approval answered: <tool> · <outcome> · by tui]` (live 2026-12-16).
+- `email-code-mask` (#3000, live 2026-12-16): `account_verify_email` (driven) and `account_set_email` (source) leave the emailed `code` out of their tool row, and `agent.log`'s `tool_call` line reads `{"code":"[REDACTED]"}`. The approval card still shows it. Two places still hold it: the failed or finished job row (`job_… · code: Q7X2K9`), and `agent.log`'s `turn_started` line, which previews the message you typed (README known gaps).
 - `spinner` — only while om works, directly above the composer; idle has no status row. In the workspace (the default since #2254) it is the transcript pane's last row, left of the divider.
 - `chimes` — macOS local: Tink when an approval card opens, Glass when a turn over 3 s ends; SSH and other systems ring BEL. `om config set chat.sounds off` silences all of it.
 - `palette` — clay accent `#d97757`, muted `#8b9198`, up, down, warn; tints blend over the terminal's real background (OSC 11, first frame held up to 100 ms). `OM_TUI_ACCENT` overrides the accent. The footer, mode line and watch attention badge are the exception (#2219): the terminal's own cyan, green, red, yellow and gray, with `OM_TUI_ACCENT` replacing the cyan.
 
 ## How to get to it (user POV)
 
-`om chat`, ask something that calls a tool, then read the screen. Since #2254 (v0.487.0) that opens the workspace; `om chat --no-workspace` (or `om config set chat.workspace off`) gives the scrollback layout. `om chat --resume` for the replay.
+`om chat`, ask something that calls a tool, then read the screen. Since #2254 (v0.487.0) that opens the workspace; `om chat --no-workspace` (or `om config set chat.workspace off`) gives the scrollback layout. Quit and launch again for the replay.
 
 ## Driving it with control-om
 

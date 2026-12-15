@@ -1,5 +1,7 @@
 # Chat shell mode (`!` in `om chat`)
 
+*Re-driven 2026-12-16 (nightly), tree `780b8a62f` (origin/main, v0.511.0+internal), one bare lane on 18140 through `bootstrap.internal.ts` (dummy data key, stand-in model on 18143). Every sub-feature, tmux at 170x45: magenta on the empty composer, `!echo` `exit 0 · 0.0s`, a failing `!ls` with its stderr and `exit 1`, both outputs in the next message and neither in the one after, ↑ recall in shell mode, esc on `!sleep 40` `stopped after 3.2s`, and `prompt-rule` in the system text. No drift. Not driven: the 120 s timeout, a queue behind a running turn. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261216/r1/` (`tui/20-*` to `tui/23-*`).*
+
 *Re-driven 2026-11-21 (nightly), tree `3c4839c59d` (origin/main, v0.496.0+internal), guest lane on 18188 through `bootstrap.internal.ts`, `om chat` on a fake model on 18189 in a private tmux at 170x45. `!` on an empty composer showed `!`; `echo VOM_BANG_20261121` printed the marker and `exit 0 · 0.0s` inline; the ANSI capture held the magenta `38;2;209;111;196` three times; the next message carried the marker to the fake once. Not re-driven: a long command, `esc to stop`, the timeout, a second message carrying nothing. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261121/r1/` (`cli/56`).*
 
 *Re-driven 2026-11-11 (nightly), tree `0ad4768f66` (origin/main, v0.494.0), bare lane on 18183 (dummy `OM_API_KEY`, dead service URLs) with a scripted fake model on 18182, tmux 140x40. `!` then `echo NIGHTLY-SHELL-20261111` ran inline (`exit 0 · 0.1s`), and the next message's reply named the marker, so the output rode that message. Not re-driven: the one-time rule (a second message), a failing command. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261111/r1/`.*
@@ -41,6 +43,7 @@ A line starting with `!` in the agent composer runs in the user's shell, prints 
 
 ## Gotchas
 
+- After several ↑ the cursor can sit at the start of the recalled line, where ctrl+u and backspace clear nothing. Text typed next lands in front of it and runs in the shell (`zsh: no such file or directory: /compact`, 2026-12-16). Read the composer before sending a slash command.
 - `control-om om --` runs from the repo root, so a `!` command's cwd is the checkout, not the folder tmux started in.
 - A worktree-isolated Claude session refuses `tmux` launching a script; leave isolation (keep the tree) to drive it.
 - `bun test` runs with colour off, so unit tests assert the `!` glyph; the teal is only provable in a live capture.

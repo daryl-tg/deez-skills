@@ -1,5 +1,7 @@
 # The dashboard agent panel
 
+*Re-driven 2026-12-16 (nightly), tree `780b8a62f` (origin/main, v0.511.0+internal), one bare lane on 18140 through `bootstrap.internal.ts` (dummy data key, stand-in model on 18143). Daemon facts behind two sub-features, driven through `om chat` rather than the door: a successful compaction (`compact-door`'s pass), and what the turn after `history-damage` does to the store (Gotchas). The dashboard panel was not opened. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261216/r1/` (`tui/25-*`, `cli/31-rows-after-damage.txt`).*
+
 *Re-driven 2026-12-15 (nightly), tree `97744ed86` (origin/main, v0.511.0+internal), one bare lane on 18140 through `bootstrap.internal.ts` (PR #24's wrapper from a scratch copy, pinned Bun 1.4.3, dummy data key, dead service URLs), the stand-in model on 18143 for the daemon. Only the daemon's chat door was driven, with curl, for two new sub-features. `compact-door` (#2997): `POST /chat/compact` with nothing stored answered 200 `nothing_to_compact`, a GET 405, a 600-character `keep` 400 and a numeric `keep` 400; after three turns it answered 502 `failed` (`Couldn't compact: the model's summary failed. Nothing changed. Run /compact again.`) and `messageCount` stayed 6, because the stand-in model cannot write a summary. `history-damage` (#2996): one stored row made unreadable, the lane restarted, and the next turn's `sent` context carried `[history: 1 earlier message could not be read]`. The panel was not reopened. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261215/r1/` (`http/40-*` to `http/51-*`).*
 
 *Re-driven 2026-12-13 (nightly), tree `2586b9c4fb` (origin/main, v0.511.0+internal), guest lane on 18160 through `bootstrap.internal.ts` (PR #24's wrapper), a real `build:dashboard` bundle (701,140 bytes) built before boot, driven through Aside's REPL at 1400x900, no model on the lane. `Ask your agent` on `/alerts` opened `region "Ask your agent"`: `Ask OpenMarket`, `Open full conversation`, `Close agent panel`, `region "Messages"` (`Ask about this page, or tell me what you want to do.`), `Message your agent` (placeholder `Ask about this page…`), a disabled `Send message`, `Preview shared page context` (`Watches`), `Remove page context`, the status `Same agent and history as om chat`, and `Explain watches` / `Help me get started here`. A filled message and `Send message` drew `article "Your message"` and the alert `No LLM API key configured. Run \`om init\`, or export OPENMARKET_LLM_KEY for this shell.` with `button "Reload conversation"` and `link "Check connections"`; the suggestions left. Not re-driven: `/agent`, a real reply. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261213/r1/` (`ui/06-agent-panel-error.png`).*
@@ -71,7 +73,7 @@ back a page at a time.
   in its turn context, for example `1 earlier message could not be read`. It
   also names rows missing from the order, tool results whose call is gone, and
   a summary over rows no longer stored. Resumed `om chat` shows the same as a
-  `History:` row (source only).
+  `History:` row (live 2026-12-16).
 - `paged-reads` (#2330, #2389): on this lane a big `markets`, `points` or
   `option_chain` answer comes back one page of up to about 24k chars: a `page`
   header first (`page_number`, `pages`, `total_rows`, `shown`, `bounds`,
@@ -175,6 +177,7 @@ Preconditions:
   not.
 - The `/chat/turn` body field is `message`. A `text` field answers 400
   `` `message` is required.``
+- **The turn after `history-damage` deletes the unreadable rows for good (seen 2026-12-16).** With two rows unreadable and a published summary, one new turn rewrote the chat's rows without those two, and the next request no longer carried the summary. Later launches say nothing is missing. Copy the rows first if you need them.
 - A stored message must stay valid JSON (`CHECK json_valid(content)`). To make
   one unreadable for `history-damage`, write `{"x":1}` over its `content` in
   `agent_messages`, then restart the lane: the check runs once per
