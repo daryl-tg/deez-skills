@@ -5,6 +5,10 @@ The scope's owner and claim state read at `/v1/scopes/:scope`, and the page has 
 With the community on, the page is the publisher's profile, its packages grouped by kind
 ([Community](./community.md) `profile-by-kind`).
 
+Re-driven 2026-12-17 on openmarket-registry `25a32e59` (the same product tree as 2026-12-16; fresh
+detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
+2.26.1215.1717 over the installed 1.26.1126.1735; lanes 18172 and 18176): proved for the first
+time, `scope-unclaimed` and `scope-platform`.
 Re-driven 2026-12-15 on openmarket-registry `7ddf6303` (two commits since `4da4467b`, among them
 !359; fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
 2.26.1213.1715 over the installed 1.26.1126.1735; lane 18172 with the community off, lane 18176
@@ -57,6 +61,11 @@ package was last driven 2026-12-02; a scope with only an unlisted kind was drive
   description) that opens its package page.
 - `scope-api`: `GET /v1/scopes/:scope` returns `scope`, `claimed`, `owner_account_id` and
   `publisher`.
+- `scope-unclaimed`: the API answers 200 `{"scope":"nobody","claimed":false}` for a name nobody
+  holds, while its page answers 404.
+- `scope-platform`: a platform scope (`@om-core`, claimed through the mirror door) carries
+  `"publisher":{"scope":"@om-core","mark":"platform"}` in the API, where an ordinary scope has
+  `"mark":null`. Its `/@om-core` page answers 404: platform scopes have no public page.
 - `scope-card`: `GET /v1/scopes/:scope/card.jpg` returns a JPEG, named by the page's `og:image`.
 
 ## How to get to it (user POV)

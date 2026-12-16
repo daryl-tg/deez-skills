@@ -9,6 +9,12 @@ An account's page shows what the registry knows about it, lets the admin freeze 
 publishing, and, given the username the person holds now, says whether their publishing name can
 follow it and what the next publish would do.
 
+Re-driven 2026-12-17 on openmarket-registry `25a32e59` (the same product tree as 2026-12-16; fresh
+detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
+2.26.1215.1717 over the installed 1.26.1126.1735; lanes 18172, 18176, 18186 and 18130 with the
+2026-12-16 scope again): proved for the first time, `case-diff`,
+`listing-case`, `service-suspend`, and the five username verdicts and the banned prefix that were
+from source (lane 18186 restarted with Indicators and the `orange` key; lane 18180 with commerce).
 Re-driven 2026-12-16 on openmarket-registry `25a32e59` (!361, the one `src/` commit since
 `7ddf6303`; fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer
 CLI, 2.26.1215.1717 over the installed 1.26.1126.1735; lanes 18176 and 18186 with the 2026-12-15
@@ -103,6 +109,24 @@ review](./scope-review.md).
   (required, for the record)" and "Sentence shown to installers (required for suspend and ban;
   the author reads it too)", and the buttons "Dismiss", "Suspend package" and "Suspend + ban
   publisher". Dismiss lands on `?done=dismiss` with "Recorded: dismiss." and "no open reports".
+- `case-diff`: for a package with more than one version, "What it ships" also shows the README, the
+  artifact's sha256 and size for the newest two versions, both manifests, and a line diff of each:
+  "README.md, 1.0.0 to 1.1.0 · +2 −1" and "manifest, 1.0.0 to 1.1.0 · +2 −2", with added and removed
+  lines marked and unchanged stretches cut to "…". Only the newest version and the one before it are
+  compared (`lineDiff` in `src/server/line-diff.ts`). The case page opens for any
+  package, reported or not.
+- `listing-case`: a report filed on a marketplace listing ([Marketplace
+  storefront](./commerce-storefront.md) `listing-report`) gets its own queue row and the case page
+  `/admin/reports/listing/<scriptId>`: "Marketplace listing scr_1 · open the listing. Listing
+  takedowns stay with the platform; this case takes dismiss only.", the reports, "Dismiss" and
+  "History on this listing". It needs `OM_COMMERCE=1`; a non-admin reads 404 (`listingCase` in
+  `src/server/routes/admin-pages.ts`).
+- `service-suspend`: a moderation service key (`pim-moderation` on the default roster) suspends with
+  `PATCH /v1/packages/:scope/:name` `{"moderation_suspended":true,"reason":"…"}`. The owner's
+  `…/summary` then carries `suspended`, `suspension_reason` and `abuse_contact`, and the owner's page
+  shows "Suspended by moderation on Dec 16, 2026. Reason: … Nobody can install or view it. To
+  appeal, write to <address> with the package name." as a mail link. The address is
+  `OM_REGISTRY_ABUSE_CONTACT`, else `abuse@openmarket.xyz` (the default from source).
 - `the-record`: `/admin/audit` shows h1 "The record" and a WHEN (UTC), WHO, ACTION, TARGET, NOTE
   table.
 - `admin-json`: `GET /v1/admin/reports?status=new|closed` with an admin bearer answers
@@ -162,8 +186,13 @@ review](./scope-review.md).
   another account, <link to its page>, so this account's publishing name cannot follow it."; "No
   OpenMarket user is called “<name>”."; "This account already owns @<name>, so a publish under it
   needs no rename."; "@<name> is already claimed by another account, <link>, so this account's scope
-  cannot move to it, and a publish under it answers 403 scope_forbidden."; and, from source, the
-  reserved, no-scope, several-scopes, same-scope and `sale_backed_scope` verdicts. A frozen or
+  cannot move to it, and a publish under it answers 403 scope_forbidden."; "“<name>” has no
+  publishing-name form …"; "@om is reserved and unclaimed, … a publish under it answers 403
+  scope_reserved …"; "This account owns 2 scopes (@a, @b), and a rename moves only an account's one
+  scope …"; "This account owns no scope, so there is nothing to rename: its first publish under
+  @<name> claims it."; and "A publish under @<name> answers 409 sale_backed_scope: … Blocking:
+  @sellerco/hosted (live, listing lst_9). The rename runs once none of these sales is live or
+  paused." A frozen or
   banned account's verdict starts "Publishing is frozen for this account, so a publish answers 403
   publishing_frozen before any rename. Once publishing reopens: …" (`publishing_banned` for a ban).
   When tharamine's lookup fails the page answers 503 with "The username lookup did not answer, so
@@ -226,6 +255,13 @@ Preconditions:
   Decide form's `csrf`, re-read the check (the frozen prefix), publish with the third token (403
   `publishing_frozen`), then post `action=unfreeze` ("Recorded: unfreeze.") and publish again
   (200). On a lane without the tharamine envs the check reads "not available".
+- **Username verdicts.** Let the `user-by-username` stub answer the account's own id for `has space`,
+  `om`, a name it already owns and an unclaimed name. Publish under a second scope for the
+  several-scopes verdict. For the sale one, publish an Indicator with `"execution":"hosted"` under an
+  account with one scope and `PUT $O/v1/commerce/package-sale` with the `orange` key and
+  `{"package","seller_account_id","provider":"stripe","listing_id":"lst_9","status":"live","pricing":{"model":"one-time","one_time_usd":5}}`;
+  an Indicator that is not hosted answers 409 `not_hosted`. For the no-scope verdict, freeze and
+  unfreeze an account that owns nothing, which gives it a page.
 
 ## Gotchas
 

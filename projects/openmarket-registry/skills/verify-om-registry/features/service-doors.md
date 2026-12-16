@@ -5,6 +5,10 @@ catalog, the commerce service reads a seller's terms state and activates grants 
 ledger posts package stats, and the paint checker posts verdicts. Each door admits only the
 services on its own roster, and an Enterprise read carries the tenant it is for.
 
+Re-driven 2026-12-17 on openmarket-registry `25a32e59` (the same product tree as 2026-12-16; fresh
+detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
+2.26.1215.1717 over the installed 1.26.1126.1735; lane 18172 with the 2026-12-15 scope again):
+proved for the first time, `enterprise-scope`.
 Re-driven 2026-12-15 on openmarket-registry `7ddf6303` (two commits since `4da4467b`; neither
 touches these doors; fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a
 newer CLI, 2.26.1213.1715 over the installed 1.26.1126.1735; lane 18172 with the 2026-12-12
@@ -85,6 +89,8 @@ agent pin was not driven on its own.
   catalog roster answers 403 `service_scope`; an account header beside the context answers 400
   ("account and Enterprise contexts are mutually exclusive"); a group outside the tenant answers
   400 "invalid Enterprise context".
+- `enterprise-scope`: an `x-om-enterprise-context` header on a route outside the WRun reads, such as
+  `GET /v1/search`, answers 403 `service_scope` ("Enterprise context is scoped to WRun reads").
 - `catalog-support`: each catalog row carries `support`, the hosted support envelope for the
   selected pair (`hosted-domain-wrun22-v1` executor, `titan-domain-wrun22-v1` renderer). Its
   `decision.state` is `context_required` with no refusals up to 256 settings, and `unsupported`

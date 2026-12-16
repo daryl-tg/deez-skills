@@ -6,6 +6,11 @@ straight in, or mint an access key for a bot that manages the list. People with 
 install the package; everyone else gets nothing. The owner also edits the listing's name and
 description, and reads how many people saw the Indicator.
 
+Re-driven 2026-12-17 on openmarket-registry `25a32e59` (the same product tree as 2026-12-16; fresh
+detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
+2.26.1215.1717 over the installed 1.26.1126.1735; lane 18172): proved for the first time,
+a personal link's claim, second claim, expiry and delete, and the Access API's refusal of a watch
+pack; the owner table's column names corrected.
 Re-driven 2026-12-15 on openmarket-registry `7ddf6303` (two commits since `4da4467b`; neither
 touches these doors; fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a
 newer CLI, 2.26.1213.1715 over the installed 1.26.1126.1735; lane 18172 with the 2026-12-14 lane A
@@ -91,7 +96,7 @@ younger than a UTC day.
   owner still reads it.
 - `private-page-owner`: signed in as the owner, the page header gains "private", and an "ACCESS"
   section reads "Accounts with a grant can discover and install this private package." with a
-  table of grants (account, rights, until) and a "Revoke" button each, then the textbox "Account
+  table of grants (Account, Rights, Expires) and a "Revoke" button each, then the textbox "Account
   id" and "Grant access". With no grants it reads "No grants yet; only you can see it.". "Grant
   access" with an account id adds its row ("acct-other discover, install never") and the account
   then reads the package.
@@ -100,7 +105,8 @@ younger than a UTC day.
   `GET /v1/me/shared-packages`. `GET …/grants` and `GET /v1/me/package-grants` list it.
 - `access-api`: `PUT …/access/id:<account>` with `{}` answers `{"account_id","until","since","via":"invite"}`;
   `GET …/access` answers `{"people":[…],"total",…,"by_source":{…}}`; `DELETE …/access/id:<account>`
-  answers 204 and the grantee is back to 403.
+  answers 204 and the grantee is back to 403. On a watch pack it answers 422 `not_an_indicator`
+  ("the Access API exists for Indicators only").
 - `access-keys`: `POST …/access/keys` with `{"label"}` answers the key once (`"key":"omk_…"`);
   `GET …/access/keys` lists it without the secret. The key reads `…/access` of its own package,
   and any other route answers 403 `insufficient_scope`. After `DELETE …/access/keys/:id` (204) the
@@ -184,7 +190,14 @@ younger than a UTC day.
   links exist for Indicators only"), another account 403 `forbidden`. `POST …/access/links/batch`
   with `{"links":[{"ref","until"?}]}` answers one chart-app `?indicator=…&join=…` URL per ref in
   state `waiting`, and `GET …/access/links.csv` downloads `ref,url,state,until` rows (CRLF) as
-  `attachment; filename="<scope>-<name>-links.csv"` (`src/server/routes/package-sharing.ts`).
+  `attachment; filename="<scope>-<name>-links.csv"` (`src/server/routes/package-sharing.ts`). The
+  same `ref` always answers the same URL.
+- `personal-link-claim`: the member's side is `POST …/access/links/<code>/claim`, where `<code>` is
+  the URL's `join` value. It answers `{"joined":true,"package"}`, the member's `…/summary` goes from
+  403 to 200, `…/access` lists them, and the link reads `"state":"joined"` with their username. The
+  same account may claim again (200); another account gets 409 `link_used`, a link past its `until`
+  410 `link_expired`, an unknown code 404. `DELETE …/access/links/<code>` by the owner answers
+  `{"deleted":true,"code"}` and the link then answers 404.
 - `grant-events`: `GET …/grants/events` answers the owner `{"events":[…]}` and another account
   403 `forbidden` ("only @acme's owner can manage grants").
 - `grants-batch`: `POST /v1/grants/batch` with `{"aliases":[…]}` is a service door: a bearer gets

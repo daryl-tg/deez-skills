@@ -5,6 +5,10 @@ package before publishing it, and manages what they published: yank and unyank a
 package's visibility, and delete a package for good. Every call is a `/v1` JSON route under
 `authenticate`, so a seed token drives all of it.
 
+Re-driven 2026-12-17 on openmarket-registry `25a32e59` (the same product tree as 2026-12-16; fresh
+detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
+2.26.1215.1717 over the installed 1.26.1126.1735; lane 18172 with the 2026-12-12 scope again):
+proved for the first time, another account's refused delete.
 Re-driven 2026-12-14 on openmarket-registry `4da4467b` (`src/` unchanged since the 2026-12-12 pass;
 fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
 2.26.1210.2014 over the installed 1.26.1126.1735; lane 18172 with the 2026-12-12 lane A env): the
@@ -82,11 +86,13 @@ page](./watch-pack-and-trading-record.md) and [Community](./community.md).
 - `drafts`: `PUT /v1/drafts/:scope/:name` answers 422 `unsupported_kind` ("drafts support kinds:
   kscript-indicator"). kScript is retired, so no draft can be written.
 - `yank`: `POST /v1/packages/:scope/:name/:version/yank` with `{"advisory":"…"}` answers
-  `{"yanked":true,"advisory","yanked_at","latest"}`; `…/unyank` answers `{"yanked":false}`.
+  `{"yanked":true,"advisory","yanked_at","latest"}`; `…/unyank` answers `{"yanked":false}`. Another account
+  answers 403 `forbidden` ("only @acme's owner or a registry admin can yank a version").
 - `visibility`: `PATCH /v1/packages/:scope/:name` with `{"visibility":"unlisted"|"public"|…}`
   answers `{"package","visibility"}`.
 - `delete`: `DELETE /v1/packages/:scope/:name` answers `{"deleted":true,"name","versions"}`; the
   package then reads 410 `package_deleted`, and a new publish under the name answers 410 too.
+  Another account answers 403 `owner_only` ("only @acme's owner can delete a package").
 - Listing edits and grants: [Private packages and sharing](./private-packages-and-sharing.md).
 - `plans`: `PUT /v1/packages/@scope/name/plan` under the owner's bearer attaches a Solana payment
   plan to a priced package and answers `{"name","pricing","plan":{"chain","program_id","plan_id",

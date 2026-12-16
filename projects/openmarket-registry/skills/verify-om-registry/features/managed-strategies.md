@@ -5,6 +5,10 @@ its limits, its fee and how it runs. A subscriber's billing activates a subscrip
 subscriber sets their size and venue address on it, and the provider's runner reads its roster of
 subscribers and the event log of every change. Nobody else reads a provider's roster.
 
+Re-driven 2026-12-17 on openmarket-registry `25a32e59` (the same product tree as 2026-12-16; fresh
+detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
+2.26.1215.1717 over the installed 1.26.1126.1735; lanes 18172 and 18126 with the 2026-12-16 scope
+again): proved for the first time, `managed-cancel`, `managed-refund` and `managed-expiry`.
 Re-driven 2026-12-16 on openmarket-registry `25a32e59` (!361, the one `src/` commit since
 `7ddf6303`; fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer
 CLI, 2.26.1215.1717 over the installed 1.26.1126.1735; lane 18172 with the 2026-12-12 scope again;
@@ -75,7 +79,21 @@ were not driven; the page was read only for its status, not its text.
   `{"ok":true,"expires_at"}` three minutes ahead, and the roster entry then carries
   `presence_expires_at`. Another venue address answers 409 `venue_mismatch`, another service's key
   403 `service_scope`. `DELETE` with the same body answers `"removed":true`.
-- Cancel and refund: live verification pending.
+- `managed-cancel`: `POST /v1/commerce/managed/deactivate` with the commerce service key and
+  `{"package","member_account_id","order_id","reason":"cancel","idempotency_key"}` answers the row
+  `"state":"lapsed"` with `expires_at` now and `"changed":true`; the same key again answers the same
+  body with `"idempotent_replay":true`. `payment_failed` lapses the same way. The subscriber's next
+  heartbeat answers `"state":"lapsed"`, which is how their om learns of it. A new activation answers
+  `"action":"reactivated"` and the event reads `renewal`. Another reason answers 422 ("'reason' must
+  be one of: cancel, payment_failed, refund"), a bearer 401 ("the managed billing door is a service
+  surface"), an account with no row 404 `subscription_not_found` (`deactivate` in
+  `src/server/routes/managed-door.ts`).
+- `managed-refund`: the same call with `"reason":"refund"` answers `"state":"killed"`, and billing
+  cannot undo it: a later activation answers 200 with the row still `killed` and
+  `"killed_precedence":true`, and a later `payment_failed` answers `"changed":false`.
+- `managed-expiry`: a row activated with an `expires_at` turns `lapsed` on its own within one sweep
+  of that time (every 5 seconds; `OM_MANAGED_SWEEP_INTERVAL_MS`), and the events list it with
+  `"actor":"system:expiry","reason":"expired"` (`src/managed-sweeper.ts`).
 
 ## How to get to it (user POV)
 
@@ -106,6 +124,13 @@ Preconditions:
   `dev-token` (403); the presence write with `svc-pen`, then with another venue address (409) and
   with `svc-orange` (403), reading `presence_expires_at` in the roster, then its `DELETE`; the state
   change with no reason (400), with one, and again. Do the kill last.
+- **Cancel, refund, expiry.** On a second package (`@acme/arb-two`), so the kill above does not hide
+  them: `POST $O/v1/commerce/managed/deactivate` with the activation's two service headers and
+  `{"package":"@acme/arb-two","member_account_id":"acct-other","order_id":"o1","reason":"cancel","idempotency_key":"k3"}`,
+  the same body again, the subscriber's heartbeat, a new activation with a fresh key, the same call
+  with `"reason":"refund"` and a fresh key, and one more activation (still `killed`). Then activate
+  another account with `expires_at` four seconds ahead and wait 13 seconds. Second view: `GET
+  $O/v1/roster/acct-dev/events?since=0` with `dev-token` lists every step.
 
 ## Gotchas
 

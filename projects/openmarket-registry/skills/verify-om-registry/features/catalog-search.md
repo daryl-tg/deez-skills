@@ -4,6 +4,10 @@ The home catalog lists the publicly listed packages and lets a visitor search th
 description and filter by kind. The same search answers as JSON at `/v1/search`, and the Indicator
 store reads the same rows at `/v1/store/front` and `/v1/store/list`.
 
+Re-driven 2026-12-17 on openmarket-registry `25a32e59` (the same product tree as 2026-12-16; fresh
+detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
+2.26.1215.1717 over the installed 1.26.1126.1735; lane 18172 with the 2026-12-12 scope again):
+the store's tabs corrected, and proved for the first time, `search-paging`.
 Re-driven 2026-12-12 on openmarket-registry `4da4467b` (one CI-only commit since `fc9fa4bf`; `src/`
 unchanged; fresh detached worktree, Bun 1.3.14; HTTP only, with Bun `fetch` scripts, because Aside
 still reported a newer CLI, 2.26.1210.2014 over the installed 1.26.1126.1735; lane 18160): the
@@ -69,7 +73,11 @@ see [Community](./community.md).
   execution.
 - `search-api`: `GET /v1/search?q=&kind=&rank=` answers `{"results":[…],"total":N,"limit":50}`;
   each row carries name, kind, description, latest, publisher, pricing and `artwork_url`.
-- `store-api`: `GET /v1/store/front` answers `official` and `community` tabs (popular, trending);
+- `search-paging`: `?limit=1` answers one row, the same `total`, `"limit":1` and a `next_cursor`;
+  `&cursor=<next_cursor>` answers the next row. The limit is 50 when absent or not a number, at
+  least 1 and at most 1,000.
+- `store-api`: `GET /v1/store/front` answers `official` rows and `community` with the tabs
+  `popular`, `trending`, `new` and `paid`, each cut to `?limit=`;
   `GET /v1/store/list` answers `{"revision","results","total"}`. Both hold Indicators only.
 
 ## How to get to it (user POV)

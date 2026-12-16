@@ -14,6 +14,10 @@ its recipe only when the creator ships it. With `OM_REGISTRY_WATCH_PAGE_V2` on (
 every watch pack's page leads with a cover head and two buttons, drops its tabs and action card, and
 folds the developer's facts into Details.
 
+Re-driven 2026-12-17 on openmarket-registry `25a32e59` (the same product tree as 2026-12-16; fresh
+detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
+2.26.1215.1717 over the installed 1.26.1126.1735; lanes 18130, 18132, 18134 and 18172 with the
+2026-12-16 scope again): proved for the first time, the limits of `wanted-list`.
 Re-driven 2026-12-16 on openmarket-registry `25a32e59` (!361, the one `src/` commit since
 `7ddf6303`; fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer
 CLI, 2.26.1215.1717 over the installed 1.26.1126.1735; lanes 18130 (community on) and 18132 (off)
@@ -334,7 +338,11 @@ current kind yet." was not reachable (see Gotchas).
   place=Seoul"), a number blank 400 `blank_not_askable`. `DELETE` with the same body withdraws it
   (`"count":0`), and again answers 404 `ask_not_found`. The owner reads the answer by name
   ("Wanted: Osaka · 1 person" under Blanks, and in `GET …/wanted`); everyone else reads "Wanted:
-  other answers · 1 ask" while fewer than three people asked.
+  other answers · 1 ask" while fewer than three people asked. One account keeps at most ten open
+  asks on a package: the eleventh answers 409 `wanted_limit_reached` ("you have 10 open asks on
+  @acme/haze; one frees when the creator covers it"; from source, a withdrawal frees one too). It may
+  also send only five at once and then one a minute: the next answers 429 `wanted_rate_limited` with
+  `retry-after: 60`, so reaching ten takes about five minutes.
 - `priced-results-only`: a priced pack's record keeps the headline, the Performance panel, the
   curve and a "Trades N" tab, and drops the Positions, Signals and Fills tabs, every "Thesis", the
   delay note and the address row. In place of the open positions it reads "Open positions are shown

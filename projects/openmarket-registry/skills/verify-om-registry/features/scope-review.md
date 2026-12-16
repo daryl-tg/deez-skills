@@ -8,6 +8,11 @@ package gets. An admin approves it, which lists it, or denies it with a sentence
 which takes it down. Approved scopes stay approved; a later version that adds a new one is held
 again.
 
+Re-driven 2026-12-17 on openmarket-registry `25a32e59` (the same product tree as 2026-12-16; fresh
+detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
+2.26.1215.1717 over the installed 1.26.1126.1735; lane 18176): `net:*` is held, which the last
+passes had missed, `net:*.example.com`, `net:api.example.com` and `watches:*` are not, and an approve
+with no note is refused.
 Re-driven 2026-12-12 on openmarket-registry `4da4467b` (one CI-only commit since `fc9fa4bf`; `src/`
 unchanged; fresh detached worktree, Bun 1.3.14; HTTP only, with Bun `fetch` scripts, because Aside
 still reported a newer CLI, 2.26.1210.2014 over the installed 1.26.1126.1735; lane 18164): a
@@ -74,13 +79,15 @@ driven 2026-12-05), the Mongo store and the switch turned off over a stored hold
   chart's `scopeReview` value sets it on the internal face only.
 - `review-scopes`: the reviewed scopes are the ids whose tier floor is `money` or above in
   `@openmarket/contracts/package-scopes`, compared with contracts' `atLeast` (`REVIEW_TIER_FLOOR`):
-  `packages:install`, `packages:publish`, `scripts:run`, `secrets:read` (`money`), `watches:arm`,
+  `packages:install`, `packages:publish`, `scripts:run`, `secrets:read`, `net:*` (`money`), `watches:arm`,
   `money:arm`, `money:trade`, `wallet:execute` (`arming`), and every stored key `secret:<name>`
   whatever its contracts tier (`needsReview`, since `0d97aa36`). Contracts 5.81.0
   names the tiers where it gave numbers; the registry before `27ab72ec` compared a name with 4 and
   held nothing. They count from the manifest's declared scopes (required or optional) and from
   every engine tool's `scopes.base` and `scopes.mayAdd` (`reviewScopesOf` in
-  `src/agents/review-hold.ts`). A wildcard such as `watches:*` never counts.
+  `src/agents/review-hold.ts`). `net:*` is a scope of its own ("it talks to any
+  website (net:*)") and is held; a narrower `net:*.<domain>` or `net:<host>` is not. A wildcard such
+  as `watches:*` never counts.
 - `held-reads`: a held package leaves search, for its owner's bearer too. Anonymous and
   other-account reads of `/v1/packages/:scope/:name`, `…/:version` and the tarball answer 403
   `under_review`: "@scope/name is held for registry review: it places, changes and cancels orders
@@ -98,7 +105,8 @@ driven 2026-12-05), the Mongo store and the switch turned off over a stored hold
   textbox "sentence installers read" and "Deny and take down". The note belongs to both buttons.
 - `review-approve`: "Approve" lands on `/admin/reports?done=review_approve` with "Recorded:
   review_approve.". The package is then public: anonymous reads and the page answer 200 and search
-  names it. `/admin/audit` records "review_approve @scope/name <note>; scopes: money:trade".
+  names it. `/admin/audit` records "review_approve @scope/name <note>; scopes: money:trade". With
+  an empty note it answers 400 "Note required" and the package stays held.
 - `review-deny`: "Deny and take down" lands on `?done=review_deny` with "Recorded: review_deny."
   and "suspended N" counts it. Anonymous reads and the page then answer 403 `suspended` ("… is
   suspended by moderation: <sentence>"), the owner still reads it, and the record reads

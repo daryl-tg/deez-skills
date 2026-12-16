@@ -4,6 +4,10 @@ A publisher sends a package to the registry with `POST /v1/publish`: a manifest 
 `om-package.json` matches it, under a bearer the registry's verifier accepts. The answer names the
 package's page, and the version is then readable through the API and downloadable as a tarball.
 
+Re-driven 2026-12-17 on openmarket-registry `25a32e59` (the same product tree as 2026-12-16; fresh
+detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
+2.26.1215.1717 over the installed 1.26.1126.1735; lanes 18172 and 18126 with the 2026-12-16 scope
+again): proved for the first time, `version-limit` and `attempt-limit`.
 Re-driven 2026-12-16 on openmarket-registry `25a32e59` (!361, the one `src/` commit since
 `7ddf6303`; fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer
 CLI, 2.26.1215.1717 over the installed 1.26.1126.1735; lane 18172 with the 2026-12-12 scope again;
@@ -121,6 +125,16 @@ scope is in [Scope review](./scope-review.md).
   `OM_REGISTRY_NEW_NAME_BURST` and `OM_REGISTRY_NEW_NAME_REFILL_MINUTES` set the two numbers, and
   the message names them ("1 at once, then 1 every 2 minutes") and adds "Existing packages take new
   versions now."
+- `version-limit`: an account lands at most 30 new versions an hour across its existing packages; the
+  next answers 429 `version_rate_limit` ("version limit: 30 new versions an hour; the next one is
+  accepted at 22:36 UTC") with `next_at` and `retry-after`. The first version of a new name counts
+  against `new-name-limit` instead.
+- `attempt-limit`: an account may try 60 publishes in a UTC hour and 300 in a UTC day, refused tries
+  included. The next answers 429 `publish_attempt_limit` ("publish attempt limit: 60 an hour and 300
+  a day per account, refused attempts included; the next publish is accepted at 22:00 UTC"), with
+  `next_at` at the top of the hour and `retry-after`. `/v1/publish/validate` has its own budget of
+  the same size and says "validate attempt limit". Another account is not held back
+  (`PUBLISH_ATTEMPT_GATE` in `src/server/publish-attempt-gate.ts`).
 - `package-read`: `GET /v1/packages/:scope/:name` returns kind, latest, publisher, owner,
   `tarball_url`, `sha256` and the version list.
 - `package-summary`: `GET …/summary` adds keywords, first and latest publish times, downloads,
@@ -261,6 +275,10 @@ Preconditions:
   version"). Give the second lane its own names, or run it from another worktree (`ARTIFACTS` moves
   only the PID, log and evidence).
 - A `guest` tier token is refused unless `OM_REGISTRY_ALLOW_GUEST_PUBLISH=1`; use `pro`.
+- To prove `version-limit` and `attempt-limit`, publish one ontology-pack under a spare account
+  (`other-token`) with a new version each time, 61 times: 31 land, 29 answer `version_rate_limit`,
+  and the 61st answers `publish_attempt_limit`. Then validate it 61 times. No env raises either
+  limit, and the account cannot publish again on that lane until the next UTC hour, so do this last.
 - A lane that publishes more than five new names for one account hits 429 `new_name_limit`. Start
   it with `OM_REGISTRY_NEW_NAME_BURST=20` (the boot log reads `name gate 20 new names, then 1 per
   10 min`), or publish the rest from `other-token` under another scope. A refused publish does not

@@ -6,6 +6,11 @@ registry holding its listing. Its page shows a FEED table that says how far to t
 cadence, units and value columns, the provider's check-in record, and a RECORD table with uptime and
 lag. Publishing one asks the relay whether the publisher owns the feed.
 
+Re-driven 2026-12-17 on openmarket-registry `25a32e59` (the same product tree as 2026-12-16; fresh
+detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
+2.26.1215.1717 over the installed 1.26.1126.1735; lane 18180 against the same stub): the 2026-12-12
+scope again, and for the first time the refusals for another owner and for a title that poses as the
+platform.
 Re-driven 2026-12-12 on openmarket-registry `4da4467b` (one CI-only commit since `fc9fa4bf`; `src/`
 unchanged; fresh detached worktree, Bun 1.3.14; HTTP only, with Bun `fetch` scripts, because Aside
 still reported a newer CLI, 2.26.1210.2014 over the installed 1.26.1126.1735; lane 18168 with the
@@ -47,8 +52,10 @@ one bar drew no chart on the feed page.
 
 - `feed-publish`: `POST /v1/publish` with a `live-series` manifest answers 200 when the relay's
   `GET /api/v2/feeds/{scope}/{name}` answers 200 with `{"owner":"<publisher account>"}`; the
-  registry sends `x-om-service-key` (the `ALERT_TOPICS_SERVICE_KEY`) and `x-om-account-id`. From
-  source, another owner or a non-200 answer is 422 `feed_missing`.
+  registry sends `x-om-service-key` (the `ALERT_TOPICS_SERVICE_KEY`) and `x-om-account-id`. Another
+  owner is 422 `feed_missing` ("the relay does not name this account as the owner of
+  @acme/kl-aqi; …"), and so is a feed the relay does not hold. A title that poses as the platform is
+  422 `display_name_reserved`.
 - `feed-state`: the FEED table's State row reads `checked 2 hours ago · data as of 29 Nov · source
   lagging` from the head's `received_at`, `last_ts` and `clock_state`; `provider_silent` reads
   `checked 20 days ago · … · provider silent` (`feedTrustWords` in `src/pages.ts`). From source,

@@ -5,6 +5,10 @@ Each sync grants access to the members who hold a mapped role and have linked th
 account, and takes it away when they lose the role or the server is disconnected. Whop connects
 through a company API key instead. On a lane, fixture files stand in for both vendors.
 
+Re-driven 2026-12-17 on openmarket-registry `25a32e59` (the same product tree as 2026-12-16; fresh
+detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
+2.26.1215.1717 over the installed 1.26.1126.1735; lane 18180 with the 2026-12-11 scope again): for
+the first time, another account's read of a connection.
 Re-driven 2026-12-12 on openmarket-registry `4da4467b` (one CI-only commit since `fc9fa4bf`; `src/`
 unchanged; fresh detached worktree, Bun 1.3.14; HTTP only, with Bun `fetch` scripts, because Aside
 still reported a newer CLI, 2.26.1210.2014 over the installed 1.26.1126.1735; lane 18168 with the
@@ -61,7 +65,8 @@ were not driven.
 ## Sub-features
 
 - `connections-list`: `GET /v1/me/connections` answers `{"connections":[…]}`; with the flag off,
-  from source, the routes answer 404 `connectors_off`.
+  from source, the routes answer 404 `connectors_off`. An id the caller does not own answers 404
+  `unknown_connection` ("no such connection").
 - `discord-install`: `POST /v1/me/connections/discord/start` answers `{"authorize_url"}`. In fixture
   mode that URL is the registry's own `/v1/connectors/discord/install/callback?state&code=fixture&external_id`,
   which answers 302 to the chart app with `?sharing=discord&ticket=…`; the same callback again

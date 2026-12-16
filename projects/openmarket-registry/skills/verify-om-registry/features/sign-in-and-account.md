@@ -6,6 +6,10 @@ reach what they own: their watches and agents, the cover editor for a package's 
 listing editors. Signing out ends the browser session and shows a signed-out page. SSO is the only
 way in: the key door at `/login` was deleted in `34ba4c34`, and a box without SSO has no sign-in.
 
+Re-driven 2026-12-17 on openmarket-registry `25a32e59` (the same product tree as 2026-12-16; fresh
+detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
+2.26.1215.1717 over the installed 1.26.1126.1735; lanes 18172 and 18180): proved for the
+first time, `login-limit`, `cover-by-bearer` and the `OM_REGISTRY_API_ORIGINS` list.
 Re-driven 2026-12-15 on openmarket-registry `7ddf6303` (two commits since `4da4467b`, among them
 !359; fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
 2.26.1213.1715 over the installed 1.26.1126.1735; lane 18172 with the community off against the
@@ -106,6 +110,9 @@ pressed; the "My watches" Visibility and Sort comboboxes were left at their defa
   start again."; an orange 500 answers 503 "The sign-in service is temporarily unavailable; try
   again in a moment."; a good ticket with no `__Host-om_registry_sso` cookie answers 400 "This
   sign-in did not start in this browser, or it took longer than ten minutes."
+- `login-limit`: after 60 sign-in starts from one address, `/login` answers 429 "Too many sign-in
+  attempts" ("The registry is rate-limiting sign-ins right now; try again in a minute.") with
+  `retry-after: 60`; another address still gets its redirect.
 - `follows-grant`: with `OM_REGISTRY_SSO_FOLLOWS_GRANT` on (`1`, `true` or `on`) and its three
   companions (`OM_REGISTRY_SESSION_TOKEN_KEY`, a base64 key of 32 bytes;
   `OM_REGISTRY_SESSION_TOKEN_KEY_ID`; `OM_REGISTRY_FOLLOWS_AUTH_URL`), each SSO session holds a
@@ -143,6 +150,13 @@ pressed; the "My watches" Visibility and Sort comboboxes were left at their defa
   Whale", …). Saving (`mode=library`, `artwork_id=<id>` and `csrf`) answers 303 to
   `…/artwork?saved=1` with the status "Cover saved."; anonymous, the editor answers 302 to
   `/login?next=…`.
+- `cover-by-bearer`: `PUT /v1/packages/:scope/:name/artwork` under the owner's bearer takes
+  `{"mode":"library","artwork_id":"night","alt":"…"}` or `{"mode":"automatic"}` as JSON, or the raw
+  bytes of a PNG, JPEG or WebP with that `content-type` and `?alt=…`; it answers the same view as
+  `GET …/artwork` (`mode`, `image_url`, `alt`, `updated_at`). A multipart form or another type
+  answers 415 `unsupported_artwork`, an unknown artwork or bytes that are not an image 422
+  `invalid_artwork`, more than 5 MB 413 `artwork_too_large`, and another account or a service key
+  403 `owner_only` (`putArtwork` in `src/server/routes/artwork.ts`).
 - `agent-listing-editor`: `/me/agents/@scope/name/edit` shows h1 "Edit listing" with "Name",
   "Tagline", "Tags", "What it does", "Save changes" and a "How the card looks now" preview. Saving
   (a POST of `csrf`, `display_name`, `keywords`, `description` and `jobs`) returns to `/me`.
@@ -173,7 +187,9 @@ pressed; the "My watches" Visibility and Sort comboboxes were left at their defa
   authorization` answers 204 with `access-control-allow-origin` set to that origin and
   `authorization` among the allowed headers, and a bearer read from that origin carries the same
   `access-control-allow-origin`. From another origin the preflight answers 204 with
-  `access-control-allow-origin: *`. A web token's publishing name is judged on the account's
+  `access-control-allow-origin: *`. `OM_REGISTRY_API_ORIGINS` replaces the chart app's origin with
+  its own list; a listed origin is echoed only on the preflight and on a read that carries a bearer,
+  and every other read, and every page, answers `*`. A web token's publishing name is judged on the account's
   current username ([Publish a package](./publish-a-package.md) `current-username`).
 
 ## How to get to it (user POV)

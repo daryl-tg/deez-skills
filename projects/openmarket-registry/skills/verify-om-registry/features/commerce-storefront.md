@@ -8,6 +8,13 @@ queue. `/seller/:id` and `/buy?scriptId=` redirect to the store pages when the l
 seller's handle. Unknown sellers and listings get HTML 404 pages. A signed-in creator starts or
 resumes Stripe payout onboarding from `/sell`.
 
+Re-driven 2026-12-17 on openmarket-registry `25a32e59` (the same product tree as 2026-12-16; fresh
+detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
+2.26.1215.1717 over the installed 1.26.1126.1735; lane 18180 restarted with
+`ALLOWED_SELLER_COUNTRIES=US,GB` and an admin, against a stub with the seller's reads and writes):
+the 2026-12-14 scope again, and for the first time `seller-panel`, `seller-listing-actions`,
+`seller-sale-closed`, `seller-payouts`, `stop-subscription`, `listing-wizard-closed`,
+`onboarding-refused`, and a second report of one listing.
 Re-driven 2026-12-14 on openmarket-registry `4da4467b` (`src/` unchanged since the 2026-12-12 pass;
 fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
 2.26.1210.2014 over the installed 1.26.1126.1735; lane 18180 with the 2026-12-12 lane C env, then
@@ -70,7 +77,10 @@ account).
   "Report received" ("Thanks. \"<title>\" is flagged for review; …"). It shares the package
   report's intake: a report with no client address counts
   `om_registry_kscript_write_attempts_total{op="putReport"}`, and one that carries an address
-  (`cf-connecting-ip`) is folded per reporter and counts `op="upsertOpenReport"` instead.
+  (`cf-connecting-ip`) is folded per reporter and counts `op="upsertOpenReport"` instead. The same
+  address reporting the listing again reads "Report updated" ("You already reported this; your
+  details were added."). An admin handles it on its own case page ([Admin
+  moderation](./admin-moderation.md) `listing-case`).
 
 - `seller-onboarding`: with `SELLER_ONBOARDING_ENABLED=1` beside `OM_COMMERCE=1` (from source,
   either off makes the three paths answer 404; an anonymous `/sell/start` answers 404 even with
@@ -86,6 +96,41 @@ account).
   source stopping at 24); active with charges and payouts on shows "Seller setup successful". `GET
   /sell/refresh` on a pending seller answers 303 `/sell/return?onboarded=1` (`handleSellStart`,
   `handleSellReturn`, `handleSellRefresh` in `src/server/routes/commerce.ts`).
+- `onboarding-refused`: `/sell` lists only the countries in `ALLOWED_SELLER_COUNTRIES` (all supported
+  ones when unset, from source); a posted country outside them stays on the page with "Selling isn't
+  available in that country yet. We'll add you to the waitlist." and never calls orange. When orange
+  refuses the onboard with a 4xx the page reads "Stripe can't set up this payout account: <orange's
+  message>"; a 5xx answers 503 "Commerce is unavailable". A seller orange calls `restricted` sees
+  "Your account needs attention" ("Selling is paused until outstanding requirements are resolved.");
+  a `disabled` one sees "Selling is disabled" ("This account can't take payments. Contact support to
+  resolve it.").
+- `seller-panel`: with commerce on, `/me` adds Purchases, Sales and Selling. A seller who has not
+  onboarded reads "Not selling" with "Start selling"; an active one reads "Payouts Active" with "View
+  payouts in Stripe", "1 listed", "3 units sold", "$15.00 gross sales", and one card per listing with
+  "Stop listing" while it is live or "Relist" while it is paused.
+- `seller-listing-actions`: form posts with the page's `csrf`. `POST /me/listings/publish`
+  (`scriptId`, `amount`, `model=one_time|subscription`, `tier=standard`) asks orange to create the
+  listing and lands on `/me?published=<scriptId>` ("Congratulations, you've listed your package!").
+  A price under $0.50 or over $1,000.00 comes back on the card as "The minimum price is $0.50." or
+  "The maximum price is $1000.00." (`OM_LISTING_MIN_AMOUNT` and `OM_LISTING_MAX_AMOUNT`, in cents),
+  and words as "Enter a price like 9.99.". A package the seller does not own lands on `/me` with
+  nothing done. `pause` and `resume` land with the toasts "Listing paused." and "Listing is live
+  again."; a refusal from orange shows its own message. A wrong `csrf` answers 403 "Form not
+  verified", signed out 302 to `/login` (`src/server/routes/commerce.ts`).
+- `seller-sale-closed`: `POST /me/promotions/sale` always answers "Sales are managed by the money
+  service and are not available in the registry.".
+- `seller-payouts`: `POST /me/payouts/dashboard` answers 303 to the Stripe dashboard link orange
+  gives; when orange fails, the page stays with "Couldn't open your Stripe dashboard. Try again in a
+  moment.".
+- `stop-subscription`: a purchase bought as a subscription shows "Stop subscription", which asks
+  first ("You keep access until the end of the cycle you have already paid for (2027-01-05).").
+  `POST /me/purchases/stop-subscription` with `orderId` lands with "Renewals stopped. You keep
+  access until 2027-01-05."; a second stop reads "Renewals were already stopped. …", and an empty
+  order "That subscription could not be identified.".
+- `listing-wizard-closed`: `/sell/list` and `POST /sell/list/convert` answer 410 "kScript sales are
+  closed.". The old demo forms (`/sell/mock-stripe`, `/marketplace/mock-checkout`,
+  `/sell/mock-dashboard`) have no route and answer 404, with `OM_DEMO` or without it (the switch only
+  logs a line, from source).
 
 ## How to get to it (user POV)
 
@@ -136,13 +181,21 @@ Preconditions:
   `/stripe`. Second view: the stub received the onboard body. With the stub's status at pending,
   `/sell/return?onboarded=1` reads "Verification in progress"; switch it to active and the same URL
   reads "Seller setup successful". Set the stub back to not started.
+- **Seller panel and actions.** The stub also answers, under `/api/v1/internal/marketplace/`, with the
+  session's account id as the seller: `GET sellers/<id>/scripts`
+  (`{"scripts":[{"script_id":"scr_1","title","access":"private","code_visibility":"open","version":"1.0.0","access_count":0,"everyone_access":false,"updated_at"}],"cursor":null,"is_last_page":true}`),
+  `GET sellers/<id>/sales` (`{"sales":[{"scriptId","units","grossUsdCents"}]}`), `POST
+  sellers/<id>/dashboard-link` (`{"url"}`), `GET buyers/<id>/purchases`
+  (`{"purchases":[{"orderId":"ord_1","scriptId","tier","source":"subscription","grantStatus":"fulfilled","grossUsdCents","subscriptionCurrentPeriodEnd","subscriptionCancelAtPeriodEnd":false,"purchasedAt"}]}`),
+  `POST subscriptions/cancel` (`{"ok":true,"orderId","alreadyScheduled":false,"accessUntil"}`), `POST
+  listings` and `PATCH listings/scr_1` (the listing `L` with its new `status`). With the status at
+  active and the terms accepted (`POST /v1/me/terms`), read `/me`, take its `csrf`, and post each
+  action with `Origin: $O`. Second view: the stub's log of the bodies it received, and `/me` again.
 
 ## Gotchas
 
 - Orange is the only source: the registry stores no listing. Every page above is one or two stub
   reads; a stub that answers 500 shows the error page instead.
-- From source, not driven: `OM_COMMERCE=1` also changes `/me`, which then reads the seller's
-  status from `…/sellers/:id/status`; the stub above does not answer it, so leave the account page
-  to a lane without commerce.
-- From source, not driven: `/sell` and `/sell/list/*` need a signed-in session and orange's seller
-  status and scripts reads; on the 2026-12-07 lane, signed out, `/sell` answered the JSON 404.
+- `OM_COMMERCE=1` also changes `/me`, which then reads the seller's status, scripts, listings, sales
+  and purchases from orange. A scripts row without `access` fails that read (from source).
+- Signed out, `/sell` answers the JSON 404.

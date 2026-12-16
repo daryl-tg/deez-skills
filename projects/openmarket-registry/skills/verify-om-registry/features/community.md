@@ -14,6 +14,10 @@ names a person. Since `cd9229c0` (!359) the bare home is a Discover page of shel
 links Discover, Watches, Agents and Indicators, `/indicators` lists the Indicators, and a
 publisher's page is a profile grouped by kind that `/saved`, `/following` and `/me` share.
 
+Re-driven 2026-12-17 on openmarket-registry `25a32e59` (the same product tree as 2026-12-16; fresh
+detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
+2.26.1215.1717 over the installed 1.26.1126.1735; lanes 18176 and 18130 with the 2026-12-16 scope
+again): proved for the first time, the four refusals of `comment-images`.
 Re-driven 2026-12-16 on openmarket-registry `25a32e59` (!361, the one `src/` commit since
 `7ddf6303`; fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer
 CLI, 2.26.1215.1717 over the installed 1.26.1126.1735; lane 18176 with the 2026-12-15 scope again;
@@ -454,8 +458,12 @@ and the search judge were off.
   it can do that.") are refused.
 - `comment-images`: with `OM_REGISTRY_COMMENT_IMAGE_DIR` set (default `./data/comment-images`;
   from source, S3 when `S3_BUCKET` is set), the comment form is `multipart/form-data` with a file
-  input `name="image"` (`image/png`, `image/jpeg`, `image/webp`; from source, not driven: at most
-  4 a comment, 5 MB each and 30 an account a day). A posted image is re-encoded to webp and shown in the comment as
+  input `name="image"` (`image/png`, `image/jpeg`, `image/webp`). A fifth image in one comment is
+  refused with "Up to 4 images per comment." (400), a file over 5 MB with "Choose an image up to
+  5 MB." (413), another type with "Choose a PNG, JPEG or WebP image up to 5 MB." (415), and a post
+  that would pass 30 images in 24 hours with "You can upload 30 images a day. Try again later."
+  (429). Those statuses and the code `bad_request` come with `accept: application/json`; the plain
+  form answers 200 with the sentence in the composer. A posted image is re-encoded to webp and shown in the comment as
   `/@scope/name/discussion/images/<22-character id>`, which answers 200 `image/webp` with an
   `ETag` and `content-security-policy: default-src 'none'; sandbox`, to anyone who may read the
   package; an unknown id answers 404. The file lands as `<id>.webp` in the directory

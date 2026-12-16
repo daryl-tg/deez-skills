@@ -8,6 +8,10 @@ links to real watches built the same way; and a launch write-up at `/guide/whats
 watching to doing". The guide exists only where `OM_REGISTRY_GUIDE` is on;
 elsewhere every `/guide` path answers 404 and the header has no Guide link.
 
+Re-driven 2026-12-17 on openmarket-registry `25a32e59` (the same product tree as 2026-12-16; fresh
+detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
+2.26.1215.1717 over the installed 1.26.1126.1735; lane 18172 with the 2026-12-12 scope again):
+proved for the first time, a suffix range and an `If-Range` on the media route.
 Re-driven 2026-12-12 on openmarket-registry `4da4467b` (one CI-only commit since `fc9fa4bf`; `src/`
 unchanged; fresh detached worktree, Bun 1.3.14; HTTP only, with Bun `fetch` scripts, because Aside
 still reported a newer CLI, 2.26.1210.2014 over the installed 1.26.1126.1735; lane 18160 with the
@@ -169,7 +173,9 @@ proved by the button's "Copied" and by `pbpaste` on the same machine.
   `/guide/media/icons/om-chef.svg` answers `image/svg+xml`.
   `/guide/media/om-v1-what-om-is.mp4` answers `accept-ranges: bytes`, a quoted `etag` and
   `cache-control: public, max-age=86400, must-revalidate`; a `Range: bytes=0-99` answers 206 with
-  `content-range: bytes 0-99/<size>`; a range past the end answers 416. A name outside the list,
+  `content-range: bytes 0-99/<size>`, `bytes=-100` the last 100 bytes; a range past the end answers
+  416 with `content-range: bytes */<size>`. An `If-Range` that names an old `etag` still answers 206
+  (a known gap: see the [README](./README.md)). A name outside the list,
   or a path with three segments after `media`, answers the JSON 404.
 - `guide-metrics`: the request series count `path="/guide"`, `"/guide/:page"`,
   `"/guide/cookbook"`, `"/guide/cookbook/:recipe"`, `"/guide/media/:file"` and
