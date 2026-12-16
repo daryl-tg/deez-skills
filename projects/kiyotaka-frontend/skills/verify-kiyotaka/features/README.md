@@ -1687,6 +1687,9 @@ symbol run:
   signed out with the `feeds` override, against a local relay rig; driven
   2026-11-19 on the branch `land/byod-any-data` (`2c2dc7fda0`) before it
   merged as !13599 (`b63afe412f`, 2026-11-20); not re-driven on `main`; needs a kit that ships `view-catalog.json`
+- [A watch's events on the chart](./feed-events.md): signed out, and an owner
+  stand-in, against a local relay rig; driven 2026-12-16 on the branch
+  `daryl/watch-event-track` (!15588), not merged
 
 ## Surface inventory
 
