@@ -81,8 +81,17 @@ by unit tests only.
   `openmarket.xyz` shows it at the host root (`/world`, `/etfs`, `/home`). The page keeps the base because it finds
   `window.openmarketDesktop` (`src/router/home-address-host.ts` `insideAppWindow`); the link policy counts only
   `/chart/` as the app, so a `window.open` of the root form goes to the system browser. Live 2026-12-16 on `435636987f`
-  as a guest on production for World, a country page and ETFs, and for `https://openmarket.xyz/world` leaving; a Home
+  as a guest on production for World, a country page and ETFs, 2026-12-17 on `a3d2fa60f4` for a fund's page (`/chart/etfs/IVV`, its root form leaving for the browser), and for `https://openmarket.xyz/world` leaving; a Home
   page needs a signed-in account and is live verification pending.
+- `links-blank-tab` a `window.open('', '_blank')`, or the `about:blank` popup form, returns null: the shell denies every
+  new window, and `about:blank` is not an address it hands to the browser. A web flow that opens the tab first, inside
+  the click, and fills it in later must handle null or take its own path in the shell. Live 2026-12-17 on `a3d2fa60f4`
+  (scratch drive on production, 10 of 10 with the fund page below). Who does it on that tree, source-read: Wrapped's
+  "Post on X" (`WrappedStory.vue` `postOnX`) returns with no message, so the button does nothing in the app, a product
+  gap (on `main` behind `charts-wrapped`, not yet on `origin/production`); Synoptic's checkout (`SynopticStreamPage.vue` `startCheckout`) ends in its `POPUP_BLOCKED` line, whose link
+  leaves for the browser; the cTrader and NinjaTrader links take the system browser in a packaged app; a Board layout
+  applies in the same window; the phone chat's share sheet never mounts here. Wrapped's copy and download buttons use
+  no tab.
 - `in-window-context-menu` undo, redo, cut, copy, paste and select all on a field, the chart page's fields included
   since `12906d4136`; Copy on selected text; on the plot, the app's own menu and no native one.
 - `in-window-downloads` silent save to Downloads, `name (1).ext` on a collision, an error dialog on a failure.
@@ -109,14 +118,15 @@ Preconditions:
   `navigationStayedOnChart`, `navigationOpenedInBrowser`, `windowOpenDocs`, `windowOpenSign`,
   `windowOpenChartInPlace`, `updateCheckSkippedUnpackaged`, `darwinStaysOpenWithNoWindow`,
   `darwinSecondInstanceReopens` and `darwinActivateReopens`. It saves `unit-02-external-link.png`.
-- **Known red since 2026-10-27 (last 2026-12-16, `435636987f`, 64 s on its own at `launch.mjs:237`; 2026-12-15, `5bb4b10984`, 76 s on its own at `launch.mjs:237`; 2026-12-14, `d6a48d4bcd`, 176 s for the call at `launch.mjs:237`, after `window`; 2026-12-13, `597a708095`, 953 s at `launch.mjs:237`, after `window`; 2026-12-12, `18619218fb`, 65 s; 2026-12-11, `61e5181b22`, 64 s; 2026-12-10, `a73b7098c5`, 63 s; the scratch mirror not repeated).** The scenario clicks "Got it" on the "Draw by holding" tip, then clicks `chart-watermark-link`.
+- **Known red since 2026-10-27 (last 2026-12-17, `a3d2fa60f4`, 67 s on its own at `launch.mjs:237`, the scratch mirror 15 of 15 in 40 s the same night; 2026-12-16, `435636987f`, 64 s on its own at `launch.mjs:237`; 2026-12-15, `5bb4b10984`, 76 s on its own at `launch.mjs:237`; 2026-12-14, `d6a48d4bcd`, 176 s for the call at `launch.mjs:237`, after `window`; 2026-12-13, `597a708095`, 953 s at `launch.mjs:237`, after `window`; 2026-12-12, `18619218fb`, 65 s; 2026-12-11, `61e5181b22`, 64 s; 2026-12-10, `a73b7098c5`, 63 s; the scratch mirror not repeated).** The scenario clicks "Got it" on the "Draw by holding" tip, then clicks `chart-watermark-link`.
   A `.dialog-overlay` (the guest signup prompt, `guest-signup-modal-close-btn`) intercepts the click and Playwright times out after 30 s at
   `launch.mjs:237` (`:234` until the leave lane's lines went in above it), so no summary prints. The throw ends the whole `run launch` call: a scenario before `links` in the same call prints no summary and one after it never runs (2026-12-14, `window links leave`), so give `links` its own call. Until the lane dismisses that dialog, report every links sub-feature as
   pending and quote the timeout. The parity sweep closes the same prompt itself.
 - **While the lane is red: a scratch drive.** Copy `linksScenario`'s steps into a script outside the repo (resolve
   `playwright` from `desktop/package.json` with `createRequire`, import `tools/verify/shell-page.mjs`, launch `.` with
   `-r` and the absolute path of `tools/verify/quiet-mac.cjs` on its own fresh `.verify-userdata/<name>` profile, replace `shell.openExternal` with
-  a recorder as the lane does) and add one step before the watermark click: wait up to 20 s for
+  a recorder as the lane does), wait for `canvas:visible` where the lane waits for the first canvas (see the
+  [index](./README.md) Driving conventions), and add one step before the watermark click: wait up to 20 s for
   `guest-signup-modal-close-btn`, click it, and wait for `.dialog-overlay` to detach. Run it with `desktop/` as the
   working directory. On 2026-11-20 on `cf9dbea566` (production chart, `61,834.99 ▲ BTC-USD`, locked console) that drive
   passed 14 of 14: `menuTop`, `noDeveloperItems`, `clickStayedOnChart`, `clickOneExternalLine`, `clickOpenedInBrowser`
@@ -133,6 +143,13 @@ Preconditions:
   after each. `window.open('https://openmarket.xyz/world')` must reach the `openExternal` recorder and leave the URL
   alone. It passed 8 of 8 on 2026-12-16 on `435636987f`, on the locked console. It proves the shell's half only; the
   root form in a browser tab is the web app's own check.
+- **Empty tab and fund page (no lane; a scratch script).** Launch as the scratch drive above does, on production, and
+  close the guest signup prompt. Evaluate `window.open('', '_blank') === null` and
+  `window.open('about:blank', '_blank', 'popup,width=520,height=760') === null`: both must be true, with nothing in the
+  `openExternal` recorder, one window, the URL unchanged and a `desktop: refused external about:blank` line each.
+  `window.open('https://x.com/intent/post?text=probe', '_blank')` must reach the recorder. Then go to
+  `https://openmarket.xyz/chart/etfs/IVV` and `https://openmarket.xyz/chart/screener/etfs` and read that each path stays.
+  It passed 10 of 10 on 2026-12-17 on `a3d2fa60f4` in 35 s, on the locked console.
 - **Unit level.** `control-kiyotaka-desktop cli -- pnpm --filter @openmarket/desktop test` covers `link-policy`,
   `menu`, `navigation`, `context-menu`, `downloads`, `permissions` and `permission-consent`. It is not a live proof.
 - **Proof.** The lane's JSON summary and its PNG.

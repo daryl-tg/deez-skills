@@ -135,6 +135,8 @@ Preconditions:
   `waitForChart` (`handoff.mjs:230`), `completed: false`. On 2026-10-29 and 2026-10-31 it was back to the
   `handoff.mjs:645` stop. On 2026-11-01 it was the `waitForChart` stop again, on a lane with no candles. On 2026-11-02, with candles, it was
   the `handoff.mjs:645` stop again after 3 min 6 s; `unit-09-handoff-prompt.png` is the only frame it leaves.
+  Since `d80484db20` that canvas wait is a race against the engine's hidden first canvas (`handoff.mjs:231`; see the
+  [index](./README.md) Driving conventions; source-read 2026-12-17, the lane not run).
   `waitForChart` waits for a BTC title and a canvas, not for history: on 2026-11-03 a lane with 2 bars passed it once
   warm, and a cold lane failed it. Read a `waitForChart` stop as a page that never booted, warm the lane (see the
   [index](./README.md)) and run again before reading it as the scenario's.

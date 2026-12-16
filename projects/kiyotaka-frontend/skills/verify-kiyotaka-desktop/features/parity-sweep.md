@@ -123,6 +123,10 @@ Preconditions:
   tip, once up, blocks every later click and hover. That is a lane gap in the product repo, to be fixed in `parity.mjs`. It
   does not point at the shell.
 - **Two product-lane gaps as of 2026-11-09, still open 2026-11-10 (`parity.mjs` unchanged), both in `parity.mjs`.** `ind-search`'s `after` needs a second Escape, or a clear before it, and the same holds for any other step that types into a `SearchField` and closes with one Escape. The diff needs the Lite charts toast handled in both hosts. Seeding `kiyo:pref:light-charts:decided` before load is the source's route (`LIGHT_CHARTS_DECISION_KEY`, `src/utility/chart/light-charts.util.ts:43`), untried here. Read a fraction near 2.5 percent as that toast before anything else. Since `3f5157eca1` it is a timed top-right notification card (about 8 s, one Turn off button, no Keep; see the README's Lite charts convention), so a frame taken after it times out may not show it; the quotes from earlier runs above name the old staying toast. The signed-in `si-settings` step also went dead in `b62ef4c998`: `light-charts-setting-row` moved off the Source page to the Display page (`parity.mjs:2436` to `:2437`, `LiteChartsSettingRow.vue`), and the row label is now Lite charts; source-read, the signed-in phase was not run.
+- **`si-layout-export` cannot pass since `fa980bec9c`** (source-read 2026-12-17, `a3d2fa60f4`). The Layouts window is now
+  the shared sidebar dialog (`layouts-dialog`), so `layouts-search-input` (`parity.mjs:2062` to `:2065`) is gone; the
+  search box is `sidebar-dialog-search`. The step is in the signed-in phase, which this map has not driven. Product-lane
+  gap.
 - The sweep closes the guest signup prompt itself (`meta.dismissed` lists `guest-signup-modal-close-btn` for
   both hosts); `launch.mjs`'s `links` scenario does not.
 - A re-run on a reused package can fail before any step: `waitForCandles` timed out at 180 s once and
