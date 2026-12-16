@@ -25,8 +25,11 @@ fixture cannot reach.
   link as the role's name (`WorldChatPane.tsx:121-167`); speech bubbles read
   both as names (`world/bubbles.ts`, wired at `WorldView.tsx:543-547`). The
   preview harness passes no room people, so there only the **@unknown member**
-  fallback can show; the named pill and the bubbles are unit-tested
-  (`test/world-view-lifecycle.test.tsx`). Live verification pending. A typed
+  fallback can show. With the pane mounted and a person supplied, the link reads
+  **@Zed Whole** and a press opens their card, an unknown link reads "@unknown
+  member", and with no card door both are plain names (`n1217-world-names`,
+  2026-12-17, both hosts). The speech bubbles are unit-tested only
+  (`test/world-view-lifecycle.test.tsx`). A typed
   `@handle` in world chat is plain text, and nothing typed there is converted
   to a link.
 - The world composer's `@` list (`WorldChatPane.tsx:167-211`, `:566-580`): up
@@ -279,7 +282,10 @@ agent-browser open "$(control-om-chat url 'tools/visual/shell-fixture.html?view=
 # -> [data-testid=world-presence-count] with aria-label "3 walking" and text "3"
 ```
 
-The rail tooltip (`Shell.tsx:3270`) was not hovered.
+The server's rail tile says it too (`Shell.tsx:3270-3275`), on both hosts: hovering
+`[data-server-id=s1]` shows the tooltip "Thanefield Capital · 3 walking", and just
+the server's name when nobody is walking (`n1217-rail-tooltip-and-peek`,
+2026-12-17; seed `__om.worldPresenceFor` through the shim).
 
 ### The world composer's `@` list (added 2026-12-16)
 
@@ -340,7 +346,9 @@ does not.
 
 ### Verification record
 
-**Last verified:** 2026-12-16 (nightly maintenance). **Product commit:** `3d43e5a7` (GitLab origin/main; rooms-client 0.127.0; one commit past `fc7e2301`, a Docker base-image digest with no source change). **Scope:** New: the world composer's `@` list, its warnings and what a pick sends, mounted on both hosts; the old "plain text only" bullet is corrected. Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 459 block runs finished, including every block of this guide, and matched the 2026-12-15 logs step by step apart from last night's load failures, random stand-in values and sampled panel states. **Limitations:** The pane inside a running world. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261216/r1/`.
+**Last verified:** 2026-12-17 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; one commit past `3d43e5a7`, which adds `/compact`). **Scope:** New: the rail tile's walker tooltip, and names in world chat with the pane mounted, both hosts. Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 546 block runs finished, including every block that belongs to this guide, with no new failing step against 2026-12-16. **Limitations:** the new proofs use stub sessions, stores and fetch answers, so they cover what the app shows and sends, not the wire. The others are unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261217/r1/`.
+
+**Previous record:** 2026-12-16 (nightly maintenance). **Product commit:** `3d43e5a7` (GitLab origin/main; rooms-client 0.127.0; one commit past `fc7e2301`, a Docker base-image digest with no source change). **Scope:** New: the world composer's `@` list, its warnings and what a pick sends, mounted on both hosts; the old "plain text only" bullet is corrected. Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 459 block runs finished, including every block of this guide, and matched the 2026-12-15 logs step by step apart from last night's load failures, random stand-in values and sampled panel states. **Limitations:** The pane inside a running world. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261216/r1/`.
 
 **Previous record:** 2026-12-15 (nightly maintenance). **Product commit:** `fc7e2301` (GitLab origin/main; rooms-client 0.127.0; three commits past `5549214b`: the server-emoji who-reacted card heading (`d89aa5a2`, `82f04a65`) and whole-role picks in Create Topic (`fc7e2301`)). **Scope:** The full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187, openscape 18188, run-owned lanes). The machine ran at load 15–53, so pages that stayed unbooted were re-run alone (four passes, the later ones waiting for boot) until all 446 block runs had finished on this tree, including every block of this guide. Compared step by step with the 2026-12-14 logs: the same 25 known steps failed; the remaining differences were random stand-in values, sampled sheet and panel states, load races that matched when re-run alone, and the delta changes recorded in the README pass note. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261215/r1/`.
 

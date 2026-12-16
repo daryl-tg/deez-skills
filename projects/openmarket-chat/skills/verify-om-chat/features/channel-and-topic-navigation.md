@@ -246,6 +246,11 @@ not driven.
 
 Verified 2026-10-28 at `2dd7aad1` (nightly maintenance, fixture lane). Evidence: `http://127.0.0.1:8098/vomc-nightly-20261028/r1/` (frames 09, 36-37, 41, 43).
 
+What **Resolve Topic** sends (2026-12-17, both hosts, `n1217-resolve-popover-and-store`):
+the note typed in the dialog goes with the topic to the store, and the real
+`TopicStore` then sends one `TOPIC_RESOLVE` with the trimmed note and what to do with
+filed docs. An empty note is left out. A relay was not involved.
+
 ### Mute and the sidebar row cluster (added 2026-10-29)
 
 - **Mute a channel:** hover a sidebar channel row and press **More options for
@@ -673,9 +678,11 @@ Driven 2026-12-15 on `/rooms/` and `/chat/`, identical results:
   Backend), count 3. Enter on the name "Rates desk follow-up" recorded
   `["ops","Rates desk follow-up",{"memberUserIds":["u-ana","u-dax","u-mira"]}]`
   and opened `["peek","ops","etf-flows-week"]`; the dialog closed.
-- Not driven: the "N loaded members" wording (needs a truncated roster or a
-  500-member server), a role whose holders change between pick and create,
-  and a private create with roles.
+- On a server with 500 or more members, or a cut-off member list, the count reads
+  "3 loaded members", because only loaded people are counted and picked
+  (`Modals.tsx:485-488`; `n1217-topic-roles-loaded`, 2026-12-17, both hosts).
+- Not driven: a role whose holders change between pick and create, and a private
+  create with roles.
 
 ### Right panel slide-out (added 2026-11-25)
 
@@ -834,9 +841,13 @@ that predicate, both fixtures render a bare **Projects** button
 unstubbed `badge.deadline` is `INERT` and therefore truthy, so the deadline
 dot is a fixture artifact, not a reading of real deadlines. Clicking it calls
 the unstubbed `session.openTodos` and the route stays on `#/room/ops`
-(re-driven 2026-11-07 on both hosts). The Projects page, the ticket page and
-the badge are **live verification pending**; see the README's Surface
-inventory. Since `61daf979`–`08fe407b` the page behind it is no longer empty
+(re-driven 2026-11-07 on both hosts). With the Projects stub
+([projects.md](projects.md)) and a badge seeded through the shim, the button reads
+"Projects, 12 tickets with new activity, a ticket is overdue", shows **9+** and the
+overdue dot, and a click opens the page with the button pressed
+(`n1217-projects-button-badge`, 2026-12-17, both hosts; return the same badge object
+on every read, or the shell loops and goes blank). Mentions on rail tiles were not
+driven. Since `61daf979`–`08fe407b` the page behind it is no longer empty
 on main: the board, the table with its filters and bulk changes, the phone
 list, **Needs you** and the new-ticket form are implemented.
 
@@ -1022,10 +1033,10 @@ On `/chat/` the topic list row reads **0 members** while the menu says
 ### Resolve typed as `/resolve` (added 2026-12-05)
 
 Since `0ff8092c`, `/resolve` is a Room & Presence slash command ("Resolve
-this topic (asks for an optional note)", `lib/slash-commands.ts:145-152`).
+this topic (asks for an optional note)", `lib/slash-commands.ts:146-153`).
 Inside a topic it opens the topic menu's resolve prompt rather than
 resolving (`resolveTopicFromSlash`, `lib/topic-resolve.ts:122-154`, called
-from `handleSlash` at `lib/session.ts:41426-41433`); the prompt is seated at
+from `handleSlash` at `lib/session.ts:41424-41431`); the prompt is seated at
 the bottom edge, over the composer. Otherwise it toasts and opens nothing:
 "/resolve works inside a topic" (warn) outside a topic, "This topic is
 already resolved" (info), and "Only the topic's creator, people it tagged,
@@ -1102,7 +1113,7 @@ opens the prompt and toasts nothing (`lib/topic-resolve.ts:131-138`: no inbox,
 no standing check). Driven 2026-12-06 by the kept step runner on both hosts
 (`n1206-slash-resolve-target`, `n1206-slash-resolve-cache-seeded` in
 `run-artifacts/vomc-tools/steps-n1206.txt`). There is no split pane to drive.
-The "split pane" in the comment at `lib/session.ts:41427` names no component, and
+The "split pane" in the comment at `lib/session.ts:41425` names no component, and
 the topic peek is the only composer with an explicit target
 (`TopicPeekPane.tsx:941`). Its typed `/resolve` is covered above. Not driven: the
 resolve itself against a store.
@@ -1818,7 +1829,9 @@ relay.
 
 ### Verification record
 
-**Last verified:** 2026-12-16 (nightly maintenance). **Product commit:** `3d43e5a7` (GitLab origin/main; rooms-client 0.127.0; one commit past `fc7e2301`, a Docker base-image digest with no source change). **Scope:** New: copied links in a topic intro, the JOIN gate and the topic-lane request, both hosts. The category **Move to...** wording is corrected from source. Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 459 block runs finished, including every block of this guide, and matched the 2026-12-15 logs step by step apart from last night's load failures, random stand-in values and sampled panel states. **Limitations:** A real relay. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261216/r1/`.
+**Last verified:** 2026-12-17 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; one commit past `3d43e5a7`, which adds `/compact`). **Scope:** New: the Projects button's badge and click, the "N loaded members" wording and what **Resolve Topic** sends, both hosts. Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 546 block runs finished, including every block that belongs to this guide, with no new failing step against 2026-12-16. **Limitations:** the new proofs use stub sessions, stores and fetch answers, so they cover what the app shows and sends, not the wire. The others are unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261217/r1/`.
+
+**Previous record:** 2026-12-16 (nightly maintenance). **Product commit:** `3d43e5a7` (GitLab origin/main; rooms-client 0.127.0; one commit past `fc7e2301`, a Docker base-image digest with no source change). **Scope:** New: copied links in a topic intro, the JOIN gate and the topic-lane request, both hosts. The category **Move to...** wording is corrected from source. Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 459 block runs finished, including every block of this guide, and matched the 2026-12-15 logs step by step apart from last night's load failures, random stand-in values and sampled panel states. **Limitations:** A real relay. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261216/r1/`.
 
 **Previous record:** 2026-12-15 (nightly maintenance). **Product commit:** `fc7e2301` (GitLab origin/main; rooms-client 0.127.0; three commits past `5549214b`: a server emoji drawn large in the who-reacted card (`d89aa5a2`), its name as a quiet caption (`82f04a65`), and whole-role picks in Create Topic (`fc7e2301`)). **Scope:** new section "Create Topic: pick a whole role beside people", driven by the kept step runner on `/rooms/` 18186 and `/chat/` 18187 (run-owned lanes): blocks `n1215-topic-roles-rows`, `-pick-remove` and `-submit`, identical on both hosts (role rows and counts above members, `@` search over roles and people, pick-time expansion, the tray chip, the removal rule, and `memberUserIds` on create). Citations into `Modals.tsx` were moved mechanically (24 endpoints content-checked). The rest of the guide is carried by the full re-drive recorded in the README pass note. **Limitations:** the "N loaded members" wording, a roster change between pick and create, and a private create with roles were not driven. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261215/r1/`.
 

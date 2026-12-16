@@ -187,6 +187,10 @@ Both hosts:
   A reply to a message with no text, poll or file reads "Click to see message"
   (`n1216-poll-reply-quote`).
 
+Replying to a poll from the keyboard (focus the row, press `r`) puts "Replying to
+kyle: Poll: Ramen or tacos?" above the composer (`n1217-reply-glyph-and-poll-strip`,
+2026-12-17, both hosts).
+
 ## Gotchas
 
 - **The reaction tools are hidden until the row is hovered.** On
@@ -260,7 +264,9 @@ them tiles; `regional_indicator_q` → Q first.
 
 ### Verification record
 
-**Last verified:** 2026-12-16 (nightly maintenance). **Product commit:** `3d43e5a7` (GitLab origin/main; rooms-client 0.127.0; one commit past `fc7e2301`, a Docker base-image digest with no source change). **Scope:** New: poll controls, the composer's choices and a reply to a poll, both hosts. Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 459 block runs finished, including every block of this guide, and matched the 2026-12-15 logs step by step apart from last night's load failures, random stand-in values and sampled panel states. **Limitations:** Real votes. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261216/r1/`.
+**Last verified:** 2026-12-17 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; one commit past `3d43e5a7`, which adds `/compact`). **Scope:** New: the **Replying to** strip for a poll, both hosts. Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 546 block runs finished, including every block that belongs to this guide, with no new failing step against 2026-12-16. **Limitations:** the new proofs use stub sessions, stores and fetch answers, so they cover what the app shows and sends, not the wire. The others are unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261217/r1/`.
+
+**Previous record:** 2026-12-16 (nightly maintenance). **Product commit:** `3d43e5a7` (GitLab origin/main; rooms-client 0.127.0; one commit past `fc7e2301`, a Docker base-image digest with no source change). **Scope:** New: poll controls, the composer's choices and a reply to a poll, both hosts. Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 459 block runs finished, including every block of this guide, and matched the 2026-12-15 logs step by step apart from last night's load failures, random stand-in values and sampled panel states. **Limitations:** Real votes. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261216/r1/`.
 
 **Previous record:** 2026-12-15 (nightly maintenance). **Product commit:** `fc7e2301` (GitLab origin/main; rooms-client 0.127.0; three commits past `5549214b`: a server emoji drawn large in the who-reacted card (`d89aa5a2`), its name as a quiet caption (`82f04a65`), and whole-role picks in Create Topic (`fc7e2301`)). **Scope:** the reaction-row bullet now names the server-emoji card heading, proved on `/rooms/` by the `n1215-reactors-*` blocks (custom-emojis.md, "Driven 2026-12-15"). The rest of the guide is carried by the full re-drive recorded in the README pass note. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261215/r1/`.
 

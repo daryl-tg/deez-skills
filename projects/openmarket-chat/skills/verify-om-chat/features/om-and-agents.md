@@ -37,7 +37,11 @@ main. Driven on main at `47cb13bf` (2026-10-30).
 - **Grid.** A region named **"Agents grid"**: a `your om` card, an h2 **Your
   agents**, filter toggles **All / Chat / Work / Connected**, a combobox
   **Sort agents** (default **Name**) and one card per agent with an h3 name.
-  The **Get work agents running** setup checklist sits above it.
+  The **Get work agents running** setup checklist sits above it. It stays
+  hidden until both reads answer, offers **Guide** (Claude Code or Codex) and
+  **Link** (a project), puts **Retry** on a step whose read failed, ticks a
+  finished step, and goes away when both are done or on **Dismiss setup**
+  (`agents/SetupChecklist.tsx`; driven 2026-12-17).
 - **Needs you.** `#/agents/waiting`, h1 **"Needs you"**. A pending `@om-skills`
   update renders here as a region **Update for <name>** with **Approve <name>
   update** and **Keep <name> at <version>** (`agents/NeedsYou.tsx:894`). The
@@ -615,14 +619,16 @@ carries `span.agent-chip.agent` reading **AGENT** (it read "✦ APP"), with
 (`.agent-chip-glyph.is-mascot`). Verified agents read **AGENT** after a check
 and are labelled **Verified Agent**. A webhook still reads a grey **APP** and a
 system post **SYSTEM**; the shell fixture seeds no webhook row, so the APP chip
-is source-only (`AgentBadge.tsx`). The chip prints `--on-agent`: on the
+needs a row seeded through the shim ("Deploy bot APP", driven 2026-12-17 on both hosts). The chip prints `--on-agent`: on the
 cpi-print-aug **om** post it measured ink `rgb(8, 10, 13)` on `rgb(147, 161,
 175)` in dark and `rgb(241, 243, 246)` on `rgb(78, 90, 102)` with `theme=light`,
 the same on both hosts. There is no `data-*` on the chip; assert the class and
 text. Clear `om.chat.messageDisplay` after (see
-the README). The owner-picture face is **live verification pending**: no
-fixture seeds an agent entry whose owner has an avatar (`profileFor` returns no
-avatar), so it needs a fixture seed or a daemon-pair lane with a badge agent.
+the README). The owner-picture face was driven 2026-12-17 on both hosts by
+mounting `Avatar` with an owner who has a picture (`n1217-owner-face`): an agent
+shows the picture with the mark, the same person posting shows the picture with
+no mark, and an app account shows the mascot only. No fixture seeds such a
+message row.
 
 ### Review a library edit from Needs you (added 2026-11-14)
 
@@ -743,6 +749,63 @@ The step blocks are `n1129-consent-card-approve` and
 `/rooms/` (18186). `/chat/` is not proved: its `fetchPendingGrantRequests`
 returns null (`apps/cloud/src/lib/om-daemon.ts:320-322`), so no card can
 appear there.
+
+**More asks than fit.** Three consent cards show at most; the rest sit behind
+one button, "2 more agent asks waiting · review in Front Desk" ("1 more agent
+ask waiting…"), which opens Front Desk (`AgentConsentCard.tsx:846-889`; driven
+2026-12-17 on both hosts, `n1217-consent-overflow`).
+
+### An agent that hit its hourly limit (added 2026-12-17)
+
+When your agent runs into one of its hourly limits, a card appears beside the
+consent cards: "Your agent hit its 20 posts/hour cap in #ops", then "claude-code
+waits until 04:56 AM. Raising takes effect now." (`AgentBudgetNotice.tsx`,
+mounted at `Shell.tsx:4410`). A reads limit names no channel.
+
+- **Raise** doubles the limit, up to 1,000,000, toasts "Posts cap is now
+  40/room/hour" (or "Reads cap is now N/hour") and closes the card. Past that
+  ceiling the card has no **Raise**.
+- If the hour is already over, **Raise** changes nothing, toasts "That hour
+  already rolled, so the cap reset on its own." and closes the card.
+- If om does not confirm, the card stays and toasts "The om daemon did not
+  confirm the new cap." On `/chat/` that is always the answer, because the
+  hosted app has no such door.
+- **Front Desk** opens the agent access page; **Dismiss** closes the card.
+
+Driven 2026-12-17 by mounting the card (`n1217-budget-raise`,
+`n1217-budget-notice-reads-and-dismiss` in
+`run-artifacts/vomc-tools/steps-n1217b.txt` and `steps-n1217c.txt`). On
+`/rooms/` **Raise** posts `{"id":"cred-claude","postsPerRoomPerHour":40}` to
+`/rpc/v1/agent-credentials/budgets-set`. The live event that raises the card was
+not driven.
+
+### What an agent page says is blocking the agent (added 2026-12-17)
+
+An agent's own page opens with a **<name> needs you** region while something
+stops it from working (`agents/AgentBlockers.tsx`, reasons in
+`lib/agents/blockers.ts`). Each reason is a sentence, a "Fix:" line when there is
+one, and at most one button:
+
+- **Allow in #ops** (named "Allow Nova in #ops") when the agent is not allowed
+  in the channel.
+- **Link a project**, which opens the Projects panel in place.
+- **Resume** (named "Resume Nova") after repeated failures, or while the agent
+  is paused. An agent that is off but not paused gets no button.
+
+A refusal shows under the row in its own words; an unreachable desk reads "Could
+not reach your desk." Driven 2026-12-17 on both hosts with the component mounted
+(`n1217-agent-blockers` in `steps-n1217b.txt`). The agent-center fixture seeds no
+blocker, so the region does not show there.
+
+### Your om on the hosted app, without a desk (added 2026-12-17)
+
+On `/chat/`, opening your om with no desk to reach shows "connected without your
+om" and **Your om lives at home**: what works in this browser, what waits for
+home, and how to get om (`ChatPane.tsx:659-692`, `AgentPane.tsx:379-405`). When
+the desk answers that remote control is off, it adds "Remote control stays off
+until it is switched on…" and a disclosure "I run om — how do I switch it on?".
+Driven 2026-12-17 on `/chat/` with `mode = "away"` and a `remoteControl` stub
+(`n1217-om-away`).
 
 ### Badge posting after one room yes (added 2026-12-04, on main since `d7dab2cd`)
 
@@ -1141,7 +1204,9 @@ agent-browser open "$(control-om-chat url 'tools/visual/shell-fixture.html?view=
 # click the LAST .agent-mention[data-handle=debugger]: the card reads "debugger AGENT agent", no door
 ```
 
-**Last verified:** 2026-12-16 (nightly maintenance). **Product commit:** `3d43e5a7` (GitLab origin/main; rooms-client 0.127.0; one commit past `fc7e2301`, a Docker base-image digest with no source change). **Scope:** The settings nav count is corrected and counted on both hosts; the **Chat guidance** panel is added from source. Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 459 block runs finished, including every block of this guide, and matched the 2026-12-15 logs step by step apart from last night's load failures, random stand-in values and sampled panel states. **Limitations:** Unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261216/r1/`.
+**Last verified:** 2026-12-17 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; one commit past `3d43e5a7`, which adds `/compact`). **Scope:** New: the hourly-limit card, what blocks an agent on its page, the consent overflow button, the setup checklist's states, your om on the hosted app with no desk, and the owner-picture face. Most of the guide was checked against source (not its last 125 lines) and nothing was found wrong. Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 546 block runs finished, including every block that belongs to this guide, with no new failing step against 2026-12-16. **Limitations:** the new proofs use stub sessions, stores and fetch answers, so they cover what the app shows and sends, not the wire. The others are unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261217/r1/`.
+
+**Previous record:** 2026-12-16 (nightly maintenance). **Product commit:** `3d43e5a7` (GitLab origin/main; rooms-client 0.127.0; one commit past `fc7e2301`, a Docker base-image digest with no source change). **Scope:** The settings nav count is corrected and counted on both hosts; the **Chat guidance** panel is added from source. Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 459 block runs finished, including every block of this guide, and matched the 2026-12-15 logs step by step apart from last night's load failures, random stand-in values and sampled panel states. **Limitations:** Unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261216/r1/`.
 
 **Previous record:** 2026-12-15 (nightly maintenance). **Product commit:** `fc7e2301` (GitLab origin/main; rooms-client 0.127.0; three commits past `5549214b`: the server-emoji who-reacted card heading (`d89aa5a2`, `82f04a65`) and whole-role picks in Create Topic (`fc7e2301`)). **Scope:** The full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187, openscape 18188, run-owned lanes). The machine ran at load 15–53, so pages that stayed unbooted were re-run alone (four passes, the later ones waiting for boot) until all 446 block runs had finished on this tree, including every block of this guide. Compared step by step with the 2026-12-14 logs: the same 25 known steps failed; the remaining differences were random stand-in values, sampled sheet and panel states, load races that matched when re-run alone, and the delta changes recorded in the README pass note. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261215/r1/`.
 

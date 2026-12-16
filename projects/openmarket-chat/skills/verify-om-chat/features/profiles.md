@@ -93,6 +93,14 @@ agent-browser eval '(()=>JSON.stringify([...document.querySelectorAll("[aria-lab
 #   state dots img "working", "waiting", "blocked"; link "Open Backfilling CME options" (https)
 ```
 
+**A live status (2026-12-17, both hosts, `n1217-agent-status`).** Open an agent's
+card through the shim (`__om.openProfileCard`) with `agentStatusSupported`,
+`agentStatusFor`, `agentStatusNow` and `observeAgentStatus` stubbed: the card
+reads "1 working · 1 blocked", each item with its step and age, and an **Open**
+link. When the status expires the card changes to "No recent activity" by itself.
+The card starts watching the person when it opens. A relay sending real status was
+not driven.
+
 `?profile=1` seeds the drawer for ana (`shell-fixture.tsx:3753`, origin
 `dm:ana`) and sets `rightPanel` to `profile` (`:3811`). Use it on the DM view;
 the room view has no matching origin. The user path is the header button:
@@ -233,7 +241,9 @@ block** (2026-12-16, `/rooms/`, `n1216-report-protip`, through
 
 ### Verification record
 
-**Last verified:** 2026-12-16 (nightly maintenance). **Product commit:** `3d43e5a7` (GitLab origin/main; rooms-client 0.127.0; one commit past `fc7e2301`, a Docker base-image digest with no source change). **Scope:** New: the report note and **Retry block** (`/rooms/`); the **Roles** group is added from source. Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 459 block runs finished, including every block of this guide, and matched the 2026-12-15 logs step by step apart from last night's load failures, random stand-in values and sampled panel states. **Limitations:** A real report. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261216/r1/`.
+**Last verified:** 2026-12-17 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; one commit past `3d43e5a7`, which adds `/compact`). **Scope:** New: a live agent status in the card, and its expiry, both hosts. Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 546 block runs finished, including every block that belongs to this guide, with no new failing step against 2026-12-16. **Limitations:** the new proofs use stub sessions, stores and fetch answers, so they cover what the app shows and sends, not the wire. The others are unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261217/r1/`.
+
+**Previous record:** 2026-12-16 (nightly maintenance). **Product commit:** `3d43e5a7` (GitLab origin/main; rooms-client 0.127.0; one commit past `fc7e2301`, a Docker base-image digest with no source change). **Scope:** New: the report note and **Retry block** (`/rooms/`); the **Roles** group is added from source. Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 459 block runs finished, including every block of this guide, and matched the 2026-12-15 logs step by step apart from last night's load failures, random stand-in values and sampled panel states. **Limitations:** A real report. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261216/r1/`.
 
 **Previous record:** 2026-12-15 (nightly maintenance). **Product commit:** `fc7e2301` (GitLab origin/main; rooms-client 0.127.0; three commits past `5549214b`: the server-emoji who-reacted card heading (`d89aa5a2`, `82f04a65`) and whole-role picks in Create Topic (`fc7e2301`)). **Scope:** The full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187, openscape 18188, run-owned lanes). The machine ran at load 15–53, so pages that stayed unbooted were re-run alone (four passes, the later ones waiting for boot) until all 446 block runs had finished on this tree, including every block of this guide. Compared step by step with the 2026-12-14 logs: the same 25 known steps failed; the remaining differences were random stand-in values, sampled sheet and panel states, load races that matched when re-run alone, and the delta changes recorded in the README pass note. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261215/r1/`.
 

@@ -268,6 +268,12 @@ pressed on `/rooms/` only. The status reads "Unknown" because the fixtures do
 not seed presence. Picking a presence, **Edit Profile** and **Copy Username**
 were not driven. Mousedown outside, Escape and a window resize close it.
 
+The presence row also opens the custom status box, with a **Clear after** choice
+(named **Clear custom status after**): **Don't clear**, **30 minutes**, **1 hour**,
+**4 hours** and **Today** (`UserPill.tsx:416-433`, `lib/status-expiry-presets.ts`).
+The list was driven 2026-12-17 on both hosts (`n1217-clear-after`); saving a
+status was not.
+
 ### Why a control is off (added 2026-11-10)
 
 `Button`, `Menu` rows and `MenuSelect` take a `disabledReason`
@@ -299,6 +305,10 @@ alone shows **Reset** and **Save Changes**, both enabled (re-driven
 
 Driven on `/rooms/` at `eae9681d` (2026-11-10). Evidence:
 `http://127.0.0.1:8098/verify-om-chat-maint-20261110/r1/` (frames 14-15, 19-22).
+
+A right-click menu row shows the reason under its label, stays focusable, is
+`aria-disabled` and does nothing when pressed (`n1217-disabled-reason`,
+2026-12-17, both hosts).
 
 ### Settings page bodies (added 2026-10-29)
 
@@ -421,9 +431,22 @@ category's." with **Sync with category** enabled. The press records the sheet
 Confirming sends `POST /spaces/sp-market-desk/categories/sync`, toasts
 **Synced with Research**, and the line becomes "Synced with category
 Research Changes to the category's permissions apply here. Changing this
-channel's own list stops the sync." with no button. Still pending: the
-disabled button for a viewer without manage-room, a refused sync's toast
-(`categoryAccessError`), and a real store's `accessSynced`.
+channel's own list stops the sync." with no button. A refused sync leaves the
+line as it was and toasts "You don't have permission to change this." (403) or
+"This server doesn't support category permissions yet." (404), driven 2026-12-17
+on both hosts (`n1217-sync-refused`). Still pending: the disabled button for a
+viewer without manage-room, and a real store's `accessSynced`.
+
+### A channel's Topics setting (added 2026-12-17)
+
+Channel settings → **Overview** has a **Topics** choice: **Chat only**, **Chat +
+Topics** or **Topics only** (`ChannelSettings.tsx:66-82`, `:859-886`). The first
+two save at once. **Topics only** first asks "Make #bitcoin topics-only?": older
+messages outside topics are hidden, not deleted, and come back if you switch
+back; new messages must go in a topic; it changes the channel for everyone.
+**Make Topics Only** confirms. The choice and the question were driven 2026-12-17
+on both hosts (`n1217-topics-policy`, `settings-fixture.html?host=channel&page=overview&perms=owner`
+with `init/access-space.js`). Saving was not driven.
 
 ### A webhook's Ring/Log switch (added 2026-11-28)
 
@@ -462,8 +485,11 @@ Driven 2026-11-28 on both hosts:
   fires".
 
 Still pending: the switch hidden from a non-owner without manage-room, **Switch
-to Ring...** hidden without the alarm gate, the refusal copy, the inline
-dialog error, and the in-flight GET guard.
+to Ring...** hidden without the alarm gate, the inline dialog error, and the
+in-flight GET guard. A refused **Switch to Log** leaves the switch as it was and
+toasts "Couldn't switch Sentry to Log. You don't have permission to change this
+feed here." (403) or "… The feed changed at the same time. Try again." (409),
+driven 2026-12-17 on both hosts (`n1217-ring-refused`).
 
 ### Appearance switches, Profiles and Privacy handles (added 2026-10-31)
 
@@ -501,6 +527,11 @@ dialog error, and the in-flight GET guard.
   (`UserSettings.tsx:831-845`) are a select, not radios.
 
 Driven 2026-10-31 on `/rooms/` (18135) at `936f5b64`.
+
+**What the layout choice does to a conversation (2026-12-17, both hosts,
+`n1217-layout-tape`).** The open channel repaints at once: **Bubbles** turns its
+message rows into bubbles and **Streamlined** turns them back. Under **Custom**
+the server layout moves a channel and the direct-message layout does not.
 
 ### Notification volume (added 2026-10-30)
 
@@ -582,8 +613,9 @@ Type into the textbox **Display name** (`#om-display-name`,
 `settings/UserSettings.tsx:947`); a **Reset** button appears. Press Escape:
 the alertdialog reads "Your unsaved changes will be lost." with **Keep
 editing** and **Discard changes**. **Keep editing** closes it and keeps the
-typed value (2026-11-08, both hosts). **Discard changes** and leaving by a nav
-row were not driven.
+typed value (2026-11-08, both hosts). Choosing another page in the nav asks the
+same question and stays put until you answer; **Discard changes** then goes to
+that page and drops the edit (`n1217-nav-discard`, 2026-12-17, both hosts).
 
 ```bash
 agent-browser open "$(control-om-chat url 'tools/visual/settings-fixture.html?host=user&page=profiles')"
@@ -1149,7 +1181,9 @@ upload itself is the caller's and was not driven.
 
 ### Verification record
 
-**Last verified:** 2026-12-16 (nightly maintenance). **Product commit:** `3d43e5a7` (GitLab origin/main; rooms-client 0.127.0; one commit past `fc7e2301`, a Docker base-image digest with no source change). **Scope:** New: ticket labels on the Projects page, a failing save, a chat-background upload and the avatar crop, both hosts (the label confirms on `/rooms/`). Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 459 block runs finished, including every block of this guide, and matched the 2026-12-15 logs step by step apart from last night's load failures, random stand-in values and sampled panel states. **Limitations:** The real upload doors and a real labels store. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261216/r1/`.
+**Last verified:** 2026-12-17 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; one commit past `3d43e5a7`, which adds `/compact`). **Scope:** New: a channel's **Topics** setting, **Clear after** for a custom status, leaving a page with unsaved edits, what the layout choice does, and refused category syncs and Ring/Log switches, both hosts. Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 546 block runs finished, including every block that belongs to this guide, with no new failing step against 2026-12-16. **Limitations:** the new proofs use stub sessions, stores and fetch answers, so they cover what the app shows and sends, not the wire. The others are unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261217/r1/`.
+
+**Previous record:** 2026-12-16 (nightly maintenance). **Product commit:** `3d43e5a7` (GitLab origin/main; rooms-client 0.127.0; one commit past `fc7e2301`, a Docker base-image digest with no source change). **Scope:** New: ticket labels on the Projects page, a failing save, a chat-background upload and the avatar crop, both hosts (the label confirms on `/rooms/`). Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 459 block runs finished, including every block of this guide, and matched the 2026-12-15 logs step by step apart from last night's load failures, random stand-in values and sampled panel states. **Limitations:** The real upload doors and a real labels store. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261216/r1/`.
 
 **Previous record:** 2026-12-15 (nightly maintenance). **Product commit:** `fc7e2301` (GitLab origin/main; rooms-client 0.127.0; three commits past `5549214b`: the server-emoji who-reacted card heading (`d89aa5a2`, `82f04a65`) and whole-role picks in Create Topic (`fc7e2301`)). **Scope:** The full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187, openscape 18188, run-owned lanes). The machine ran at load 15–53, so pages that stayed unbooted were re-run alone (four passes, the later ones waiting for boot) until all 446 block runs had finished on this tree, including every block of this guide. Compared step by step with the 2026-12-14 logs: the same 25 known steps failed; the remaining differences were random stand-in values, sampled sheet and panel states, load races that matched when re-run alone, and the delta changes recorded in the README pass note. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261215/r1/`.
 

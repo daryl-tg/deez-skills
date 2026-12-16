@@ -17,8 +17,8 @@ in [settings-and-appearance.md](settings-and-appearance.md).
   the right-edge dock instead (`RightPanels.tsx:234-257`, gated by
   `rightSlotTabsFor`), and the sidebar carries the ringing count. The fixture's
   `#ops` has no live feed, so its dock shows Library, Bookmarks, Members and
-  Pins only, and the door is live verification pending (re-measured
-  2026-10-30 on both hosts: no `[aria-label^="Alerts:"]` element anywhere).
+  Pins only, until `alerts.hasLiveFeedFor` is seeded (see "Convert to alerts is
+  hidden on an alert channel" below, which also shows the door).
 - **Alerts board** (`AlertsBoard.tsx`): a dialog named **Alerts board** with Ring
   feeds and Log feeds, one button per feed, plus **New alert...** and **All
   alerts**.
@@ -190,7 +190,7 @@ agent-browser eval '(()=>{const a=document.querySelector("[data-alert-kv-link]")
 ```
 
 Driven 2026-11-27 at `5acbd605` on `/rooms/`. The gallery has no silenced card,
-so **Unsilence** and the silenced face are pending. **Mark fixed**, **Release
+so **Unsilence** and the silenced face are covered by the mounted card below. **Mark fixed**, **Release
 task** and a silence choice change nothing here.
 
 ### Feed chips in the header (added 2026-11-27; Notes removed 2026-12-02)
@@ -236,8 +236,8 @@ agent-browser find role button click --name "More channel actions"
 Driven 2026-11-26 at `0f3fd22c` on both hosts with exactly these counts.
 The same seed adds the dock's **Alerts** door (`[data-slot-tab="alerts"]`,
 after **Pins**) on both hosts, which the unseeded fixture never shows. Do not
-press it on the fixture: it opens the channel's Alerts tab, which blanks the
-shell (see Gotchas).
+expect the tab behind it to work on the fixture: the panel fails inside its own card
+(see Gotchas).
 
 The dialog (`settings/ConvertChannelHost.tsx`) changed in the same commit:
 - The title `Convert to alerts · #<channel>` sits on one line with an ellipsis
@@ -329,6 +329,32 @@ pill reads "Silenced until <time>" with "Silenced by Kyle" and **Unsilence**,
 which brings back **Firing**. **Until it clears (I fixed it)** passes `null` and
 reads "Silenced until it clears".
 
+What a silence sends (2026-12-17, both hosts, the real `AlertsStore.silence` over a
+scripted answer, `n1217-silence-api`): a `POST` to the trigger's `/silence` with
+`{"until":null}` or the end time, then the card updates and the board reloads. A
+404 changes nothing and reaches the card as a refusal. A real store was not driven.
+
+### Hide the ringing strip (added 2026-12-17)
+
+The strip at the top of a channel with a ringing alert has a × named **Dismiss this
+strip**. It opens a menu with two choices (`AlertStrip.tsx:81-174`):
+
+- **Dismiss until it fires again** hides the strip here; the alert stays open for
+  everyone. It comes back when that feed fires again (`om.chat.alertStripDismissed`).
+- **Never show at the top** turns the strip off on this device
+  (`om.chat.alertStripOff`). Turn it back on in Settings → Notifications.
+
+Open `shell-fixture.html?view=room` without `alerts=quiet`. The menu and its two
+calls were driven 2026-12-17 on both hosts, and the store's own memory of each
+choice run as a module (`n1217-strip-calls`). The fixture's store does not hide the
+strip, so seeing it go needs the real store.
+
+**Product gap (2026-12-17, both hosts):** the menu has no background, border or
+shadow, so its text runs over the messages and the dock icons behind it. The only
+style for `.alert-strip-menu` is a width and padding (`shared/alerts.css:470`), while
+the alert card's own menu sets a surface (`.alert-menu`, `:832`). `Popover` draws none
+by itself.
+
 ### Create and convert a feed (added 2026-12-16)
 
 - `AlertCreateDialog` is pure props (`{roomLabel, canAlarm, onCreate,
@@ -394,7 +420,9 @@ reads "Silenced until it clears".
 
 ### Verification record
 
-**Last verified:** 2026-12-16 (nightly maintenance). **Product commit:** `3d43e5a7` (GitLab origin/main; rooms-client 0.127.0; one commit past `fc7e2301`, a Docker base-image digest with no source change). **Scope:** The Alerts tab's panel, the Silence and **Unsilence** card, and the create and convert dialogs were mounted with stub stores on both hosts; the Log feed peek too; the `?panel=alerts` note is corrected. Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 459 block runs finished, including every block of this guide, and matched the 2026-12-15 logs step by step apart from last night's load failures, random stand-in values and sampled panel states. **Limitations:** A real alerts store and the dialogs' own doors. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261216/r1/`.
+**Last verified:** 2026-12-17 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; one commit past `3d43e5a7`, which adds `/compact`). **Scope:** New: the menu that hides the ringing strip, with a product gap (it has no background), and what a silence sends, both hosts. Two old lines about the dock's **Alerts** door are corrected. Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 546 block runs finished, including every block that belongs to this guide, with no new failing step against 2026-12-16. **Limitations:** the new proofs use stub sessions, stores and fetch answers, so they cover what the app shows and sends, not the wire. The others are unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261217/r1/`.
+
+**Previous record:** 2026-12-16 (nightly maintenance). **Product commit:** `3d43e5a7` (GitLab origin/main; rooms-client 0.127.0; one commit past `fc7e2301`, a Docker base-image digest with no source change). **Scope:** The Alerts tab's panel, the Silence and **Unsilence** card, and the create and convert dialogs were mounted with stub stores on both hosts; the Log feed peek too; the `?panel=alerts` note is corrected. Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 459 block runs finished, including every block of this guide, and matched the 2026-12-15 logs step by step apart from last night's load failures, random stand-in values and sampled panel states. **Limitations:** A real alerts store and the dialogs' own doors. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261216/r1/`.
 
 **Previous record:** 2026-12-15 (nightly maintenance). **Product commit:** `fc7e2301` (GitLab origin/main; rooms-client 0.127.0; three commits past `5549214b`: the server-emoji who-reacted card heading (`d89aa5a2`, `82f04a65`) and whole-role picks in Create Topic (`fc7e2301`)). **Scope:** The full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187, openscape 18188, run-owned lanes). The machine ran at load 15–53, so pages that stayed unbooted were re-run alone (four passes, the later ones waiting for boot) until all 446 block runs had finished on this tree, including every block of this guide. Compared step by step with the 2026-12-14 logs: the same 25 known steps failed; the remaining differences were random stand-in values, sampled sheet and panel states, load races that matched when re-run alone, and the delta changes recorded in the README pass note. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261215/r1/`.
 

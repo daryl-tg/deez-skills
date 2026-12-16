@@ -223,10 +223,12 @@ Read the gotchas for where the line now falls.
   stays raw. On both hosts, typing ``**hi** ~~x~~ `c` __u__`` into
   `textarea.composer-field` gives backdrop runs with `composer-inline-bold`,
   `-strike`, `-code`, `-underline` and `-marker` (driven 2026-11-13; `/chat/`
-  without the underline run). So a backdrop run is no longer only a
+  without the underline run). Italic, spoiler, heading and subtext runs, and a
+  quote that paints only its `> ` prefix, were driven 2026-12-17 on both hosts
+  (`n1217-live-format`); `snake_case_word` gets no italic. So a backdrop run is no longer only a
   `composer-token` or a `[data-code-region]`.
 - The GIF picker: **Choose emoji or GIF** → **GIFs** opens dialog **Choose a GIF** with **Search KLIPY**; `?view=gif` is a standalone sizing harness (`/rooms/` only; the `/chat/` fixture has no GIF view).
-- **Invite card**, **opening-room queue**, **recovery nudge**, the printable-key focus handoff and the 29-entry slash list (each in its own section below, each with the stub it needs).
+- **Invite card**, **opening-room queue**, **recovery nudge**, the printable-key focus handoff and the 30-entry slash list (each in its own section below, each with the stub it needs).
 - **A channel post over the cap is refused before it is queued** (`48046754`). The cap is 10,000 characters (`ROOM_MESSAGE_MAX_LENGTH`, `lib/dm-protocol.ts:13-16`). Every door into the room outbox runs the same check, `fitsSendCap` (`lib/session.ts:39189`): `postToRoom` (`:14390`), `postToRoomDurably` (`:14424`) and the two composer dispatchers (`:13890`, `:14242`, `:14254`). A longer post raises the toast "Too long for a message (10000 max)", paints no "sending" row and leaves the box as typed. Driven 2026-12-09 at the method level, see "Too-long and refused channel posts" below.
 - **A refused or too-long queued post stays failed and is never sent again by itself** (`2e381978`). A queued post over the cap is refused when a flush reaches it (`sendQueued`, `lib/session.ts:14668-14679`) and on **Retry** (`refireNow`, `:19479`). A server error that names a queued post marks it refused too (`:10344-10348`), except `NOT_IN_ROOM`, which is about the socket's membership (`:2104`). A refused post keeps its text across a reload, shows failed with **Retry** and **Delete**, and no reconnect flush wires it again (`refuseQueuedSend`, `:14769`). **Retry** clears the mark (`retrySend`, `:19558-19567`). Before, one 16,700-character post was re-sent on every reconnect with 70 posts stuck behind it.
 - **A socket that drops soon after reconnecting waits for the backoff** (`ff9cc630`). The first drop of a session, and a drop after the socket stayed up 30 s (`ROOM_IMMEDIATE_RECONNECT_STABLE_MS`, `lib/session.ts:1053`), redial at once; a quicker drop takes rooms-client's jittered backoff (`wireLifecycle`, `:6896-6916`). Driven 2026-12-09 at the method level.
@@ -475,7 +477,7 @@ path-based: `/chat/room/ops`).
 
 ### GIF picker (added 2026-10-27)
 
-In any room, click **Choose emoji or GIF**, which opens the **Choose an emoji** dialog. Then click the **GIFs** button. It is a `button`, not a `tab`, so `find role tab` fails. The dialog becomes **Choose a GIF**, with textbox **Search KLIPY** and a TRENDING section that stays empty offline: `klipyTrending` is not stubbed and calls the network. Driven on `/rooms/` and `/chat/`. `?view=gif` bypasses the Shell and renders h1 **GIF sizing stability** with **Reopen GIF** (`shell-fixture.tsx:5366-5384`). Sending a GIF is pending. Verified 2026-10-27 at `6c15b0fb` (maintenance pass, fixture lane). Evidence: `http://127.0.0.1:8098/verify-om-chat-maint-20261027/r1/` (frame 24).
+In any room, click **Choose emoji or GIF**, which opens the **Choose an emoji** dialog. Then click the **GIFs** button. It is a `button`, not a `tab`, so `find role tab` fails. The dialog becomes **Choose a GIF**, with textbox **Search KLIPY** and a TRENDING section that stays empty offline: `klipyTrending` is not stubbed and calls the network. Driven on `/rooms/` and `/chat/`. `?view=gif` bypasses the Shell and renders h1 **GIF sizing stability** with **Reopen GIF** (`shell-fixture.tsx:5366-5384`). A pick from a clean composer sends the GIF's link at once and leaves the box empty; with text typed, a file staged, an agent draft loaded or sealing on, the link goes into the box at the caret instead (`Composer.tsx:4693-4735`). Both were driven 2026-12-17 on both hosts with a `window.fetch` answer for `api.klipy.com` (`n1217-gif-send`; set `__om.agentDraftLoadedFor = () => null` first, or the fixture counts as holding a draft). The real KLIPY service was not used. Verified 2026-10-27 at `6c15b0fb` (maintenance pass, fixture lane). Evidence: `http://127.0.0.1:8098/verify-om-chat-maint-20261027/r1/` (frame 24).
 
 ### Chart card and cashtag pill (added 2026-10-28)
 
@@ -695,7 +697,7 @@ trims only for `everyone`, `here` and agents (`Markdown.tsx:2079-2088`).
 ### Slash commands (added 2026-10-30)
 
 Typing `/` in the composer opens the command list from `SLASH_COMMANDS`
-(`lib/slash-commands.ts:70`): 29 options on both fixtures, in a topic or not (28 before `0ff8092c` added `/resolve` after `/poll`; `f6a1c31b` hid `/nudge` off Projects; counted again 2026-12-05), starting
+(`lib/slash-commands.ts:71`): 30 options on both fixtures, in a topic or not (29 before `6abe757d` added `/compact` after `/reset`; `f6a1c31b` hid `/nudge` off Projects; counted again 2026-12-17), starting
 `/dm`, `/help`, `/topic`, `/channel-invite`, `/invite`, `/join`, `/leave`,
 `/follow`. Typing `/shr` narrows it to `/shrug` ("Appends ¯\_(ツ)_/¯ …").
 Settings → **Slash Commands** (`settings-fixture.html?host=user&page=slash-commands`)
@@ -703,8 +705,47 @@ renders the guide page **Slash commands**. Running a command is pending: the
 real handler is `ChatSession.handleSlash` (`lib/session.ts:41203`, called at
 `:13636`, `:13854`, `:14182` and `:14249`), and the fixture's send only appends the text, so `/nick`,
 `/status`, `/mute` and the daemon-bound verbs (`/chart`, `/capture`,
-`/summarize`, `/brief`, `/agent`, `/reset`, `/arm`, `/disarm`) need an
+`/summarize`, `/brief`, `/agent`, `/arm`, `/disarm`) need an
 authenticated or daemon rig. Driven 2026-10-30 on `/rooms/` (frame 51).
+`/reset` and `/compact` were driven with a stubbed daemon answer; see the next
+section.
+
+### Shrink an om conversation with `/compact` (added 2026-12-17)
+
+`/compact [what to keep]` (`6abe757d`) asks your om to replace the conversation
+so far with one summary. It works in your om conversation and in a private lane
+(`lib/session.ts:41230-41240`, `AgentThread.compact` in `lib/agent.ts`). Typing
+`/comp` leaves one row under **Agent Verbs**; Tab writes `/compact `. Away
+sessions hide it, like `/reset`. The command adds one plain line to the
+conversation; what was on screen stays.
+
+| What happens | The line the user reads |
+|---|---|
+| The summary is made | the daemon's own words, such as "Compacted 60 messages into 1 summary" |
+| A reply is still running | "A reply is still running. Run /compact when it finishes." (the daemon's words) |
+| A new session with no message yet | "Nothing to compact yet.", and nothing is sent |
+| The om has no such door (404) | "This om is too old for /compact. Update om, then try again." |
+| The om cannot be reached, or the app is the hosted `/chat/` one | "Couldn't reach your om. Run /compact again." |
+| Any other answer with no words of its own | "Couldn't compact this time. Run /compact again." |
+| An armed or roster chat | "This chat can't be compacted here." |
+| Neither an om conversation nor an open lane | no line; a toast "Nothing to compact here. /compact works in agent chat or a lane" |
+
+To drive it, answer `**/healthz*` as in [your-om-drafts.md](your-om-drafts.md),
+open `shell-fixture.html?view=agent&g1=spacer&alerts=quiet` (a real
+`AgentThread`), then give the fixture the product's own `handleSlash` and
+`sendToActiveDurably` from `lib/session.ts` and answer `/chat/compact` in a
+`window.fetch` wrap. `?view=room&lane=on` is the lane. The blocks are
+`n1217-compact-*` in `run-artifacts/vomc-tools/steps-n1217.txt`. A bare
+`/compact` needs Enter twice: the first one completes the list.
+
+Driven 2026-12-17: every row above on `/rooms/` (an armed chat, not a roster one), with the request body (`kind`,
+`contextId` or `expectConversation`, and `keep` only when text follows); the
+list, the hidden-while-away state, the lane and the toast on `/chat/` too, where
+a lane reads "Couldn't reach your om." and sends nothing. `/reset` in the om
+conversation clears the rows and posts `/chat/reset`. The daemon's summary
+itself was not driven. **Product gap (2026-12-17):** while the request runs, the
+box is empty and nothing on screen says om is working; with a six-second answer
+the pane looked idle until the line appeared.
 
 ### App commands (added 2026-11-26, redrawn 2026-11-27)
 
@@ -1000,7 +1041,7 @@ with the value `a`. Typing `/` in `#ops` lists 28 commands: /dm, /help, /topic,
 2026-11-15 on both hosts). `/nudge` is hidden in a channel that is not on
 Projects (`Composer.tsx:1554`, `:3014`). The bare fixture's `#ops` is such a
 channel now that `f6a1c31b` reads an unstubbed Projects mode as off, so the
-29th entry is gone. `/draw` (`lib/slash-commands.ts:207`) is not listed in the
+29th entry is gone. `/draw` (`lib/slash-commands.ts:208`) is not listed in the
 fixture.
 
 **The legacy to-do grammar is text off Projects.** In a channel that is not on
@@ -1059,8 +1100,9 @@ own rungs take the press. Driven 2026-11-16 on `/rooms/`:
   `[data-doc-pane-header]` leaves after about a second. A read at 700 ms still
   finds the header, which looks like a failure.
 
-The poll composer, modal and switcher rungs were not driven, and nothing was
-driven on `/chat/`.
+The poll composer and quick-switcher rungs were driven 2026-12-17 on both hosts,
+one open at a time (`n1217-esc-rungs`): Esc closes **Create poll in #ops**, and
+Esc closes the switcher. The modal rung was not driven.
 
 ### Zooming and panning an image preview (added 2026-11-16)
 
@@ -1688,6 +1730,14 @@ the box and toasts "Ticket !7 created. Everyone in this server can see it.";
 | `!assign` with no name, or `!unassign @ghost` | needs a person, which toasts "Name a member of this server: !<op> @name" |
 | `!claim` with no ticket | needs a ticket |
 
+**Picking the ticket first (driven 2026-12-17, both hosts).** `!claim` and a
+space list the tickets the verb fits: "!1 Fix alert dedupe #ops Open" and "!2
+Ship digest", not the finished `!3`. Enter picks one; the box still reads
+`!claim ` because the pick is held beside the text. The next Enter writes
+`{"assigneeId":"u1","status":"in_progress"}` for that ticket, clears the box and
+toasts "Claimed !1" (`n1217-typed-verb-pick-and-send` in
+`run-artifacts/vomc-tools/steps-n1217c.txt`; the store is the stub's).
+
 ### Allow an agent from the `@` list (added 2026-12-16)
 
 `/rooms/` only. Wrap `window.fetch` after load to answer `/healthz` with
@@ -1725,6 +1775,12 @@ hosts, `n1216-typing-announcer`, `n1216-arrival-announcer`):
   nothing. Each announcement clears itself after the window, so watch the
   region with a `MutationObserver` instead of reading it late.
 
+The sidebar speaks too. Keyboard focus on a channel row opens its preview after
+half a second and the sidebar's live region says "Preview of signals open. Press
+Tab to enter, Escape to close." (`lib/channel-peek.ts:864-869`; driven 2026-12-17
+on both hosts, `n1217-rail-tooltip-and-peek`). The "Moved <channel> to position N
+of M" line after a reorder was not driven: the fixture's reorder moves no row.
+
 ### Load a blocked picture, and trusted hosts (added 2026-12-16)
 
 Post a row (shim) whose text is `![desk icon](<origin>/<host>/icons/icon-192.png)`.
@@ -1744,8 +1800,13 @@ remove it before testing this.
   but only after `CONNECTION_GRACE_MS`: a read 2 s after load finds an empty
   `.ui-connection-strip-slot`, a read at 8 s finds the text (2026-10-31,
   `/rooms/`). `offline` and `degraded` are not `ConnectionStatus` values; the
-  type is `live | reconnecting | failed`. The `failed` escalation with its
-  **Retry** needs a real flap.
+  type is `live | reconnecting | failed`. `?connection=failed` shows
+  **Connection lost** with **Reload** at once, with no grace delay. After 30 s of
+  `reconnecting` the strip reads **Still reconnecting...** with **Retry now**
+  (then **Retrying...**) and **Reload**; mounting `ConnectionStatusStrip` with a
+  small `delayMs` and `escalateMs` reaches that in a second. Both driven
+  2026-12-17 on both hosts (`n1217-connection-failed`). A real dropped socket
+  still needs the daemon-pair lane.
 
 - **The composer is no longer read-only, and the two banners are gone.** For a
   long while the fixture left `session.composerLaneOwnedElsewhere` and
@@ -1916,7 +1977,9 @@ reader of the owner record; the unit test covers it.
 
 ### Verification record
 
-**Last verified:** 2026-12-16 (nightly maintenance). **Product commit:** `3d43e5a7` (GitLab origin/main; rooms-client 0.127.0; one commit past `fc7e2301`, a Docker base-image digest with no source change). **Scope:** New: ticket verbs, the several-files uploading line, a slow DM send, spoken announcements and loading a blocked picture on both hosts; allowing an agent from the `@` list on `/rooms/`. Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 459 block runs finished, including every block of this guide, and matched the 2026-12-15 logs step by step apart from last night's load failures, random stand-in values and sampled panel states. **Limitations:** A real upload, outbox and roster daemon. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261216/r1/`.
+**Last verified:** 2026-12-17 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; one commit past `3d43e5a7`, which adds `/compact`). **Scope:** New: `/compact` (`6abe757d`) with its answers and refusals, sending a GIF, picking a ticket for `!claim`, Esc for the poll composer and quick switcher, the connection strip's later states, the remaining live formatting and the sidebar's spoken preview line. The slash list is 30. Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 546 block runs finished, including every block that belongs to this guide, with no new failing step against 2026-12-16. **Limitations:** the new proofs use stub sessions, stores and fetch answers, so they cover what the app shows and sends, not the wire. The others are unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261217/r1/`.
+
+**Previous record:** 2026-12-16 (nightly maintenance). **Product commit:** `3d43e5a7` (GitLab origin/main; rooms-client 0.127.0; one commit past `fc7e2301`, a Docker base-image digest with no source change). **Scope:** New: ticket verbs, the several-files uploading line, a slow DM send, spoken announcements and loading a blocked picture on both hosts; allowing an agent from the `@` list on `/rooms/`. Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 459 block runs finished, including every block of this guide, and matched the 2026-12-15 logs step by step apart from last night's load failures, random stand-in values and sampled panel states. **Limitations:** A real upload, outbox and roster daemon. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261216/r1/`.
 
 **Previous record:** 2026-12-15 (nightly maintenance). **Product commit:** `fc7e2301` (GitLab origin/main; rooms-client 0.127.0; three commits past `5549214b`: the server-emoji who-reacted card heading (`d89aa5a2`, `82f04a65`) and whole-role picks in Create Topic (`fc7e2301`)). **Scope:** the full scripted re-drive (see the README pass note; all 446 block runs finished on this tree). It also showed that the + menu's **Create Thread** dialog now lists **ROLES** ("@traders · 1 member") above **MEMBERS** on both hosts (`n1209-plus-menu` step 09); the paragraph says so now. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261215/r1/`.
 

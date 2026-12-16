@@ -14,7 +14,22 @@ desktop app.
   for your approval.** with **Install update**. `mandatory` shows **Install
   now**, `ready` shows **Restart now**, a retryable `failed` shows **Retry
   update**, and `channel-unhealthy` shows **Check again**. The button calls
-  `omShell.requestUpdateAction(<value>)`, for example `accept`.
+  `omShell.requestUpdateAction(<value>)`, for example `accept`. Other phases
+  (`DesktopUpdateStrip.tsx:10-134`):
+  - With no button: `checking` ("Checking for OM Chat updates..."), `downloading`,
+    `installing` ("OM Chat <version> will be installed when the app exits.") and
+    `installed-unconfirmed`.
+  - `mandatory` also counts down ("Automatic update in 1h 30m", then "1:01").
+  - A `failed` hand-off that may or may not have happened shows **Restart to
+    check** and **Retry handoff**.
+  - `external-install-detected`: the app was updated outside this updater. With
+    an install waiting it says no second update will start, and offers
+    **Acknowledge**.
+  - `applied-attestation-failed` and `shell-integrity-stop` are danger notices,
+    announced at once.
+  The wording of `checking` and `installing`, the countdown and the two button
+  sets were driven 2026-12-17 (`/rooms/`, `n1217-desktop-update-phases`); the rest
+  is source.
 - **OpenMarket (daemon) update strip** (`DesktopDaemonUpdateStrip.tsx`):
   `[data-daemon-update-phase]`. `available` shows **OpenMarket <version> is
   ready to update inside OM Chat.** with **Update OpenMarket**. `updating` has no
@@ -89,7 +104,9 @@ phase after load.
 
 ### Verification record
 
-**Last verified:** 2026-12-16 (nightly maintenance). **Product commit:** `3d43e5a7` (GitLab origin/main; rooms-client 0.127.0; one commit past `fc7e2301`, a Docker base-image digest with no source change). **Scope:** The background reasons are corrected from source. Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 459 block runs finished, including every block of this guide, and matched the 2026-12-15 logs step by step apart from last night's load failures, random stand-in values and sampled panel states. **Limitations:** Unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261216/r1/`.
+**Last verified:** 2026-12-17 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; one commit past `3d43e5a7`, which adds `/compact`). **Scope:** New: the app update strip's other phases (some driven on `/rooms/`, the rest from source). Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 546 block runs finished, including every block that belongs to this guide, with no new failing step against 2026-12-16. **Limitations:** the new proofs use stub sessions, stores and fetch answers, so they cover what the app shows and sends, not the wire. The others are unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261217/r1/`.
+
+**Previous record:** 2026-12-16 (nightly maintenance). **Product commit:** `3d43e5a7` (GitLab origin/main; rooms-client 0.127.0; one commit past `fc7e2301`, a Docker base-image digest with no source change). **Scope:** The background reasons are corrected from source. Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 459 block runs finished, including every block of this guide, and matched the 2026-12-15 logs step by step apart from last night's load failures, random stand-in values and sampled panel states. **Limitations:** Unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261216/r1/`.
 
 **Previous record:** 2026-12-15 (nightly maintenance). **Product commit:** `fc7e2301` (GitLab origin/main; rooms-client 0.127.0; three commits past `5549214b`: the server-emoji who-reacted card heading (`d89aa5a2`, `82f04a65`) and whole-role picks in Create Topic (`fc7e2301`)). **Scope:** The full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187, openscape 18188, run-owned lanes). The machine ran at load 15–53, so pages that stayed unbooted were re-run alone (four passes, the later ones waiting for boot) until all 446 block runs had finished on this tree, including every block of this guide. Compared step by step with the 2026-12-14 logs: the same 25 known steps failed; the remaining differences were random stand-in values, sampled sheet and panel states, load races that matched when re-run alone, and the delta changes recorded in the README pass note. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261215/r1/`.
 

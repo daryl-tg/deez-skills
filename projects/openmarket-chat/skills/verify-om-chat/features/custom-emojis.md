@@ -243,6 +243,22 @@ Driven 2026-12-01:
 - **Members**: `page=roles&perms=member&emojis` lists only Overview, Roles,
   Members and Invites: no **Emojis**.
 
+**Limits and failures on the page (driven 2026-12-17, `/rooms/`,
+`init/emoji-states.js` with `est=full|near|two|absent|failed`, blocks
+`n1217-emoji-*`):**
+
+- At 100 emojis **Choose pictures** is off with "This server already has 100
+  emojis. Delete one to add another." With one place left and two pictures
+  chosen: "Only 1 more fits. Remove some pictures first."
+- Twenty pictures at a time: choosing 22 keeps the first 20 and toasts "Add up to
+  20 pictures at a time." (`EmojisPage.tsx:65`, `:183-200`).
+- While a picture uploads its row has **Cancel uploading :one:**; it stops the
+  request and the picture goes back to ready.
+- A server without the feature reads "This server doesn't support custom emojis
+  yet."; a failed read shows "The emojis didn't load." with **Retry**, which loads
+  the list. On `/chat/` the settings fixture never asks for the list, so only the
+  failed line shows there.
+
 ### Messages, reactions, picker and `:` (shell fixture)
 
 ```bash
@@ -382,10 +398,8 @@ Driven 2026-12-15 (step blocks `n1215-reactors-*`, `/rooms/` only):
   script.
 - The `:party` list and the picker both list Unicode matches too; assert the
   custom row by its `om-emoji` child or its server hint, not by position alone.
-- Not driven: the name and cap refusals (a taken name, the 100 cap),
-  **Cancel uploading** and cancelling a compress, the give-up sentence, JPG,
-  AVIF, BMP, SVG and animated input (no small sample file on disk), the "doesn't
-  support custom emojis yet" page, the edit box's `:` list and drawn emoji,
+- Not driven: a taken name, cancelling a compress, the give-up sentence, JPG,
+  AVIF, BMP, SVG and animated input (no small sample file on disk), the edit box's `:` list and drawn emoji,
   the quick-reaction strip's custom recents, the **Who reacted with :name:**
   dialog's people list and origin line (the fixture's full-roster read answers
   "Reactor details unavailable."; only its heading is driven, see 2026-12-15),
@@ -398,7 +412,9 @@ Driven 2026-12-15 (step blocks `n1215-reactors-*`, `/rooms/` only):
 
 ### Verification record
 
-**Last verified:** 2026-12-16 (nightly maintenance). **Product commit:** `3d43e5a7` (GitLab origin/main; rooms-client 0.127.0; one commit past `fc7e2301`, a Docker base-image digest with no source change). **Scope:** The full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 459 block runs finished, including every block of this guide, and matched the 2026-12-15 logs step by step apart from last night's load failures, random stand-in values and sampled panel states. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261216/r1/`.
+**Last verified:** 2026-12-17 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; one commit past `3d43e5a7`, which adds `/compact`). **Scope:** New: the 100 cap, 20 pictures at a time, **Cancel uploading**, the unsupported server and the failed read with **Retry** (`/rooms/`). Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 546 block runs finished, including every block that belongs to this guide, with no new failing step against 2026-12-16. **Limitations:** the new proofs use stub sessions, stores and fetch answers, so they cover what the app shows and sends, not the wire. The others are unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261217/r1/`.
+
+**Previous record:** 2026-12-16 (nightly maintenance). **Product commit:** `3d43e5a7` (GitLab origin/main; rooms-client 0.127.0; one commit past `fc7e2301`, a Docker base-image digest with no source change). **Scope:** The full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 459 block runs finished, including every block of this guide, and matched the 2026-12-15 logs step by step apart from last night's load failures, random stand-in values and sampled panel states. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261216/r1/`.
 
 **Previous record:** 2026-12-15 (nightly maintenance). **Product commit:** `fc7e2301` (GitLab origin/main; rooms-client 0.127.0; three commits past `5549214b`: a server emoji drawn large in the who-reacted card (`d89aa5a2`), its name as a quiet caption (`82f04a65`), and whole-role picks in Create Topic (`fc7e2301`)). **Scope:** the new reactors-card heading, by the kept step runner (agent-browser; `/rooms/` 18186, run-owned lane; `/chat/` has no custom-emoji seeds): blocks `n1215-reactors-hover-custom`, `-hover-unicode`, `-failed-picture` and `-dialog` (see "Driven 2026-12-15"). The 128×64 box, `scale-down` fit, 12px/400/16px muted caption, stable card size, the Unicode one-line heading, the failed-picture hide, and the dialog heading reached through a widened `fetchReactors` stub. The rest of the guide is carried by the full re-drive recorded in the README pass note. **Limitations:** the dialog's people list and origin line read "Reactor details unavailable." under the stub; the name prefetch was shown only as a card that does not resize. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261215/r1/`.
 

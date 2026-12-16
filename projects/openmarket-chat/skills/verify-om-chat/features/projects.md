@@ -3,7 +3,8 @@
 A server's ticket tracker: the **Projects** page with its Table and Board, the
 bulk bar, each card's menu, a channel's **Tickets in #channel** panel with its
 **New ticket** form, and the single-ticket page with its files, comment box and
-home chip. Needs you and every write are not proved yet; see [Gotchas](#gotchas).
+home chip, and the **Needs you** strip. The writes are proved up to the call the
+page makes; no real store has accepted one yet. See [Gotchas](#gotchas).
 
 ## Sub-features
 
@@ -24,7 +25,9 @@ home chip. Needs you and every write are not proved yet; see [Gotchas](#gotchas)
 - **Board** (`TodosBoard.tsx`). Four `region`s, **Open**, **Assigned**, **In
   progress** and **Done**, each with an H2. Each card is a button named by its
   title, with **More actions for !<n>**, which opens a menu holding **Move
-  to…**. The Status filter drops out on the board.
+  to…**. On the Board the filter bar has no **Group by**, and **Status** (with
+  **Won't do**) moves into **More** (`TodoFilters.tsx:85-98`; driven 2026-12-17,
+  both hosts).
 - **Opening a ticket**. **!<n> <title>** routes to `#/todo/<spaceId>/<n>`
   (`/chat/todo/<spaceId>/<n>` on the cloud host).
 - **Ticket page** (`TodoTicket.tsx`). The breadcrumb **Projects** / `!1`, the
@@ -36,9 +39,11 @@ home chip. Needs you and every write are not proved yet; see [Gotchas](#gotchas)
 - **Ticket files** (`TodoAttachments.tsx`, `TicketFileTiles.tsx`; tiles since
   `bc11d746`). The files are tiles in `ul[aria-label="Ticket files"]`: an image
   is a button **Open <name>** (Enter from the keyboard opens the media viewer,
-  `d7c3baf3`), a video **Play <name>**, another file a link **Download
-  <name>**, or while unsigned an `aria-disabled` span titled **Preparing
-  <name>**. Every tile has a × named **Remove <name> from the ticket**; removing
+  `d7c3baf3`), a video **Play <name>**, a PDF a link **Open <name>**, another file a link
+  **Download <name>**. Until its link is signed it is an `aria-disabled` span titled
+  **Preparing <name>**, or **<name> is unavailable** once signing failed
+  (`TicketFileTiles.tsx:160-190`). A picture marked as a spoiler reads **Reveal
+  <name>** until the first press, then **Open <name>** (driven 2026-12-17). Every tile has a × named **Remove <name> from the ticket**; removing
   toasts "Removed <name> from the ticket" with an **Undo** action that adds the
   key back (`TodoAttachments.tsx:236-245`). Below the files sits the button
   **Attach a file to the ticket** (text "Attach a file"). From source, any
@@ -73,7 +78,7 @@ home chip. Needs you and every write are not proved yet; see [Gotchas](#gotchas)
   `/rooms/`, `shell-fixture.html?view=room&alerts=quiet&tape=lists` posts one
   of each as `dax`; `/chat/` has no `tape=lists` seed).
 - **Comment box** (`TodoCommentBox.tsx`). The textbox **Comment** (placeholder
-  "Add a comment"), the icon-only paperclip **Attach a file**, **Mention
+  "Add a comment", or "Comment · @ to mention" on a phone), the icon-only paperclip **Attach a file**, **Mention
   someone**, and **Comment** (disabled while empty). The paperclip caps the
   files staged on one comment at ten; the ticket's own ten-file cap does not
   touch it. A file pasted into the box or dropped on it stages there (its chip
@@ -85,7 +90,9 @@ home chip. Needs you and every write are not proved yet; see [Gotchas](#gotchas)
   is sent as `om://user/<id>` from the comment box and the description editor
   (`components/projects/description-mentions.ts`), and since `6c989fd6` the
   description's pills read the server's people once per pass and follow
-  renames. A fixture person needs a 24-hex id for this; not driven. Since
+  renames. A fixture person needs a 24-hex id for this. Picking **Zed Whole** and
+  pressing **Comment** sends `ping om://user/0123456789abcdef01234567` (driven
+  2026-12-17 on `/rooms/`, `n1217-ticket-comment-pick-link`). Since
   `3387846a` and `c9c5206d` a typed `@username` that one person on the server
   holds is saved as that link too: in a comment, in a description edit and in
   a new ticket's description (`lib/todos/ticket.ts:277`, `:304`, `:323`,
@@ -177,7 +184,8 @@ home chip. Needs you and every write are not proved yet; see [Gotchas](#gotchas)
   <name> in #ops · <date>" as a button that opens the channel at that message.
   A deleted message reads "From a deleted message in #ops" as plain text
   (on a phone, "From a message in #ops", `:203-209`); a
-  home the viewer cannot open reads "From a message in <home>" as plain text.
+  home the viewer cannot open reads "From a message in a private channel" (or "in a
+  deleted channel", `lib/todos/homes.ts:70-74`) as plain text.
   The phone form drops the author and date.
 - **No agent without the upload permission** (`TodoTicketFields.tsx:400-427`).
   Picking an agent in the **Agent** combobox when `canAddServerPage` is false
@@ -509,7 +517,11 @@ Driven 2026-11-22 on `/rooms/`. The link itself is not provable here:
 **Comment** hands the stub's `todos.comment` the text as typed
 (`data-fixture-comment` read `ping @zed and @nobody`), because the rewrite to
 `om://user/<id>` happens behind the store call the stub replaces. That half
-stays pending with the description and new-ticket saves.
+was run on its own on 2026-12-17 (both hosts, `n1217-typed-links-and-role-recount`):
+the real ticket and store methods turn `@zed` and `@Devops` into links in a comment, a
+changed description and a new ticket's description, leave `@mod`, `@nobody`, the title
+and an unchanged description as typed, and the `@` list's role counts follow a role
+change. A new topic's opening message was not driven.
 
 ### The Server Settings Projects switch (driven 2026-11-13)
 
@@ -517,8 +529,8 @@ Same three init scripts, on `tools/visual/settings-fixture.html` (or the
 `/chat/` twin) with `?host=server&page=projects&perms=owner`:
 
 - `projectsMode=records`: **Projects** `role=switch`, `aria-checked="true"`.
-- `projectsMode=pending`: `aria-checked="false"`; clicking it reads the mode
-  (`data-fixture-read-mode`) and shows the `status` line "3 to-dos in this
+- `projectsMode=pending`: `aria-checked="false"`. The page reads the mode as it
+  opens (`data-fixture-read-mode`) and shows, with no click, the `status` line "3 to-dos in this
   server haven't moved to Projects yet. Ask for the migration to be run, then
   switch on again."
 - `projectsMode=hold`: clicking leaves the switch `aria-disabled="true"`,
@@ -616,9 +628,10 @@ agent-browser eval '(async()=>{const o=__om,rec=o.todos.record("00000000-0000-40
 At 390x844 the same seed reads "From a message in #ops" (phone form, no
 author). Driven 2026-11-29 at `49bc8c00` on `/rooms/`, and 2026-11-30 on
 `/chat/`: the author button, the deleted-message span and the jump to `ops`
-seq 105 read the same. The private-channel form is **not proved** on either
-host: setting `sourceMessage.roomId` to `"gone"` with no info still rendered a
-button "From a message in #ops".
+seq 105 read the same. With `sourceMessage.roomId` set to
+`"gone"` and `__om.knownRoomLabel` answering `null` for it, the chip is plain text,
+"From a message in a private channel" (`n1217-source-chip-homes`, 2026-12-17, both
+hosts).
 
 ### No agent without the upload permission (added 2026-11-29)
 
@@ -666,6 +679,54 @@ Driven 2026-11-29 at `49bc8c00` on `/rooms/`, and 2026-11-30 on `/chat/` with
 the same hint and call. The drag is synthetic and the write is the stub's. The **Assigned** column's assignee ask, a drop back
 to **Open** and a real pointer drag were not driven.
 
+### Needs you (added 2026-12-17)
+
+At the top of the Projects page, **Needs you** gathers the tickets waiting on you
+(`TodoNeedsYou.tsx`, `lib/todos/needs-you.ts`). It shows once every list has
+answered and at least one holds a ticket. The header counts them, for example "1
+overdue · 1+ in progress · 1 update", where "+" means there are more than it shows
+(20 at most).
+
+| Section | Row actions |
+|---|---|
+| **Overdue**, **Due soon** | **Done**, **+1 week** (from today if the date has passed), **Clear deadline**, **Won't do** |
+| **Assigned to me** | **Start** |
+| **My in progress** | none, unless it has gone quiet |
+| **Updates** | none; the row says what changed or who mentioned you |
+
+A ticket of yours with no activity for 14 days asks **Still on it?** with **Keep** (a
+check-in) and **Let go** (no assignee, back to Open). **Collapse Needs you** folds the
+strip to its header and this device remembers (`om.chat.todoNeedsYouCollapsed`). On a
+phone it is one card of sections, the first one open, and a closed section can say "1
+asks "Still on it?"".
+
+Driven 2026-12-17 on both hosts, the phone card on `/rooms/` (`n1217-needs-you`,
+`n1217-needs-you-phone` in `run-artifacts/vomc-tools/steps-n1217c.txt`). The stub
+recorded every action above except **Start**. The failed-list line "Couldn't load
+everything waiting on you." with **Try again** is source only.
+
+### Changes the page sends (added 2026-12-17)
+
+Each was driven on `/rooms/` with the Projects stub and a recording store, so it
+proves what the page sends and shows, not what the relay does. Blocks are in
+`steps-n1217c.txt`.
+
+- **Ticket page** (`n1217-ticket-field-writes-recorded`, `n1217-ticket-follow`):
+  **Status**, **Priority** and a new title each send one field; **Follow** sends
+  follow.
+- **Filters** (`n1217-filters-send-queries`): **Search tickets** and **Priority** go
+  into one query together with the status and sort already set.
+- **Board** (`n1217-board-move-menu`): **More actions for !1** → **Move to…** →
+  **Done** moves the card to the top of Done at once and sends the new status. The
+  submenu holds **Open**, **Assigned…**, **In progress**, **Done** and **Won't do**.
+- **Bulk bar** (`n1217-bulk-apply-and-refusal`): picking **Done** for two tickets sends
+  one change. When one is refused the bar reads "1 ticket couldn't be changed" with the
+  reason, "Not found".
+- **New ticket** (`n1217-create-similar-and-create`): a title close to an existing
+  ticket shows "Looks similar: !1 Fix alert dedupe · #ops · Open" and "A warning,
+  never a block. Open that one to add to it instead.", with **Open that one** and
+  **Create anyway**. Creating toasts "Ticket !9 created" with **Open**.
+
 ## Gotchas
 
 - **The ticket page needs `todos.ticket`.** Without it, `#/todo/s1/1` routes
@@ -707,16 +768,15 @@ to **Open** and a real pointer drag were not driven.
 - **Every column holds every ticket.** The stub returns the same ids for every
   view key, so the Board shows all three tickets under each column. The board
   layout and card menus are real; the per-column split is not.
-- **Needs you renders empty.** The page queries the `needs-you` keys
+- **Needs you is hidden until you seed it.** The page queries the `needs-you` keys
   (`overdue`, `due_soon`, `assigned`, `in_progress`, `updates`), and the stub
-  answers them empty, which hides the section.
+  answers them empty. Override `__om.todos.view` for those keys; see "Needs you".
 - **CHANNEL reads "Deleted channel" without `knownRoomLabel`.** `homeName`
   asks `session.knownRoomLabel` and `todos.roomDeleted`; under `INERT` both
   answer truthy. The stub answers both, so the column reads `#ops`.
-- **No write reaches a store.** Create, bulk changes, **Move to…**, the
-  ticket's fields and the filters hit `INERT` or the stub's no-ops. The stub
-  records remove, re-add, comment and description calls, which proves the
-  call the UI makes, not that the relay accepts it. Proving a write needs a daemon-pair lane on a
+- **No write reaches a store.** The stub records or no-ops every write, which
+  proves the call the UI makes, not that the relay accepts it. Filters change the
+  query the page sends, but the stub returns the same rows for every query. Proving a write needs a daemon-pair lane on a
   records-mode server.
 - **The stub keys sit on every plain object.** `todos`, `openTodos` and
   `openTodo` live on `Object.prototype`, so any `x.todos` reads the store. The
@@ -734,7 +794,9 @@ to **Open** and a real pointer drag were not driven.
 
 ## Verification record
 
-**Last verified:** 2026-12-16 (nightly maintenance). **Product commit:** `3d43e5a7` (GitLab origin/main; rooms-client 0.127.0; one commit past `fc7e2301`, a Docker base-image digest with no source change). **Scope:** The phone source chip is corrected from source, and the **Switch on/off Projects?** confirms were driven on `/rooms/`. Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 459 block runs finished, including every block of this guide, and matched the 2026-12-15 logs step by step apart from last night's load failures, random stand-in values and sampled panel states. **Limitations:** Unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261216/r1/`.
+**Last verified:** 2026-12-17 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; one commit past `3d43e5a7`, which adds `/compact`). **Scope:** New: the **Needs you** strip and the calls behind the ticket page, filters, Board, bulk bar and new-ticket form. Corrected after a check of the guide against source: the Board's filter bar, file tile names, the private-channel source chip, the pending line that needs no click, and the phone's comment placeholder. Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 546 block runs finished, including every block that belongs to this guide, with no new failing step against 2026-12-16. **Limitations:** the new proofs use stub sessions, stores and fetch answers, so they cover what the app shows and sends, not the wire. The others are unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261217/r1/`.
+
+**Previous record:** 2026-12-16 (nightly maintenance). **Product commit:** `3d43e5a7` (GitLab origin/main; rooms-client 0.127.0; one commit past `fc7e2301`, a Docker base-image digest with no source change). **Scope:** The phone source chip is corrected from source, and the **Switch on/off Projects?** confirms were driven on `/rooms/`. Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 459 block runs finished, including every block of this guide, and matched the 2026-12-15 logs step by step apart from last night's load failures, random stand-in values and sampled panel states. **Limitations:** Unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261216/r1/`.
 
 **Previous record:** 2026-12-15 (nightly maintenance). **Product commit:** `fc7e2301` (GitLab origin/main; rooms-client 0.127.0; three commits past `5549214b`: the server-emoji who-reacted card heading (`d89aa5a2`, `82f04a65`) and whole-role picks in Create Topic (`fc7e2301`)). **Scope:** The full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186 in two streams, `/chat/` 18187, openscape 18188, run-owned lanes). The machine ran at load 15–53, so pages that stayed unbooted were re-run alone (four passes, the later ones waiting for boot) until all 446 block runs had finished on this tree, including every block of this guide. Compared step by step with the 2026-12-14 logs: the same 25 known steps failed; the remaining differences were random stand-in values, sampled sheet and panel states, load races that matched when re-run alone, and the delta changes recorded in the README pass note. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261215/r1/`.
 
