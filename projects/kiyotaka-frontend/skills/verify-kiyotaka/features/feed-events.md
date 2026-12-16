@@ -1,6 +1,6 @@
 # A watch's events on the chart
 
-A relay feed carries a short list of events beside its readings. The chart draws them as marks over the time axis on every pane that draws the feed. Branch `daryl/watch-event-track`, !15588, `fad78a966b`, not merged. Needs the relay's `/events` routes (openmarket-relay !67).
+A relay feed carries a short list of events beside its readings. The chart draws them as marks over the time axis on every pane that draws the feed. Merged 2026-12-16: main `693b3b1c` (!15588), production `6438a321` (!15604), relay `2f2dc2c0` (!67).
 
 ## Sub-features
 
@@ -31,4 +31,5 @@ A relay feed carries a short list of events beside its readings. The chart draws
 - Aside has no request blocking. Check `performance.getEntriesByType('resource')` for `relay.openmarket.xyz` instead.
 - The first `updateSymbolExchange` after boot can be dropped. Confirm the symbol changed and repeat (`open2` in `lib2.js`).
 - The chart's add-alert button follows the pointer along the right edge and takes clicks there.
-- Not driven: a real signed-in owner, a saved chart after reload, production.
+- Production, 2026-12-16: 27 marks and an owner card on a saved market chart. Not driven there: an owner's add, edit or remove.
+- `aside repl` opened production signed in as the operator. Look only, and change nothing there.
