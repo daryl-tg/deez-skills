@@ -99,6 +99,14 @@ UNVERIFIED, because this stack cannot be signed into by an agent — see Gotchas
 - `wl-open-row` a plain row click opens that market on the active chart.
 - `wl-remove` the hover × removes a row, with an 8s Undo toast.
 - `wl-reorder` dragging a row reorders it and flips the list to Manual order.
+  Since `f17faeb4ea` this also works on a list grouped by Section that has
+  no sections, where every drag and Alt+Arrow was refused (source,
+  2026-12-17).
+- `wl-cme-delayed` (`295456a584`, `8710ef6d45`) on an account with delayed
+  CME data, futures rows read their price and 24h change from the delayed
+  figures, a new row asks at once, and a row reads a dash when those
+  figures stop. Source only (2026-12-17, `a3d2fa60f4`;
+  `src/composables/watchlist/marketTablePoll.ts`); needs such an account.
 - `wl-import` the TradingView import sheet creates lists from pasted text or a
   `.txt` file. Since `8667c8367d` our own export's formula row
   (`OPENMARKET:FORMULA|<formula>`) and a TradingView spread

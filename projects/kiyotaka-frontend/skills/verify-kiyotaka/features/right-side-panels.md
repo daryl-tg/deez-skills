@@ -469,9 +469,17 @@ panels, which a guest is not offered.
   `src/components/screener/ScreenerPanel.vue`); there is no
   `screener-market-btn`, no heatmap and no `screener-open-page-btn`;
   Super Search lists no `Screener: <market>` or `Heatmap: <market>` row
-  (the bare `Screener` row and the ETF screens stay); every
-  `/screener/*` and `/heatmap/*` address ends on `/`
-  (`src/router/guards/screener-page.guard.ts`); and `nav-products-door`
+  (the bare `Screener` row and the ETF screens stay); every `/heatmap/*`
+  and every `/screener/<market>` but one ends on `/`. **Since
+  `687680df06` `/screener/etfs` opens for everyone with the flag off, a
+  guest included** (`src/router/guards/screener-page.guard.ts`; any letter
+  case is rewritten to lower, a phone still goes to `/`). That page shows
+  the ETF table alone, keeps its search text in the address
+  (`etf-screener-search-input`, `?q=<text>`), opens a row's fund page
+  (`/etfs/<TICKER>`), while a row in the docked panel still opens the
+  chart, and its `screener-page-back` returns to the ETF page it came
+  from. Bare `/screener` opens the last view, so a saved view other than
+  ETFs ends on `/`; and `nav-products-door`
   holds `ETFs`, `World`, `Calendar` and, signed in, `Options`. Since `f8cc061254`
   the door shows for every desktop reader (`offered` is only the panel's
   `canOffer`, `NavProductsDoor.vue`), so a guest gets a `Products`
@@ -640,9 +648,10 @@ panels, which a guest is not offered.
   it has no `ep-open-screener`. China, India and Taiwan have no fund
   sizes, so their hero reads `<country> ETFs` over a fund count. The bar
   line is `<n> funds · Prices as of <day>` (US) or `· NAV as of <day>`.
-  The country menu here is the plain one (no `mp-country-search`). A US
-  fund opens on the chart; See all, a screen and `Open the Screener`
-  open the chart with the Screener on that screen. Reads are `GET
+  The country menu here is the plain one (no `mp-country-search`). Since
+  `687680df06` a US fund opens its own page (`/etfs/<TICKER>`, below), and
+  See all, a screen and `Open the Screener` open `/screener/etfs`; before,
+  all of them opened the chart. Reads are `GET
   /etf/page` and `/etf-intl/page?market=XX`; the US page re-reads every
   minute in US market hours while the tab is visible. Loading reads
   `Loading ETFs…`, a failure `Couldn't load ETFs` (`mp-state`
@@ -664,6 +673,49 @@ panels, which a guest is not offered.
   figure, `ep-wall` with no `ep-wall-door`, `ep-open-table` and no
   `ep-open-screener`; open `?country=CA` and expect `?country=ca`; at a
   phone width expect `/`.
+
+  **A US fund's page** (`687680df06`, no flag, route `EtfFund`) is
+  `/etfs/<TICKER>` (1 to 12 letters, digits, dots or dashes; `/etfs/ivv`
+  reads as IVV and keeps its address; any other tail goes to `/etfs`),
+  for a guest and a signed-in reader on a desktop; a phone goes to `/`.
+  The bar has `ef-back`, the fund search and `ep-open-screener`. The
+  search (`ep-fund-search-input`, placeholder `Search funds`, also on
+  `/etfs`) drops `ep-fund-search-results` with `ep-fund-search-row` rows
+  and `ep-fund-search-all` (`See all <n> in the Screener`, to
+  `/screener/etfs?q=<text>`); a miss reads `No fund matches “<text>”`
+  (`ep-fund-search-none`), a failure `Search did not load`
+  (`ep-fund-search-failed`, `ep-fund-search-retry`). The page reads, in
+  order: the head (`ef-head`, `ef-head-ticker`, `ef-head-name`,
+  `ef-head-fig`, and `ef-open-chart` `Open chart`; a figure it does not
+  know is left out), the price (`ef-price`, the `ef-range` pills,
+  `ef-price-change`, `ef-line`), returns (`ef-returns`), holdings
+  (`ef-holdings`, `ef-holding`, `ef-holdings-more`, `ef-holdings-next`
+  `Show 50 more`, with Assets and Countries as `ef-split-row`), `Money in
+  and out` (`ef-money`, `ef-flows`), dividends (`ef-dividends`,
+  `ef-payout`) and About (`ef-about`, `ef-fact`). States sit in
+  `ef-state`: `Loading <TICKER>…`, `Couldn't load <TICKER>` with
+  `ef-state-retry`, and `No fund with the ticker <TICKER>` with no chart
+  button. A failed price read alone shows `ef-price-failed` and
+  `ef-price-retry`. Doors in: a fund on the US ETFs page, a search result,
+  a row on the Screener page. Source only (2026-12-17, `a3d2fa60f4`;
+  `src/pages/etfs/EtfFundPage.vue`, product doc
+  `docs/features/search/etf-fund-page.md`). Guest recipe at 1440x900: open
+  `/chart/etfs/IVV`, expect `/etfs/IVV` with `ef-head`, `ef-price`,
+  `ef-holdings` and `ef-about`; open `/etfs/ZZZZ` and expect `No fund with
+  the ticker ZZZZ` and no `ef-open-chart`; open `/etfs/IVV/holdings` and
+  expect `/etfs`; type `gold` in `ep-fund-search-input`, press
+  `ep-fund-search-all`, expect `/screener/etfs?q=gold`, then
+  `screener-page-back` and expect the fund page; open `/screener/stocks`
+  and expect `/`.
+
+  **The pages keep their place** (`fb99f29da6`): Back returns to the same
+  Economy list, words and tab on a country page, the same screen on the
+  ETFs page, and the same week, words and filter on the Calendar page. The
+  Calendar's week strip names a forecast (`Forecast 4.9%`, `95d9480c7d`).
+  On a country page a release due now reads `Waiting for the number` until
+  its figure lands, and a signed-in reader who still owes the CME terms
+  gets `mp-cme-terms-door` with `mp-cme-terms-accept` where Futures go
+  (`af36d8ff43`). Source only (2026-12-17, `a3d2fa60f4`).
 - `rp-heatmap` the heatmap seat opens an on and off switch.
 - `rp-options` the Options button opens the Options panel (signed-in).
   Since `2d36de9553` and `dbb88b9bd5` an arrow beside it,
@@ -775,6 +827,29 @@ panels, which a guest is not offered.
   expect `views=closed` and no `options-desk-lens-body`; reload and expect
   them still closed; press Back and expect the views open again; press the
   empty edge of an `options-desk-ladder-call-ask` cell and expect a leg.
+  **Since 2026-12-16** (source only, `a3d2fa60f4`; all signed in, the desk
+  and `/options` behind `options-desk`):
+  - Each ladder column is at least as wide as its longest figure and does
+    not shrink while one chain is on screen, so a narrow pane scrolls
+    sideways and never cuts a number (`d805512e50`, `a8d29cf24a`). The
+    open interest head reads `Open interest`, or `OI` where the words do
+    not fit or more than four fields a side are on (`90e3ff98a6`).
+  - On a long desk the Flow filters and a contract card open inside the
+    visible pane, not below the window (`3bdd7dec52`, `9789fcb67c`).
+  - `/options` drops a market the venue does not list from
+    `options-main-recent` (`f216d071af`), states a delayed CME feed once,
+    in `options-main-served` (`CME · Delayed 10 min`, `f3efe1c631`), and
+    its crude oil and gold tiles, which list on NYMEX and COMEX, take
+    their price from that venue where they read a dash (`efe0f7cb39`).
+  - The market list is headed `Optionable futures` only where it can hold
+    nothing else, else `Optionable markets`; ArrowUp and ArrowDown move one
+    highlight and Enter opens it (`043a1b085b`). The symbol dialog's
+    Options tab has the same list; there Enter picks the first contract.
+    The rows have no testid (`.option-future-row`).
+  Recipe: the desk recipe above at 560 px and 660 px of chain, reading the
+  heads and looking for a cut figure; `/options?symbol=AAPL` with no
+  venue, back to `/options`, and no new Recent tile; the delayed line and
+  the crude and gold tiles need an account on delayed CME data.
 - `rp-calendars` (`4688168592`) the `Events` panel is now `Calendars`, one
   panel with `Economic`, `Earnings`, `Dividends` and `IPOs` tabs
   (`calendars-panel`, `calendars-tab-<econ|earn|div|ipo>`, `calendars-list`,
@@ -798,7 +873,12 @@ panels, which a guest is not offered.
   Calendar page instead).
   With it on the title reads `Calendars`, the testids above render, and
   Earnings is no longer offered (a saved Earnings row opens the Calendars
-  panel on its Earnings tab). Both states need a signed-in session; the
+  panel on its Earnings tab). Since `d748dacee1` and `9495f8c77f` a failed
+  read in the Events or Earnings panel offers `Retry`
+  (`market-events-unavailable`, `market-events-retry-btn`;
+  `earnings-unavailable`, `earnings-retry-btn`), and their range pickers
+  are `market-events-scope` and `earnings-scope` (source, 2026-12-17,
+  `a3d2fa60f4`). Both states need a signed-in session; the
   flag-on state also needs `{"calendars-panel":true}` in
   `localStorage['kiyo.flag-overrides']` on a dev build or an internal
   role. Source only (2026-12-11, `61e5181b22`).
@@ -992,10 +1072,12 @@ an open panel.
   `511ce25e50`, a no-session lane):** its click raised `Verify your email
   to unlock Price Alerts` (a guest JWT gets the `alert` sign-in card) and
   no settings sheet. Behind it, since `e1b0b75496`, the sheet has a `Line
-  Style` row (`alert-settings-line-style-row`, its menu
-  `alert-settings-line-style-dropdown-btn` with
-  `alert-settings-line-style-{solid,dashed,dotted}-btn`; a ComboBox on the
-  phone) saved by `alert-settings-save-btn`. An alert line keeps drawing
+  Style` row (`alert-settings-line-style-row`) saved by
+  `alert-settings-save-btn`. Since `9f83a9c9b8` its control is the shared
+  ComboBox on every width: inside the row press `combo-box-trigger-btn`,
+  then `combo-box-option-<value>`; the old
+  `alert-settings-line-style-dropdown-btn` is now only a CSS class and its
+  `-{solid,dashed,dotted}-btn` options are gone (source, 2026-12-17). An alert line keeps drawing
   Solid until a person picks a style. It stayed 1 px until `0dbfcddd80`,
   which adds a `Thickness` row (`alert-settings-thickness-row`, 1 to 3 px,
   default 1, this device only). The dash is only in

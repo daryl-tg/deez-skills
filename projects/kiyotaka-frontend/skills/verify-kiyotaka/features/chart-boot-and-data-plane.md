@@ -364,7 +364,10 @@ s). NOT driven: the process-suspend lane and a real machine sleep.
   row (`shared-chart-capsule`, `role=status`): `Shared chart` (or `@<name>'s
   chart` when the API names the owner), what the viewer's plan locks, `your
   changes are not saved`, then `Share` (`shared-chart-capsule-share-btn`)
-  and `Save a copy` (`shared-chart-capsule-save-copy-btn`). It stands down
+  and `Save a copy` (`shared-chart-capsule-save-copy-btn`). Since
+  `a9d04d20f7` an X (`shared-chart-capsule-close-btn`) closes it for that
+  chart until the page reloads; another shared chart still shows its own.
+  It stands down
   while the save, broker quote or stopped-prices capsule shows, and full
   chart mode hides it. A phone keeps the strip
   (`tier-clamp-banner-save-copy-btn`) with no Share. A guest can reach it, but needs the address of a
@@ -407,6 +410,9 @@ s). NOT driven: the process-suspend lane and a real machine sleep.
   and `bb12009d56` drops the cached candles once for that move. Since
   `4dcc1bdc1d` an RTH/ETH switch on a count market (stocks, forex) keeps
   both edges of the view in time; the candle count changes with it.
+  Since `3eb970c8b4` and `b37473a166` a scrolled-back view also holds
+  through every piece of the reload on a future (`ES1!` 5m; source,
+  2026-12-17).
   Source only (2026-12-15, `5bb4b10984`). Recipe: guest on AAPL 4h Price
   only with ETH, read the first bar's open time in New York (04:00, 08:00,
   …), then flip RTH and compare the first and last visible bar times.
@@ -423,6 +429,47 @@ s). NOT driven: the process-suspend lane and a real machine sleep.
   a date past the interval's reach keeps the dialog open and says how far
   back that interval goes; an impossible date keeps it open with `Invalid
   date`.
+  Since `e4593c3e05` a jump to a date already loaded centres the view on
+  that bar on US stocks, forex, DEX pools and CFD brokers, where it showed
+  the oldest loaded bars. Guest recipe: NVDA 1d, Go to date to a
+  day already loaded, `Apply`, expect that day mid-screen. Source only
+  (2026-12-17, `a3d2fa60f4`).
+- `boot-wrapped` (`a83c4345a8`, dark behind `charts-wrapped`, never a
+  guest) Charts Wrapped 2026: a signed-in account whose year report exists
+  gets a banner over the chart (`wrapped-banner`, `Your 2026 Wrapped is
+  here`, `wrapped-banner-watch`, `wrapped-banner-close`). Once it is
+  closed on this device or the story was watched, the desktop footer's
+  `Wrapped` (`footer-wrapped-btn`) takes its place; both stop on
+  2027-01-31. Two more doors need only the flag and the report: the
+  account menu's card (`profile-wrapped-hero`, also on a phone) and Super
+  Search `Your 2026 Wrapped` (`open-wrapped`; `wrapped`, `recap`, `year in
+  review`). All open `/wrapped` (`wrapped-page`); with the flag off, as a
+  guest, or with no report that address lands on `/`. The story
+  (`wrapped-story`, a dialog) has up to 13 cards: opener, you showed up,
+  class of, your day, first market, you were there, top five, indicators,
+  interval, alerts, badges, hours and share; a card with nothing to say is
+  skipped. A press on the left third goes back and elsewhere forward,
+  ArrowLeft and ArrowRight move, a held press, Space or `wrapped-pause`
+  pauses, and Escape or `wrapped-close` leaves to `/`. The last card is a
+  booster pack (`wrapped-pack`, `Swipe across or tap to rip it open`),
+  then `Tap to reveal`, then the share row (`wrapped-share-actions`:
+  `wrapped-post-x`, `wrapped-post-board` with the Board on, and
+  `wrapped-share`, whose menu `wrapped-share-menu` has Download, Copy
+  image and Copy link). **Posting on X uploads the picture and makes a
+  public share link, so a check stops before `wrapped-post-x` and
+  `wrapped-post-board`.** Recipe: signed in on a dev build with
+  `{"charts-wrapped":true}` in `kiyo.flag-overrides` and an account with a
+  report, clear `kiyo.wrapped2026.banner.<user id>`, reload, press
+  `wrapped-banner-watch`, walk to the last card with ArrowRight, close,
+  and expect `footer-wrapped-btn` with no banner. A guest proves only that
+  `/chart/wrapped` lands on the chart. Source only (2026-12-17,
+  `a3d2fa60f4`; `src/pages/WrappedPage.vue`,
+  `src/utility/wrapped/wrapped-cards.util.ts`, product doc
+  `docs/features/ui/charts-wrapped.md`).
+- `boot-live-dot` (`6ce116b34c`, engine `1329.203`) the dot at the live
+  price is smaller, beats once per trade and rests on a quiet market.
+  Source only (2026-12-17, `a3d2fa60f4`); the proof is two frames of a
+  busy market.
 - `boot-open-link` the chat app's link `/chart/open?symbol=…&interval=…`
   lands on the chart at that market and interval.
 - `boot-settle-dim` after a pick, a pane whose indicators are still loading
@@ -473,6 +520,10 @@ s). NOT driven: the process-suspend lane and a real machine sleep.
   number of price quotes in each bar, never traded size, wherever the gateway
   serves the count; VWAP and other volume readers then accept the chart
   (`043312f956`, kill switch `fx-tick-volume`, on unless minted off).
+  Since `d00841e0a6` the browser draws forex and CFD candles exactly as
+  the server stores them; it no longer trims a bad print at the daily
+  rollover, so a spike there is a data fault, not a drawing one (source,
+  2026-12-17).
 - `boot-week-monday` every 1w bar opens on Monday 00:00 UTC, the forming bar
   included (`0dabf0e89c`; before, week bars opened on Thursdays).
 - `boot-nyse-holiday` a US stock's status is closed all day on an NYSE

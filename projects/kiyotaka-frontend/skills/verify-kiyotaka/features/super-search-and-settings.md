@@ -297,6 +297,17 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
 - `ss-theme` a `dark` or `light` query toggles the theme, and a theme name
   (`volt`, `percept`, ...) applies that colour theme.
 - `ss-formula` a ratio query such as `SPY / GLD` plots a formula chart.
+- `ss-grey-reason` (`fe17468c83`) a row the active chart cannot serve
+  stays listed, dimmed, and says why on the line under its title in place
+  of its subtitle (`.ss-row-reason`, wrapped, never cut): the words the
+  Indicators dialog or the menu gives that row, else `Not available on
+  this chart`. Its click and Enter do nothing. The reason stays at full
+  strength while the title and icon dim. Replay's refusal moved from the
+  short tag to this line. Guest recipe: on a chart that refuses a chart
+  type or an indicator, search its name, read `.ss-row--disabled
+  .ss-row-reason`, press Enter and expect no change. Source only
+  (2026-12-17, `a3d2fa60f4`;
+  `src/components/superSearch/SuperSearchResultRow.vue`).
 - `ss-settings` a `settings` query lists one `Settings` row that opens the
   Settings dialog, and a launch word (`open`, `go to`, `show`) before a name
   finds the same rows. A ticker-shaped word is never a bare alias of a
@@ -469,6 +480,17 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
   phone the notification center opened on another tab no longer clears the
   Board count (`0126466a5e`). Source only (2026-12-16, `435636987f`); all
   of it needs a signed-in session with the override and Board data.
+  **Since 2026-12-16** (source only, 2026-12-17, `a3d2fa60f4`, same
+  needs): a call post shared in a message is drawn as the call post too,
+  one shaded block with Track on its head line and no `…` menu or action
+  row (`39fbfd4aa6`), so a quote no longer keeps the frame. Home's pill
+  for waiting oms (`social-page-new-oms`) shows as soon as the feed is
+  scrolled more than 8 px, and scrolling back to the top by hand puts them
+  on top (`d980b72f8c`). An edit sent too late, or any refused send, keeps
+  the box and its words and says why in `social-post-modal-reason`
+  (`a32d5f0363`). Saved reads on past a first page whose rows are all
+  hidden (`fb3567f6f8`). Every icon of the folded Board menu has its own
+  tooltip beside the rail (`f1dc62b3b0`).
   **The 2026-12-11 Board redesign is taken back out** (`49e7a4c6dd`,
   then `93a78bd12d` for the clan frame built on it; source only,
   2026-12-13, `597a708095`). Still gone on `d6a48d4bcd`: the desktop
@@ -609,9 +631,12 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
   price range by the same amount, so candles keep their shape; off by
   default, it sits on the Scales & Spacing page under Scale mode and as a
   palette row, desktop only (`879b97fd8c`).
-- `set-layouts` My layouts (Shift+T) lists the layouts by group with Select
-  and the sort in the list head; an empty search offers `Clear search`
-  (`6f7a1e7619`).
+- `set-layouts` My layouts (Shift+T) lists the layouts by group; an empty
+  search offers `Clear search` (`6f7a1e7619`). Since `fa980bec9c` the
+  Layouts window is a sidebar dialog: the search and the places on the
+  left (`Yours`: My layouts, Favorite templates and, signed in, Made by
+  you; `Explore`: Trending and six kinds of template), the list on the
+  right with Select and New layout in its header.
 - `set-price-line` the Scales & Spacing page (its Price axis group's
   Advanced fold) sets the last price line's width and its bullish and
   bearish colours, and the palette finds each row.
@@ -1343,6 +1368,28 @@ DS="document.querySelector('#tc-container-0').__vueParentComponent.setupState"
   `zzqqxx`: `layouts-my-layouts-empty` read `No layouts match` / `Try another
   name, or clear the search.` with `layouts-clear-search-btn` (`Clear
   search`), whose click emptied the field and brought the row back.
+  **Handles since `fa980bec9c` (source, 2026-12-17, `a3d2fa60f4`; not
+  driven).** Four of the handles above are gone with the tabs:
+  `layouts-tab-my-workspaces` is `sidebar-dialog-item-myLayouts`,
+  `layouts-tab-community-browse` is `sidebar-dialog-item-trending`,
+  `layouts-search-input` is `sidebar-dialog-search` (with
+  `sidebar-dialog-search-clear`), and `layouts-dialog-close-btn` is
+  `sidebar-dialog-close`; `layouts-group-count` is gone with no
+  replacement. The other places are `sidebar-dialog-item-favorites`,
+  `-madeByYou` (signed in only), `-orderFlow`, `-scalping`, `-dayTrading`,
+  `-swing`, `-derivatives` and `-multiChart`, in place of the template
+  chips. `layouts-select-btn` and `layouts-dialog-new-layout-btn` sit in
+  the pane's header; `layouts-select-by-btn` (`Select by`) joins select
+  mode. An empty search reads `No results for "<words>"` / `Check the
+  spelling or try a new search.` A delete or an unpublish is confirmed in
+  the dialog (`delete-workspace-inline`, `unpublish-layout-inline`, each
+  with a `-cancel-btn` and a `-confirm-btn` of its own family), and a
+  delete leaves `layouts-deleted-undo-btn`. A range or tick chart's row
+  reads its size (`BTCUSDT · 1000R`), not `1m` (`e040ff4c25`). Guest
+  recipe: `press Shift+T`, expect `sidebar-dialog-item-myLayouts` and the
+  guest row; click `sidebar-dialog-item-trending` and expect
+  `layouts-templates-pane`; fill `zzqqxx` in `sidebar-dialog-search`;
+  click `sidebar-dialog-close`.
 - **`set-tooltips` (driven 2026-11-14; `af600b6397`).** Fill `tooltips`: the
   row `super-search-result-tooltips:global:tooltips-btn` reads `Tooltips Hide
   tooltips ON`. Its click wrote `localStorage['kiyotaka:tooltips:v1']` `off`

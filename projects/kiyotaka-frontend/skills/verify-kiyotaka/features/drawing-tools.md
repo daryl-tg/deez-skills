@@ -408,6 +408,12 @@ the cancelled creation, the right-click menu and the magnet.
   (`floating-toolbar-ruler-btn`) still measures and the hidden drawings stay hidden. Guest recipe: draw one
   line, hide all drawings, measure with the Ruler, expect the measure in a
   frame and the line still absent. Source only (2026-12-16, `435636987f`).
+- `dt-hide-releases-selection` (`d1183880b5`, engine `1329.196`) Hide all
+  and Lock all drop the drawings they cover from the selection, so their
+  bar and handles go too, and a Forecast prints its dates in the chart's
+  timezone. Guest recipe: select one line, hide all drawings, expect its
+  toolbar gone, show them and expect nothing selected. Source only
+  (2026-12-17, `a3d2fa60f4`).
 - `dt-text-bold-italic` (`221a211eda`, `85be1f88df`, engine `1329.180`)
   every drawing with text offers Bold and Italic in its settings card's
   text section: `tool-text-bold` beside the size chips, or

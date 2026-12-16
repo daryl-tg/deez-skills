@@ -394,9 +394,15 @@ indicators were not driven.
   runs on a range chart (plain visible-range scope). Since `98573ceb6a`
   and `5e161cc8cd` a tick chart runs VWAP (not the `Custom` anchor), the
   Visible Range Volume Profile, the Fixed Range tool, Cumulative Volume
-  Delta, Volume Delta and Buy/Sell Volume Ratio; the three delta rows draw
-  on crypto books with proven units and read `Off on a tick chart. Pick a
-  time interval to use it.` elsewhere. Since
+  Delta, Volume Delta and Buy/Sell Volume Ratio. Since `5e2b9c8d91` the
+  three delta rows draw on CME futures (in contracts, also when the row is
+  saved in USD, `fc4fa9a148`) and US stocks as well as on crypto books
+  with proven units. A row a tick chart cannot draw keeps its pane, its
+  legend row and its settings (`e2b779214c`), reads `Off on a tick chart`
+  with `Off on a tick chart. Pick a time interval to use it.` on hover,
+  and draws again when the chart can. Since `9f67ad7197` a range chart
+  runs a person's own Indicator too, when it reads only the bar's prices
+  and volume. Since
   `2811b0c3d6` a tick chart runs a person's own browser Indicator that
   asks only for the chart's timeframe and plain `ohlcv` and `time` inputs;
   the refusals and handles are in
@@ -404,7 +410,17 @@ indicators were not driven.
   Since `c1206ac087` an ETF Flows, ETF Premium Rate or ETF Holdings row
   on `This chart` moves to what a fresh add opens when the chart goes to
   a market that is no US listing (a coin, an index future). Source only
-  (2026-12-16, `435636987f`).
+  (2026-12-17, `a3d2fa60f4`).
+- `ind-store-order` (`f63e630156`) the store's lists follow the order the
+  registry gives and no longer draw public usage numbers: an author's hover
+  card has no score, an attachment card no fork count. Source only
+  (2026-12-17, `a3d2fa60f4`); a check needs a reachable registry.
+- `ind-momentum-arrows-line` (`cc6b0e86d4`) on a line chart the `Momentum
+  arrows` row is held with `Shown on candle charts only.`
+  (`momentum-arrows-line-hint` in Chart settings) and keeps the saved
+  choice. Guest recipe: pick Line, open the chart's settings and read the
+  hint, go back to candles and expect the row live again. Source only
+  (2026-12-17, `a3d2fa60f4`).
 - `ind-back-adjust` (`6cbf5a27cf`) on a continuous future (`NQ1!`) with
   the footer's back-adjustment on, every indicator's own price read carries
   the adjustment the candles carry, so a price indicator no longer steps

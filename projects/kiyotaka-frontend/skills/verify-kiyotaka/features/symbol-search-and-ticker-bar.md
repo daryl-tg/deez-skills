@@ -399,8 +399,16 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
   %R, ADL, Awesome Oscillator, Chaikin Money Flow, Parabolic SAR and
   Supertrend run (`WRUN_RANGE_BUILTIN_KEYS`,
   `packages/wrun-chart-host/src/utility/wrun/wrun-range-builtins.leaf.ts`),
-  and VWAP runs unless its anchor is `Custom`; a custom,
-  community or store package, Ichimoku, Pivot Points, Zig Zag, Bar
+  and VWAP runs unless its anchor is `Custom` (since `e051e50da6` its line
+  draws from the first bar). Since `9f67ad7197` an own, community or store
+  package, or an editor draft, runs on a range chart too when it reads
+  only open, high, low, close, volume or their blends on the chart's own
+  timeframe. One that reads a time, the session or a bar length refuses
+  with `<name> works with bar times, and range bars have no time of their
+  own. Pick a time interval to use it.`, any other with `<name> is off on
+  a range chart. Pick a time interval to use it.`
+  (`packages/wrun-chart-host/src/utility/wrun/wrun-range-sheet-rule.util.ts`);
+  a strategy, another series, Ichimoku, Pivot Points, Zig Zag, Bar
   Statistics, heatmaps, footprint, TPO, hosted runs and indicator alerts
   stay refused. The Fixed Range Volume Profile tool draws on a range
   chart and, since `98573ceb6a`, on a tick chart. Since `2fccc35cf0` the Visible
@@ -418,10 +426,13 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
   `Custom`, the Visible Range Volume Profile at its visible-range scope
   (zoomed too far out it reads `Zoom in to see the profile. …`), and
   Cumulative Volume Delta, Volume Delta and Buy/Sell Volume Ratio for the
-  chart's own market. A delta row on another or several venues, a CVD
-  drawn as candles or over a rolling window, and a market whose volume
-  units are not proven (CME and stocks among them) show an empty row
-  reading `Off on a tick chart. Pick a time interval to use it.` Bar
+  chart's own market. Since `5e2b9c8d91` and `fc4fa9a148` they draw on CME
+  (in contracts, also for a row saved in USD) and on US stocks. A delta
+  row on another or several venues, a CVD drawn as candles or over a
+  rolling window, and a market whose volume units are not proven (OKX
+  swaps, inverse books) keep an empty pane with the legend row and its
+  settings (`e2b779214c`): the chip reads `Off on a tick chart`, its hover
+  `Off on a tick chart. Pick a time interval to use it.` Bar
   Statistics, Big Trades, CVD Flow Dominance, Pivot Points and Volume
   Bubbles are refused in the Indicators list
   (`wrun-tick-builtins.leaf.ts`). Since `2811b0c3d6` a tick chart runs a person's own browser
@@ -431,7 +442,7 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
   another timeframe, other inputs, a hosted run or a row budget below the
   drawn bars refuse after the add with a parked legend line
   (`packages/wrun-chart-host/src/utility/wrun/wrun-tick-run.util.ts`). A
-  range chart keeps its cleared built-ins above and refuses the rest.
+  range chart has its own rule for those packages, above.
   Range fixes since `eb24274710`, `0772df9ab7` and `ab4c60a861`: the price
   scale lands under the loading cover with no glide after the first
   screen, the cover stays up through a market switch and the time tiers
@@ -499,7 +510,26 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
   on crypto, CME futures and US stocks on the Trades feed.` The 4.64.0 launch window `Range
   charts.` (`release-spotlight-range-charts-try-btn` `Try a range chart`
   opens the dial at the range row; `-not-now-btn` `Not now`) opens only
-  for a signed-in account with the flag on, never a guest. Guest recipe on
+  for a signed-in account with the flag on, never a guest. Since
+  `0e1a4cbc19` release 4.67.0 `Tick charts.` has its own window
+  (`tick-charts-launch-hero`, `Tick charts are here.`, tabs
+  `tick-charts-launch-hero-tab-<size>`, buttons
+  `release-spotlight-tick-charts-try-btn` `Try a tick chart`, which opens
+  the dial at the tick row and picks nothing, and
+  `release-spotlight-tick-charts-not-now-btn`). It opens once by itself on
+  a computer for a signed-in account older than a week with `tick-charts`
+  on, and for those viewers it replaces the older launches at boot; they
+  stay in Release notes. Clear
+  `localStorage['kiyo.tickChartsLaunch.seen.v1:<account id>']` to see it
+  again. **Also new on 2026-12-16** (source only, `a3d2fa60f4`): a tick
+  pane keeps `Loading candles…` until its first bars draw
+  (`843e3ba7da`); Go to date works on a tick chart, centring a time inside
+  the drawn bars, reading stored pages for an older one, and past its
+  reach leaving the chart in place with the reach sentence
+  (`2b560d0369`); Compare reads `Compare is off on a tick chart. Pick a
+  time interval to compare.`; an indicator's `Show on` list has a `Tick
+  charts` entry; and a six digit custom range size fits the menu
+  (`14d2218167`). Guest recipe on
   a lane: set `localStorage['kiyo.flag-overrides']` to
   `{"range-charts":true,"tick-charts":true}` (honoured only on a dev build
   or an internal role, `src/store/feature-flags.ts`), reload, open
