@@ -1,6 +1,6 @@
 # A watch's events on its chart
 
-`om` sends a watch's major events and its upcoming dates to the relay list beside its feed. Off until the person says yes, once per watch. Branch `daryl/watch-event-track`, `286c8ab26`, not merged.
+`om` sends a watch's major events and its upcoming dates to the relay list beside its feed. Off until the person says yes, once per watch. Merged 2026-12-16 as `d3ef3f10` (#3008).
 
 ## Sub-features
 
@@ -25,4 +25,6 @@
 ## Gotchas
 
 - Run `om` calls with `</dev/null`.
-- Pending: the date search against a real model (`run-artifacts/unit-6-live-dates.sh`), the creation card through a full chat turn, and a chart created on yes (needs the chart service).
+- Live, 2026-12-16: 146 majors sent from a real home. The first real date search gave 3 dates, 2 of them that day's news (fix in #3009).
+- A home opened by an unfinished build keeps that build's table: `CREATE TABLE IF NOT EXISTS` adds no missing column.
+- Pending: a second real date search with the fix, the creation card through a full chat turn, and a chart created on yes (needs the chart service).
