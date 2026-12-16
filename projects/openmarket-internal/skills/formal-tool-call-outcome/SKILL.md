@@ -11,7 +11,7 @@ and a second process (a restart, or another daemon or TUI on the same home) can 
 conversation lease. Each call should still end with exactly one honest stored outcome: `settled`,
 `never_ran`, `may_have_run`, or `still_running` followed later by `finished_late` (or
 `may_have_run`). This skill checks that with TLA+ and the TLC model checker, over every interleaving
-of those events up to the bounds below. A pass covers the model at those bounds. It says nothing
+of those events, and of journal writes that fail, up to the bounds below. A pass covers the model at those bounds. It says nothing
 about code outside the coverage record.
 
 One spec, `model/ToolCallOutcome.tla`. Boolean constants pick the variant: `TODAY = TRUE` is main at
@@ -22,7 +22,7 @@ the sync commit; `TODAY = FALSE` is the design in
 
 ```sh
 S=~/.claude/skills/formal-tool-call-outcome
-$S/bin/run-formal                                   # every configuration, about two minutes
+$S/bin/run-formal                                   # every configuration, about five minutes
 $S/bin/run-formal today_dead_owner_gets_row         # one configuration
 SHOW_TRACE=1 $S/bin/run-formal today_dead_owner_gets_row   # print the counterexample
 ```
@@ -40,7 +40,7 @@ set -- packages/cli/src/agent/runtime.ts packages/cli/src/agent/storage.ts \
   packages/cli/src/runner/conversation-rekey.ts packages/cli/src/runner/computer/driver.ts \
   packages/cli/src/cmd/device-name.ts
 git -C ~/github/openmarket-internal diff --stat 936c6f5a2..origin/main -- "$@"   # against today's variant
-git -C ~/github/openmarket-internal diff --stat 5f246e1fe..origin/main -- "$@"   # against the design variant, once it is on main
+git -C ~/github/openmarket-internal diff --stat 49dac84e8..origin/main -- "$@"   # against the design variant, once it is on main
 ```
 
 Only the functions in the coverage record matter. A diff elsewhere in those files does not.
@@ -55,13 +55,15 @@ Only the functions in the coverage record matter. A diff elsewhere in those file
 | `NeverRanSaysNeverRan` | A call that never reached its handler is stored only as `never_ran`. | The model is told a call may have run when it provably did not, and checks or hedges for nothing. |
 | `NoDroppedCall` | A turn that saved its transcript saved a row for every call the model made. | A call the model asked for vanishes from history. |
 | `TimedOutInputSaysMayHaveRun` | A `computer_act` input step that timed out after sending commands is never stored as an ordinary result. | The model is told "try once more" after a click or type may have landed, and repeats it. |
-| `DeadOwnerGetsRow` (liveness) | Every call that reached its handler in a process that then died eventually gets a stored row and a terminal outcome. | After a kill -9 the model never learns a write may have run, and runs it again. |
-| `LateResultRecorded` (liveness) | A result that lands after the turn stopped waiting for it is eventually recorded, as `finished_late` or as the call's own row. | A real result is dropped; the model believes the call's outcome is unknown or never happened. |
+| `DeadOwnerGetsRow` (liveness) | Every call that reached its handler in a process that then died eventually gets a stored row and a terminal outcome, unless a journal write for it had failed when the owner died (`lost`). | After a kill -9 the model never learns a write may have run, and runs it again. |
+| `LateResultRecorded` (liveness) | A result that lands after the turn stopped waiting for it is eventually recorded, as `finished_late` or as the call's own row, unless only the owner's memory held it when the owner died or lost its turn's lease. | A real result is dropped; the model believes the call's outcome is unknown or never happened. |
+| `DeadOwnerGetsRowDurably`, `LateResultRecordedDurably` (liveness) | The two above with no exception for a failed journal write. Expected violated: they state what a failed write costs. | None beyond the two above: these are the limit, not a guard. |
 
 The liveness properties assume weak fairness on the system's own progress: the stop grace timer, the
-turn's save and release, the wall clock passing a dead or paused holder's lease, and the next
-process starting and running its turn (load, persist, clean up). Nothing is assumed about handlers
-settling, stops, sleeps or kills.
+turn's save and release, the wall clock passing a dead or paused holder's lease, the next
+process starting and running its turn (load, persist, clean up), a paused owner waking, and the
+owner's own later turns (strong fairness on `Load1`, which competes with the second process for the
+lease). Nothing is assumed about handlers settling, stops, kills or a journal healing.
 
 ## Findings at the sync commit (`TODAY = TRUE`)
 
@@ -117,6 +119,40 @@ fixes; the two `design_as_written_*` configurations leave one out.
    `pending` or `late` journal row whose call is not in the transcript is appended as the call's row
    (`may_have_run`, or the result), never as a context line.
 
+## Journal write failure
+
+`JournalBreaks` makes every per-call journal write (`openToolCall`, `markToolCall`) fail until
+`JournalHeals`, at most `MaxJournalBreaks` times (0 in every configuration not named
+`design_journal_*`, so those are unchanged). `want` is what the journal would hold had every write
+landed; `held` is a late result kept only in the owner's memory; `lost` records, at the owner's
+death, each call whose journal was behind its memory. The owner keeps taking turns (`Load1`,
+`Persist1`, `Abandon1`), which is the only place an in-memory late result can reach the model.
+
+What a failed write can cost, checked:
+
+- **Every safety property holds** (`design_journal_fails_safety`: all six invariants, about 1.2
+  million states). A failed write never makes a live call read as cut off, never makes two outcomes,
+  never drops a call from a saved turn.
+- **The liveness properties hold while the owner lives** (`design_journal_fails_dead_owner_gets_row`,
+  `design_journal_fails_late_result_recorded`): a late result whose journal mark failed is delivered
+  by the owner's next turn, once.
+- **Durability is lost when the owner dies or loses its lease before delivering.** Two expected
+  violations state the limit.
+  `design_journal_fails_dead_owner_row_durably`: `Stage`, `JournalBreaks`, `Dispatch` (the open
+  fails), `JournalHeals`, `Kill1` before the turn saved, `Load2`: no journal row and no transcript
+  row, so the call never gets one. `design_journal_fails_late_result_durably`: the open lands,
+  `Stop`, `JournalBreaks`, `GraceElapses` (the `pending` mark fails), `TurnEnds`, `Settle` (the late
+  mark fails, the result is `held`), `Kill1`: the result was only in memory.
+
+Before the fix at `49dac84e8`, `TurnToolCallJournal.entry(...).stillRunning()` and
+`unsettledOutcome` answered from the store write (`MemoryDecidesStillRunning = FALSE`), and a late
+result whose mark failed was dropped. Two configurations reproduce that defect:
+
+| Configuration | Trace | Property |
+| --- | --- | --- |
+| `design_journal_decides_still_running` | `JournalBreaks`, `Stage`, `Dispatch` (the open fails), `Stop`, `GraceElapses` (the call reads `may_have_run`), `TurnEnds` stores it while the handler runs | `NoInterruptedWhileLive` |
+| `design_journal_decides_late_result` | `JournalBreaks`, `Stage`, `Dispatch`, `Stop`, `GraceElapses`, `Settle` (the result goes nowhere), `TurnEnds`, `TurnReleases`, then the owner's turns `Load1`, `Persist1` forever with nothing to deliver | `LateResultRecorded` |
+
 ## Mutation checks
 
 Each guard of the design, removed one at a time, is caught by the property that guards it.
@@ -133,6 +169,8 @@ Each guard of the design, removed one at a time, is caught by the property that 
 | `design_aborted_without_never_ran` | the already-aborted branch keeps `cancelledDispatchResult` | `NeverRanSaysNeverRan` |
 | `design_merge_step_drops_staged` | `mergeStep` keeps its `completed` filter | `NoDroppedCall` |
 | `design_without_input_branch` | `runDriver`'s catch keeps `stepTimedOut` for an input verb that sent commands | `TimedOutInputSaysMayHaveRun` |
+| `design_journal_decides_still_running` | still running decided by the journal write, not memory | `NoInterruptedWhileLive` |
+| `design_journal_decides_late_result` | a late result whose journal mark failed is not kept in memory | `LateResultRecorded` |
 
 ## Model to code (today, at the sync commit)
 
@@ -157,9 +195,11 @@ Paths under `packages/cli/src`.
 | `Start2`, `Restart2` | a second daemon or TUI on the same home, or the owner restarted; a restart drops that process's in-memory turn |
 | `Load2` | the next `turn()` on the conversation: `acquireLock`, then `runTurn`'s `loadTurnBaseline`. Today it reads only the transcript |
 | `Persist2`, `Cleanup2` | that turn's `persistMessages` and `releaseLock` |
+| `Load1`, `Persist1`, `Abandon1` | the owner's own later turns on the conversation: `acquireLock`, recovery, the persist, or a turn that lost its lease and skipped the save |
+| `JournalBreaks`, `JournalHeals` | the store's journal writes start or stop throwing (disk full, a locked database) |
 | `lateLanded` | an observer only: a result that arrived after the turn stopped waiting |
 
-## Design coverage (landed on `daryl/interrupted-tool-call-outcome`)
+## Design coverage (landed on `daryl/interrupted-tool-call-outcome-finish`)
 
 Paths under `packages/cli/src`. Every flag below is `TRUE` in the `design_*` pass configurations,
 and the landed code has each piece, both amendments included.
@@ -172,20 +212,21 @@ and the landed code has each piece, both amendments included.
 | `LateListener` | the `running.then` handlers in `awaitDispatchOrStop` stay attached after the stop and mark the row `late` |
 | `AbortedSaysNeverRan` | `dispatchToolOrAbort` returns `outcomeResult({ kind: "never_ran" })` on an already-aborted signal |
 | `MergeStepKeepsStaged` | `mergeStep` pushes `outcomeResult(callJournal.unsettledOutcome(id))` for every staged call with no result: `never_ran` when the call was never journaled |
-| `RecoverOnLoad`, `SweptRows`, `SweptJournal` | `recoverInterruptedToolCalls` / `recoverToolCallJournal` in `runTurn`, under the lane lease, before `loadTurnBaseline`; `planToolCallRecovery` builds the crashed turns and the rows to close, appended and cleared in one transaction (`appendRecoveredToolCalls`; a moved baseline falls back to a full rewrite) |
+| `RecoverOnLoad`, `SweptRows`, `SweptJournal` | `recoverInterruptedToolCalls` / `recoverToolCallJournal`, the first read of `runTurn` under the lane lease. When the journal or the owner's memory holds a row, `recoverToolCallJournal` reads the transcript through `loadTurnBaseline` itself; `planToolCallRecovery` builds the crashed turns and the rows to close, appended and cleared in one transaction (`appendRecoveredToolCalls`; a moved baseline drops the transcript cache and falls back to a full rewrite). `runTurn`'s own `loadTurnBaseline` call then reads the appended rows |
 | `OwnerGoneNeedsPid` | `ownerIsGone`: `owner.boot !== here.boot && !processAlive(owner.pid)` (`bootId` in `cmd/device-name.ts`, `processAlive` in `runner/computer/profile-holders.ts`) |
 | `RecoveryChecksTranscript` | `storedToolRows(transcript)` by turn id and call id: a call already stored only closes its journal row |
 | `SweepSkipsBackground` | `dispatchOrYield` hands the journal entry only to the inline `dispatchToolOrAbort` branch; the `runWithYield` job branch and a parked card are never journaled |
 | `carried`, `Persist2` | `lateOutcomeLine` fences a late result as tool output on the newest user row's turn context, after `buildTurnContext`'s line |
 | `LateDeletedWithPersist` | `TurnToolCallJournal.persist` closes a delivered late row inside the transcript write (`closeToolCallsWith`), and only when the turn's stored user row carries the line in `sent` |
 | `UnstoredLateBecomesRow` | `planToolCallRecovery`: a gone owner's row whose call is not stored, `pending` or `late` included, becomes the crashed turn's row; a stored `pending` row of a gone owner becomes one `may_have_run` late line |
+| `JournalBreaks`, `want`, `MemoryDecidesStillRunning` | `journalSafely` around `openToolCall` and `markToolCall`: a throw is logged `tool_call_journal_failed` and the call goes on. `stillRunning()` and `unsettledOutcome` answer from the turn's in-memory `TrackedCall` state, never from whether the store write landed |
+| `held`, `Load1`, `Persist1` | `UnjournaledLateResults` (`agent/tool-call-outcome.ts`), one per `AgentRuntime`: the entry's `settled` keeps a late result whose `late` mark did not land; `recoverToolCallJournal` lays it `over` the journal rows of its lane, so it replaces a stale `running` or `pending` row; `TurnToolCallJournal.persist` closes its key with the transcript write and `forget`s it |
 | `InputTimeoutMayHaveRun` | `runDriver`'s catch: an `INPUT_VERBS` step whose connection changed or whose `commandsSent` moved throws `inputMayHaveLanded` (`MAY_HAVE_RUN_TEXT`, same code, no "try once more") |
 | outcome names | `ToolCallOutcome`, `outcomeResult`, `NEVER_RAN_TEXT`, `STILL_RUNNING_TEXT`, `MAY_HAVE_RUN_TEXT` in `agent/tool-call-outcome.ts` |
 
-Two things the landed code adds beyond the model, neither able to weaken a property: a journal
-write that fails is logged `tool_call_journal_failed` and never changes the call's result, and a
-call whose journal row could not be written is told `may_have_run` rather than `still_running`
-after the grace. The native package lane (`runNativePackageAction`, `runNativePackageBatch`) is a
+A failed journal write is modeled (see "Journal write failure"): it never changes the call's
+result, the call reads `still_running` from memory, and only durability across the owner's death or
+a lost lease is lost. The native package lane (`runNativePackageAction`, `runNativePackageBatch`) is a
 composer command with no model turn and no stored tool row; it keeps the `never_ran` and
 `may_have_run` texts with no journal.
 
@@ -194,11 +235,11 @@ composer command with no model turn and no stored tool row; it keeps the `never_
 - Three calls in one turn of the owner: calls 1 and 2 share the parallel pool, call 2 is a
   `computer_act` input step, call 3 is a parked approval card (or, in
   `design_no_interrupted_while_live_yield`, a yielded background job). `today_dead_owner_gets_row`
-  uses one plain call and no sleep, so its trace stays short. Widest run: about 87 thousand states;
-  each configuration takes under ten seconds.
-- One sleep of the owner, one second process with one restart. The second process stands for every
-  later turn on the conversation; the owner runs only its one turn, so a late line delivered by the
-  owner's own next turn is not modeled (design.md delivers it the same way, any owner).
+  uses one plain call and no sleep, so its trace stays short. Widest run without a journal break:
+  about 160 thousand states, ten seconds; with one: about 1.2 million states, under 90 seconds.
+- One sleep of the owner, one second process with one restart, at most one journal break (it can
+  heal). The owner takes any number of later turns, which deliver its own journal's late rows and
+  its in-memory late results; only the second process recovers a dead owner's calls.
 - Clocks are abstract. The wall clock passes a lease only when its holder is paused or dead, because
   a live holder renews every 30 s against a 90 s lease. The stop grace is a monotonic timer, so it
   fires only while the owner runs, never across a sleep.
@@ -247,4 +288,4 @@ and confirming the model describes the code at the new commit.
 | Repository | Sync commit | Files and functions |
 | --- | --- | --- |
 | openmarket-internal | `936c6f5a2` (origin/main, 2026-12-14), today's code only | `agent/runtime.ts`: `dispatchToolOrAbort`, `cancelledDispatchResult`, `dispatchOrYield`, `runTurn` (`mergeStep`, `persistMessages`, `enqueuePooledDispatch`, `drainPoolForPersist`, `cardParked`, the clean-path save and the `finally`, `leaseLost`), `turn()` (`acquireLock`, renew timer, `releaseLock`), `CONVERSATION_LOCK_LEASE_MS`, `CONVERSATION_LOCK_RENEW_MS`. `agent/storage.ts`: `SqliteAgentConversationStore.acquireLock`, `renewLock`, `releaseLock`. `agent/background-jobs.ts`: `BackgroundJobs.runWithYield` (the yield boundary only). `runner/computer/driver.ts`: `runDriver`, `stepTimedOut`, `commandsSent`. `cmd/device-name.ts`: `bootId` |
-| openmarket-internal | `5f246e1fe` (branch `daryl/interrupted-tool-call-outcome` on `97744ed86`), the design variant | `agent/tool-call-outcome.ts`: `answerAfterStop`, `ownerIsGone`, `storedToolRows`, `planToolCallRecovery`, `lateOutcomeLine`, `TurnToolCallJournal` (`entry`, `unsettledOutcome`, `deliver`, `persist`). `agent/runtime.ts`: `dispatchToolOrAbort`, `awaitDispatchOrStop`, `stoppedDispatchOutcome`, `settledWithin`, `dispatchOrYield`, `recoverInterruptedToolCalls`, `recoverToolCallJournal`, `runTurn` (`journalEntry`, `mergeStep`, `persistMessages`, `saveTranscript`). `agent/storage.ts`: the journal methods above on both stores, `resetConversation`, `clearMessagesPreservingTrust`. `runner/conversation-rekey.ts`: `rekeyLaneInto`. `runner/computer/driver.ts`: `runDriver`, `inputMayHaveLanded`, `connectionOf`, `commandsSent` |
+| openmarket-internal | `49dac84e8` (branch `daryl/interrupted-tool-call-outcome-finish` on `13616c610`), the design variant | `agent/tool-call-outcome.ts`: `answerAfterStop`, `ownerIsGone`, `storedToolRows`, `planToolCallRecovery`, `lateOutcomeLine`, `journalSafely`, `UnjournaledLateResults` (`keep`, `over`, `forget`), `TurnToolCallJournal` (`mark`, `entry`, `unsettledOutcome`, `deliver`, `persist`). `agent/runtime.ts`: `dispatchToolOrAbort`, `awaitDispatchOrStop`, `stoppedDispatchOutcome`, `settledWithin`, `dispatchOrYield`, `recoverInterruptedToolCalls`, `recoverToolCallJournal`, `runTurn` (`journalEntry`, `mergeStep`, `persistMessages`, `saveTranscript`). `agent/storage.ts`: the journal methods above on both stores, `resetConversation`, `clearMessagesPreservingTrust`. `runner/conversation-rekey.ts`: `rekeyLaneInto`. `runner/computer/driver.ts`: `runDriver`, `inputMayHaveLanded`, `connectionOf`, `commandsSent` |
