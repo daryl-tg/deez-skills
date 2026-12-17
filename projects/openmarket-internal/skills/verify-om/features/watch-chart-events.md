@@ -1,10 +1,12 @@
 # A watch's events on its chart
 
+*Verified: 2026-12-17, branch `daryl/market-watch-chart` before it merged as `1bb6982af` (#3021), contracts 5.87.0 published from it. Sandboxed lane seeded as `priya` against the real relay code (relay rig) and a registry stand-in that answers only `/v1/health`. Driven: `events-share-row` with the real CLI's dry run, the registry guard at 5.86.0 and 5.87.0, `--no-series`, the feed opening and closing through a stood-in share commit, `events-numbers-later` with the daemon's own send, and the previous release reading a manifest with the field. Not driven: a share committed to a real registry (the stand-in has no publish route and the lane no enrolled device), a followers door on the real relay, a second computer on the same account. Evidence: `~/Documents/dev-notes/registry-market-watch-chart/run-artifacts/unit-1-*.log`, `unit-1-share-card.txt`, `unit-4-journey.log`.*
+
 *Re-driven 2026-12-17 (nightly), tree `c6f2c084d` (origin/main, v0.511.0+internal), first drive on main. Lane on 18140 through `bootstrap.internal.ts`, seeded with the made-up username `priya`, in a sandbox that reaches only local stand-ins: the feed relay and an own search endpoint (18142) and a scripted model (18143). Driven: `events-cli` with every refusal, 150 majors in 2 requests, a tuned-out event withdrawn and put back, a relay outage, a refused sign-in, an old relay, off and on, `events-page`, `events-mcp`, and for the first time `events-create-card` through a whole chat turn and `events-dates` end to end (2 cited dates kept, 1 uncited date left out). Not driven: a date search on a real provider, a chart made on the yes (needs the chart service), the share card's row, a kill in the middle of a send (branch drive, 2026-12-16). Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261217/r1/` (`cli/01` to `cli/05`, `cli/08`, `cli/11`, `cli/12`, `tui/31` to `tui/34`, `tui/46` to `tui/49`).*
 
 *Verified: 2026-12-16, branch build merged the same day as `d3ef3f10` (#3008), sandboxed lane against the real relay code, then live. 132 majors sent in 2 requests; `kill -9` with 100 stored, and the restart sent the other 46 of 146, none twice; an event the owner removed on the chart stayed removed after a restart. Live, 146 majors went from a real home, and the first real date search gave 3 dates, 2 of them that day's news (fix in #3009, its re-run still pending).*
 
-`om` sends a watch's major events and its upcoming dates to OpenMarket beside the watch's feed, and the chart draws them as marks. It is off until the person says yes, once per watch.
+`om` sends a watch's major events and its upcoming dates to OpenMarket beside the watch's feed, and the chart draws them as marks. It is off until the person says yes, once per watch. A free live share of a watch over a market price, with its events on, names the market and the events feed in the package, so its registry page can open that market's chart with the events on it.
 
 ## Sub-features
 
@@ -16,11 +18,17 @@
 - `events-dates`: the `event-dates` loop looks up dates once a week with the home's own model and web search, at most 10, up to a year ahead. A date counts only when its page is one the search returned.
 - `events-mcp`: `watch_chart_events` reads and switches a watch the person already approved. A first `on` over MCP is refused `events_not_approved` whatever `yes` says, and names `om watch events <watch> on`.
 - `events-show`: `om watch show` prints the same rows while events are on.
+- `events-share-row`: the share card of a watch over a market price, with events on, gains `Chart: SKHYNIXUSDT on Binance Futures, with its events`, inside the approved digest, and the manifest carries `events_chart` (the events feed and the market) and no `feed`. A watch with its own numbers keeps `Series: 1 column, read by anyone` and `Events: major events and upcoming dates, read by anyone`. Never on a priced share. `--no-series` (or `series: false`) and events off leave the row out.
+- `events-share-feed`: the share opens the events feed to the share's readers. Unshare, a share again without events, `--no-series`, a price, a folder that takes the package over, or a deleted package closes it. Events off empties the list and leaves the feed as the share set it.
+- `events-numbers-later`: a feed shared for its events alone goes private before the watch's first number is sent, and `om watch events <watch>` adds `Sharing: private since the watch has numbers now, share it again`. A new share with its numbers opens it again. A relay that refuses or is down keeps the numbers waiting until the feed is private.
+- `events-registry-guard`: a registry on contracts below 5.87.0 refuses only a share that carries `events_chart`, before anything is sent: `share refused: the registry runs contracts 5.86.0, an events chart needs 5.87.0`, code `registry_contracts_behind`, hint `Share with --no-series, or retry once the registry is updated.` Every other share goes through as before.
+- `events-old-om`: an `om` from before #3021 reads, installs, updates and follows a pack that carries `events_chart` exactly as the same pack without it.
 
 ## How to get to it (user POV)
 
 - Terminal: `om watch events <watch> on`.
 - In `om chat`: `/watches`, open a watch, `Events on chart`. Or press `c` on the card that creates a watch.
+- Share it: `om watch share <watch>`. The card's `Chart:` row says the market and its events go with it.
 
 ## Driving it with control-om
 
@@ -31,6 +39,12 @@
 5. Dates with no provider search: export `OM_WEB_SEARCH_URL` at a stub that answers `GET /search?q=` with `{"results":[{"id","url","title","published","text"}]}`. The scripted model calls `web_search` once, then answers `{"dates":[{"title","starts":"2027-01-28","url","official":true}]}` with a `url` the stub returned. To look again, `update watch_event_tracks set dates_due_at=0` and restart the lane.
 6. The creation card: a model stand-in that reports several slots ([self-hosted-models.md](self-hosted-models.md), `one-slot-gate`), auto-approve off (shift+tab), and this order of calls in one turn: `watch_kit`, `watch_compose`, `watch_create {"label","source":{"kind":"inbound","user_goal","readings":{"cadence_s":3600,"columns":[{"key":"temp"}]}}}`. The composer stand-in answers a plan whose `unplaced` row carries `verb: "watch_create"` and `build: {"kind":"inbound","label","readings"}`; without that handoff `watch_create` is `build_refused`. Answer `2` on the compose card and send the request again, or the create runs out of the turn.
 
+7. The share card (`events-share-row`, `events-registry-guard`). Make a market rule watch on `BINANCE_FUTURES:SKHYNIXUSDT`, turn its events on, and point `OM_REGISTRY_URL` at a stand-in that answers `GET /v1/health` with `{"ok":true,"contracts":"5.87.0"}`. Run `om watch share <watch> --dry-run --format text`. Pass: the `Chart:` row. Answer `5.86.0` instead. Pass: the row plus the `an events chart needs 5.87.0` note. Add `--no-series`. Pass: no row and no note. The stand-in's other notes (`not_found`, `this device is not enrolled`, `watch codes: not added`) are expected.
+8. The feed's readers (`events-share-feed`) need a share that commits, which the stand-in cannot take. The 2026-12-17 pass ran the share action's code with the registry and topic stood in and the feed on the relay rig (`~/Documents/dev-notes/registry-market-watch-chart/run-artifacts/relay-rig.cts`, `OM_LEDGER_ORIGIN` at it). After each step, read `GET /api/v2/feeds/priya/<feed>/events` as the owner, signed out and as the rig's `STRANGER`. Pass: 200 with the events after the share, `403 feed_private` after unshare and after a share without events. The rig scripts for this step were not kept; only their logs are.
+9. Numbers later (`events-numbers-later`): share a watch with no numbers for its events, then chart a reading on its feed and let the daemon send. Pass: the relay gets `PUT visibility=private` before the first `POST …/rows`, signed-out reads answer 403, and `om watch events <watch>` shows the `Sharing:` row. Share again: the `Series:` and `Events:` rows, and signed-out reads answer 200 with the rows.
+10. The previous release (`events-old-om`): run the pack reader, install, update and follow of the last release's `om` over `~/Documents/dev-notes/registry-market-watch-chart/run-artifacts/fixtures/market-events.json` and `series-events.json`, with and without `events_chart`. Pass: every row `EQUAL` (`unit-1-old-om.log`: v0.511.0 on contracts 5.86.0).
+11. Tests: `packages/cli/test/watch-share-series.test.ts`, `registry-written-schemas.test.ts`, `event-track.test.ts`, `follow-series.test.ts` and `packages/contracts/test/package-spec.test.ts`.
+
 ## Gotchas
 
 - **A refused sign-in is not tried again for an hour**, and `events <watch> on` does not shorten it. `off`, then `on`, tries at once (seen 2026-12-17).
@@ -40,3 +54,6 @@
 - `Dates: your model cannot search the web` is what a self-hosted model reads with no search endpoint of its own.
 - A home opened by an unfinished build keeps that build's table: `CREATE TABLE IF NOT EXISTS` adds no missing column.
 - The 2026-12-16 rig against the real relay code is in `~/Documents/dev-notes/chart-watch-events/run-artifacts/rig/`.
+- **Turning events off does not close a shared feed.** The list empties and the feed stays public. Only an unshare or a share without events closes it.
+- The `Chart:` row needs a free, live share whose watch reads a market. A watch with numbers of its own shows `Series:` and `Events:` instead.
+- `om watch share` has no `--share-mode`; the 2026-12-17 dry run used the default recipe share.
