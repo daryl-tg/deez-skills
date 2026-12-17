@@ -40,12 +40,24 @@ Open a watch in `/watches`. A suggestion sits under STATUS with `g` to do it and
 
 ## Goal edits and the judge
 
-*Verified: 2026-12-17, PR #3019 (open, branch `daryl/watch-goal-edit`), source lane on 18101. Evidence: http://127.0.0.1:8098/watch-goal/r1/.*
+*Re-driven 2026-12-18 (nightly), tree `9ab251b4a` (origin/main, v0.511.0+internal; #3019 merged as `571e87dce`), first drive on main. Sandboxed lane on 18140 through `bootstrap.internal.ts` with a scripted judge on 18143 that keeps an item only when the prompt carries the words `any date`. Driven: steps 1 to 3 (the December item `irrelevant` under the seeded request, then kept under the edited goal, the waiting item too), the shrink refusal, the shared goal on two sources, a named source's own goal, `watch show`, the share carrying both goals and its refusal for a long request, and the dashboard row. Not driven: the page editor (it opens only from a checkup `goal` suggestion), the digest v8 stop of an OKed step (test only: `watch-edit-goal.test.ts`). Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261218/r1/` (`cli/01` to `cli/04`, `tui/01`, `01-watches.png`).*
+
+*Verified: 2026-12-17, PR #3019 (then open, branch `daryl/watch-goal-edit`), source lane on 18101. Evidence: http://127.0.0.1:8098/watch-goal/r1/.*
 
 The judge reads the watch's `goal`, then its `request`, then the source's words. Before #3019 `om watch edit --goal` wrote only the last, so a composed watch printed a goal nobody judged by.
+
+- **Where `--goal` lands.** On a watch with a `goal` or `request` (one made from a sentence) and no model-run source, `--goal` alone sets `goal` and copies it to every judged source; it also clears `sources_judged_by_own_goal`. `--source-name <name>` (or `--source-id`) with `--goal` on one of several sources changes that source only and adds its id to `sources_judged_by_own_goal`. A watch with no `goal` or `request` keeps the old behaviour: the words go to the source's `instruction.user_goal` only.
+- **Text.** The edit prints `Goal: <goal>`, or `Goal (@{<source>}): <goal>` when one source was named or the watch has one source. `om watch show` prints `Goal: <shared>; <source>: <its own goal>`, and the dashboard's Watches row shows the same line.
+- **Refusals.** A goal under half the length of the current one is `watch_goal_shrink` (`The new goal is under half the length of the current one (10 characters against 40).`), exit 2, unless `--replace`. Two goal-carrying sources and no shared goal is `watch_edit_source_ambiguous` (source).
+- **Share.** A recipe share carries each source's own goal (`--with-recipe --dry-run` prints `<label>: <shared>; <source>: <own>`). When the shared words do not fit a source (a request over 4,000 characters) or the copy has blanks, it refuses: `om: 'Long ask' has sources judged by goals of their own, and a request this long cannot carry both.` with `Give the whole watch one goal, then share again. Run om watch edit long-ask --goal "<what you want>" --replace.`, exit 2 (`share_goals_differ`). Following the hint lets the share through.
+- **Steps.** The chain digest is version 8 and holds the judged words, so a goal edit closes an OKed step until it is OKed again; an unedited chain is re-stamped with no new yes (source and `watch-edit-goal.test.ts`).
+- **Page.** A checkup `goal` suggestion with no source opens `What it looks for, on every source` on the watch page and saves with `replace` (source, `watch-page-actions.ts` `editGoal`). A source's `AI filter` row edits that source's words.
 
 1. `control-om om -- watch create "Storm warnings" --inbound --goal "... 8 to 11 November 2026 only"`, then with the lane down add the same words as `request` in the watch file.
 2. `control-om om -- event push storm-warnings --id a1 --title ... --text ...` with a December storm. The row reads `irrelevant`.
 3. `control-om om -- watch edit storm-warnings --goal "Any storm warning, on any date"`, push again, and the row is kept. Read `rationale` in `watch_history`, not the printed goal.
+4. Multi-source: `watch source add storm-warnings --source feed:<stub>/rss.xml --name wire`, then `watch edit storm-warnings --goal "…" --replace` (both sources take it) and `watch edit storm-warnings --source-name wire --goal "…" --replace` (the file gains `sources_judged_by_own_goal`).
+5. The share refusal: a second watch with two sources, the lane down, a `request` of about 4,900 characters written into its file, then `--source-name wire --goal … --replace` and `watch share <watch> --with-recipe --dry-run`. No registry is needed for the refusal; a registry stand-in that answers `/v1/health` keeps the notes short.
+6. A scripted judge must answer `{"items":[{"item_id","echo","outcome","confidence","rationale","notify"}]}`; with no `confidence` every answer is refused (`watch_classifier_invalid_result`) and the item waits for a retry.
 
 A seed script that uses the test rig takes `OM_HOME` as the lane root, not `accounts/guest`, or it writes a second nested home.
