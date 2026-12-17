@@ -452,6 +452,43 @@ failing DM history was not driven.
 focus; Escape closes it, the panel stays, and focus is back on the same row
 (`n1216-members-focus`). Confirms stacked over the panel were not driven.
 
+### The DM row menu's other forms (added 2026-12-18)
+
+DM rows exist only in the DM view: open `shell-fixture.html?view=dm&dm=ana`, then
+right-click `[role=treeitem][aria-label^="Direct message with"]`. Both hosts
+(`n1218b-dm-menu-unblock-close`, `n1218b-dm-menu-follow-desk`):
+
+- With `__om.isBlockedUser = () => true` the menu offers **Unblock** and **Close
+  DM**, and no **Block** or **Follow**. **Unblock** calls
+  `unblockUserById("u-ana", "ana")`; **Close DM** calls `closeDm` with ana's row.
+- With `__om.relationshipFor` answering `isFollowing: true` the menu offers
+  **Unfollow**, which calls `unfollow("ana", "u-ana")`. With
+  `isRequestedByMe: true` it offers **Cancel follow request** instead.
+- **Add to Desk** is still unproved. On `/rooms/` the fixture gives all three
+  1:1 DMs the peer id `u-ana`, so adding ana moves all three rows off the DMS
+  list. On `/chat/` the menu still offered **Add to Desk** after the press. Not
+  traced.
+
+### Message requests: the row and the rail knock (added 2026-12-18)
+
+`/rooms/` only, `?view=dm&dm=ana&requests=3` (`n1218b-message-requests-knock`).
+The sidebar's **3 message requests** row only expands and collapses its list
+(`aria-expanded` false → true) and calls nothing. The rail knock
+(`.rail-knock`, "3 message requests waiting, open requests") is the door: it
+calls `openMessageRequests`. The real method, run on a small context, opens
+Connections on `{kind: "friends", tab: "requests", requestFilter: "messages"}`
+with one back entry. The `/chat/` fixture has no `dmRequests`, so its row reads
+"undefined message requests" (fixture only).
+
+### Follower requests with counts (added 2026-12-18)
+
+`?view=friends&tab=requests`, both hosts (`n1218a-follower-requests-seed`).
+Assign `__om.pendingIncomingRequests` (two rows of `{id, requesterId,
+requesterUsername, createdAt}`) and `__om.pendingOutgoingRequests = []`, then
+bump the version. The chips read **Incoming 2** and **Sent 0**, both names
+show, and no "NaN" is left in the text. The console still logs a NaN child from
+another unstubbed count.
+
 ## Gotchas
 
 - **`rail=counts` is a `/rooms/` seed only.** The `/chat/` fixture has no
@@ -530,7 +567,9 @@ focus; Escape closes it, the panel stays, and focus is back on the same row
 
 ### Verification record
 
-**Last verified:** 2026-12-17 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; one commit past `3d43e5a7`, which adds `/compact`). **Scope:** The full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 546 block runs finished, including every block that belongs to this guide, with no new failing step against 2026-12-16. **Limitations:** The others are unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261217/r1/`.
+**Last verified:** 2026-12-18 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-17 pass). **Scope:** New (both hosts unless the section says otherwise): the DM row menu's Unblock, Unfollow and Cancel follow request forms, the requests row against the rail knock, and follower requests with counts. The full scripted re-drive, driven in Aside for the first time (`aside repl` through the step translator `vomc-tools/aside/aside-run.py`; `/rooms/` 18183 and 18186, `/chat/` 18184, openscape 18185, run-owned lanes, storage cleared per block). Every block ran, including those of this guide; the 13 blocks that need a network route or a file upload ran on agent-browser. Against 2026-12-17 no step newly failed. **Limitations:** the new proofs use stub sessions, mounted components and recorded calls, so they cover what the app shows and calls, not the wire. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261218/r1/`.
+
+**Previous record:** 2026-12-17 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; one commit past `3d43e5a7`, which adds `/compact`). **Scope:** The full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 546 block runs finished, including every block that belongs to this guide, with no new failing step against 2026-12-16. **Limitations:** The others are unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261217/r1/`.
 
 **Previous record:** 2026-12-16 (nightly maintenance). **Product commit:** `3d43e5a7` (GitLab origin/main; rooms-client 0.127.0; one commit past `fc7e2301`, a Docker base-image digest with no source change). **Scope:** New: **Ignore**, **Decline**, **Report** and **Block** on the request strip (both hosts) and focus returning to the Members panel (`/rooms/`). Corrected: **Clear name** and the typing text. Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 459 block runs finished, including every block of this guide, and matched the 2026-12-15 logs step by step apart from last night's load failures, random stand-in values and sampled panel states. **Limitations:** A real request and confirms stacked over Members. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261216/r1/`.
 

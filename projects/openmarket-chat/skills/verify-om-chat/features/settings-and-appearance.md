@@ -1094,6 +1094,19 @@ that is blue at its left edge; saved without moving, the left edge is red
 (`/rooms/`). The
 upload itself is the caller's and was not driven.
 
+### The invite landing (added 2026-12-18)
+
+`InviteLandingRoute` (`components/BootViews.tsx:165`) mounted with
+`__mount` and a three-method session on both hosts
+(`n1218a-invite-landing-accept`). A ready preview reads "You've been invited to
+join Acme Desk", "42 members", **Accept Invite** and **No thanks**. A refused
+join calls `joinWithCode("s1:abc123")` once, does not clear the route, and turns
+the card into **Invite invalid**: "This invite may be expired, or you might not
+have permission to join s1." with **Continue to OM Chat**. That line names the
+code's space id, not the server name the card just showed
+(`InviteLanding.tsx:42`, `:99`; reported as a product gap). The real accept
+needs auth and a relay.
+
 ## Gotchas
 
 - **The shell fixtures do not paint a seeded chat background at boot.** The
@@ -1181,7 +1194,9 @@ upload itself is the caller's and was not driven.
 
 ### Verification record
 
-**Last verified:** 2026-12-17 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; one commit past `3d43e5a7`, which adds `/compact`). **Scope:** New: a channel's **Topics** setting, **Clear after** for a custom status, leaving a page with unsaved edits, what the layout choice does, and refused category syncs and Ring/Log switches, both hosts. Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 546 block runs finished, including every block that belongs to this guide, with no new failing step against 2026-12-16. **Limitations:** the new proofs use stub sessions, stores and fetch answers, so they cover what the app shows and sends, not the wire. The others are unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261217/r1/`.
+**Last verified:** 2026-12-18 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-17 pass). **Scope:** New (both hosts unless the section says otherwise): the invite landing and its refused state. The full scripted re-drive, driven in Aside for the first time (`aside repl` through the step translator `vomc-tools/aside/aside-run.py`; `/rooms/` 18183 and 18186, `/chat/` 18184, openscape 18185, run-owned lanes, storage cleared per block). Every block ran, including those of this guide; the 13 blocks that need a network route or a file upload ran on agent-browser. Against 2026-12-17 no step newly failed. **Limitations:** the new proofs use stub sessions, mounted components and recorded calls, so they cover what the app shows and calls, not the wire. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261218/r1/`.
+
+**Previous record:** 2026-12-17 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; one commit past `3d43e5a7`, which adds `/compact`). **Scope:** New: a channel's **Topics** setting, **Clear after** for a custom status, leaving a page with unsaved edits, what the layout choice does, and refused category syncs and Ring/Log switches, both hosts. Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 546 block runs finished, including every block that belongs to this guide, with no new failing step against 2026-12-16. **Limitations:** the new proofs use stub sessions, stores and fetch answers, so they cover what the app shows and sends, not the wire. The others are unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261217/r1/`.
 
 **Previous record:** 2026-12-16 (nightly maintenance). **Product commit:** `3d43e5a7` (GitLab origin/main; rooms-client 0.127.0; one commit past `fc7e2301`, a Docker base-image digest with no source change). **Scope:** New: ticket labels on the Projects page, a failing save, a chat-background upload and the avatar crop, both hosts (the label confirms on `/rooms/`). Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 459 block runs finished, including every block of this guide, and matched the 2026-12-15 logs step by step apart from last night's load failures, random stand-in values and sampled panel states. **Limitations:** The real upload doors and a real labels store. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261216/r1/`.
 

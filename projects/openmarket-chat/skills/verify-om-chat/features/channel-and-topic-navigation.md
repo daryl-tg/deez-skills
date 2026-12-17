@@ -1629,6 +1629,104 @@ and gives up by itself after 4 s (`LANE_JOIN_WAIT_CAP_MS`). With
 `ops` (`n1216-topic-lane-seed`). The real JOIN and HISTORY order needs a
 relay.
 
+### Which read verb a row offers, as a rule (added 2026-12-18)
+
+`readVerbsOffered` (`lib/mark-latest-unread.ts:81`) run as a module on both
+hosts (`n1218a-read-verbs-table`): a topic with unread offers only **Mark As
+Read**; a read topic with messages offers only **Mark As Unread**; a read topic
+with mentions offers **Mark As Read**; an empty topic (`lastSeq` 0) offers
+neither; a read topic whose alias has unread offers **Mark As Read**. The
+sidebar count after a mark still needs a store.
+
+### Mute for a while: the effect (added 2026-12-18)
+
+The `/rooms/` shell fixture now spells out `setRoomAttention` and
+`roomAttentionFor` with a local map (`tools/visual/shell-fixture.tsx:4458-4463`).
+Wrap `__om.setRoomAttention` through the shim to record its arguments, then
+right-click the `#ops` row (`[data-row-key="room:ops"] .channel-row-identity`),
+pick **Choose how long to mute #ops** and **1h** (`n1218a-mute-duration-effect`).
+The call is `("ops", "mute", <now + 60 min>)`, `roomAttentionFor("ops")` reads
+`mute` and the row gets the `muted` class. **Unmute channel** in the same
+flyout sends `("ops", "default")` and the class goes. The fixture's stub drops
+the end time and `roomMuteUntilFor` answers `null`, so "Muted until HH:MM" on a
+channel is not provable there. The `/chat/` fixture still answers `null` and has
+no `setRoomAttention`.
+
+### Saved messages in the Bookmarks panel (added 2026-12-18)
+
+`?panel=bookmarks`, both hosts (`n1218a-bookmarks-populated`). Assign
+`__om.bookmarks = {rows, settled: true, hasMore: false, loading: false}`, where
+a row is `{roomId, seq, createdAt, event: {seq, text, senderId, sender:
+{handle, username}, createdAt, visibility: "visible"}}`, then bump the version.
+Each row reads "#ops · ana · <time> <text> remove" with
+`data-scroll-anchor="bookmark:ops:<seq>"`. **remove** calls
+`toggleBookmark("ops", <seq>)` and does not open the row. The console logs a
+"Functions are not valid as a React child" error from a key the fixture leaves
+inert; the rows draw anyway.
+
+### Who may remove someone from a topic (added 2026-12-18)
+
+`lib/topic-member-remove.ts` run as a module on both hosts
+(`n1218a-topic-remove-rules`). In a public topic the creator and a holder of
+`remove-member` may remove; a stranger may not. In a private topic
+`remove-member` alone is not enough; `manage-room` is. Nobody removes
+themselves. The confirm titles are **Remove from topic?** and **Remove from
+private topic?**; the body starts "ana leaves this topic's member list and";
+confirming calls `removeTopicMember("ops", "t1", "u2")`, and a refusal toasts
+"Remove failed: …" as a warning. The member-panel door is still pending (see
+the inventory).
+
+### Set a topic's index doc (added 2026-12-18)
+
+Both hosts (`n1218a-index-picker-apply`). Stub `__om.setTopicIndexDoc` and
+`__om.closeDocIndexPicker`, then assign `__om.docIndexPicker = {room: "ops",
+topicId: "funding-flip"}` and bump the version. The picker lists **None**,
+`Journal/2026/2026-08-07.md`, `plans/rotation.md` and `runbook.md`. Picking
+`runbook.md` calls `setTopicIndexDoc("ops", "funding-flip", "d2")` and closes the
+picker.
+
+### The Focus toggle writes (added 2026-12-18)
+
+Both hosts (`n1218a-focus-toggle-writes`). Stub `__om.setSidebarFocus` with a
+function that calls the real `writeSidebarFocus` from `lib/prefs.ts` and
+repaints. A click on `[data-focus-toggle]` sends `("s1", true)`, writes
+`om.chat.sidebarFocus = ["s1"]`, sets `aria-pressed="true"` and the label
+**Focus on: show all channels**, and cuts the tree from 26 to 16 rows on
+`/rooms/` (25 to 15 on `/chat/`). A second click sends `("s1", false)`, writes
+`[]` and restores every row. ⌘⇧F was not pressed.
+
+### Continue there (added 2026-12-18)
+
+Both hosts (`n1218b-handoff-continue`). Seed `__om.topicHandoffs = new
+Map([["ops", {topicId: "cpi-print-aug", at: Date.now()}]])`, set
+`branched: {count: 2}` on the `cpi-print-aug` birth entry's `topicCreated`
+(assign a new `entries` array) and record `__om.continueInTopic`. The banner
+reads "This conversation continues in CPI print — Aug" with **Continue there**;
+pressing it calls `continueInTopic("ops", "cpi-print-aug")`. The real
+`ChatSession.prototype.continueInTopic`, run on a small context, deletes the
+handoff and calls `openTopicPeek("ops", "t1")`. The fixture banner stayed up
+after the stub deleted the handoff; that was not traced.
+
+### Open a flagged row and the 50-flag cap (added 2026-12-18)
+
+Both hosts (`n1218b-revisit-open-and-cap`). Flag through `toggleRevisit` from
+`lib/revisit.ts` and stub `__om.knownRoomLabel`, `__om.topicName` and
+`__om.openRoom`. The list shows **#ops** (2h) and **#signals** (now); a flagged
+topic whose channel has a loaded topic list without that topic is dropped
+(`SidebarRevisitList.tsx:38`), which is why the fixture's CPI flag did not
+show. Pressing a row calls `openRoom("ops")`. After 50 flags, **Mark to
+revisit** on another channel toasts "You can flag up to 50 channels and topics.
+Clear one with Done revisiting first." as a warning; `toggleRevisit` returned
+47 `marked` and 13 `full` for 60 tries on top of three flags.
+
+### A topic's name from its birth row: the session method (added 2026-12-18)
+
+`ChatSession.prototype.topicName` (`lib/session.ts:24563`) run on a small
+context on both hosts (`n1218c-topic-name-real-method`): with no list row it
+returns the birth row's name ("Born outside the list"); a list row's name wins
+("Row wins"); with no birth row, no room, or another topic id it returns
+`null`.
+
 ## Gotchas
 
 - **Typing in the topic peek composer blanks both fixtures unless the draft
@@ -1829,7 +1927,9 @@ relay.
 
 ### Verification record
 
-**Last verified:** 2026-12-17 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; one commit past `3d43e5a7`, which adds `/compact`). **Scope:** New: the Projects button's badge and click, the "N loaded members" wording and what **Resolve Topic** sends, both hosts. Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 546 block runs finished, including every block that belongs to this guide, with no new failing step against 2026-12-16. **Limitations:** the new proofs use stub sessions, stores and fetch answers, so they cover what the app shows and sends, not the wire. The others are unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261217/r1/`.
+**Last verified:** 2026-12-18 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-17 pass). **Scope:** New (both hosts unless the section says otherwise): which read verb a row offers, a channel mute's effect on `/rooms/`, saved messages in Bookmarks, who may remove someone from a topic, the topic index picker, the Focus toggle's writes, **Continue there**, opening a Revisit row and the 50-flag cap, and the real `topicName`. The full scripted re-drive, driven in Aside for the first time (`aside repl` through the step translator `vomc-tools/aside/aside-run.py`; `/rooms/` 18183 and 18186, `/chat/` 18184, openscape 18185, run-owned lanes, storage cleared per block). Every block ran, including those of this guide; the 13 blocks that need a network route or a file upload ran on agent-browser. Against 2026-12-17 no step newly failed. **Limitations:** the new proofs use stub sessions, mounted components and recorded calls, so they cover what the app shows and calls, not the wire. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261218/r1/`.
+
+**Previous record:** 2026-12-17 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; one commit past `3d43e5a7`, which adds `/compact`). **Scope:** New: the Projects button's badge and click, the "N loaded members" wording and what **Resolve Topic** sends, both hosts. Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 546 block runs finished, including every block that belongs to this guide, with no new failing step against 2026-12-16. **Limitations:** the new proofs use stub sessions, stores and fetch answers, so they cover what the app shows and sends, not the wire. The others are unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261217/r1/`.
 
 **Previous record:** 2026-12-16 (nightly maintenance). **Product commit:** `3d43e5a7` (GitLab origin/main; rooms-client 0.127.0; one commit past `fc7e2301`, a Docker base-image digest with no source change). **Scope:** New: copied links in a topic intro, the JOIN gate and the topic-lane request, both hosts. The category **Move to...** wording is corrected from source. Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 459 block runs finished, including every block of this guide, and matched the 2026-12-15 logs step by step apart from last night's load failures, random stand-in values and sampled panel states. **Limitations:** A real relay. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261216/r1/`.
 

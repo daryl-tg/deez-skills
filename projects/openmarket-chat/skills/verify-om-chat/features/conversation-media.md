@@ -203,6 +203,15 @@ a key with only far viewers waits (`attachmentSignWaits` true) and
 first (C before B). The viewport observer itself and the desktop
 `omShell.daemonOrigin` ladder were not driven.
 
+### The near-viewport observer (added 2026-12-18)
+
+The real `useNearViewport` (`lib/use-near-viewport.ts`) in a probe component
+rendered with the page's own React, both hosts
+(`n1218c-near-viewport-observer`): six 800 px tiles in a 300 px scroller.
+`NEAR_VIEWPORT_MARGIN_PX` is 1200; at the top tiles 1–2 are near, scrolled to
+1000 tiles 1–4 are near, and scrolling back keeps them near (a tile stays near
+once it has been). The desktop retry ladder is still unit-only.
+
 ## Gotchas
 
 - The seed ignores its target, so a channel, a topic and a DM all list the same
@@ -238,7 +247,9 @@ first (C before B). The viewport observer itself and the desktop
 
 ### Verification record
 
-**Last verified:** 2026-12-17 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; one commit past `3d43e5a7`, which adds `/compact`). **Scope:** The full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 546 block runs finished, including every block that belongs to this guide, with no new failing step against 2026-12-16. **Limitations:** The others are unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261217/r1/`.
+**Last verified:** 2026-12-18 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-17 pass). **Scope:** New (both hosts unless the section says otherwise): the near-viewport observer. The full scripted re-drive, driven in Aside for the first time (`aside repl` through the step translator `vomc-tools/aside/aside-run.py`; `/rooms/` 18183 and 18186, `/chat/` 18184, openscape 18185, run-owned lanes, storage cleared per block). Every block ran, including those of this guide; the 13 blocks that need a network route or a file upload ran on agent-browser. Against 2026-12-17 no step newly failed. **Limitations:** the new proofs use stub sessions, mounted components and recorded calls, so they cover what the app shows and calls, not the wire. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261218/r1/`.
+
+**Previous record:** 2026-12-17 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; one commit past `3d43e5a7`, which adds `/compact`). **Scope:** The full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 546 block runs finished, including every block that belongs to this guide, with no new failing step against 2026-12-16. **Limitations:** The others are unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261217/r1/`.
 
 **Previous record:** 2026-12-16 (nightly maintenance). **Product commit:** `3d43e5a7` (GitLab origin/main; rooms-client 0.127.0; one commit past `fc7e2301`, a Docker base-image digest with no source change). **Scope:** New: loading, unavailable, **Retry** and the video form over the real attachments seam, and on-screen-first signing as modules, both hosts. Corrected: where the menu row sits, and the empty text while older pages remain. Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 459 block runs finished, including every block of this guide, and matched the 2026-12-15 logs step by step apart from last night's load failures, random stand-in values and sampled panel states. **Limitations:** The viewport observer and the desktop image ladder. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261216/r1/`.
 
