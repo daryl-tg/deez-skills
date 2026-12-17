@@ -8,6 +8,14 @@ queue. `/seller/:id` and `/buy?scriptId=` redirect to the store pages when the l
 seller's handle. Unknown sellers and listings get HTML 404 pages. A signed-in creator starts or
 resumes Stripe payout onboarding from `/sell`.
 
+Re-driven 2026-12-18 on openmarket-registry `106a0dfb` (fresh detached worktree, Bun 1.3.14; the
+2026-12-17 lanes again with `OM_REGISTRY_RANK_KEY`, HTTP, and Aside's REPL for the browser steps;
+lane 18180 as C, C2 and C3): proved in a browser for the first time (Aside), the seller page on
+`/me` as the owner: the listing card's closed `details.listing-drawer`, the two `:target` confirm
+modals "Stop listing?" and "Stop this subscription?" with their exact text, and "Stop renewals"
+landing on the toast "Renewals stopped. You keep access until 2027-01-05.". Not driven: a modal's
+Cancel (a backdrop click did not close it in the REPL), and "N purchases" shown to the seller only
+(source, after `805cf4a2`).
 Re-driven 2026-12-17 on openmarket-registry `25a32e59` (the same product tree as 2026-12-16; fresh
 detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
 2.26.1215.1717 over the installed 1.26.1126.1735; lane 18180 restarted with
@@ -66,8 +74,11 @@ account).
   answers 404 "Seller not found" ("This seller has no listings for sale.") as an HTML page.
 - `store-listing`: `GET /store/@<handle>/<slug>` reads `…/listings/by-slug` and
   `…/listings/:scriptId/detail`: the title, "by <handle>", the description, "1.0.0 · published
-  2026-12-01 · 1 version · 3 purchases", the price, "Buy it in OpenMarket Charts", a Versions
-  table and the link "Report this listing". An unknown slug answers 404 "Listing not found".
+  2026-12-01 · 1 version", the price, "Buy it in OpenMarket Charts", a Versions table and the link
+  "Report this listing". From source, since `805cf4a2` only the listing's seller reads " · 3
+  purchases" on that line, on this page and the marketplace buy page (`unitsSold` only when
+  `ownListing` in `src/server/routes/commerce.ts`). An unknown slug answers 404 "Listing not
+  found".
 - `seller-redirect`: `GET /seller/<24-hex user id>` reads `…/listings?sellerUserId=` and answers
   301 to `/store/@<sellerUsername>` when the listing names one; `GET /buy?scriptId=<id>` answers
   301 to the listing's store page.
@@ -107,7 +118,13 @@ account).
 - `seller-panel`: with commerce on, `/me` adds Purchases, Sales and Selling. A seller who has not
   onboarded reads "Not selling" with "Start selling"; an active one reads "Payouts Active" with "View
   payouts in Stripe", "1 listed", "3 units sold", "$15.00 gross sales", and one card per listing with
-  "Stop listing" while it is live or "Relist" while it is paused.
+  "Stop listing" while it is live or "Relist" while it is paused. Each card is a closed
+  `details.listing-drawer`; opened, "Stop listing" is a link to `#confirm-pause-<slug>` that opens
+  a CSS `:target` dialog "Stop listing?": "Stop listing Desk Signals? It's removed from the
+  marketplace and can't be bought until you relist it. Existing buyers keep what they own.", with
+  Cancel and "Stop listing" (`confirmModal` in `src/pages.ts`). From source, the drawer opens by
+  itself when the card carries a notice, and its body also holds the package's scripts and "View
+  on marketplace ↗".
 - `seller-listing-actions`: form posts with the page's `csrf`. `POST /me/listings/publish`
   (`scriptId`, `amount`, `model=one_time|subscription`, `tier=standard`) asks orange to create the
   listing and lands on `/me?published=<scriptId>` ("Congratulations, you've listed your package!").
@@ -122,10 +139,13 @@ account).
 - `seller-payouts`: `POST /me/payouts/dashboard` answers 303 to the Stripe dashboard link orange
   gives; when orange fails, the page stays with "Couldn't open your Stripe dashboard. Try again in a
   moment.".
-- `stop-subscription`: a purchase bought as a subscription shows "Stop subscription", which asks
-  first ("You keep access until the end of the cycle you have already paid for (2027-01-05).").
-  `POST /me/purchases/stop-subscription` with `orderId` lands with "Renewals stopped. You keep
-  access until 2027-01-05."; a second stop reads "Renewals were already stopped. …", and an empty
+- `stop-subscription`: a purchase bought as a subscription shows the link "Stop subscription",
+  which opens the `:target` dialog "Stop this subscription?" ("You keep access until the end of the
+  cycle you have already paid for (2027-01-05). Stripe will not charge you again, and you can
+  subscribe to this listing again later.") with "Keep subscription" and "Stop renewals". "Stop
+  renewals" posts `/me/purchases/stop-subscription` with `orderId` and lands on
+  `/me?toast=Renewals stopped. …`, reading "Renewals stopped. You keep access until
+  2027-01-05."; a second stop reads "Renewals were already stopped. …", and an empty
   order "That subscription could not be identified.".
 - `listing-wizard-closed`: `/sell/list` and `POST /sell/list/convert` answer 410 "kScript sales are
   closed.". The old demo forms (`/sell/mock-stripe`, `/marketplace/mock-checkout`,
@@ -191,6 +211,13 @@ Preconditions:
   listings` and `PATCH listings/scr_1` (the listing `L` with its new `status`). With the status at
   active and the terms accepted (`POST /v1/me/terms`), read `/me`, take its `csrf`, and post each
   action with `Origin: $O`. Second view: the stub's log of the bodies it received, and `/me` again.
+- **Seller page in a browser.** Signed in as the seller in Aside, open `/me`. The listing card is a
+  closed `details.listing-drawer`; open it and click "Stop listing": the URL ends
+  `#confirm-pause-scr-1` and the dialog "Stop listing?" shows its text. Click the purchase's "Stop
+  subscription": the dialog "Stop this subscription?" with "Keep subscription" and "Stop
+  renewals". Click "Stop renewals": the tab lands on `/me?toast=Renewals stopped. …` reading
+  "Renewals stopped. You keep access until 2027-01-05.". Second view: the stub logged the
+  `subscriptions/cancel` body.
 
 ## Gotchas
 
@@ -199,3 +226,7 @@ Preconditions:
 - `OM_COMMERCE=1` also changes `/me`, which then reads the seller's status, scripts, listings, sales
   and purchases from orange. A scripts row without `access` fails that read (from source).
 - Signed out, `/sell` answers the JSON 404.
+- The confirm dialogs are CSS `:target` modals with no script. A click on the backdrop in Aside's
+  REPL did not close one; Cancel (a link to the card or `#`) is not yet proved.
+- The seller's own listing page shows "N purchases"; read it as another account to see the line
+  without it (from source).

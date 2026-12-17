@@ -4,6 +4,13 @@ A publisher sends a package to the registry with `POST /v1/publish`: a manifest 
 `om-package.json` matches it, under a bearer the registry's verifier accepts. The answer names the
 package's page, and the version is then readable through the API and downloadable as a tarball.
 
+Re-driven 2026-12-18 on openmarket-registry `106a0dfb` (fresh detached worktree, Bun 1.3.14; the
+2026-12-17 lanes again with `OM_REGISTRY_RANK_KEY`, HTTP, and Aside's REPL for the browser steps;
+lanes 18172 and 18126): over HTTP, after `805cf4a2`, `package-summary` as the owner and as another
+account (`"downloads":null`, no `install_accounts`, no `boost`, `standing` on an Indicator), the
+metadata batch and the versionless read with no `install_accounts`, and the boot's refusal without
+`OM_REGISTRY_RANK_KEY`. Not driven: the refusal of a malformed rank key (source), and nothing on
+this page in a browser.
 Re-driven 2026-12-17 on openmarket-registry `25a32e59` (the same product tree as 2026-12-16; fresh
 detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
 2.26.1215.1717 over the installed 1.26.1126.1735; lanes 18172 and 18126 with the 2026-12-16 scope
@@ -136,11 +143,15 @@ scope is in [Scope review](./scope-review.md).
   the same size and says "validate attempt limit". Another account is not held back
   (`PUBLISH_ATTEMPT_GATE` in `src/server/publish-attempt-gate.ts`).
 - `package-read`: `GET /v1/packages/:scope/:name` returns kind, latest, publisher, owner,
-  `tarball_url`, `sha256` and the version list.
-- `package-summary`: `GET …/summary` adds keywords, first and latest publish times, downloads,
-  artwork and the version list, but not visibility (read that from `/v1/me/packages`);
-  `POST /v1/packages/metadata` with `{"targets":[{"package","version"}]}` answers
-  `{"results":[…],"errors":[]}` with the same summary.
+  `tarball_url`, `sha256` and the version list, with no `install_accounts`.
+- `package-summary`: `GET …/summary` adds keywords, first and latest publish times,
+  `"downloads":null`, artwork and the version list, but not visibility (read that from
+  `/v1/me/packages`). Since `805cf4a2` no summary carries a usage number, the owner's included:
+  no `install_accounts`, no `boost`. An Indicator's summary also carries `standing`,
+  `{"popular":{"state":"not_listed"},"trending":{"state":"not_listed"}}` until a rank board lists
+  it, the same for the owner and another account. `POST /v1/packages/metadata` with
+  `{"targets":[{"package","version"}]}` answers `{"results":[…],"errors":[]}` with the same
+  summary, also with no `install_accounts`.
 - `version-read`: `GET …/:version` returns the manifest, tarball, sha and yank fields;
   `GET …/:version/source` answers 404 `source_not_available` for a version with no inline source.
 - `alias-read`: `GET /v1/aliases/:alias` answers 404 for a name no migration minted.
@@ -184,8 +195,8 @@ scope is in [Scope review](./scope-review.md).
 
 Preconditions:
 
-- The lane was started with a seed token:
-  `OM_REGISTRY_STATIC_TOKENS='{"dev-token":{"account_id":"acct-dev","tier":"pro"}}' $CR up`.
+- The lane was started with a seed token and a rank key:
+  `OM_REGISTRY_RANK_KEY="$(openssl rand -base64 32)" OM_REGISTRY_STATIC_TOKENS='{"dev-token":{"account_id":"acct-dev","tier":"pro"}}' $CR up`.
   Leave `OM_REGISTRY_PLATFORM_API_URL` and `OM_REGISTRY_AUTH_BASE_URL` unset so the first publish
   may claim its scope.
 - `$CR doctor` passes. Build fixtures in a scratch directory with `REGISTRY_REPO` set to the
@@ -200,7 +211,9 @@ Preconditions:
   `"code":"verifier_not_configured"`.
 - **Read it back.** `$CR cli -- curl -fsS http://127.0.0.1:<port>/v1/packages/acme/btc-dip-alerts`
   shows `"kind":"ontology-pack"`, `"latest":"1.0.0"`, `"owner_account_id":"acct-dev"`. Then
-  `…/summary`, `…/1.0.0`, `…/1.0.0/source` (404) and the metadata `POST`.
+  `…/summary` (`"downloads":null`, no `install_accounts` or `boost`), `…/1.0.0`, `…/1.0.0/source`
+  (404) and the metadata `POST`. For `standing`, read the Indicator's summary below as the owner
+  and as another account (add `other-token` to the lane's seed tokens).
 - **Download.** `curl -sS -o got.tgz http://127.0.0.1:<port>/tarballs/acme/btc-dip-alerts/1.0.0.tgz`
   answers 200, and `tar -tzf got.tgz` lists `om-package.json`.
 - **Second view.** `curl -fsS http://127.0.0.1:<port+1>/metrics | grep '^om_registry_publishes_total'`
@@ -260,6 +273,14 @@ Preconditions:
 
 ## Gotchas
 
+- A lane with no `OM_REGISTRY_RANK_KEY` stops at boot: `error: OM_REGISTRY_RANK_KEY is required
+  while the public face is on; refusing to boot`, and `$CR up` prints "registry exited before it
+  answered /v1/health". Make one with `openssl rand -base64 32` (44 characters). From source, a
+  malformed key stops it with "OM_REGISTRY_RANK_KEY must be 32 bytes in standard base64 (44
+  characters)", and `OM_REGISTRY_INTERNAL_ONLY=on` needs none (`parseRankKeyEnv` in
+  `src/server/rank-order.ts`).
+- `OM_REGISTRY_REACH=on` left in a lane env only logs `registry: OM_REGISTRY_REACH is retired and
+  ignored`; `OM_REGISTRY_STORE_RANKING` is retired the same way (from source).
 - With only seed tokens configured, an unknown bearer is refused as 503 `verifier_not_configured`,
   not 401. Read the code, not the status.
 - The manifest field and the tarball's `om-package.json` must match.

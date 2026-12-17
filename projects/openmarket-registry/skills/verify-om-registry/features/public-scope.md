@@ -5,6 +5,10 @@ The scope's owner and claim state read at `/v1/scopes/:scope`, and the page has 
 With the community on, the page is the publisher's profile, its packages grouped by kind
 ([Community](./community.md) `profile-by-kind`).
 
+Re-driven 2026-12-18 on openmarket-registry `106a0dfb` (fresh detached worktree, Bun 1.3.14; the
+2026-12-17 lanes again with `OM_REGISTRY_RANK_KEY`, HTTP, and Aside's REPL for the browser steps;
+lanes 18172 and 18176): over HTTP, after `805cf4a2`, the community lane's `/@acme` profile reads
+"13 packages" with no install count. Not driven: this page in a browser.
 Re-driven 2026-12-17 on openmarket-registry `25a32e59` (the same product tree as 2026-12-16; fresh
 detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
 2.26.1215.1717 over the installed 1.26.1126.1735; lanes 18172 and 18176): proved for the first
@@ -53,7 +57,9 @@ package was last driven 2026-12-02; a scope with only an unlisted kind was drive
 
 - `scope-page`: with the community off, breadcrumb "registry / @scope", h1 `@scope`, "N public
   package(s)", and "No public packages yet." when none is listed. With the community on, the
-  profile shell instead: `h1.pf-name`, `p.pf-handle` "@scope", `p.pf-facts`, the "Profile" tabs,
+  profile shell instead: `h1.pf-name`, `p.pf-handle` "@scope", `p.pf-facts` ("13 packages", with
+  no install count since `805cf4a2`; `factsHtml` in `src/community/people/profile-shell.ts`), the
+  "Profile" tabs,
   the "Kinds" chips, and `section.cm-made` (`aria-label="Published by @scope"`) holding one
   `section.pf-kind` per kind; no breadcrumb, no "Made by @scope", no "← Discover". The empty
   state still reads "No public packages yet." (from source).

@@ -4,8 +4,15 @@ A feed is a package of kind `live-series`: a series of readings that lives on th
 registry holding its listing. Its page shows a FEED table that says how far to trust the numbers
 (when the provider last checked in, the date of the newest reading and the relay's state word), the
 cadence, units and value columns, the provider's check-in record, and a RECORD table with uptime and
-lag. Publishing one asks the relay whether the publisher owns the feed.
+lag. Publishing one asks the relay whether the publisher owns the feed. Since `805cf4a2` neither
+the page nor the search row carries an install count.
 
+Re-driven 2026-12-18 on openmarket-registry `106a0dfb` (fresh detached worktree, Bun 1.3.14; the
+2026-12-17 lanes again with `OM_REGISTRY_RANK_KEY`, HTTP, and Aside's REPL for the browser steps;
+lane 18180 against the same stub): by HTTP, the page's RECORD without Installs ("Uptime 30 d 97%
+Median lag 0 s Read by 0 indicators") and the `live-series` search row with no `downloads` key and
+`feed.record.installs: null`. Not recorded tonight: the publish refusals, the State, Provider and
+Text changes rows and the other clock (last proved 2026-12-17); no step of this map ran in Aside.
 Re-driven 2026-12-17 on openmarket-registry `25a32e59` (the same product tree as 2026-12-16; fresh
 detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
 2.26.1215.1717 over the installed 1.26.1126.1735; lane 18180 against the same stub): the 2026-12-12
@@ -67,9 +74,11 @@ one bar drew no chart on the feed page.
   `window_s` and `text_changes`.
 - `feed-facts`: Cadence ("every 15 m"), Grain and Exact interval ("not available" when nothing
   states them), Units, Values (`value (AQI): last`, `station: last`) and Reach.
-- `feed-record`: RECORD reads "Uptime 30 d 97%", "Median lag 0 s", "Installs 0" and "Read by 0
-  indicators" from the relay's `…/record`.
-- `feed-search`: `GET /v1/search?kind=live-series` lists the feed.
+- `feed-record`: RECORD reads "Uptime 30 d 97%", "Median lag 0 s" and "Read by 0 indicators" from
+  the relay's `…/record`; the Installs row is gone since `805cf4a2`.
+- `feed-search`: `GET /v1/search?kind=live-series` lists the feed. The row has no `downloads` key,
+  and its `feed.record` is `{"uptime_30d":0.97,"median_lag_s":0.4,"installs":null,"read_by":0}`:
+  `installs` is always null (`src/feeds/search-projection.ts`).
 
 ## How to get to it (user POV)
 
@@ -88,8 +97,9 @@ Preconditions:
   `{"interval_s":900,"bars":[[ts,o,h,l,c,vol,value],…]}`. A small Bun server that re-reads a JSON
   file on every request lets you change the head between loads; `test/series-fixture.ts` is the
   model.
-- A lane started with `FEEDS_PUBLISH_ENABLED=on FEEDS_RELAY_ORIGIN=http://127.0.0.1:<stub port>`
-  and the seed tokens. The boot log prints `live-series feed packages ENABLED (relay …)`. Add
+- A lane started with `FEEDS_PUBLISH_ENABLED=on FEEDS_RELAY_ORIGIN=http://127.0.0.1:<stub port>`,
+  `OM_REGISTRY_RANK_KEY` (`openssl rand -base64 32`; without it the lane refuses to boot) and the
+  seed tokens. The boot log prints `live-series feed packages ENABLED (relay …)`. Add
   `ALERT_TOPICS_SERVICE_KEY` to have the key sent. `$CR doctor` passes.
 
 - **Publish.** Manifest
@@ -101,7 +111,8 @@ Preconditions:
 - **The other clock.** Set the head's `clock_state` to `provider_silent` and `received_at` twenty
   days back, wait more than ten seconds, reload: State reads `checked 20 days ago · … · provider
   silent`.
-- **Search.** `curl -sS "$O/v1/search?kind=live-series"` names `@acme/kl-aqi`.
+- **Search.** `curl -sS "$O/v1/search?kind=live-series"` names `@acme/kl-aqi`; its row has no
+  `downloads` key and `feed.record.installs` is `null`.
 
 ## Gotchas
 

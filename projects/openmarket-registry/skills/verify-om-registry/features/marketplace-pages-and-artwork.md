@@ -4,6 +4,13 @@ Static pages explain how the marketplace works and its terms; the terms also rea
 artwork collection is public, and the service reports its health and metrics, including a count and
 a timing of every answer, pages included, by route family.
 
+Re-driven 2026-12-18 on openmarket-registry `106a0dfb` (fresh detached worktree, Bun 1.3.14; the
+2026-12-17 lanes again with `OM_REGISTRY_RANK_KEY`, HTTP, and Aside's REPL for the browser steps;
+lane 18172): by HTTP, `/metrics` with the new route label `path="/v1/admin/rank-board"` after a
+board write, and without `om_registry_installs_total` and `om_registry_package_seen_total`, both
+removed in `805cf4a2`. Not driven: the `/v1/internal/rank-board` and `/v1/internal/rank-facts`
+labels (the internal rank doors were not called). Not recorded tonight: the pages, terms, artwork
+and static assets (last 2026-12-12); no step of this map ran in Aside.
 Re-driven 2026-12-12 on openmarket-registry `4da4467b` (one CI-only commit since `fc9fa4bf`; `src/`
 unchanged; fresh detached worktree, Bun 1.3.14; HTTP only, with Bun `fetch` scripts, because Aside
 still reported a newer CLI, 2.26.1210.2014 over the installed 1.26.1126.1735; lane 18160): how it
@@ -70,8 +77,13 @@ account page](./sign-in-and-account.md).
 - `request-metrics`: `http_requests_total{app,method,path,status_code}` and the histogram
   `http_request_duration_ms` count every answer, pages included; `path` is the route
   template (`/v1/search`, `/`, `/guide/:page`), not the raw URL. Every 404
-  reads `path="unknown"`, and every OPTIONS request `path="preflight"`. There is no
+  reads `path="unknown"`, and every OPTIONS request `path="preflight"`. The rank board doors have
+  their own labels, `/v1/admin/rank-board` (live) and `/v1/internal/rank-board` and
+  `/v1/internal/rank-facts` (from source; `src/server/request-metrics.ts`). There is no
   `om_registry_http_*` series any more.
+- `registry-counters`: since `805cf4a2` there is no `om_registry_installs_total` and no
+  `om_registry_package_seen_total` (live); `/metrics` carries no install or seen-mark series. The
+  engagement counters stay ([Community](./community.md) `engagement`).
 - `static-assets`: the hashed `/static/<kind>-<16 hex>.<kind>` files answer before the router with
   a year-long immutable cache and the hash as `ETag` (`serveAsset` in `src/server/assets.ts`). The
   kinds are `css` and `js` (the bundles every page links, precompressed: `content-encoding: gzip`
@@ -92,7 +104,8 @@ account page](./sign-in-and-account.md).
 
 Preconditions:
 
-- `$CR doctor` passes. No package is needed.
+- `$CR doctor` passes. No package is needed. The lane needs `OM_REGISTRY_RANK_KEY` (`openssl rand
+  -base64 32`) or it refuses to boot.
 
 - **How it works.** `$CR browser open http://127.0.0.1:<port>/how-marketplace-works`;
   `$CR browser snapshot -c` shows h1 "Two sides of every kScript". Save the pair.
@@ -109,7 +122,9 @@ Preconditions:
   send one `GET /v1/search?q=x`, read again: `http_requests_total{…,status_code="200"}` and
   `http_request_duration_ms_count` each rise by one. Then `curl $O/nope` and
   `curl -X OPTIONS $O/v1/search` add `path="unknown",status_code="404"` and
-  `path="preflight",status_code="204"`.
+  `path="preflight",status_code="204"`. After a board write ([Catalog and
+  search](./catalog-search.md) "Rank board") the series carry `path="/v1/admin/rank-board"`, and
+  `grep -c 'om_registry_installs_total\|om_registry_package_seen_total'` on `/metrics` reads 0.
 - **Static assets.** Take the `/static/css-<hash>.css` and `/static/js-<hash>.js` links from the
   home page's HTML and fetch each with `-H 'accept-encoding: br, gzip'`: 200, `text/css` or
   `text/javascript`, `content-encoding: gzip` and `cache-control: public, max-age=31536000,

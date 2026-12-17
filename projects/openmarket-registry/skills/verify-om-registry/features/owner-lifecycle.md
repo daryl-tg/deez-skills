@@ -2,8 +2,19 @@
 
 A publisher's bearer reads their own account and packages, accepts the marketplace terms, checks a
 package before publishing it, and manages what they published: yank and unyank a version, change a
-package's visibility, and delete a package for good. Every call is a `/v1` JSON route under
+package's visibility, and delete a package for good. A platform scope's owner also dates an
+Indicator's launch. The owner reads no usage number: an Indicator carries only its `standing` on the
+week's rank board, the same answer every reader gets. Every call is a `/v1` JSON route under
 `authenticate`, so a seed token drives all of it.
+
+Re-driven 2026-12-18 on openmarket-registry `106a0dfb` (fresh detached worktree, Bun 1.3.14; the
+2026-12-17 lanes again with `OM_REGISTRY_RANK_KEY`, HTTP, and Aside's REPL for the browser steps):
+on lane 18172, `PATCH …/boost` answering 404 `not_found` for every caller; the summary's
+`"downloads":null` and `standing` (`not_listed` on both lists, the same for owner and other);
+`/v1/me/packages` rows with `"downloads":null` and `standing` on Indicator rows only; and a
+`PUT /v1/admin/rank-board` write turning the summary's `standing.popular.state` to `listed` at once.
+The 2026-12-17 scripts passed again, including the yank and delete refusals for another account.
+Not driven: `…/launched-at` and its refusals (from source), plans.
 
 Re-driven 2026-12-17 on openmarket-registry `25a32e59` (the same product tree as 2026-12-16; fresh
 detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
@@ -54,8 +65,8 @@ and Aside's REPL; lane 18130): terms with a wrong (400) and the right version (2
 `/v1/me/packages`, a 1.0.1, yank and unyank, unlisted and public again, a delete (410 on the read
 and on a second publish), the validate probe's 200 `validate_only` for an Indicator (the read still
 404), its `validate_unsupported_kind` for an ontology-pack and `engine_bundle_disabled` for a
-bundle-engine agent; `plans` and `boost-and-launch` below were proved for the first time. The rest
-of the scope below was last driven on the date it names.
+bundle-engine agent; `plans` and the boost and launch date (now `launch-date`) were proved for the
+first time. The rest of the scope below was last driven on the date it names.
 Last verified 2026-12-03 on openmarket-registry `83624184` (fresh detached worktree, Bun 1.3.14,
 lane 18150, which carried the seed tokens `dev-token` and `other-token`, Indicators, the guide,
 watch packs, live-series feeds against a relay stub, the key door, admin, reach, the service keys
@@ -73,7 +84,16 @@ page](./watch-pack-and-trading-record.md) and [Community](./community.md).
 
 - `me`: `GET /v1/me` answers `{"account_id","terms":{"required_version","accepted_version","url"}}`.
 - `me-packages`: `GET /v1/me/packages` answers `{"account_id","scopes":[{"scope","packages":[…]}],"drafts":[]}`
-  with each package's kind, visibility, latest and versions.
+  with each package's kind, visibility, latest and versions. Every row carries `"downloads":null`
+  and no `install_accounts`; an Indicator row also carries `standing` (below).
+- `standing`: `GET /v1/packages/:scope/:name/summary` and the `/v1/me/packages` row of an
+  Indicator carry `"standing":{"popular":{"state":…},"trending":{"state":…}}`, each `listed` or
+  `not_listed`, the same for the owner and anyone else, with no count. The summary sends
+  `"downloads":null`, no `install_accounts` and no `boost`. A row reads `listed` only while the
+  current rank board names it; a priced or non-public package always reads `not_listed`
+  (`standingOf` in `src/server/rank-order.ts`). A `PUT /v1/admin/rank-board` write
+  ([Admin moderation](./admin-moderation.md)) that lists the name in `popular` turns
+  `standing.popular.state` to `listed` on the next read, on the same process.
 - `terms-accept`: `POST /v1/me/terms` with `{"version":"<required_version>"}` answers 200
   `{"accepted_version","accepted_at"}`; another version answers 400 `terms_version_mismatch`.
 - `publish-validate`: `POST /v1/publish/validate` takes the publish form and writes nothing. A
@@ -104,14 +124,17 @@ page](./watch-pack-and-trading-record.md) and [Community](./community.md).
   package 409 `not_priced` ("publish a version with 'pricing' in its manifest before attaching a
   plan") (`createPlanRoutes` in `src/server/routes/plan.ts`). From source, a sale-backed package
   answers 409 `sale_backed` before the body is checked.
-- `boost-and-launch`: `PATCH /v1/packages/:scope/:name/boost` with `{"boost":5}` and
-  `…/launched-at` with `{"launched_at":"2026-12-01T00:00:00Z"}` answer
-  `{"package","listing":{…,"boost","launched_at"},"resolved":{…}}` for a platform scope's owner;
-  `…/summary` and `GET /v1/search?q=…&include=builtin` then carry `boost` and `launched_at`.
-  Refusals: another account 403 `forbidden`, a negative boost 422 `invalid_boost`, and a
-  non-platform scope 403 `boost_platform_only` ("only a platform scope sets a boost; @acme is not
-  one") (`applyListingPatch` in `src/server/routes/listing.ts`). A platform scope is `om-core` or
-  `openmarket` (`PLATFORM_INDICATOR_SCOPES` in `src/server/access.ts`).
+- `launch-date`: `PATCH /v1/packages/:scope/:name/launched-at` with
+  `{"launched_at":"2026-12-01T00:00:00Z"}` answers
+  `{"package","listing":{…,"launched_at"},"resolved":{…}}` for a platform scope's owner, and
+  `…/summary` then carries `launched_at`. From source: another account 403 `forbidden`, a
+  non-platform scope 403 `launched_at_platform_only` ("only a platform scope sets a launch date;
+  @acme is not one"), a body that is not one ISO 8601 instant or a package that is not a
+  wrun-indicator 422 `invalid_launched_at` (`applyListingPatch` and `patchWith` in
+  `src/server/routes/listing.ts`). A platform scope is `om-core` or `openmarket`
+  (`PLATFORM_INDICATOR_SCOPES` in `src/server/access.ts`). Boost is gone:
+  `PATCH …/boost` answers 404 `not_found` ("no such resource") for every caller, and no row
+  carries `boost`.
 
 ## How to get to it (user POV)
 
@@ -152,16 +175,21 @@ Preconditions:
   [Watch pack page](./watch-pack-and-trading-record.md)), then `PUT $O/v1/packages/@acme/desk-paid/plan`
   with `{"chain":"solana:devnet","program_id":"So11111111111111111111111111111111111111112","payout_owner":"So11111111111111111111111111111111111111112","plan_id":"<sha256 hex of om:plan:@acme/desk-paid>","version":1,"mints":["EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"]}`.
   Then the refusals above: `{}`, `other-token`, a zero `plan_id`, and the free `@acme/desk`.
-- **Boost and launch date.** On a lane the mirror door claims a platform scope, so start the lane
-  with the `mirror` service key ([Service doors](./service-doors.md)). Publish a
-  manifest-only builtin Indicator there:
+- **Standing.** On a lane started with `OM_REGISTRY_RANK_KEY` (`openssl rand -base64 32`) and
+  `REGISTRY_WRUN_KINDS=on`, publish `@acme/vol-bands`; `GET $O/v1/packages/acme/vol-bands/summary`
+  with `dev-token` and with `other-token` both read `"downloads":null` and
+  `"standing":{"popular":{"state":"not_listed"},"trending":{"state":"not_listed"}}`. Write a board
+  naming it in `popular` ([Admin moderation](./admin-moderation.md)); the summary then reads
+  `standing.popular.state` `listed`. Second view: the `/v1/me/packages` row reads the same.
+- **Launch date.** On a lane the mirror door claims a platform scope, so start the lane with the
+  `mirror` service key ([Service doors](./service-doors.md)). Publish a manifest-only builtin
+  Indicator there:
   `POST $O/v1/internal/mirror/publish` with `x-om-service-key: <mirror key>`,
   `x-om-account-id: acct-dev` and the publish form for
   `{"spec_version":"1.3","name":"@om-core/orderbook-heatmap","version":"1.0.0","kind":"wrun-indicator","description":"Resting liquidity by price","execution":"builtin","builtin_type":"ORDERBOOK_HEATMAP"}`
-  (a tarball of only `om-package.json`; 200, publisher mark `platform`). Then PATCH `…/boost` and
-  `…/launched-at` with `dev-token`, and the refusals with `other-token`, `{"boost":-1}` and
-  `@acme/vol-bands`.
-
+  (a tarball of only `om-package.json`; 200, publisher mark `platform`). Then PATCH
+  `…/launched-at` with `dev-token`, and the refusals with `other-token`, `{"launched_at":"soon"}`
+  and `@acme/vol-bands`. `PATCH …/boost` answers 404 for any of them.
 
 ## Gotchas
 
@@ -172,5 +200,10 @@ Preconditions:
   path, not the store.
 - From source, not driven: an ordinary publish to a platform scope answers `scope_reserved`, and
   the mirror door is not served under `NODE_ENV=production`. On a lane, the mirror door is the way
-  to own a platform scope for `boost-and-launch`.
+  to own a platform scope for `launch-date`.
+- A lane with the public face on and no `OM_REGISTRY_RANK_KEY` stops at boot ("OM_REGISTRY_RANK_KEY
+  is required while the public face is on; refusing to boot"), and `$CR up` prints "registry exited
+  before it answered /v1/health".
+- `standing` never shows a number, for the owner either; no route sends an owner their installs or
+  reach any more.
 - A plan needs a published version with `pricing` in its manifest; no commerce env is needed.

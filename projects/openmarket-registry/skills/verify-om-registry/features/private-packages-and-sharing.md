@@ -4,7 +4,18 @@ An Indicator's owner can make it private and choose who gets it: grant an accoun
 the package page or the API, hand out an invite link that either asks for approval or lets people
 straight in, or mint an access key for a bot that manages the list. People with access read and
 install the package; everyone else gets nothing. The owner also edits the listing's name and
-description, and reads how many people saw the Indicator.
+description. No reader, the owner included, learns how many people saw the Indicator: the seen
+mark is kept for shipped apps and counts nothing, and the reach reads are gone.
+
+Re-driven 2026-12-18 on openmarket-registry `106a0dfb` (fresh detached worktree, Bun 1.3.14; the
+2026-12-17 lanes again with `OM_REGISTRY_RANK_KEY`, HTTP, and Aside's REPL for the browser steps):
+on lane C2 (18180), `POST …/seen` answering 200 `{"recorded":true}` with `cache-control: no-store`
+for another account twice and for the owner, a watch pack 422 `seen_unsupported_kind`, a service
+key 403 `owner_only`, no bearer 503 `verifier_not_configured`; `GET …/reach` and
+`GET /v1/me/reach` answering 404 `not_found` for owner, other and a service key; a lane left with
+`OM_REGISTRY_REACH=on` logging that the name is retired. The 2026-12-17 scripts passed again
+(personal links with claim, expiry and delete, grants, the Access API). Not driven: the owner's
+Access panel in a browser.
 
 Re-driven 2026-12-17 on openmarket-registry `25a32e59` (the same product tree as 2026-12-16; fresh
 detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
@@ -86,8 +97,7 @@ and its approval, in join mode, and rotated, with the old code's 404 once access
 API with their two refusals; seen marks and the reach reads; the run-access verdict for the owner,
 another account, no bearer and a missing row. Limitations: groups, personal links
 (`access/links/*`), `/v1/me/access-keys`, `/access/batch`, "ignore" on a request and plans (`PUT
-…/plan` needs a priced manifest) were not driven; a non-zero reach count is not reachable on a lane
-younger than a UTC day.
+…/plan` needs a priced manifest) were not driven.
 
 ## Sub-features
 
@@ -136,14 +146,15 @@ younger than a UTC day.
   (the boot log reads `indicator sharing notifications ENABLED`), a grant posts once to
   `/api/v2/internal/packages/notify/package-share` and `event="share_notice_sent"` reads 1. At
   most 100 share notices go to one owner a UTC day (`share_notice_capped` after that).
-- `seen-and-reach`: with `OM_REGISTRY_REACH=on`, `POST …/seen` answers `{"recorded":true}` once a
-  day per reader, `{"recorded":false}` after, and `{"recorded":false,"reason":"owner"}` for the
-  owner. `GET …/reach` is owner-only (another account gets 403 `owner_only`) and answers
-  `package`, `people_30d`, `change_7d`, `daily` and `as_of`. `GET /v1/me/reach` answers any bearer
-  `{"generated_at","packages":[…]}` with the caller's own Indicators, so another account reads an
-  empty `packages`; only a service key gets 403 `owner_only` there (`myReach` in
-  `src/server/routes/package-reach.ts`). A non-zero count was not seen live (see
-  Gotchas).
+- `seen-and-reach`: `POST …/seen` answers 200 `{"recorded":true}` with `cache-control: no-store`
+  every time, for the owner and anyone else, and writes nothing. It still runs the sign-in and the
+  install gate first, so from source a reader without access to a private row gets that refusal
+  instead. A watch pack answers 422 `seen_unsupported_kind` ("seen marks apply to Indicators
+  only …"), a service key 403 `owner_only` ("only a person's own bearer token can mark seen"), and
+  no bearer on a seed-token lane 503 `verifier_not_configured` (`createPackageReachRoutes` in
+  `src/server/routes/package-reach.ts`). `GET …/reach` and `GET /v1/me/reach` answer 404
+  `not_found` to every caller. `OM_REGISTRY_REACH` is retired: set, it only logs
+  `registry: OM_REGISTRY_REACH is retired and ignored`.
 - `run-access`: `GET …/:version/run-access` answers 204 to a caller who may run the version (the
   owner's bearer on a private row, anyone on a public one) and 403
   `{"error":{"code":"not_entitled",…},"verdict":"not_entitled"}` to another account; an unknown
@@ -216,7 +227,8 @@ younger than a UTC day.
 
 Preconditions:
 
-- A lane with SSO, `REGISTRY_WRUN_KINDS=on OM_REGISTRY_REACH=on` and both seed tokens,
+- A lane with SSO, `REGISTRY_WRUN_KINDS=on`, `OM_REGISTRY_RANK_KEY` (`openssl rand -base64 32`;
+  the lane refuses to boot without it) and both seed tokens,
   `@acme/vol-bands` published with `dev-token`, and a browser signed in through SSO as the
   identity whose `userId` is `acct-dev`
   ([Sign-in and the account page](./sign-in-and-account.md) `sso-sign-in`).
@@ -242,8 +254,10 @@ Preconditions:
   grant goes, it answers 200.
 - **Listing.** `PATCH $P` back to `public`, then `PATCH $P/listing` with a new description. Second
   view: `GET $P/summary`, `GET /v1/search?q=vol`, and the page's text.
-- **Reach.** `POST $P/seen -H "$X"` twice and once with `$H`. `GET $P/reach -H "$H"`, then with
-  `$X` (403). `GET $O/v1/me/reach` with `$H` lists the Indicator; with `$X` it is 200 and empty.
+- **Seen.** `curl -sSi -X POST $P/seen -H "$X"` twice and once with `$H`: each reads 200
+  `{"recorded":true}` and `cache-control: no-store`. Then a watch pack (422), a service key (403)
+  and no bearer (503). Second view: `GET $P/reach` and `GET $O/v1/me/reach` read 404 with `$H`,
+  `$X` and a service key.
 - **Groups.** `POST $O/v1/groups -H "$H"` with `{"label":"vip"}` twice (200, 409), then
   `POST $O/v1/groups/vip/members` with `{"account_id":"acct-other"}`. Second view:
   `GET $O/v1/groups` reads `"member_count":1`, and `GET $O/v1/groups/events` lists the member-add.
@@ -276,7 +290,5 @@ Preconditions:
   `GET …/access-requests`.
 - From source, a username subject on the Access API needs the platform user lookup (503
   `user_lookup_unavailable` on a lane); use the `id:<account>` form.
-- The reach numbers come from a rollup that runs a minute after boot and then every 10 minutes,
-  and it rolls up the last completed UTC day (the log reads `reach rollup for <yesterday>`). A seen
-  mark made on the lane therefore never reaches `people_30d` the same day: the reads stay at
-  `"people_30d":0,"as_of":null`, which proves the door and the owner gate, not the count.
+- `{"recorded":true}` proves only that the seen door answers: nothing is stored, so no metric,
+  read or page moves after a seen mark. `/metrics` has no `om_registry_package_seen_total`.

@@ -3,7 +3,14 @@
 A provider publishes a `managed-strategy` package: a listing that says which markets it trades,
 its limits, its fee and how it runs. A subscriber's billing activates a subscription row, the
 subscriber sets their size and venue address on it, and the provider's runner reads its roster of
-subscribers and the event log of every change. Nobody else reads a provider's roster.
+subscribers and the event log of every change. Nobody else reads a provider's roster, and only the
+provider sees the record's Fees, Subscribers and sample count.
+
+Re-driven 2026-12-18 on openmarket-registry `106a0dfb` (fresh detached worktree, Bun 1.3.14; the
+2026-12-17 lanes again with `OM_REGISTRY_RANK_KEY`, HTTP, and Aside's REPL for the browser steps):
+the 2026-12-17 scripts on lanes 18172 and 18126 passed again (publish, activation, the arm, the
+roster and its 403, state, heartbeat, presence, cancel, refund and expiry). Not driven: the
+owner-only Fees, Subscribers and sample count of `managed-record` (from source).
 
 Re-driven 2026-12-17 on openmarket-registry `25a32e59` (the same product tree as 2026-12-16; fresh
 detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
@@ -94,6 +101,13 @@ were not driven; the page was read only for its status, not its text.
 - `managed-expiry`: a row activated with an `expires_at` turns `lapsed` on its own within one sweep
   of that time (every 5 seconds; `OM_MANAGED_SWEEP_INTERVAL_MS`), and the events list it with
   `"actor":"system:expiry","reason":"expired"` (`src/managed-sweeper.ts`).
+
+- `managed-record`: from source, live verification pending. Once the ledger has posted stats for
+  the package (`POST /v1/internal/stats/packages`, [Service doors](./service-doors.md)
+  `door-admission`), the package page shows a Model (leader) and Realized (subscribers) table.
+  Only the owner reads the Realized sample count and the Fees and Subscribers rows; anyone else
+  reads "n/a" for samples and no Fees or Subscribers rows (`isOwner` in `src/server.ts`, the
+  `managedStats` table in `src/pages.ts`).
 
 ## How to get to it (user POV)
 

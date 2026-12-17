@@ -3,7 +3,19 @@
 Other OpenMarket services call the registry with a service key: Enterprise reads its Indicator
 catalog, the commerce service reads a seller's terms state and activates grants and sales, the
 ledger posts package stats, and the paint checker posts verdicts. Each door admits only the
-services on its own roster, and an Enterprise read carries the tenant it is for.
+services on its own roster, and an Enterprise read carries the tenant it is for. The user service's
+scorer reads rank facts and sends the week's rank board through two internal rank doors. No door
+hands a usage count to a service: the catalog's `downloads` is a place, and a receipt carries no
+install count.
+
+Re-driven 2026-12-18 on openmarket-registry `106a0dfb` (fresh detached worktree, Bun 1.3.14; the
+2026-12-17 lanes again with `OM_REGISTRY_RANK_KEY`, HTTP, and Aside's REPL for the browser steps):
+on lane 18172, an install receipt for another account
+(`{"recorded":…,"follows_granted":[],"edge":"<32 hex>"}`, no `install_accounts`) and for the owner
+(exactly `{"recorded":false,"reason":"owner"}`); a service key on the seen mark 403 `owner_only`.
+The 2026-12-17 scripts passed again (the catalog, entitlement, terms, admission, the Enterprise
+scope refusal, the pinned agent's grant and its refund). Not driven: the catalog's `downloads` as
+a place, and the internal rank doors (both from source).
 
 Re-driven 2026-12-17 on openmarket-registry `25a32e59` (the same product tree as 2026-12-16; fresh
 detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
@@ -85,10 +97,12 @@ agent pin was not driven on its own.
   catalog service and `x-om-enterprise-context: {"kind":"enterprise","clientId","site","groups":["<site>:<clientId>:all"]}`
   answers `{"results":[…]}`: each public Indicator's `package`, version, kind, `displayName`,
   visibility, `sha256`, `wasmSha256` and `wrunMetadata`, with `access`, `support`, `eligibility`,
-  `downloads`, `publisher` and `updatedAt`. No key answers 401 `service_key_invalid`; a key off the
-  catalog roster answers 403 `service_scope`; an account header beside the context answers 400
-  ("account and Enterprise contexts are mutually exclusive"); a group outside the tenant answers
-  400 "invalid Enterprise context".
+  `downloads`, `publisher` and `updatedAt`. From source, `downloads` is never a count: it is the
+  row's place counted from the bottom of the week's order (`catalogOrdinals` in `src/server.ts`),
+  and the `sort=downloads` cursor keeps its shape. No key answers 401 `service_key_invalid`; a key
+  off the catalog roster answers 403 `service_scope`; an account header beside the context answers
+  400 ("account and Enterprise contexts are mutually exclusive"); a group outside the tenant
+  answers 400 "invalid Enterprise context".
 - `enterprise-scope`: an `x-om-enterprise-context` header on a route outside the WRun reads, such as
   `GET /v1/search`, answers 403 `service_scope` ("Enterprise context is scoped to WRun reads").
 - `catalog-support`: each catalog row carries `support`, the hosted support envelope for the
@@ -106,7 +120,10 @@ agent pin was not driven on its own.
 - `retract-refused`: a service key may not retract an install:
   `DELETE /v1/packages/@scope/name/<version>/install-receipt` with `x-om-service-key` answers 403
   `owner_only`, and an install receipt under a service key carries no `edge`
-  ([Watch pack page](./watch-pack-and-trading-record.md) `receipt-retract`).
+  ([Watch pack page](./watch-pack-and-trading-record.md) `receipt-retract`). No receipt carries
+  `install_accounts`: another account's install receipt answers
+  `{"recorded":…,"follows_granted":[],"edge":"<32 hex>"}`, and the owner's own exactly
+  `{"recorded":false,"reason":"owner"}`. From source, a follow receipt carries none either.
 - `commerce-terms`: `GET /v1/commerce/terms/:account` with the commerce key answers
   `{"required_version","accepted_version","url"}`; without a key, 401 ("the terms door is a service
   surface").
@@ -154,6 +171,14 @@ agent pin was not driven on its own.
   the platform's (tharamine)"); an unknown key 401 `service_key_invalid`; the `tharamine` key with
   no `x-om-account-id` 400 ("'X-OM-Account-Id' is required with a service key"); the same label
   twice 400; a reserved label 400 ("to_label: 'all' is a reserved label").
+- `rank-doors`: from source, not driven. `POST /v1/internal/rank-facts` with `{"names":[…]}` (1 to
+  200 `@scope/name`) answers `{"items":[{"asked","name","owner","listed","priced","buyers"?}]}`,
+  following renames; a bad body 400 `bad_request`, a failed label read 503
+  `rank_facts_unavailable`. `PUT /v1/internal/rank-board` takes the same strict body as the admin
+  door ([Admin moderation](./admin-moderation.md) `rank-board`) and answers `{"ok":true}`, or 400
+  `invalid_rank_board`. Both take only a key on the `rank` roster (`OM_REGISTRY_RANK_SERVICE_NAMES`,
+  default `rank`) and answer 404 under `NODE_ENV=production` (`createRankDoorRoutes` in
+  `src/server/routes/rank-door.ts`).
 - Sales, managed activation and the other doors' writes: live verification pending.
 
 ## How to get to it (user POV)
@@ -222,7 +247,8 @@ Preconditions:
   mirror key, an account header and a form-encoded `-d '{}'` it answers 422 `invalid_manifest`
   ("'manifest' form field (JSON text) is required"); a JSON content type gives the 400
   "expected multipart/form-data" answer.
-- From source, the mirror door refuses under `NODE_ENV=production`.
+- From source, the mirror door refuses under `NODE_ENV=production`, and so do the rank doors (404).
+- The catalog's `downloads` looks like a count but is a place; never read it as installs.
 - A key is `name:secret` in `OM_REGISTRY_SERVICE_KEYS`; callers send only the secret.
 - With the community off, an agent stays internal-only, so the buyer's tarball read answers 404
   even with the mirrored grant; read the owner's grants instead, or turn the community on.

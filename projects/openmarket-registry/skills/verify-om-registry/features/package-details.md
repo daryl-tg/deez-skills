@@ -6,6 +6,18 @@ Since `cd9229c0` (!359) agents and Indicators have their own page: a title head 
 action, the sections that say what the package does (an agent's "Try saying", "What it can do"
 and Access; an Indicator's Plots, Settings and Inputs), and everything else in a closed Details
 disclosure, with no tabs. An agent-plugin is hidden from the public while the community is off.
+No page shows a usage number to anyone: there is no Installs fact, and the summary sends
+`"downloads":null`.
+
+Re-driven 2026-12-18 on openmarket-registry `106a0dfb` (fresh detached worktree, Bun 1.3.14; the
+2026-12-17 lanes again with `OM_REGISTRY_RANK_KEY`, HTTP, and Aside's REPL for the browser steps):
+on lane 18176 (community on), three package pages read by an anonymous visitor, another account and
+the owner, none with an Installs fact; the agent's About rail "Price Free Type Chat Version 1.0.0",
+the Indicator's "Price Free Version 1.0.0 Pane …", a watch pack's About without Installs; the Author
+box "@acme devowner" with no install count; no `server-timing` header on a package page. On lane
+18172, the summary's `"downloads":null` for owner and other, and a versionless resolve twice with no
+`install_accounts`. The 2026-12-17 scripts passed again. Not driven: the owner-only Subscribers fact
+on a priced package (from source), the plain author card's text, managed variants.
 
 Re-driven 2026-12-16 on openmarket-registry `25a32e59` (!361, the one `src/` commit since
 `7ddf6303`; fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer
@@ -81,24 +93,28 @@ record](./watch-pack-and-trading-record.md); feeds have [Feeds](./feeds.md).
   "Readme", "N Version(s)" and "Contents"; Versions shows a VERSION, PUBLISHED, NOTE table. A
   package with no README reads "No README in this version."
 - `package-side`: the kinds `package-header` covers have "Free", the "Open in OpenMarket" button,
-  `om install @scope/name` with a "Copy" button, and Details rows (Installs, Version, Versions,
-  Last published, Type, Package).
-- `package-author`: the Author card links to `/@scope` with "N package · N installs".
+  `om install @scope/name` with a "Copy" button, and Details rows Version, Versions, Last
+  published, Type and Package. There is no Installs row for any viewer. From source, a priced
+  package swaps Versions for Subscribers, and only its owner sees that row (`subscribersFacts` in
+  `src/pages.ts`, fed only when `isOwner` in `src/server.ts`).
+- `package-author`: the Author card links to `/@scope` with no install count. With the community
+  on it is the Author box ("@acme devowner"); from source, the plain card reads "@scope" and
+  "N package(s)" (`authorBlock` in `src/pages.ts`).
 - `indicator-page`: an Indicator's page has h1 `h1.wp` with its display name (not `@scope/name`),
   the line `p.pk-draws` ("Draws over price · 2 lines, 2 settings", or "Draws in a lower pane · …"),
   "Open on chart" (an `a.pk-btn` to the chart app when `OM_REGISTRY_CHART_APP_URL` is set, else a
   muted `div.pk-btn`) and `om install` with "Copy install"; the sections Plots (`#plots`, a glyph
   per output, `data-plot`, `--c:<colour>`), Settings (`#settings`, each param with its range) and
   Inputs (`#inputs`, "close OHLCV close"); then a closed `details.wp-details` "Details" (Facts,
-  Provenance, Outputs, Readme, Versions, Contents). The rail's About reads Price, Version, Installs
-  and Pane. There are no tab radios, no "INDICATOR" heading and no "Type Indicator" row;
-  `?tab=versions` still answers 200 with a "← Overview" link.
+  Provenance, Outputs, Readme, Versions, Contents). The rail's About reads Price, Version and Pane
+  ("Price Free Version 1.0.0 Pane …"). There are no tab radios, no "INDICATOR" heading and no
+  "Type Indicator" row; `?tab=versions` still answers 200 with a "← Overview" link.
 - `agent-page`: an agent's page has `h1.wp` with its title, the by line ending "· Chat agent" (or
   the agent's other type), `button#open-om` "Open in OpenMarket" and Copy install in the head, the
   sections "Try saying" (`#try-saying`), "What it can do" (`#what-it-can-do`) and Access
   (`#access`: Tools, Project and Network rows, "No access" where it has none, and "Runs on om"
-  for an engine), then the closed Details. The rail's About reads Price, Type, Installs and
-  Version. No tab radios.
+  for an engine), then the closed Details. The rail's About reads Price, Type and Version ("Price
+  Free Type Chat Version 1.0.0"). No tab radios.
 - `indicator-block`: an Indicator's Details holds Outputs (OUTPUT, PLOT, PANEL, STYLE) and
   Provenance with the sheet's ABI (`wrun-1` for the default fixture, `wrun-7` for the strategy
   fixture below); the params and inputs are the Settings and Inputs sections above.
@@ -134,6 +150,10 @@ record](./watch-pack-and-trading-record.md); feeds have [Feeds](./feeds.md).
   in, sees it with a "private" mark and an ACCESS panel
   ([Private packages and sharing](./private-packages-and-sharing.md)). An unlisted package's page
   still answers 200 to anyone.
+- `no-usage-number`: `GET /v1/packages/:scope/:name/summary` answers `"downloads":null` with no
+  `install_accounts` and no `boost`, for the owner and anyone else; a versionless resolve
+  (`GET /v1/packages/:scope/:name`) carries no `install_accounts` and counts nothing. A package page
+  sends no `server-timing` header.
 - Managed variants: live verification pending.
 
 ## How to get to it (user POV)
@@ -150,7 +170,7 @@ Preconditions:
 
 - **Open the page.** `$CR browser open http://127.0.0.1:<port>/@acme/btc-dip-alerts` and
   `$CR browser snapshot -i -c`: h1 "@acme/btc-dip-alerts", radio "Readme" checked, button
-  "Open in OpenMarket", link "@acme 1 package · 0 installs". Save the pair.
+  "Open in OpenMarket", the author link "@acme" with no install count. Save the pair.
 - **Open Versions.** `$CR browser find text "1 Version" click --exact`. Confirm with
   `$CR browser eval 'JSON.stringify([...document.querySelectorAll("input[type=radio]")].map(r=>[r.labels?.[0]?.textContent.trim(), r.checked]))'`
   that "1 Version" is checked; `get text main` shows the VERSION table with `1.0.0`.
@@ -186,6 +206,8 @@ Preconditions:
 
 ## Gotchas
 
+- An older recipe that reads an Installs fact or a `server-timing` header finds nothing: both are
+  gone for every viewer, the owner included.
 - Where a page has tabs (`package-tabs`), the tab radios sit under the
   cover image, so a click by ref or by label is refused as covered.
   Click the visible label text with `find text "<label>" click --exact`.

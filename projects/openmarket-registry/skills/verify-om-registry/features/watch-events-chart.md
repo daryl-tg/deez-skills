@@ -7,6 +7,12 @@ next date, the three newest events, who reads them, and `Open on charts`, which 
 with the watch's events on it. A watch with its own numbers and events gets one panel with two tabs,
 Series as before and Events. A page without the field is byte for byte what it was.
 
+Re-driven 2026-12-18 on the merged tree, openmarket-registry `106a0dfb` (fresh detached worktree,
+Bun 1.3.14; Aside's REPL; lane 18142 from `unit-3-lane.ts` with its built-in sample relay): the
+market page's Chart block and the button's `href`, no tabs on the market page, no sideways scroll
+at 390 px, and the tabs on `/@priya/kospi-readings` ("Seen 2026-12-18" below). Not driven: the
+relay rig and its chart lane, the private feed, the no-script page and the compatibility replay,
+nor anything the 2026-12-17 pass left out.
 Driven 2026-12-17 on the branch `daryl/market-watch-chart` (uncommitted, later `39be8d97`),
 merged as !363 `106a0dfb` the same day. Aside, desktop and phone, lane 18140 from `unit-3-lane.ts`,
 first against its built-in sample relay, then against the relay rig on 18114 with the chart lane on
@@ -18,9 +24,11 @@ only).
 ## Sub-features
 
 - `chart-block`: a market watch's page shows `section.wt#chart` in the Series panel's look:
-  `Chart`, the symbol with the venue's words (`SKHYNIXUSDT`, `Binance Futures`), `136 events on
-  the chart`, `Next` with its day, the three newest events newest first with their days, `Read by
-  anyone`, then `Open on charts`. An estimated day says `around`. A title with an https link opens
+  `Chart`, the symbol with the venue's words (`SKHYNIXUSDT`, `Binance Futures`), the count (`136
+  events on the chart` against the relay rig, `146` from the lane's sample relay), `Next` with its
+  day, the three newest events newest first with their days, `Read by anyone`, then `Open on
+  charts`. An estimated day says `around` (`Next Korea December trade data · around 1 Jan
+  2027`). A title with an https link opens
   it; other links and event sources are not drawn.
 - `chart-button`: for a market the button opens
   `<chart>/new?symbol=<EXCHANGE>:<SYMBOL>&interval=<iv>&feedEvents=<@scope/name>`, each part
@@ -82,6 +90,19 @@ loads the registry tree with its test helpers.
      refused.
    - `REGISTRY_REPO=<head tree> bash unit-3-compat.sh` replays the inputs of main's own page tests
      through both trees, then a control that gives one page `events_chart` and must fail.
+
+### Seen 2026-12-18
+
+- Merged tree `106a0dfb`, lane 18142 with the sample relay, in Aside. Market page:
+  `Chart SKHYNIXUSDT Binance Futures 146 events on the chart`,
+  `Next Korea December trade data · around 1 Jan 2027`, the three newest events (16 Dec, 14 Dec,
+  25 Nov), `Read by anyone`, `Open on charts` linking
+  `http://127.0.0.1:18150/chart/new?symbol=BINANCE_FUTURES%3ASKHYNIXUSDT&interval=1h&feedEvents=%40priya%2Fwatch.korean-chip-stocks`.
+  No tablist on the market page; at 390 px wide no sideways scroll.
+- Tabs on `/@priya/kospi-readings`: Series shown and Events hidden; a click on Events swaps them;
+  ArrowLeft brings Series back.
+- Not re-run: steps 3, 6 and 7 (the relay rig and chart lane, the private feed, the compatibility
+  replay) and the no-script page.
 
 ### Seen 2026-12-17
 

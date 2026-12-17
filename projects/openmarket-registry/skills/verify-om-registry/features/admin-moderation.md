@@ -1,13 +1,24 @@
 # Admin moderation
 
 A registry admin works two queues. The package queue holds one row per reported package, with
-the reports, the publisher and the reach; a case page shows the facts and what the package
+the reports and the publisher; a case page shows the facts and what the package
 ships, and the admin dismisses, suspends, or suspends and bans, with a note for the record. The
 community queue does the same for reported reviews and comments. Every decision lands in a
 record that is never edited. Clients read the package reports as JSON with an admin bearer.
 An account's page shows what the registry knows about it, lets the admin freeze or ban its
 publishing, and, given the username the person holds now, says whether their publishing name can
-follow it and what the next publish would do.
+follow it and what the next publish would do. No admin page shows an install count. An admin also
+writes the week's rank board, which orders the store's Popular and Trending lists.
+
+Re-driven 2026-12-18 on openmarket-registry `106a0dfb` (fresh detached worktree, Bun 1.3.14; the
+2026-12-17 lanes again with `OM_REGISTRY_RANK_KEY`, HTTP, and Aside's REPL for the browser steps):
+for the first time, `rank-board` on lane 18172 (the 200 and its effect on `rank=popular`,
+`rank=trending`, the store front's trending tab and the summary's `standing`; another seed account
+403; no bearer 503; a service key without `X-OM-Account-Id` 400; four `invalid_rank_board` bodies);
+`/admin/reports` heads Package, Reports, Publisher, Latest report; `/admin/accounts/acct-dev`
+package heads name, reports, sale, state and no installs fact. The 2026-12-17 scripts passed again
+(case pages, dismiss, suspend, ban, the username verdicts). Not driven: the case page's Facts
+without installs (from source), a service key with an account id on the board door.
 
 Re-driven 2026-12-17 on openmarket-registry `25a32e59` (the same product tree as 2026-12-16; fresh
 detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
@@ -101,7 +112,7 @@ review](./scope-review.md).
 
 - `package-queue`: `/admin/reports` shows "registry / admin / reports", h1 "Moderation queue",
   links "open cases N", "suspended N", "closed N" and "the record", comboboxes "reason" and
-  "kind" with "Filter", and a table PACKAGE, REPORTS, PUBLISHER, REACH, LATEST REPORT with an
+  "kind" with "Filter", and a table Package, Reports, Publisher, Latest report (no Reach) with an
   "open" link per row.
 - `package-case`: `/admin/reports/@scope/name` shows h1 "@scope/name <kind> open · N report",
   FACTS, REPORTS, "WHAT IT SHIPS (<version>, IMMUTABLE)", DECIDE and "HISTORY ON THIS PACKAGE"
@@ -109,6 +120,7 @@ review](./scope-review.md).
   (required, for the record)" and "Sentence shown to installers (required for suspend and ban;
   the author reads it too)", and the buttons "Dismiss", "Suspend package" and "Suspend + ban
   publisher". Dismiss lands on `?done=dismiss` with "Recorded: dismiss." and "no open reports".
+  From source, Facts no longer carries an installs row.
 - `case-diff`: for a package with more than one version, "What it ships" also shows the README, the
   artifact's sha256 and size for the newest two versions, both manifests, and a line diff of each:
   "README.md, 1.0.0 to 1.1.0 · +2 −1" and "manifest, 1.0.0 to 1.1.0 · +2 −2", with added and removed
@@ -171,13 +183,13 @@ review](./scope-review.md).
   registry holds nothing about) has the sections Facts (`#acct-facts`), Decide (`#acct-decide`:
   "Freeze publishing" or "Unfreeze publishing", "Ban publisher" or "Unban publisher" and "Run ban
   again"), Publishing name (`#acct-name`), "Packages (N)" (`#acct-packages`: columns name, reports,
-  installs, sale, state; "no sale" or the listing's status with "blocks a rename" or "does not block
+  sale, state; "no sale" or the listing's status with "blocks a rename" or "does not block
   a rename"; state "open", and from source "suspended since …" or "held for review"), "Deleted names
   (N)" (`#acct-deleted`, "No deleted names." when empty) and "History on this account"
   (`#acct-history`). Freeze and unfreeze post `POST /admin/moderate` (`action=freeze|unfreeze`, a
   note, no sentence) and land on `?done=<action>` ("Recorded: unfreeze."); while frozen the
   account's publish answers 403 `publishing_frozen` ("publishing is frozen for this account:
-  <note>").
+  <note>"). Facts has no installs row (no `<dt>installs</dt>`).
 - `account-username-check`: Publishing name holds a GET form to the same page with `username` ("the
   username they hold now", button "Check"); a leading `@` is dropped. With `?username=` set,
   `p.adm-verdict` says what the next publish would do, from the same decision the publish runs
@@ -198,6 +210,22 @@ review](./scope-review.md).
   When tharamine's lookup fails the page answers 503 with "The username lookup did not answer, so
   the verdict is unknown: …"; on a registry without the direct tharamine topology it reads "The
   username lookup is not available on this registry (it needs the direct tharamine topology)".
+- `rank-board`: `PUT /v1/admin/rank-board` with an admin bearer and exactly
+  `{"week":<W>,"popular":[…],"trending":[…],"paid":[…]}` (each a list of `@scope/name`) answers 200
+  `{"stored":true,"week":<W>}`. The live week is `W = floor((now - 2024-01-01T06:00Z) / 7 days)`
+  (`rankWeek`). The same process reads it at once: `/v1/search?rank=popular` puts the board's
+  Popular name first with `"ranked_in":["popular"]` and `"popular_rank":1`, `rank=trending` puts
+  its Trending name first, `/v1/store/front` `community.tabs.trending.total` goes from 0 to 1, and
+  the package summary's `standing.popular.state` reads `listed`
+  ([Owner lifecycle](./owner-lifecycle.md) `standing`). Refusals: an account outside
+  `OM_REGISTRY_ADMIN_ACCOUNTS` 403 `forbidden` ("the rank board is registry-admin only"), no
+  bearer on a seed-token lane 503 `verifier_not_configured`, a service key without
+  `X-OM-Account-Id` 400 ("'X-OM-Account-Id' is required with a service key"), and an extra key, a
+  missing list, a repeated name or a name that is not `@scope/name` 400 `invalid_rank_board`
+  (`parseBoard` in `src/server/rank-order.ts`, `storeRankBoard` in
+  `src/server/routes/rank-door.ts`). From source, a service key or a chart web token with an
+  account id is 403 too, and a registry with no board store answers 503 `rank_board_unavailable`.
+  `/metrics` labels the door `path="/v1/admin/rank-board"`.
 
 ## How to get to it (user POV)
 
@@ -262,6 +290,12 @@ Preconditions:
   `{"package","seller_account_id","provider":"stripe","listing_id":"lst_9","status":"live","pricing":{"model":"one-time","one_time_usd":5}}`;
   an Indicator that is not hosted answers 409 `not_hosted`. For the no-scope verdict, freeze and
   unfreeze an account that owns nothing, which gives it a page.
+- **Rank board.** Compute the week, e.g.
+  `W=$(( ($(date +%s) - $(date -u -j -f %Y-%m-%dT%H:%M 2024-01-01T06:00 +%s)) / 604800 ))`, then
+  `curl -sS -X PUT $O/v1/admin/rank-board -H 'authorization: Bearer dev-token' -H 'content-type: application/json' -d "{\"week\":$W,\"popular\":[\"@acme/vol-bands\"],\"trending\":[\"@acme/vol-bands\"],\"paid\":[]}"`
+  reads `{"stored":true,"week":…}`. Second view: `GET $O/v1/search?kind=wrun-indicator&rank=popular`
+  lists `@acme/vol-bands` first with `"ranked_in"`, and its summary's `standing.popular.state` is
+  `listed`. Then the refusals with `other-token`, no bearer and a body with an extra key.
 
 ## Gotchas
 
@@ -270,3 +304,7 @@ Preconditions:
 - A dismissed report leaves the package live; only suspend changes what installers see. Never
   suspend a fixture other guides still use.
 - The queue reads the lane's memory, so it empties when the lane stops.
+- The board door needs no community or commerce env, only the admin roster; the lane itself needs
+  `OM_REGISTRY_RANK_KEY` to boot. From source: without `OM_REGISTRY_MONGO_URL` the board lives in
+  the process (`MemoryRankBoardStore`), so a restart starts with no board, and a board stored more
+  than 21 days ago is ignored (`BOARD_MAX_AGE_MS` in `src/server/rank-order.ts`).

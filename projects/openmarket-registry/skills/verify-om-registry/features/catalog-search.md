@@ -2,8 +2,24 @@
 
 The home catalog lists the publicly listed packages and lets a visitor search them by name or
 description and filter by kind. The same search answers as JSON at `/v1/search`, and the Indicator
-store reads the same rows at `/v1/store/front` and `/v1/store/list`.
+store reads the same rows at `/v1/store/front` and `/v1/store/list`. Since `805cf4a2` no list
+orders by use and no row carries a usage number: every list is the hand-set Official order, then a
+staff-written rank board of names, then a weekly shuffle keyed by `OM_REGISTRY_RANK_KEY`; New is
+first publish with at most two rows of one publisher per block of 30.
 
+Re-driven 2026-12-18 on openmarket-registry `106a0dfb` (fresh detached worktree, Bun 1.3.14; the
+2026-12-17 lanes again with `OM_REGISTRY_RANK_KEY`, HTTP, and Aside's REPL for the browser steps;
+lane 18172 for the rank board and New): by HTTP, the search row fields (`downloads: 0`, no `boost`,
+`popular_rank`, `first_published`, `latest_published`, `owner_account_id`, `ranked_in` on a board
+row, `trending_rank` on `rank=trending`), the admin board write and its refusals, the board taking
+the head of `rank=popular` and `rank=trending` at once with `/v1/store/front`'s
+`community.tabs.trending.total` going 0 to 1, New's two-per-publisher order, the retired boost
+route's 404, and the anonymous catalog with no publishers figure. In Aside, the card action buttons
+on one line at 1280, 390 and 320 px wide (first measured; until now from the stylesheet only). Not
+driven: the key sensitivity of the shuffle (a second key, test uploads last, publishers new this
+week last), a board older than 21 days, the board reaching a second process, the internal rank
+doors (`POST /v1/internal/rank-facts`, `PUT /v1/internal/rank-board`), the value of `revision`,
+and `official_rank`.
 Re-driven 2026-12-17 on openmarket-registry `25a32e59` (the same product tree as 2026-12-16; fresh
 detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
 2.26.1215.1717 over the installed 1.26.1126.1735; lane 18172 with the 2026-12-12 scope again):
@@ -63,7 +79,8 @@ see [Community](./community.md).
   card reads "0 packages".
 - `catalog-rows`: a listed package adds a row (link `@scope/name`, kind label such as "Indicator"
   or "watch pack", version, description) and the cards count it ("all 1 package", "Indicators 1
-  package"); the PACKAGES and PUBLISHERS counters rise with it.
+  package"); the PACKAGES counter rises with it. The PUBLISHERS figure shows to staff only
+  (`statsStrip` in `src/pages.ts` takes `internal`); an anonymous page has none (live).
 - `catalog-search`: a query lands on `/?q=<term>`; with no match the page reads "No packages
   matched.". Searching from a filtered page keeps the filter: `/?kind=wrun-indicator&q=vol`.
 - `catalog-kind`: a card opens `/?kind=<kind>` and lists that kind only; a kind with no rows reads
@@ -72,13 +89,53 @@ see [Community](./community.md).
   "Watch packs" card joins them, with "soon" placeholders for workspaces, live series and
   execution.
 - `search-api`: `GET /v1/search?q=&kind=&rank=` answers `{"results":[…],"total":N,"limit":50}`;
-  each row carries name, kind, description, latest, publisher, pricing and `artwork_url`.
+  each row carries name, kind, description, latest, publisher, pricing, `artwork_url`,
+  `first_published`, `latest_published` and `owner_account_id`, and `downloads: 0` with no `boost`
+  on a community row (`rowOf` in `src/server/routes/packages.ts`). A `kind=wrun-indicator` row
+  also carries its places, never a count: `popular_rank`, `trending_rank` on a row of a live
+  Trending board (and, under `rank=trending`, on the rows after it), `official_rank` on an Official
+  row (from source) and `ranked_in` (`["popular"]`, `["trending"]`) on a row a board lists.
+  `rank=` takes `popular`, `trending` or `new` (`parseStoreRank` in `src/server/rank-order.ts`);
+  `rank=relevance` with a `q` ranks by the word index; any other value keeps the default order.
 - `search-paging`: `?limit=1` answers one row, the same `total`, `"limit":1` and a `next_cursor`;
   `&cursor=<next_cursor>` answers the next row. The limit is 50 when absent or not a number, at
   least 1 and at most 1,000.
 - `store-api`: `GET /v1/store/front` answers `official` rows and `community` with the tabs
-  `popular`, `trending`, `new` and `paid`, each cut to `?limit=`;
-  `GET /v1/store/list` answers `{"revision","results","total"}`. Both hold Indicators only.
+  `popular`, `trending`, `new` and `paid`, each cut to `?limit=`; `trending` is empty until a board
+  lists a row (live: `community.tabs.trending.total` 0, then 1 after the board write). Each half's
+  `version` is a hash of what it serves, its audience and its limit, with no day in it
+  (`storeHalfVersion` in `src/server/store-view.ts`). `GET /v1/store/list` answers
+  `{"revision","results","total"}`; from source, `revision` is the Unix second of the later of the
+  last listing write that touched a public row and the last order change (the rank week's start or
+  the board's write, `orderRevisionSec`). Both hold Indicators only.
+- `rank-board`: `PUT /v1/admin/rank-board` (an admin on `OM_REGISTRY_ADMIN_ACCOUNTS`) with exactly
+  `{"week":<W>,"popular":[…],"trending":[…],"paid":[…]}` (`W` a whole number; the run used the
+  current `rankWeek`, whole weeks since 2024-01-01T06:00Z, and the door does not compare it, from
+  source) answers 200 `{"stored":true,"week":<W>}`. Another account answers 403; no bearer on a
+  seed-token lane 503 `verifier_not_configured`; a service key without `X-OM-Account-Id` 400
+  "'X-OM-Account-Id' is required with a service key"; an extra key, a missing list, a repeated name
+  or a name not shaped `@scope/name` 400 `invalid_rank_board`. On the same process the board applies
+  at once: its `popular` names lead `rank=popular` after the Official rows with
+  `"ranked_in":["popular"]` and `popular_rank` 1 on a lane with no Official rows, its `trending`
+  names are the Trending list after the Official rows, and the summary's `standing.popular.state`
+  reads `listed`. From source: other processes read the board at most once a minute (`BOARD_PULL_MS`
+  in `src/server/board-pull.ts`), a board older than 21 days is ignored (`BOARD_MAX_AGE_MS`), at
+  most 100 names a list, and a name that lists nothing is skipped (`storeLists` in
+  `src/server/rank-order.ts`).
+- `store-order`: off the board, `popular` and `paid` are the week's keyed shuffle (`shuffled`): one
+  row of each publisher per round, publishers in an order keyed by the rank key and week, test
+  uploads last, and publishers whose first public row is from this week after everyone (from
+  source; one key gives the same order on every read). Official rows lead every list in the
+  hand-set order of `src/server/official-order.json` (`officialOrder`, from source).
+- `new-order`: `rank=new` is first publish, newest first, with at most two rows of one publisher
+  in each block of 30 before another publisher's row; a third waits for the next block unless only
+  that publisher's rows are left (`newOrder`, `NEW_PER_PUBLISHER`). Live: publishing
+  `@acme/new-n1`, `@rival/new-r1`, `@acme/new-n2`, `@acme/new-n3` in that order reads `@acme/new-n3
+  @acme/new-n2 @rival/new-r1 @acme/new-n1`.
+- `card-actions`: a card's action buttons (`.card .actions .btn`) stay on one line (`white-space:
+  nowrap`). Live on the SSO refusal card ("Sign-in did not complete", "Try again" and "Back to the
+  registry"): both 38 px tall with no overflow at 1280, 390 and 320 px wide; at 320 they stack, each
+  207 px wide.
 
 ## How to get to it (user POV)
 
@@ -90,8 +147,10 @@ see [Community](./community.md).
 
 Preconditions:
 
-- `$CR doctor` passes for the lane. For rows, start the lane with `REGISTRY_WRUN_KINDS=on` and
-  publish the Indicator from [Publish a package](./publish-a-package.md) (`listed-publish`).
+- `$CR doctor` passes for the lane. Every lane needs `OM_REGISTRY_RANK_KEY` (`openssl rand -base64
+  32`). For rows, start the lane with `REGISTRY_WRUN_KINDS=on` and publish the Indicator from
+  [Publish a package](./publish-a-package.md) (`listed-publish`). For the board, add
+  `OM_REGISTRY_ADMIN_ACCOUNTS=acct-dev`.
 
 - **Open the home page.** `$CR browser open http://127.0.0.1:<port>/`, then `$CR browser snapshot -i -c`.
   Expect h1 "The OpenMarket registry", h2 "BROWSE" and "PACKAGES", and the links "all 0 packages"
@@ -110,7 +169,24 @@ Preconditions:
   `/?kind=wrun-indicator&q=vol`. `/?kind=agent-plugin` reads "Nothing published in this category
   yet." Follow the row with `$CR browser find role link click --name "@acme/vol-bands" --exact`.
 - **Store.** `$CR cli -- curl -fsS http://127.0.0.1:<port>/v1/store/front` and `…/v1/store/list`
-  name `@acme/vol-bands`.
+  name `@acme/vol-bands`; the front's `community.tabs.trending.total` is 0.
+- **Rank board.** With two or more Indicators listed, work out the week (2024-01-01T06:00Z is
+  1704088800): `W=$(( ($(date +%s) - 1704088800) / 604800 ))`. `PUT $O/v1/admin/rank-board` with
+  `dev-token` and
+  `{"week":'$W',"popular":["@acme/<a row not first>"],"trending":["@acme/vol-bands"],"paid":[]}`
+  answers `{"stored":true,"week":<W>}`. At once: `/v1/search?kind=wrun-indicator&rank=popular`
+  leads with the popular name, carrying `"ranked_in":["popular"]` and `"popular_rank":1`;
+  `rank=trending` leads with `@acme/vol-bands`; the front's `trending.total` is 1; and the popular
+  name's summary reads `"standing":{"popular":{"state":"listed"},…}`. The same body with
+  `other-token` answers 403, and with an extra key 400 `invalid_rank_board`. `/metrics` carries
+  `path="/v1/admin/rank-board"`.
+- **New.** Publish `@acme/new-n1` (`dev-token`), `@rival/new-r1` (`other-token`), `@acme/new-n2`
+  and `@acme/new-n3`, in that order. `/v1/search?kind=wrun-indicator&rank=new` lists them as
+  `@acme/new-n3 @acme/new-n2 @rival/new-r1 @acme/new-n1`.
+- **Card actions.** In Aside, open a page with a `.card .actions` row (the SSO refusal "Sign-in did
+  not complete", [Sign-in](./sign-in-and-account.md)) at 1280, 390 and 320 px wide; read each
+  `.card .actions .btn`'s `getBoundingClientRect()` and `scrollWidth` against `clientWidth`: one
+  line each, the same height, no overflow, and stacked at 320.
 
 ## Gotchas
 
@@ -120,8 +196,19 @@ Preconditions:
   needs `REGISTRY_WRUN_KINDS=on`, watch-pack needs the watch-pack lane
   ([Watch pack page](./watch-pack-and-trading-record.md)), and agent-plugin lists only with
   `OM_REGISTRY_COMMUNITY=1`. A published ontology-pack is live at its URL but never in the catalog.
-- The PUBLISHERS counter counts claimed scopes, so a lane whose only package is an ontology-pack
-  reads "0 PACKAGES" and "1 PUBLISHERS".
+- The PUBLISHERS figure counts claimed scopes and shows only to staff; an anonymous home shows
+  PACKAGES alone, so a lane whose only package is an ontology-pack reads "0 PACKAGES" there.
+- A lane with no `OM_REGISTRY_RANK_KEY` refuses to boot ("OM_REGISTRY_RANK_KEY is required while
+  the public face is on; refusing to boot"; `$CR up` prints "registry exited before it answered
+  /v1/health"). A key that is not 32 bytes of standard base64 is refused too (from source).
+  `OM_REGISTRY_STORE_RANKING` and `OM_REGISTRY_REACH` are retired and ignored.
+- The board's body takes exactly its four keys: a missing `paid`, even when it would be empty, is
+  400 `invalid_rank_board`.
+- `PATCH /v1/packages/:scope/:name/boost` is gone (404 `not_found` for every caller), and no row
+  carries `boost` but an Official built-in's (from source); an old recipe that boosts a row to
+  lead a list is stale. Use the rank board.
+- The order of the shuffled lists depends on the key and the week: compare two reads of one lane,
+  never an order recorded on another run.
 - An agent-plugin is internal-only while the community is off: it never appears in search, even
   for its owner's bearer. See [Package details](./package-details.md) `internal-only`.
 - A suspended package and a package held for review leave the catalog and search for everyone,

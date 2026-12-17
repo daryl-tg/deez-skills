@@ -14,6 +14,18 @@ its recipe only when the creator ships it. With `OM_REGISTRY_WATCH_PAGE_V2` on (
 every watch pack's page leads with a cover head and two buttons, drops its tabs and action card, and
 folds the developer's facts into Details.
 
+Re-driven 2026-12-18 on openmarket-registry `106a0dfb` (fresh detached worktree, Bun 1.3.14; the
+2026-12-17 lanes again with `OM_REGISTRY_RANK_KEY`, HTTP, and Aside's REPL for the browser steps;
+lanes 18130, 18132, 18134 and 18172): proved in a browser for the first time (Aside),
+`blanks-dropdown` on `/@acme/haze` (open, search, "No matches", Enter into the copy line, the short
+list, Escape, Tab, typing on the button, opening above) and the "Show 2 more" fold of
+`latest-posts` after eight posts. Over HTTP, after `805cf4a2`: `install-receipt` with no
+`install_accounts` and the owner's exact `{"recorded":false,"reason":"owner"}`, the new
+`wanted-list` answers (`count` 1, the anonymous empty list, the owner's "Wanted: Hanoi X" with no
+count, the withdraw's `{"wanted":{"withdrawn":true}}`, the ten-ask and rate limits), and no
+Installs row in a watch pack's About. Not driven: a stranger's view of an ask three people made,
+a Polymarket record, the "wallet isn't proven" words, and the record's ranges, tabs and hover in a
+browser.
 Re-driven 2026-12-17 on openmarket-registry `25a32e59` (the same product tree as 2026-12-16; fresh
 detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
 2.26.1215.1717 over the installed 1.26.1126.1735; lanes 18130, 18132, 18134 and 18172 with the
@@ -185,9 +197,10 @@ current kind yet." was not reachable (see Gotchas).
   (`p.wp-live`). The body runs Blanks, Series, When / Then, the trading record, the parts and the
   comments, then a closed `details.wp-details` "Details" ("permissions, file fingerprint,
   versions") with Facts, Versions and Contents. The rail's About reads Price, Install ("Runs on
-  your machine", or "Nothing to install" for a share with no recipe) and Last post, or Installs when
-  there is no share. With the community on, Reviews leads the rail, and `?tab=versions` and
-  `?tab=contents` open under "← Overview"; with it off those queries change nothing.
+  your machine", or "Nothing to install" for a share with no recipe) and, with a live share, Last
+  post. Since `805cf4a2` there is no Installs row for any viewer. With the community on, Reviews
+  leads the rail, and `?tab=versions` and `?tab=contents` open under "← Overview"; with it off
+  those queries change nothing.
 - `follow-only-page`: with the v2 page on, a free share with no recipe (`share_mode:
   "fires_only"`) has the same shape with Follow (`data-open="follow"`) and "Copy to SDK", which
   copies `om watch follow <origin>/@scope/name`. Its Details say "what each post carries, signer,
@@ -198,17 +211,24 @@ current kind yet." was not reachable (see Gotchas).
 - `latest-posts`: on a public door's follow-only page, `section.wt#latest-posts` "Latest posts"
   lists the posts the registry saw, newest first: the headline, its short age ("6d") and, for a
   post with a link, a card naming the site ("upbit.com") that opens in a new tab. Six show; the
-  rest sit behind `label[for="posts-full"]` "Show 1 more". With none it reads "No posts yet. The
+  rest sit behind `label[for="posts-full"]` "Show N more": after eight posts it reads "Show 2
+  more", and a click shows all eight. With none it reads "No posts yet. The
   first one appears here the moment it lands.". A `knock` door shows the time alone, never a post.
 - `blanks-dropdown`: since `25a32e59` a blank with listed answers is served as
   `select[data-blank][data-ui-combo]`, with the v2 page on or off, and the page's script
-  (`COMBO_SCRIPT` in `src/ui/controls.ts`) puts a flat button over it. From source: the list opens
-  under the button, or above it when there is no room; eight or more answers add the box "Search
-  place…", which ignores case and accents and can say "No matches"; arrows, Home, End and Enter
-  pick; Escape and Tab close. Without the script the native select stays. With the v2 page on, an
-  answer goes into the head's copy line (`.wp-copy[data-blank-base]`) as `--set place=<answer>`;
-  with it off, into the rail's command. Opening and picking need a browser: live verification
-  pending.
+  (`COMBO_SCRIPT` in `src/ui/controls.ts`) puts a flat button over it, named by the blank and its
+  answer ("Place Singapore"). A click opens the listbox "Place" under the button (11 options) with
+  focus in the box "Search place…". The search folds case and accents ("kua" leaves only Kuala
+  Lumpur, "sao" only São Paulo) and reads "No matches" when nothing fits ("zzzq"). Enter picks.
+  With the v2 page on, the answer goes into the head's copy line (`.wp-copy[data-blank-base]`) as
+  the answer's slug, `om install @acme/haze --set place=kuala-lumpur`, and the blanks table adds
+  "Yours: Kuala Lumpur". A short list (Detail, two answers) opens with no search box and focus on
+  the chosen answer ("Brief"); ArrowDown and Enter add `--set detail=full`. Escape closes and
+  returns focus to the button; Tab closes; typing on the focused button ("tok") opens the search
+  holding those letters. With no room below (a 520 px tall viewport) the list opens above the
+  button. From source: the search box comes with eight or more answers, Home and End move too,
+  with the v2 page off the answer goes into the rail's command, and without the script the native
+  select stays.
 - `when-then`: `section#when-then` (`src/pages.ts` `whenThenSection`) opens with a heading and one
   sentence. A watch with steps reads "This watch works in 2 steps" and "It listens to 1 source,
   runs 1 AI step, then keeps a paper book." (a real-money step: "then trades real money."); a
@@ -304,14 +324,15 @@ current kind yet." was not reachable (see Gotchas).
 - `catalog-watch-row`: the home page gains a "Watch packs N package(s)" card, and the row reads
   "@scope/name", "Paper trading", "watch pack", the version and the description.
 - `install-receipt`: `POST /v1/packages/@scope/name/<version>/install-receipt` under a bearer
-  answers `{"recorded":true,"install_accounts":1,"follows_granted":[],"edge":"<32 hex>"}`, then
-  `"recorded":false` with the same `edge` for the same account while that edge is open, and
-  `{"recorded":false,"reason":"owner",…}` with no `edge` for the scope owner. A service key's
-  receipt carries no `edge`. Every non-owner receipt, an agent's on a community lane included,
-  writes an `install` engagement row ([Community](./community.md) `engagement`), counted once a
-  person, package and UTC day in `om_registry_engagement_total{kind="install"}`. The summary's
-  `install_accounts` and the page's Installs row read 1. `…/follow-receipt` answers the same shape
-  with no `edge`, without raising the count.
+  answers `{"recorded":true,"follows_granted":[],"edge":"<32 hex>"}`, then `"recorded":false` with
+  the same `edge` for the same account while that edge is open. Since `805cf4a2` no answer carries
+  `install_accounts`, and the scope owner gets exactly `{"recorded":false,"reason":"owner"}`
+  (`recordReceipt` in `src/server.ts`). A service key's receipt carries no `edge`. Every non-owner
+  receipt, an agent's on a community lane included, writes an `install` engagement row
+  ([Community](./community.md) `engagement`), counted once a person, package and UTC day in
+  `om_registry_engagement_total{kind="install"}`. No surface shows an install count: the summary
+  has no `install_accounts` and the page no Installs row. `…/follow-receipt` answers the same shape
+  with no `edge`.
 - `receipt-retract`: `DELETE /v1/packages/@scope/name/<version>/install-receipt` with the header
   `X-OM-Retract-Edge: <edge>` closes that install edge for the caller and answers 200
   `{"retracted":true}`. The answer is the same for a missing or malformed header, an unknown edge
@@ -333,12 +354,16 @@ current kind yet." was not reachable (see Gotchas).
   `"entitled":false`. A priced share answers 402 to an anonymous reader and 200 to its owner.
   Suspended, it answers 401 `not_entitled`.
 - `wanted-list`: a reader asks for an answer a list-backed blank does not cover with `POST
-  …/wanted` `{"blank":"place","answer":"osaka","label":"Osaka"}`: 201 with `"count":1`, the same ask
-  again 200 with the same count. A covered answer is 409 `already_covered` ("install it with --set
-  place=Seoul"), a number blank 400 `blank_not_askable`. `DELETE` with the same body withdraws it
-  (`"count":0`), and again answers 404 `ask_not_found`. The owner reads the answer by name
-  ("Wanted: Osaka · 1 person" under Blanks, and in `GET …/wanted`); everyone else reads "Wanted:
-  other answers · 1 ask" while fewer than three people asked. One account keeps at most ten open
+  …/wanted` `{"blank":"place","answer":"osaka","label":"Osaka"}`: 201 `{"wanted":{…,"count":1}}`,
+  the same ask again 200. `count` is always 1, a mark and never a tally (`WANTED_WIRE_COUNT` in
+  `src/server/routes/wanted.ts`). A covered answer is 409 `already_covered` ("install it with
+  --set place=Seoul"), a number blank 400 `blank_not_askable`. `DELETE` with the same body answers
+  200 exactly `{"wanted":{"withdrawn":true}}`, and again 404 `ask_not_found`. The owner reads
+  every open ask by name, in `GET …/wanted` with `"count":1` and under Blanks as "Wanted: <label>"
+  ("Wanted: Hanoi X"), with no number of people. Anyone else, anonymous included, gets
+  `{"wanted":[]}` and no Wanted line for an ask fewer than three people made. From source, an ask
+  three or more people made shows to everyone, still with no count (`WANTED_PUBLIC_FLOOR` and
+  `openAsks` in `src/server/routes/wanted.ts`). One account keeps at most ten open
   asks on a package: the eleventh answers 409 `wanted_limit_reached` ("you have 10 open asks on
   @acme/haze; one frees when the creator covers it"; from source, a withdrawal frees one too). It may
   also send only five at once and then one a minute: the next answers 429 `wanted_rate_limited` with
@@ -412,7 +437,8 @@ Preconditions:
 
 - A lane started with watch-pack kinds on. A bare lane cannot boot them on `http://127.0.0.1`
   alone: the share origin must be https, and the topics service must be named.
-  `WATCH_PACK_KINDS_ENABLED=on ALERT_TOPICS_URL=http://127.0.0.1:9 ALERT_TOPICS_SERVICE_KEY=lane-dummy OM_REGISTRY_ALERT_SHARE_ORIGIN=https://registry-lane.invalid OM_REGISTRY_STATIC_TOKENS='{"dev-token":{"account_id":"acct-dev","tier":"pro"},"other-token":{"account_id":"acct-other","tier":"pro"}}' $CR up`.
+  `WATCH_PACK_KINDS_ENABLED=on ALERT_TOPICS_URL=http://127.0.0.1:9 ALERT_TOPICS_SERVICE_KEY=lane-dummy OM_REGISTRY_ALERT_SHARE_ORIGIN=https://registry-lane.invalid OM_REGISTRY_RANK_KEY="$(openssl rand -base64 32)" OM_REGISTRY_STATIC_TOKENS='{"dev-token":{"account_id":"acct-dev","tier":"pro"},"other-token":{"account_id":"acct-other","tier":"pro"}}' $CR up`.
+  Without `OM_REGISTRY_RANK_KEY` the boot stops ([Publish a package](./publish-a-package.md)).
   The second token is the other account for the refusals and the receipts.
   A recipe-only pack never calls the topics service, so the dummy URL is enough.
 - For a live share, point `ALERT_TOPICS_URL=http://127.0.0.1:<stub>/api/v2/watch-topics` and
@@ -459,10 +485,20 @@ Preconditions:
   than eight places) and a priced pack anonymously and as the owner:
   `curl -s $O/@acme/haze | grep -o '<div class="wp-acts">.*</b></div></div>'` shows the two buttons,
   and `grep -c 'name="pk-tab"'` reads 0. Restart without `OM_REGISTRY_WATCH_PAGE_V2` for the tabs.
+- **Blanks dropdown.** In Aside's REPL open `/@acme/haze` with the v2 page on. Click the button
+  "Place Singapore": the listbox "Place" opens under it with focus in "Search place…". Type "kua"
+  (only Kuala Lumpur), then "zzzq" ("No matches"), clear it, type "kua" and press Enter: the head's
+  `.wp-copy` line reads `om install @acme/haze --set place=kuala-lumpur` and the table "Yours:
+  Kuala Lumpur". Open Detail (no search box), ArrowDown, Enter: `--set detail=full` joins the
+  line. Press Escape (focus back on the button), open again and press Tab (closed), then focus the
+  button and type "tok" (the search opens with "tok"). Set the viewport 520 px tall, scroll the
+  button near the foot and open it: the list sits above.
 - **Posts.** Set the stub's last fire and open the page; change it and open the page again a minute
-  later, once per post, until seven have landed.
+  later, once per post, until eight have landed. In Aside the page shows six and "Show 2 more";
+  click it and all eight show.
 - **Follow and wanted.** `GET $O/v1/packages/@acme/<share>/follow` anonymously, then the asks of
-  `wanted-list` on the haze pack with `other-token`, reading `…/wanted` and the page as both.
+  `wanted-list` on the haze pack with `other-token`, reading `…/wanted` and the page as the owner
+  and anonymously. `DELETE` the ask twice (200, then 404).
 - **A real-money record.** On a lane with `OM_REGISTRY_TRADING_RECORD_VENUE_CHECKS=off` (on, a fill
   check calls the venue) publish the order step from the kind-change recipe below with
   `id:"buy"`, and `PUT` a `basis:"real"` snapshot passed through `provenSnapshot(snapshot,
@@ -500,9 +536,10 @@ Preconditions:
   `$CR browser find text '$' click --exact` and "1D" the same way, and confirm with
   `$CR browser eval 'JSON.stringify([...document.querySelectorAll("#trading-record input[type=radio]")].map(r=>[r.labels?.[0]?.textContent.trim(),r.checked]))'`.
 - **Receipts.** `curl -sS -X POST $O/v1/packages/@acme/desk/1.0.0/install-receipt -H 'authorization: Bearer other-token'`
-  twice (the same `edge`), then with `dev-token` (no `edge`). Second view: `GET …/summary` reads
-  `"install_accounts":1`, and `om_registry_engagement_total{…,kind="install"}` on the metrics port
-  reads 1.
+  twice (the same `edge`, no `install_accounts`), then with `dev-token` (exactly
+  `{"recorded":false,"reason":"owner"}`). Second view: `GET …/summary` reads `"downloads":null`
+  with no `install_accounts`, the page's About has no Installs row, and
+  `om_registry_engagement_total{…,kind="install"}` on the metrics port reads 1.
 - **Retract.** With `R=$O/v1/packages/@acme/desk/1.0.0/install-receipt`, `curl -sS -X DELETE $R`
   with `other-token` and `-H 'x-om-retract-edge: zzz'`, then with no header: both 200
   `{"retracted":true}`, and a receipt still answers the first `edge`. With
@@ -563,6 +600,8 @@ Preconditions:
 - Search v2 scans the packages at boot and every ten minutes. On a lane with the community off, a
   share published after boot shows only its newest post and is missing from `rank=relevance` until
   the next scan; with the community on, a publish joins at once.
+- An ask one person made shows to the owner only: anonymous and other readers get `{"wanted":[]}`
+  and no Wanted line. A stranger's view needs three accounts asking the same answer.
 - The page keeps a last fire for three seconds, so a reload right after a post lands can still read
   "No posts yet.".
 - The row's "Paper trading" and "watch pack" badges are not in `snapshot -c`; read them with

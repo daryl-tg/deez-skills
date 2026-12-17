@@ -6,6 +6,15 @@ reach what they own: their watches and agents, the cover editor for a package's 
 listing editors. Signing out ends the browser session and shows a signed-out page. SSO is the only
 way in: the key door at `/login` was deleted in `34ba4c34`, and a box without SSO has no sign-in.
 
+Re-driven 2026-12-18 on openmarket-registry `106a0dfb` (fresh detached worktree, Bun 1.3.14; the
+2026-12-17 lanes again with `OM_REGISTRY_RANK_KEY`, HTTP, and Aside's REPL for the browser steps;
+lanes 18172, 18176 and 18180): proved in a browser for the first time (Aside), the cover editor's
+Shuffle (four presses, four library covers, the preview following each) and Upload end to end (a
+256x256 PNG with the alt "A blue square" saved to `…/artwork?saved=1`, second view over HTTP
+`GET …/artwork` reading `"mode":"upload"`), and the header's `account-menu` signed in. Also driven:
+`/me`'s sort options (Newest, Oldest, Name) and `/me?sort=installs` answering 200 with Newest
+selected. Not driven: the `/me` profile line "N packages" and the agents table's columns (Agent,
+Type, Version), both from source after `805cf4a2`.
 Re-driven 2026-12-17 on openmarket-registry `25a32e59` (the same product tree as 2026-12-16; fresh
 detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
 2.26.1215.1717 over the installed 1.26.1126.1735; lanes 18172 and 18180): proved for the
@@ -134,11 +143,14 @@ pressed; the "My watches" Visibility and Sort comboboxes were left at their defa
   browser holds, and the grant registry keeps every credential server-side`
   (`src/follows-grant.ts`).
 - `account-page`: `/me` is the profile shell with the tab Manage current: `h1.pf-name` with the
-  username (or the account id when the session has none), the handle, "N packages N installs",
-  "Share profile", then "My watches" (`h2#my-watches`: searchbox "Search watches", "Apply",
-  comboboxes for visibility and sort, "Showing N watches", and per pack "Edit" and "View →"), "My
+  username (or the account id when the session has none), the handle, "N packages" with no
+  install count (`factsHtml` in `src/community/people/profile-shell.ts`, from source), "Share
+  profile", then "My watches" (`h2#my-watches`: searchbox "Search watches", "Apply", comboboxes
+  for visibility and sort, "Showing N watches", and per pack "Edit" and "View →"). The sort offers
+  Newest, Oldest and Name, with no "Most installs"; `watch_sort` takes only `oldest` or `name`, so
+  any other value reads Newest (`/me?sort=installs` answers 200 with Newest selected). Then "My
   agents" (`h2#my-agents`, "Edit how each agent is listed without publishing a new version.", a
-  table Agent, Type, Installs, Version with "Edit" and "View" per agent), `#selling` only when it
+  table Agent, Type, Version with "Edit" and "View" per agent, from source), `#selling` only when it
   has content, and "Account" (`h2#account`: "Signed in as <username>", "Account ID <id>" and a
   "Sign out" button). Only an internal session (the exchange answered `"internal":true`)
   also gets "YOUR PACKAGES" with each package's `om install` line and "(used by om access grant)"
@@ -149,7 +161,14 @@ pressed; the "My watches" Visibility and Sort comboboxes were left at their defa
   artwork" shows h2 "The artwork collection" with a radio per artwork ("Night Shift", "Glass
   Whale", …). Saving (`mode=library`, `artwork_id=<id>` and `csrf`) answers 303 to
   `…/artwork?saved=1` with the status "Cover saved."; anonymous, the editor answers 302 to
-  `/login?next=…`.
+  `/login?next=…`. "Shuffle" picks another library cover on each press (from night, four presses
+  gave pixel-pasture, bubble-ramen, lantern-fox and pancake-planet) and the preview follows.
+  "Upload" shows "PNG, JPG or WebP, up to 5 MB. Square images work best.", the button "Choose an
+  image", "Image description (optional)", the status "Choose an image to upload." and "Save cover"
+  disabled until a file is chosen. Saving an image lands on `…/artwork?saved=1` with "Cover
+  saved. Choose a replacement image to change it.", and `GET /v1/packages/:scope/:name/artwork`
+  then reads
+  `{"mode":"upload","image_url":"/v1/packages/<scope>/<name>/artwork/image?size=thumb&v=…","alt":"…",…}`.
 - `cover-by-bearer`: `PUT /v1/packages/:scope/:name/artwork` under the owner's bearer takes
   `{"mode":"library","artwork_id":"night","alt":"…"}` or `{"mode":"automatic"}` as JSON, or the raw
   bytes of a PNG, JPEG or WebP with that `content-type` and `?alt=…`; it answers the same view as
@@ -169,6 +188,9 @@ pressed; the "My watches" Visibility and Sort comboboxes were left at their defa
 - `my-watches-search`: "Search watches" and "Apply" land on
   `/me?watch_q=<term>&watch_visibility=all&watch_sort=newest`, list only the packs whose title or
   description holds the term (`src/server/routes/commerce.ts`), and add a "Clear" link.
+- `account-menu`: with the community on, the header's account menu, signed in as a person with no
+  scope ("victor"), reads "victor View profile", Saved, Following, Your watches, Your agents, the
+  Theme group (Auto, Light, Dark), Account and Sign out.
 - `sign-out`: "Sign out" posts `/logout` with the session's CSRF (a wrong one answers 403) and
   lands on `/signed-out` (303): h1 "Signed out", "Your registry session on this browser has
   ended.", links "Sign in again" and "Browse packages". The old session's `/me` then answers 302
@@ -218,7 +240,8 @@ Preconditions:
   OM_REGISTRY_CHART_APP_URL=http://127.0.0.1:<unused port>/chart
   OM_REGISTRY_ORANGE_URL=http://127.0.0.1:<stub port>
   OM_REGISTRY_ORANGE_SERVICE_PRIVATE_KEY="$(cat es256.pem)" OM_REGISTRY_ORANGE_SERVICE_KID=k1
-  OM_REGISTRY_SSO_ALLOW_SELF_SIGNED=1 REGISTRY_WRUN_KINDS=on` and both seed tokens. Add
+  OM_REGISTRY_SSO_ALLOW_SELF_SIGNED=1 REGISTRY_WRUN_KINDS=on
+  OM_REGISTRY_RANK_KEY="$(openssl rand -base64 32)"` and both seed tokens. Add
   `OM_REGISTRY_WEB_TOKENS=on` for web tokens, or the four grant names for `follows-grant`, never
   both.
 - `@acme/vol-bands` published with `dev-token` ([Publish a package](./publish-a-package.md)); for
@@ -249,6 +272,17 @@ Preconditions:
   and `"artwork_mode":"library"`, and the package page's `img.pk-cover` names `night-400.webp`.
   Over HTTP, post the editor's form (`csrf`, `mode=library`, `artwork_id=night`) with the session
   cookie, `Origin: $O` and `sec-fetch-site: same-origin`.
+- **Shuffle and Upload.** On the editor, press "Shuffle" four times and read the chosen artwork
+  after each press: four different library covers, and the preview's image follows. Pick "Upload":
+  "Save cover" is disabled. In Aside's REPL set a 256x256 PNG on the file input, fill "Image
+  description (optional)" with "A blue square" and click "Save cover": the URL is
+  `…/artwork?saved=1` and the page reads "Cover saved. Choose a replacement image to change it.".
+  Second view: `GET /v1/packages/acme/vol-bands/artwork` reads `"mode":"upload"`, an `image_url`
+  under `…/artwork/image?size=thumb` and `"alt":"A blue square"`.
+- **Account menu.** On a community lane, signed in, open the header's account menu and read its
+  items (`account-menu`).
+- **Sort my watches.** Read the sort combobox's options on `/me`, then open `/me?sort=installs`:
+  200, Newest selected.
 - **Agent listing.** Open `/me/agents/@acme/desk-tutor/edit`, fill "Name" with "Desk Tutor", click
   "Save changes". Second view: the owner's `GET …/desk-tutor/summary` reads
   `"display_name":"Desk Tutor"`.
