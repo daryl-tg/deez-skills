@@ -10,7 +10,15 @@ instead. Created 2026-12-06 and driven that day on `f3e42e8cc2`
 (`origin/main`), lane `18124`, a no-session lane through Aside's REPL, with
 the backend proxy unreachable: the not-available state and the failed state
 were driven; a real public post was not, because the lane's API answered
-`502`.
+`502`. Re-driven 2026-12-18 on `e807755591` (`origin/main`, 72 commits
+past `a3d2fa60f4`), lane `18140`, a no-session lane through Aside's REPL
+with the backend unreachable: `/home/post/not-a-real-id` at the host root
+read `This post is not available`, `Sign in to see it if it was shared
+with you.`, `Sign in` and `Open the chart` (`om-guest-page`,
+`om-guest-private`, `om-guest-private-sign-in-btn`,
+`om-guest-chart-link`, with `om-guest-sign-in-btn` and
+`om-guest-create-account-btn` in the head). A real public post is still
+not driven.
 
 ## Sub-features
 

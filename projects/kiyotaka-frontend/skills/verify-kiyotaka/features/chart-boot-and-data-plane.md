@@ -3,7 +3,25 @@
 Opening `/chart/` mounts the chart engine, starts the Web Worker that owns every
 websocket, and draws candles for the last-used symbol. Every other proof in this
 map depends on this one working, so verify it first and never assume it. This
-entry was last DRIVEN on 2026-12-06 against product tree `f3e42e8cc2`
+entry was last DRIVEN on 2026-12-18 against product tree `e807755591`
+(`origin/main`, 72 commits past `a3d2fa60f4`), lane `18140`, a no-session
+lane through Aside's REPL with the backend unreachable (the tracked
+`doctor` failed on its backend and catalog lines only): a cold boot drew
+250 bars on COINBASE BTC-USD 1h in 26 s with `Indicators 0/3` and
+`__BOOT_ERRORS__` `[]`, and every later boot of the night drew 251 bars
+in 3 to 5 s with VWAP mounted (`Indicators 1/3`); no signup modal and no
+`Guest Mode` badge; the ticker read `46,062.42 +5.24%` and `24H VOLUME
+$714.61M` (spot, so no OI or funding); `/chart/wrapped` landed on the
+chart (see `boot-wrapped`). Source, not driven: a reload that leaves the
+main chart empty is covered, and one loading cover holds from a market
+switch until a range chart is ready (`e66f716362`, `9acdc18094`); a tick
+or range chart is never read as a thin market (`248f9ca14c`); on a
+back-adjusted CME chart, drawings and candles follow a contract roll
+(`422e50233e`, `375c47fcd2`); Symbol sync moves the other charts once the
+main switch registers (`0c40959f11`); undo of a symbol change brings back
+the tick or range size (`d50f8c15ee`); a pair not quoted in USD keeps its
+own prices in the 24h stats (`c1d4fa90e8`); the engine pin is `1329.208`.
+Before that, last DRIVEN on 2026-12-06 against product tree `f3e42e8cc2`
 (`origin/main`, 475 commits past `5e29a3a700`), lane `18124`, a no-session
 lane through Aside's REPL: boot drew 250 bars on COINBASE BTC-USD 1h in
 6 s, then the live feed stayed silent (the price held at `48,227.9` for
@@ -443,14 +461,23 @@ s). NOT driven: the process-suspend lane and a real machine sleep.
   2027-01-31. Two more doors need only the flag and the report: the
   account menu's card (`profile-wrapped-hero`, also on a phone) and Super
   Search `Your 2026 Wrapped` (`open-wrapped`; `wrapped`, `recap`, `year in
-  review`). All open `/wrapped` (`wrapped-page`); with the flag off, as a
-  guest, or with no report that address lands on `/`. The story
-  (`wrapped-story`, a dialog) has up to 13 cards: opener, you showed up,
+  review`). Since `820006d325` every door plays the story over the page
+  the person is on, over a still of the chart, and the address does not
+  change; there is no Wrapped page and no `wrapped-page`. `/wrapped` stays
+  as a link: it draws nothing, asks for the story while the flag reads on,
+  and always lands on the chart (a guest, the flag off or no report: the
+  chart with nothing open). Browser Back while the story is up closes it.
+  Nothing that opens by itself (a banner, a dialog, the weekly question)
+  shows over the story (`909ec32636`). The story (`wrapped-story`, a
+  dialog) has up to 13 cards: opener, you showed up,
   class of, your day, first market, you were there, top five, indicators,
   interval, alerts, badges, hours and share; a card with nothing to say is
   skipped. A press on the left third goes back and elsewhere forward,
   ArrowLeft and ArrowRight move, a held press, Space or `wrapped-pause`
-  pauses, and Escape or `wrapped-close` leaves to `/`. The last card is a
+  pauses, and Escape or `wrapped-close` closes it over the same page. The
+  alerts card counts how many times the account's alerts fired
+  (`wrapped-alerts-fired`, `d0a3b2f2aa`), and every market form gets a
+  logo, on the shared card too. The last card is a
   booster pack (`wrapped-pack`, `Swipe across or tap to rip it open`),
   then `Tap to reveal`, then the share row (`wrapped-share-actions`:
   `wrapped-post-x`, `wrapped-post-board` with the Board on, and
@@ -461,9 +488,13 @@ s). NOT driven: the process-suspend lane and a real machine sleep.
   `{"charts-wrapped":true}` in `kiyo.flag-overrides` and an account with a
   report, clear `kiyo.wrapped2026.banner.<user id>`, reload, press
   `wrapped-banner-watch`, walk to the last card with ArrowRight, close,
-  and expect `footer-wrapped-btn` with no banner. A guest proves only that
-  `/chart/wrapped` lands on the chart. Source only (2026-12-17,
-  `a3d2fa60f4`; `src/pages/WrappedPage.vue`,
+  and expect `footer-wrapped-btn` with no banner, the address unchanged
+  throughout. A guest proves only that `/chart/wrapped` lands on the
+  chart: driven 2026-12-18 on `e807755591`, a no-session lane, it
+  redirected to `/chart/` with no `wrapped-story`, no `wrapped-banner` and
+  no `wrapped-page`. The signed-in story is source only (2026-12-18,
+  `e807755591`; `src/components/wrapped/WrappedStoryHost.vue`,
+  `src/utility/wrapped/wrapped-doors.util.ts`,
   `src/utility/wrapped/wrapped-cards.util.ts`, product doc
   `docs/features/ui/charts-wrapped.md`).
 - `boot-live-dot` (`6ce116b34c`, engine `1329.203`) the dot at the live

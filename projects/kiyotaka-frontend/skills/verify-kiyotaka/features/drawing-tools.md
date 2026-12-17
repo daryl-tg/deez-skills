@@ -4,7 +4,16 @@ The left toolbar holds the drawing tools: trend line, Fibonacci, patterns,
 positions, brush, shapes, arrows, text, emoji and the ruler. A user picks a tool,
 clicks the chart to place it, and gets a floating toolbar for colour, width,
 lock, settings and delete. A tool search (the `;` key or the magnifier at the
-top of the toolbar) finds a tool by name. Source read, not driven,
+top of the toolbar) finds a tool by name. Driven 2026-12-18 on
+`e807755591` (`origin/main`, 72 commits past `a3d2fa60f4`), lane `18140`,
+a no-session lane through Aside's REPL: `toolbar-item-trendline:tool-icon-btn`
+then clicks at `400 400` and `800 300` placed a trend line with
+`+ Add Text`, the tag `78 x +1,449.33 (+3.04%)` and the floating bar's
+sixteen `tqb-` controls (`tqb-swatch-color-<0|1|2|custom>-btn`, the text
+colour swatches, `tqb-cycle-lineStyle-btn`, `tqb-lock-btn`,
+`tqb-templates-btn`, `tqb-settings-btn`, `tqb-more-btn`,
+`tqb-remove-btn`). Source, not driven: on a back-adjusted CME chart a
+drawing follows a contract roll (`422e50233e`). Source read, not driven,
 2026-12-09 on `e86b5bebe9` (engine pin `1329.167`): a drawing older than
 the loaded candles placed by known candle times (see `dt-known-bars`),
 the Cypher pattern's own ratios (see `dt-cypher-ratios`) and the Board's

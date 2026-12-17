@@ -8,7 +8,17 @@ the browser kScript engine and the kScript authoring lane are deleted, and
 since `4f7be7723c` (2026-11-01) **a kScript document opens nowhere**: every
 door refuses it with a warning toast (asked for 3 s, shown about 5 s since
 `eac2e5f2fb`, see Gotchas), the read-only viewer and its frozen bar are
-deleted too (source, read on `a4488341f6`). Re-driven 2026-12-03 against
+deleted too (source, read on `a4488341f6`). Re-driven 2026-12-18 against
+`e807755591` (`origin/main`, 72 commits past `a3d2fa60f4`), lane `18140`,
+a no-session lane through Aside's REPL: the ticker's
+`tb-editor-toggle-btn` raised `Verify your email to unlock Indicator
+editor` (`We'll send a 6 digit code to .`), and `Escape` cleared it; the
+read-only drawer through Super Search was not opened tonight. Source, not
+driven: Convert from Pine counts left-out Pine features for analytics
+only, and the ready line and report panel still count rows
+(`713acd6197`); a script colour setting declared with `theme` follows the
+chart's own colours until it is picked (`ddf7f4e7e3`). Before that,
+re-driven 2026-12-03 against
 `9bee4fa4a1` (`origin/main`, 53 commits past `2c7f921bfc`), lane `18123`, a
 no-session lane: `super-search-result-panels:Editor-btn` opened the drawer
 read-only again (`kscript-run-btn`, no `kscript-save-btn`), and the Convert
@@ -219,7 +229,7 @@ silent no-op without first identifying the current tab and source-delivery state
 ## How to get to it (user POV)
 
 - Click the `</>` button in the ticker bar, or open Super Search (the
-  `Ask anything ⌘K` capsule in the top navbar) and pick the `Script Editor` row.
+  `Search or ask anything ⌘K` capsule in the top navbar) and pick the `Script Editor` row.
 - Close it with the drawer's own close button. `Escape` does not close it.
 - In an authenticated WRUN-capable lane, use the launch box/ring or Pine paste
   conversion affordance before asserting a hosted run or TypeScript draft. Pine

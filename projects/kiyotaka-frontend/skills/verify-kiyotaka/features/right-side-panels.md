@@ -5,7 +5,24 @@ panels to the right of the chart: Orderbook, the Tape with its docked
 Liquidations, Alerts, Objects, the ETF screener, the heatmap switch and Options,
 among others. Some open for a guest and some stop at the sign-in wall, and a
 panel can open with no data when the backend has none. Created 2026-10-27; last
-DRIVEN on 2026-12-02 against product tree `2c7f921bfc` (`origin/main`, 101
+DRIVEN on 2026-12-18 against product tree `e807755591` (`origin/main`, 72
+commits past `a3d2fa60f4`), lane `18140`, a no-session lane with the
+backend unreachable, through Aside's REPL: the ticker's `Orderbook` opened
+`Book` on COINBASE BTC-USD with a live ladder (`orderbook-canvas`,
+`orderbook-source-btn`, `segmented-<book|delta|dom>-btn`, `Imbalance 51.8%
+bid`); the Panels menu held its 17 rows plus `tb-panels-row-orderbook-on`;
+the pinned `tb-tape-toggle-btn` opened `Tape` (`crypto-tape-panel`,
+`tape-group-row`, the docked `tape-liquidations`); `/calendar`, `/world`,
+`/etfs` and `/etfs/SPY` drew their frames, and World, ETFs and the fund
+page their `mp-state-retry` or `ef-state-retry` failures (`Couldn't load
+...`) with the backend down. Source, not driven: screener number cells
+shorten with the full text on hover, a study reads the chart's session
+hours, the label search matches inside a word from four letters
+(`27e122317b`), and the CEX pairs list reads past the USD-suffix run
+(`126ef50db4`); on the Options desk a strategy prices on its own expiry
+(`2e92ca042d`) and a quote that may be old is drawn faded with
+`options-desk-leg-old` on its leg. Before that, DRIVEN on 2026-12-02
+against product tree `2c7f921bfc` (`origin/main`, 101
 commits past `336a641123`), lane `18121`, a no-session lane: the
 Orderbook's Book, Delta and DOM as a pill switch with a 14 px gear (see
 `rp-orderbook`), and the Tape's docked Liquidations listing the day's rows on
@@ -572,7 +589,9 @@ panels, which a guest is not offered.
   addresses are rewritten to `/world`, `/world/<slug>` and `/etfs` (off
   only if the `root-addresses` flag is minted off;
   `src/router/home-address.ts`). Both forms open; assert the pathname
-  without the base. The Calendar page keeps `/chart/calendar`.
+  without the base. Since `b5470a23de` the Calendar page is a root
+  address too: `/calendar` and its tabs, and `/chart/calendar` redirects
+  to `/calendar` (driven 2026-12-18 on `e807755591`).
 
   Doors: the Products menu's `World` row (the testid is still
   `nav-products-markets-btn`) and Super Search's `World` (`open-markets`,
@@ -617,9 +636,21 @@ panels, which a guest is not offered.
   `src/pages/calendar/CalendarPage.vue`, product doc
   `docs/features/search/calendar-page.md`). Guest recipe: Products, then
   `Calendar`, expect `calendar-page` with `cal-tab-econ` current; press
-  `cal-tab-earn` and expect `/chart/calendar/earnings`; press `cal-tab-ipo` and
-  expect no `cal-week`; open `/chart/calendar/xyz` and expect
-  `/chart/calendar`; type `calendar` in Super Search and expect the four rows.
+  `cal-tab-earn` and expect `/calendar/earnings`; press `cal-tab-ipo` and
+  expect no `cal-week`; open `/calendar/xyz` or `/chart/calendar` and
+  expect `/calendar`; type `calendar` in Super Search and expect the four
+  rows. Driven 2026-12-18 on `e807755591`, a no-session lane with the
+  backend unreachable: `/calendar` drew `calendar-page` with `cal-tab-econ`
+  `aria-current="page"`, `cal-week` (`Dec 14 to 20`) and the three
+  `cal-list-seg-<h|mh|all>` filters, but no `cal-list-row`, no week rows
+  and no `mp-state-retry` after 15 s; `cal-tab-earn` went to
+  `/calendar/earnings`; `/chart/calendar` and `/calendar/xyz` landed on
+  `/calendar`. A cold load draws skeleton bars at filled sizes while the
+  read is out, and a copy of the same week up to 7 days old is drawn until
+  the fresh answer lands (`b5470a23de`, source). The economic and
+  central-bank ratings on `cal-week` and the rows were hidden by
+  `c6a535695d` and shown again by `4d68cb07a0`, so they show as before
+  (source; not seen tonight, the rows never loaded).
 
   **The ETFs page** (`e8b78589ed`, no flag, route `Etfs`) is a third
   page under the same guard and frame: `/etfs` (`etf-page`, body

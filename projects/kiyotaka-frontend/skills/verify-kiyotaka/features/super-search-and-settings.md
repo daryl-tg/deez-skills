@@ -1,12 +1,31 @@
 # Super Search, settings pages and the guest wall
 
-Super Search is the command palette a user opens from the `Ask anything ⌘K`
-capsule in the top navbar. One query searches panels, commands, themes,
+Super Search is the command palette a user opens from the `Search or ask
+anything ⌘K` capsule in the top navbar (`global-nav-search-btn`). One query searches panels, commands, themes,
 formulas and more, and a row runs its action. The Settings pages dialog holds
 keyboard shortcuts, performance, language and release notes, and a guest can
 open all four.
 Every guest-walled control raises the same sign-in dialog, and this entry is
 where that shared wall is described. Created 2026-10-27; last DRIVEN on
+2026-12-18 against product tree `e807755591` (`origin/main`, 72 commits
+past `a3d2fa60f4`), lane `18140`, a no-session lane through Aside's REPL
+with the backend unreachable: `global-nav-search-btn` (`Search or ask
+anything ⌘K`) opened `super-search-overlay` with the bubbles
+`super-search-bubble-<indicators|tools|settings|shortcuts>-btn`; `theme`
+listed the eight colour themes (`super-search-result-themes:color:<name>-btn`,
+Seoul first), `themes:shuffle` and the `dark`, `gray` and `cream` modes;
+a right click on the chart listed `chart-ctx-settings`, which opened
+`settings-panel` with `settings-target-picker-btn`,
+`settings-search-btn` and `settings-page-list`; the Watchlist and
+Indicator editor walls read `Verify your email to unlock <feature>`.
+Source, not driven: `/wrapped` opens the story over the chart (see the
+boot guide's `boot-wrapped`); no one is shown a share's use count any
+more, the maker included (`1a8f37e4d5`); Board search says when it fails
+(`social-search-failed`, `social-search-retry`) and finds `$`-prefixed
+markets (`fa31bd89c5`); a rate-limited clan line says why and counts down
+(`9004e92af3`); the mod queue shows reply reports (`183b85427a`); a live
+stream shows `stream-health-capsule` when it drops or catches up
+(`dcb587443d`). Before that, last DRIVEN on
 2026-12-06 against product tree `f3e42e8cc2` (`origin/main`, 475 commits
 past `5e29a3a700`), lane `18124`, a no-session lane, through Aside's REPL:
 the Settings nav in `ACCOUNT`, `APP` and `HELP` groups with its own
@@ -716,7 +735,7 @@ The editor row is covered in [script editor](./script-editor-and-kscript.md)
 
 ## How to get to it (user POV)
 
-- Click `Ask anything ⌘K` in the top navbar, then type.
+- Click `Search or ask anything ⌘K` in the top navbar, then type.
 - Press `⌘/` (`Meta+/`) for Keyboard shortcuts; the same dialog's left nav has
   Appearance, Language and Release notes.
 - Click any walled control as a guest (the camera, a multi-chart layout, the

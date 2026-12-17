@@ -4,7 +4,23 @@ The ticker bar is the chart's primary control strip: the symbol picker, a varian
 chip, quick-interval buttons, the interval chevron, the chart-type picker, and the
 layout picker. Changing any of them re-drives the whole data plane, so each proof
 must show the chart actually reloaded — not just that a menu opened. This entry
-was last DRIVEN on 2026-12-05 against product tree `5e29a3a700` (`origin/main`,
+was last DRIVEN on 2026-12-18 against product tree `e807755591`
+(`origin/main`, 72 commits past `a3d2fa60f4`), lane `18140`, a no-session
+lane through Aside's REPL with the backend unreachable:
+`tb-symbol-info-btn` opened the V2 dialog (`v2` 20, `legacy` 0: All,
+Equities, Futures, Crypto, Forex, Commodities, Indices, Predict,
+Economy); `ETHUSDT` in `symbol-selection-search-input` showed skeleton
+rows for about 3 s, then the `ETH Ethereum · Crypto · 5 venues` asset row
+(`asset-row-<id>-btn`) over BINANCE.F, OKX.F, GATE_IO.F and BYBIT.F PERP
+and BINANCE SPOT. `US10Y` with `{"bonds-otc":true}` in
+`kiyo.flag-overrides` showed no `search-v2-category-bonds-btn` and only a
+LIGHTER.F perp row: bond search stays dark until the flags fetch answers,
+and with the backend down it never does (see `sym-bonds`). Source, not
+driven: Favourites and Recents keep one row per market, so
+`BINANCE_FUTURES|BTCUSDT` and `BINANCE.F|BTCUSDT` are one (`c8acb10384`,
+`recentTokens`); a typed full pair opens that venue in Super Search, and
+a crypto row's subtitle reads `SYMBOL · Venue`. Before that, last DRIVEN
+on 2026-12-05 against product tree `5e29a3a700` (`origin/main`,
 48 commits past `395a5ed78f`), lane `18124`, a no-session lane through
 Aside's REPL: a signed-out `/chart/new?symbol=BINANCE:ETHUSDT` link still
 lands on `/chart/` with that market (see `sym-new-link`), and a guest's
@@ -345,6 +361,22 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
   (`e12e19a764`): driven 2026-11-16, `find role tab click --name "Economy"
   --exact` listed economic series (India Foreign Exchange Reserves first) and
   no FINRA short-volume rows.
+- `sym-bonds` (`e807755591`, dark behind `bonds-otc`, not a guest default)
+  government bond yields on the venue `BONDS_OTC`: 262 instruments in 30
+  countries (`US10Y`, `DE02Y`, `GB10YIL`), a `Bonds` tab in the full
+  dialog only (`search-v2-category-bonds-btn`; never in the compact quick
+  search), a Bonds class chip and the typed word `bonds` as a scope token.
+  `US10Y` then lists both the `INDICES_OTC` and the `BONDS_OTC` market.
+  The gate reads the venue's flag and stays dark until the flags fetch
+  answers, so the dev override alone does not light it on a lane whose
+  backend is down. Recipe: a lane whose flags fetch answers, set
+  `{"bonds-otc":true}` in `kiyo.flag-overrides`, reload, open the dialog,
+  expect the Bonds tab and the two `US10Y` markets; remove the override
+  and expect neither. History starts 2026-12-17, so the candles are thin.
+  Attempted 2026-12-18 on `e807755591` with the backend unreachable: no
+  tab, a LIGHTER.F perp row only. Source: `src/utility/symbol-search-v2/bond-search-gate.util.ts`,
+  `src/components/symbolSearchV2/CategoryStrip.vue`, product doc
+  `docs/features/data/bonds-otc.md`.
 - `tb-price-precision` the header price, its popover and the tab title print
   at the chart's Value Precision (Integer or Manual N) on every symbol,
   crypto indices such as BTC.D included (`8683fb99d7`, `8733808579`).
@@ -417,7 +449,7 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
   left-edge bar to one source candle past the next drawn bar (or to now
   when the newest bar is in view), and it needs the engine's
   `builtBarsProfileWindowLevel` 2, which the engine reports since
-  `1329.185` (pinned now: `1329.190`) (`src/utility/chart/built-bars-profile-engine.util.ts`,
+  `1329.185` (pinned now: `1329.208`) (`src/utility/chart/built-bars-profile-engine.util.ts`,
   `src/indicators/controls/visible-range-volume-profile/range-chart-window.ts`).
   The session profiles, the Aggregated twin, footprint, heatmaps and TPO
   stay refused on both. **Built-ins on a tick chart** (`98573ceb6a`,
@@ -433,9 +465,19 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
   swaps, inverse books) keep an empty pane with the legend row and its
   settings (`e2b779214c`): the chip reads `Off on a tick chart`, its hover
   `Off on a tick chart. Pick a time interval to use it.` Bar
-  Statistics, Big Trades, CVD Flow Dominance, Pivot Points and Volume
-  Bubbles are refused in the Indicators list
-  (`wrun-tick-builtins.leaf.ts`). Since `2811b0c3d6` a tick chart runs a person's own browser
+  Statistics, CVD Flow Dominance, Pivot Points and Volume Bubbles are
+  refused in the Indicators list (`wrun-tick-builtins.leaf.ts`). Since
+  `27e89644ee` Big Trades draws on a tick chart at every size: one order
+  is one bubble, on the bar that holds its first trade, at the order's
+  average price (`WRUN_TICK_TAPE_PACKAGES`,
+  `packages/wrun-chart-host/src/utility/wrun/wrun-tick-tape.leaf.ts`); a
+  range chart still refuses it. Since `27e122317b` every add door (the
+  dialog, the Super Search registry row and the window door) asks the
+  same built-bars rule before mounting, and a refused package mounts
+  nothing; since `960819b900` a refused Timeframe Matrix drops its small
+  charts with the `Off on a tick chart` chip. Source only (2026-12-18,
+  `e807755591`): `tick-charts` is still dark and not a guest default, and
+  on a lane whose flags fetch fails the override cannot light it. Since `2811b0c3d6` a tick chart runs a person's own browser
   Indicator (an own, community or store package, or an editor draft)
   when it asks only for the chart's own timeframe and plain `ohlcv` and
   `time` inputs (`bar_open_sec`, `trade_date`, `session`): a strategy,
@@ -1220,7 +1262,7 @@ Preconditions:
 
   **`tb-super-search-btn` is gone** (`TBSuperSearchButton.vue` was deleted). Super
   Search now opens from the top navbar capsule `global-nav-search-btn`
-  (`Ask anything ⌘K`); the ticker bar keeps only `tb-super-search-full-btn`, and
+  (`Search or ask anything ⌘K`); the ticker bar keeps only `tb-super-search-full-btn`, and
   only in full-chart mode. `tb-options-btn` (`Options`) sits after Indicators for a
   signed-in session only since `b1f10f1e3b` (absent for a guest on
   2026-11-18; before that it was visible to a guest on this lane). `tb-terminal-*` and

@@ -4,7 +4,19 @@ A user adds an indicator from the Indicators dialog; it mounts as an overlay wit
 an engine-drawn legend carrying a settings button, a visibility toggle, a close
 button, and a loading spinner. Overlays are either native (heatmap, volume, open
 interest) or script-backed (TypeScript Indicators; kScript rows are retired and
-leave the chart at restore). Driven 2026-12-05 on `5e29a3a700` (`origin/main`,
+leave the chart at restore). Driven 2026-12-18 on `e807755591`
+(`origin/main`, 72 commits past `a3d2fa60f4`), lane `18140`, a no-session
+lane through Aside's REPL with the catalog answering `502`:
+`tb-indicators-btn` opened the store landing over the chart (`What do you
+want to see on BTC?`, `1 / 3`, the Popular, New and Paid tabs, three
+`Ask in your own words` cards, `Official` with `See all 172` and
+`Couldn't load all official indicators` with `Retry`, Key Levels first,
+then `Community`); VWAP mounted on boot. Source, not driven: the Visible
+Range Volume Profile mounts in `Number of rows` layout and draws about 24
+rows of one size on the bars in view, keeping a held row height while the
+view holds 0.65x to 1.6x the row count (`a33a9e951a`); on a tick or range
+chart an indicator's points past the last candle stay beside a tint
+(`36181cae9e`). Before that, driven 2026-12-05 on `5e29a3a700` (`origin/main`,
 48 commits past `395a5ed78f`), lane `18124`, a no-session lane through
 Aside: a wrun Indicator's docked side table and its row pick on the dev
 fixture `sma-dock-select` (see `ind-wrun-dock-select`). Source, not
