@@ -876,6 +876,21 @@ DS="document.querySelector('#tc-container-0').__vueParentComponent.setupState"
   `super-search-result-settings:tab:performance-btn` first, then
   `settings:global:high-performance` (`Performance Mode`). Close with
   `settings-pages-close-btn`.
+- **`set-my-info` (driven 2026-12-17 on `daryl/profile-edit-escape`
+  `3b54405de3`, not on `main` yet).** Account settings without a login, when
+  the backend is unreachable: merge `id`, `username`, `firstName`, `lastName`
+  and `email` into the `user` store's `user`, then call the `dialog` store's
+  `toggleSettingsPagesDialog(true, 'my-info')`. The page mounts for a guest,
+  in page memory only; saving stays unproven. `setAppearanceLocal(mode)` on
+  the `user` store draws all four modes without the sign-in wall. At rest the
+  values are text (`profile-field-<key>-value`), and a click leaves no caret.
+  `profile-edit-btn` turns the editable ones into `profile-field-<key>-input`;
+  `Escape` drops the draft and keeps Settings open, and the next one closes
+  it. With `myinfo-security-tab-btn` open over an edit, one `Escape` closes
+  Settings. On `main` at `4899471b0e` the values were read-only inputs that
+  took a caret, and the first `Escape` closed Settings. Aside needs an
+  incognito window already open for `aside repl --incognito`, and closing its
+  last tab closes that window.
 - **`set-shortcuts`.** Blur any focused editor first
   (`eval "document.activeElement.blur()"`), then `press Meta+Slash`. Proof:
   `settings-pages-body` and `keyboard-shortcuts-search-input`. A guest's nav is
