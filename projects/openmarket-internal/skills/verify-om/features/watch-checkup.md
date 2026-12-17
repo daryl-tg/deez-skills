@@ -37,3 +37,15 @@ Open a watch in `/watches`. A suggestion sits under STATUS with `g` to do it and
 - Backdating `created_at` orphans an existing step file: remove the step and add it again.
 - `ends <watch> 10-12-2026` is `Input validation failed — ends_on: Invalid ISO date`, exit 2; `no` on a watch with nothing open is `<label> has no open suggestion.`, exit 2; a near name is refused with the exact one to use.
 - The pass runs at first start, so a fresh lane has used its day before anything is seeded.
+
+## Goal edits and the judge
+
+*Verified: 2026-12-17, PR #3019 (open, branch `daryl/watch-goal-edit`), source lane on 18101. Evidence: http://127.0.0.1:8098/watch-goal/r1/.*
+
+The judge reads the watch's `goal`, then its `request`, then the source's words. Before #3019 `om watch edit --goal` wrote only the last, so a composed watch printed a goal nobody judged by.
+
+1. `control-om om -- watch create "Storm warnings" --inbound --goal "... 8 to 11 November 2026 only"`, then with the lane down add the same words as `request` in the watch file.
+2. `control-om om -- event push storm-warnings --id a1 --title ... --text ...` with a December storm. The row reads `irrelevant`.
+3. `control-om om -- watch edit storm-warnings --goal "Any storm warning, on any date"`, push again, and the row is kept. Read `rationale` in `watch_history`, not the printed goal.
+
+A seed script that uses the test rig takes `OM_HOME` as the lane root, not `accounts/guest`, or it writes a second nested home.
