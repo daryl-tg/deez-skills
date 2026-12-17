@@ -876,8 +876,8 @@ DS="document.querySelector('#tc-container-0').__vueParentComponent.setupState"
   `super-search-result-settings:tab:performance-btn` first, then
   `settings:global:high-performance` (`Performance Mode`). Close with
   `settings-pages-close-btn`.
-- **`set-my-info` (driven 2026-12-17 on `daryl/profile-edit-escape`
-  `3b54405de3`, not on `main` yet).** Account settings without a login, when
+- **`set-my-info` (driven 2026-12-17 on `3b54405de3`, landed on
+  `main` as `cd81f185d2`).** Account settings without a login, when
   the backend is unreachable: merge `id`, `username`, `firstName`, `lastName`
   and `email` into the `user` store's `user`, then call the `dialog` store's
   `toggleSettingsPagesDialog(true, 'my-info')`. The page mounts for a guest,
