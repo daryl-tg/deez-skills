@@ -649,6 +649,27 @@ once (one of the ⌘ and Ctrl pair matches). The real
 found by today's path (`d1`); with none it sets `dailyNotePending` to today's
 date, creates the note, opens it (`d2`) and clears the pending state.
 
+### The folder menu in the full-page tree (added 2026-12-19)
+
+Right-click a folder in Your Library (`LibraryView.tsx`, `openFolderContextMenu`
+and `onTreeContextMenu`). Both hosts, `?view=library&alerts=quiet#/library` on
+`[data-tree-key="folder:plans"]` (`n1219-library-folder-menu`,
+`n1219-library-folder-rename-dialog`, `n1219-library-folder-delete-confirm`):
+
+- The menu lists **New note here**, **New from template...**, **New folder
+  here**, **Rename folder**, **Move folder...**, **Export folder as
+  Markdown...**, **Delete folder...** and **Collapse** (**Expand** when
+  collapsed). **Collapse** sets the row's `data-folder-state` to `collapsed`.
+- **Rename folder** opens a dialog titled "Rename plans", which explains that it
+  renames the folder by moving every note under it.
+- **Delete folder...** asks `Delete "plans" and its 1 note?` before anything is
+  deleted. Confirming, the Restore-all toast and the other items were not
+  driven.
+
+The tree's empty-area menu (New note, New from template..., New folder, Import
+document..., Import folder..., Export all as Markdown..., Daily note) is
+source-only. Its background opener was not traced.
+
 ## Gotchas
 
 - **Keep backtick fences out of a step-runner `EVAL` line.** In the first
@@ -693,7 +714,9 @@ date, creates the note, opens it (`d2`) and clears the pending state.
 
 ### Verification record
 
-**Last verified:** 2026-12-18 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-17 pass). **Scope:** New (both hosts unless the section says otherwise): today's note: the chord and the session method. The full scripted re-drive, driven in Aside for the first time (`aside repl` through the step translator `vomc-tools/aside/aside-run.py`; `/rooms/` 18183 and 18186, `/chat/` 18184, openscape 18185, run-owned lanes, storage cleared per block). Every block ran, including those of this guide; the 13 blocks that need a network route or a file upload ran on agent-browser. Against 2026-12-17 no step newly failed. **Limitations:** the new proofs use stub sessions, mounted components and recorded calls, so they cover what the app shows and calls, not the wire. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261218/r1/`.
+**Last verified:** 2026-12-19 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-18 pass). **Scope:** New, both hosts: the folder menu in the full-page tree, its rename dialog and its delete question. Driven on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18187, `/chat/` 18188, run-owned lanes) because Aside could not inspect its windows. **Limitations:** stub sessions and recorded writes, so the proof covers what the app shows and stores, not the wire. Otherwise unchanged from the previous record. Logs: `run-artifacts/vomc-nightly-20261219/raw-new/`.
+
+**Previous record:** 2026-12-18 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-17 pass). **Scope:** New (both hosts unless the section says otherwise): today's note: the chord and the session method. The full scripted re-drive, driven in Aside for the first time (`aside repl` through the step translator `vomc-tools/aside/aside-run.py`; `/rooms/` 18183 and 18186, `/chat/` 18184, openscape 18185, run-owned lanes, storage cleared per block). Every block ran, including those of this guide; the 13 blocks that need a network route or a file upload ran on agent-browser. Against 2026-12-17 no step newly failed. **Limitations:** the new proofs use stub sessions, mounted components and recorded calls, so they cover what the app shows and calls, not the wire. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261218/r1/`.
 
 **Previous record:** 2026-12-17 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; one commit past `3d43e5a7`, which adds `/compact`). **Scope:** New: the doc pane's full view and floating window (`/rooms/`). Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 546 block runs finished, including every block that belongs to this guide, with no new failing step against 2026-12-16. **Limitations:** the new proofs use stub sessions, stores and fetch answers, so they cover what the app shows and sends, not the wire. The others are unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261217/r1/`.
 

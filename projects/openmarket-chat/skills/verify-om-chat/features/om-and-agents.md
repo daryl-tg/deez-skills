@@ -1039,6 +1039,16 @@ real daemon. The fixture turns on the map and the catalog only
 (`mapSupported`, `catalogSupported`); task status, sections and chat guidance
 need their own flags.
 
+### Pin a feature from the rail catalog (added 2026-12-19)
+
+The rail's **Browse features** tile (`[data-testid="rail-catalog"]`,
+`Shell.tsx`, `RailCatalog.tsx`) opens the "Add to rail" popover. Both hosts,
+`?view=room&alerts=quiet#/room/ops` (`n1219-rail-catalog-pin`): its rows read
+**Library**, **Alerts** and **Browse channels**. Browse channels starts
+unpinned (**Pin Browse channels**). Pressing the pin flips it to **Unpin Browse
+channels** with `aria-pressed="true"`. Opening a feature from its row and
+unpinning were not driven.
+
 ## Gotchas
 
 - **No query parameter bypasses the running-om gate; a route stub does.** `?view=agent` renders the empty
@@ -1204,7 +1214,9 @@ agent-browser open "$(control-om-chat url 'tools/visual/shell-fixture.html?view=
 # click the LAST .agent-mention[data-handle=debugger]: the card reads "debugger AGENT agent", no door
 ```
 
-**Last verified:** 2026-12-18 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-17 pass). **Scope:** The full scripted re-drive, driven in Aside for the first time (`aside repl` through the step translator `vomc-tools/aside/aside-run.py`; `/rooms/` 18183 and 18186, `/chat/` 18184, openscape 18185, run-owned lanes, storage cleared per block). Every block ran, including those of this guide; the 13 blocks that need a network route or a file upload ran on agent-browser. Against 2026-12-17 no step newly failed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261218/r1/`.
+**Last verified:** 2026-12-19 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-18 pass). **Scope:** New, both hosts: pinning a feature from the rail catalog. Driven on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18187, `/chat/` 18188, run-owned lanes) because Aside could not inspect its windows. **Limitations:** stub sessions and recorded writes, so the proof covers what the app shows and stores, not the wire. Otherwise unchanged from the previous record. Logs: `run-artifacts/vomc-nightly-20261219/raw-new/`.
+
+**Previous record:** 2026-12-18 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-17 pass). **Scope:** The full scripted re-drive, driven in Aside for the first time (`aside repl` through the step translator `vomc-tools/aside/aside-run.py`; `/rooms/` 18183 and 18186, `/chat/` 18184, openscape 18185, run-owned lanes, storage cleared per block). Every block ran, including those of this guide; the 13 blocks that need a network route or a file upload ran on agent-browser. Against 2026-12-17 no step newly failed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261218/r1/`.
 
 **Previous record:** 2026-12-17 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; one commit past `3d43e5a7`, which adds `/compact`). **Scope:** New: the hourly-limit card, what blocks an agent on its page, the consent overflow button, the setup checklist's states, your om on the hosted app with no desk, and the owner-picture face. Most of the guide was checked against source (not its last 125 lines) and nothing was found wrong. Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 546 block runs finished, including every block that belongs to this guide, with no new failing step against 2026-12-16. **Limitations:** the new proofs use stub sessions, stores and fetch answers, so they cover what the app shows and sends, not the wire. The others are unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261217/r1/`.
 

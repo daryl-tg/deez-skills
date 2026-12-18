@@ -1792,6 +1792,19 @@ not, and a cross-origin `http:` or `ftp:` address is refused. Under reduced
 motion nothing loads by itself; the fixtures set that class on `<html>`, so
 remove it before testing this.
 
+### The formatting toolbar on a selection (added 2026-12-19)
+
+Selecting text in the composer raises a floating toolbar
+(`ComposerFormattingToolbarHost.tsx`, shown while `selectionStart` differs from
+`selectionEnd`; `ComposerFormattingToolbar.tsx`, `role="toolbar"`,
+`aria-label="Text formatting"`). The same host is mounted in the in-row editor
+(`InlineMessageEditor.tsx`). Both hosts, `?view=room&alerts=quiet#/room/ops`
+(`n1219-composer-format-toolbar`): with `hello world` typed and the first five
+characters selected, the toolbar offers **Block style: Paragraph**, **Bold**,
+**Italic**, **Strikethrough**, **Bulleted list** and **Numbered list**.
+**Bold** turns the box into `**hello** world`. Alt+F10 (focus into the
+toolbar), the block styles and the lists were not driven.
+
 ## Gotchas
 
 - **The connection strip waits out a grace delay.** `?connection=reconnecting`
@@ -1977,7 +1990,9 @@ reader of the owner record; the unit test covers it.
 
 ### Verification record
 
-**Last verified:** 2026-12-18 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-17 pass). **Scope:** The full scripted re-drive, driven in Aside for the first time (`aside repl` through the step translator `vomc-tools/aside/aside-run.py`; `/rooms/` 18183 and 18186, `/chat/` 18184, openscape 18185, run-owned lanes, storage cleared per block). Every block ran, including those of this guide; the 13 blocks that need a network route or a file upload ran on agent-browser. Against 2026-12-17 no step newly failed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261218/r1/`.
+**Last verified:** 2026-12-19 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-18 pass). **Scope:** New, both hosts: the formatting toolbar on a selection. Driven on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18187, `/chat/` 18188, run-owned lanes) because Aside could not inspect its windows. **Limitations:** stub sessions and recorded writes, so the proof covers what the app shows and stores, not the wire. Otherwise unchanged from the previous record. Logs: `run-artifacts/vomc-nightly-20261219/raw-new/`.
+
+**Previous record:** 2026-12-18 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-17 pass). **Scope:** The full scripted re-drive, driven in Aside for the first time (`aside repl` through the step translator `vomc-tools/aside/aside-run.py`; `/rooms/` 18183 and 18186, `/chat/` 18184, openscape 18185, run-owned lanes, storage cleared per block). Every block ran, including those of this guide; the 13 blocks that need a network route or a file upload ran on agent-browser. Against 2026-12-17 no step newly failed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261218/r1/`.
 
 **Previous record:** 2026-12-17 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; one commit past `3d43e5a7`, which adds `/compact`). **Scope:** New: `/compact` (`6abe757d`) with its answers and refusals, sending a GIF, picking a ticket for `!claim`, Esc for the poll composer and quick switcher, the connection strip's later states, the remaining live formatting and the sidebar's spoken preview line. The slash list is 30. Also the full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 546 block runs finished, including every block that belongs to this guide, with no new failing step against 2026-12-16. **Limitations:** the new proofs use stub sessions, stores and fetch answers, so they cover what the app shows and sends, not the wire. The others are unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261217/r1/`.
 

@@ -464,10 +464,44 @@ right-click `[role=treeitem][aria-label^="Direct message with"]`. Both hosts
 - With `__om.relationshipFor` answering `isFollowing: true` the menu offers
   **Unfollow**, which calls `unfollow("ana", "u-ana")`. With
   `isRequestedByMe: true` it offers **Cancel follow request** instead.
-- **Add to Desk** is still unproved. On `/rooms/` the fixture gives all three
-  1:1 DMs the peer id `u-ana`, so adding ana moves all three rows off the DMS
-  list. On `/chat/` the menu still offered **Add to Desk** after the press. Not
-  traced.
+- **Add to Desk and Remove from Desk** are proved on both hosts (2026-12-19, see
+  the next section).
+
+### Add to Desk and Remove from Desk from the DM row menu (added 2026-12-19)
+
+The Desk is not a session key. It is `Sidebar` state loaded from localStorage
+`om.chat.desk` (`Sidebar.tsx:2324`, `lib/desk.ts`) and re-read on the window
+event `om-chat-prefs-armed`. The menu reads it on every open: `isOnDesk` on the
+row's `dm-user:<peerUserId>` key gives **Remove from Desk**, otherwise **Add to
+Desk** (`Sidebar.tsx:2335`). Pressing it runs `toggleDesk`, which saves the new
+list to `om.chat.desk`.
+
+Two fixture stubs are needed on both hosts, through the shim, before the first
+right-click:
+
+- `__om.dmClosed = () => false`. Neither fixture defines `dmClosed`, so its
+  truthy INERT answer makes the Desk section skip every desked DM
+  (`Sidebar.tsx:3876`), and the DMS list subtracts it too. The row then
+  vanishes and the next right-click lands on another DM. That was the 2026-12-18
+  "menu did not flip" reading on `/chat/`: a fixture gap, not a product bug.
+- `__om.dmPeerUserId = (u) => ({ana: "u-ana", dax: "u-dax", mira: "u-mira"})[u]`.
+  The `/rooms/` fixture answers `u-ana` for every DM, so all three rows share
+  one Desk key.
+
+Then bump `__om.version` and call `__om.closeConfirm()`. Proved on both hosts
+(`n1219-dm-menu-desk-add-flip`, `n1219-dm-menu-desk-seeded`, and on `/rooms/`
+`n1219-dm-desk-distinct-peers-rooms`):
+
+- ana off the Desk offers **Add to Desk**. Pressing it writes `om.chat.desk` once
+  with `{kind: "dm", id: "ana", conversationId: "c1", peerUserId: "u-ana"}`.
+- The next right-click on ana offers **Remove from Desk**. Pressing it writes an
+  empty list.
+- A Desk seeded in storage for dax, plus an `om-chat-prefs-armed` event, makes
+  dax's menu offer **Remove from Desk** while mira's still offers **Add to
+  Desk**.
+- With distinct peer ids the three rows carry the keys `dm-user:u-ana`,
+  `dm-user:u-dax` and `dm-user:u-mira`. After ana is added all three rows are
+  still drawn, with ana's moved into the Desk section.
 
 ### Message requests: the row and the rail knock (added 2026-12-18)
 
@@ -567,7 +601,9 @@ another unstubbed count.
 
 ### Verification record
 
-**Last verified:** 2026-12-18 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-17 pass). **Scope:** New (both hosts unless the section says otherwise): the DM row menu's Unblock, Unfollow and Cancel follow request forms, the requests row against the rail knock, and follower requests with counts. The full scripted re-drive, driven in Aside for the first time (`aside repl` through the step translator `vomc-tools/aside/aside-run.py`; `/rooms/` 18183 and 18186, `/chat/` 18184, openscape 18185, run-owned lanes, storage cleared per block). Every block ran, including those of this guide; the 13 blocks that need a network route or a file upload ran on agent-browser. Against 2026-12-17 no step newly failed. **Limitations:** the new proofs use stub sessions, mounted components and recorded calls, so they cover what the app shows and calls, not the wire. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261218/r1/`.
+**Last verified:** 2026-12-19 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-18 pass). **Scope:** New, both hosts: Add to Desk and Remove from Desk from the DM row menu. Driven on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18187, `/chat/` 18188, run-owned lanes) because Aside could not inspect its windows. **Limitations:** stub sessions and recorded writes, so the proof covers what the app shows and stores, not the wire. Otherwise unchanged from the previous record. Logs: `run-artifacts/vomc-nightly-20261219/raw-new/`.
+
+**Previous record:** 2026-12-18 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-17 pass). **Scope:** New (both hosts unless the section says otherwise): the DM row menu's Unblock, Unfollow and Cancel follow request forms, the requests row against the rail knock, and follower requests with counts. The full scripted re-drive, driven in Aside for the first time (`aside repl` through the step translator `vomc-tools/aside/aside-run.py`; `/rooms/` 18183 and 18186, `/chat/` 18184, openscape 18185, run-owned lanes, storage cleared per block). Every block ran, including those of this guide; the 13 blocks that need a network route or a file upload ran on agent-browser. Against 2026-12-17 no step newly failed. **Limitations:** the new proofs use stub sessions, mounted components and recorded calls, so they cover what the app shows and calls, not the wire. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261218/r1/`.
 
 **Previous record:** 2026-12-17 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; one commit past `3d43e5a7`, which adds `/compact`). **Scope:** The full scripted re-drive by the kept step runner (agent-browser; `/rooms/` 18186, `/chat/` 18187, openscape 18188, run-owned lanes): all 546 block runs finished, including every block that belongs to this guide, with no new failing step against 2026-12-16. **Limitations:** The others are unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261217/r1/`.
 
