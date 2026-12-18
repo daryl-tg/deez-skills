@@ -4,7 +4,14 @@ The right-hand cluster of the ticker bar and its `Panels` menu open market
 panels to the right of the chart: Orderbook, the Tape with its docked
 Liquidations, Alerts, Objects, the ETF screener, the heatmap switch and Options,
 among others. Some open for a guest and some stop at the sign-in wall, and a
-panel can open with no data when the backend has none. Created 2026-10-27; last
+panel can open with no data when the backend has none. Created 2026-10-27.
+Source re-read 2026-12-19 on `origin/main` `1933c0df9f`, not driven (Aside
+reported a newer CLI; load 32.9 on 10 cores): the Calendar page's search
+and importance levels moved onto the week line (`rp-markets-pages`), the
+Screener adds a CME futures table and a redesigned page
+(`rp-screener-futures`), and five flagged pages and panels are new:
+`rp-breadth`, `rp-positioning`, `rp-ownership`, `rp-portfolio` and
+`rp-options-payoff`. Last
 DRIVEN on 2026-12-18 against product tree `e807755591` (`origin/main`, 72
 commits past `a3d2fa60f4`), lane `18140`, a no-session lane with the
 backend unreachable, through Aside's REPL: the ticker's `Orderbook` opened
@@ -553,6 +560,11 @@ panels, which a guest is not offered.
   A country page (`src/pages/markets/CountryPage.vue`, `country-page`,
   part bar `cp-part-nav`, parts `cp-part-<part>`) has a hero (`cp-hero`,
   `cp-hero-period`, `cp-hero-exchange`, `cp-hero-decision`, `cp-glance`),
+  Since `567724c7b5`, `c87bf71ec9` and `d21e7e1f53` (source) the hero names
+  the next importance-3 release still to come (else importance 2, else the
+  newest past one), an importance bar carries a hover title equal to its
+  label (`Importance {n} of 3`), and a row shows a revised previous figure
+  and a tentative release's time.
   Today (`cp-part-today`, element id `cp-today`), This week (`cp-part-week`,
   `cp-week-tab`, `cp-week-day`, `cp-week-more`, and the door `cp-week-door`
   `Calendar`, which opens the Calendars panel for a reader who has it and
@@ -626,7 +638,21 @@ panels, which a guest is not offered.
   `cal-list-seg-<id>`: High, Medium and high (the default) and All on
   Economic, Large companies and All on Dividends, Upcoming and Listed on
   IPOs; nothing found reads `cal-list-empty`). Loading and failure are
-  `mp-state` and `mp-state-retry`. Doors: the Products menu's `Calendar`
+  `mp-state` and `mp-state-retry`. **Since `30352a127c` the search and the
+  one segment sit on the week's head line** (`cal-controls` inside
+  `cal-week-controls`, between the title and the pager; IPOs, which has no
+  week, keeps them on the list line with the search first, and under
+  820 px they take their own line), and Economic importance is a level:
+  `cal-list-seg-h`, `cal-list-seg-mh` and `cal-list-seg-all` read `High`,
+  `Medium` and `Low`, each lighting its level and every one before it as
+  one pill (`aria-pressed`), `Medium` (`mh`) the default
+  (`src/components/calendar-page/CalControls.vue`, source only,
+  2026-12-19). Releases with no time of day are drawn on their day and
+  listed first, a printed release is never named as still to come, and
+  the Earnings pager steps as far forward as Dividends (`25d80968f3`,
+  `67046dbaff`, `13e710c439`, source; they need rows). The ids
+  `cal-list-seg-<id>` and `mp-state-retry` are built from props, so a
+  plain source grep for them finds nothing. Doors: the Products menu's `Calendar`
   row (`nav-products-calendar-btn`), a country page's `cp-week-door`, and
   Super Search: a reader without the Calendars panel, a guest included,
   gets four rows (`open-calendar-<econ|earn|div|ipo>`: `Economic
@@ -932,7 +958,7 @@ panels, which a guest is not offered.
   Trades. The filter is this device's own, per chart pane
   (`localStorage['stockTape.venuePicks']`, keyed `<workspace>/<pane>`).
   When the ticker's tape lookup fails on Trades, the crypto tape takes the
-  panel; on Price only the stock panel stays, empty, with its switch to
+  panel; on Live price (`Price only` before `bdac63e2d7`) the stock panel stays, empty, with its switch to
   Trades (source). **Driven 2026-11-30 on `51a3af0e08` (no-session lane):** the IEX
   cell, then the quick search's NYSE door, stored `IEX` then `NYSE` under
   `guest-workspace/guest-workspace` and opened the Tape, which showed the
@@ -957,6 +983,114 @@ panels, which a guest is not offered.
 - `rp-tape-liq-v3` the Tape's docked Liquidations read their newest rows
   from `/v3` (`0a945b08de`); a spot market reads `No liquidation feed for
   these markets` (`tape-liquidations-unavailable`).
+- `rp-screener-futures` (`d4c92d3cc1`, behind `screener-all-markets`)
+  `/screener/futures` lists one front-month CME contract per product (Last,
+  Chg %, Expiry; performance and technicals tabs; one ready-made screen,
+  gainers; no save, CSV or heatmap; 1h by default; footer `CME Group`).
+  A guest or a session with no token sees `screener-locked` (`Sign in to
+  see CME prices`) and `screener-locked-door-btn` raises the sign-in card;
+  a signed-in account without the CME data terms gets `Accept the CME data
+  terms to see prices`. The market button is `screener-market-futures-btn`
+  (`Futures`). The same tree redesigns the page (`b1649d9320`): a market
+  switch (`screener-market-switch`, `screener-market-<id>-btn`), a view
+  switch (`screener-view-table-btn`, `screener-view-heatmap-btn`), the
+  controls row (`screener-page-controls`, `screener-page-search-input`,
+  `screener-page-interval-btn`, `screener-page-filters-btn`,
+  `screener-page-columns-btn`, `screener-more-btn`, `screener-set-menu`),
+  and rows kept on the device for every market but wrun and futures, read
+  back only for the same query, interval, tab and columns, with the page
+  reading `Updating`. Stock technicals follow the interval, now `1m` to
+  `4h` too, under `Minute and hour figures through {time}` (`47442ec8b3`).
+  The DEX market has no holders tab, holders filters or lower-risk screen
+  any more (`b466f4499d`). Column heads show whole (`ea68d44544`). On a
+  root host (`openmarket.xyz`, `localhost`, `127.0.0.1`) the address bar
+  shows `/screener/...` and `/heatmap/...` at the host root
+  (`5645e4378b`, `isScreenerLanePath` in `src/router/home-address.ts`).
+  Source only (2026-12-19, `1933c0df9f`; `src/constants/screener/futures.market.ts`,
+  `src/pages/screener/ScreenerPage.vue`, `src/components/screener/ScreenerPageControls.vue`).
+  Guest recipe: set `{"screener-all-markets":true}` in
+  `kiyo.flag-overrides` (a dev build reads it), open
+  `/chart/screener/futures`, expect `screener-locked` and the sign-in card
+  from `screener-locked-door-btn`; open `/chart/screener/coins`, press
+  `screener-view-heatmap-btn`, expect `/heatmap/coins`, and read
+  `location.pathname` for the root form.
+- `rp-breadth` (`f1aa7c7d8e`, `989bb98e74`, dark behind `market-breadth`)
+  `/breadth` is a US-stock breadth page: a hero percent
+  (`breadth-hero-figure`, `breadth-hero-label` such as `of US stocks
+  rose`), groups `breadth-group-<all|large|mid|small>-btn` and periods
+  `breadth-period-<day|week|month|quarter>-btn` kept in the address
+  (`?group=`, `?period=`), a trend table whose rows open a chart in place
+  (`breadth-trend-<key>-chart-btn`, `breadth-chart-svg`, `Close chart`),
+  and a sortable sector table (`breadth-sectors-row`,
+  `breadth-sectors-sort-<col>-btn`); `Breadth is not ready yet` or
+  `Couldn’t load breadth` (`breadth-state`, `breadth-state-retry`). Doors:
+  `nav-products-breadth-btn` after `Calendar` in the Products menu, and
+  Super Search `open-breadth`. Flag off, a guest included, the address
+  lands on `/`; a phone goes to the chart. Reads `/api/v1/breadth`, so the
+  backend must answer. Source only (2026-12-19, `1933c0df9f`;
+  `src/pages/breadth/BreadthPage.vue`,
+  `src/router/guards/breadth-page.guard.ts`). Guest recipe: set
+  `{"market-breadth":true}` in `kiyo.flag-overrides`, open
+  `/chart/breadth`, expect the `Breadth` title and a percent in
+  `breadth-hero-figure`, press `breadth-group-large-btn` and expect
+  `group=large`; without the override expect `/`.
+- `rp-positioning` (`0dfcf27725`, `a83b8b4c4b`, `4e13f88e71`,
+  `38a646b5eb`, `5d6133a36e`, dark behind `positioning`) `/positioning` is
+  a CFTC weekly positioning wall by trader group (`Large speculators`,
+  `Commercials`, `Small traders`), lookback (`1 year`, `3 years`, `5
+  years`) and order (`By group`, `Most long`, `Most short`), in sections
+  from Indices to Crypto (`positioning-hero`, `positioning-wall`,
+  `positioning-row`, `positioning-cell`, `positioning-every-market`); a row
+  or the hero opens the front contract (`COMEX:GC1!`), ICE and CFE rows
+  are not pressable. With the flag on, the CFTC COT Net Position indicator
+  also takes CME-family futures, a `Trader group` setting and an Index
+  view, waits for the flag's answer before it reads, and follows a theme
+  switch. Doors: `nav-products-positioning-btn`, Super Search
+  `open-positioning` (`cftc`, `speculators`). Flag off, the address lands
+  on `/` and the indicator is what it was. Source only (2026-12-19;
+  `src/pages/positioning/PositioningPage.vue`,
+  `src/indicators/controls/cftc-cot-net-position/index.ts`). Guest recipe:
+  set `{"positioning":true}`, open `/chart/positioning`, expect rows in
+  `positioning-wall`, press `Most long`, press a GC row and expect the
+  chart on `COMEX:GC1!`.
+- `rp-ownership` (`580aa25070`, `f1d1823102`, dark behind
+  `stock-ownership`) insider and Congress trade marks on US stock charts,
+  each with a hover card, switched in Events settings
+  (`market-events-insiders-row` `Insider trades`,
+  `market-events-congress-row` `Congress trades`, both on by default and
+  held while the event layer is off), and an `Ownership` panel
+  (`ownership-panel`, `ownership-tab-<insiders|congress|funds>-btn`,
+  `ownership-insider-row`, `ownership-congress-row` with `data-side`,
+  `ownership-fund-row`; off a stock, `ownership-not-stock` `Ownership
+  covers US stocks`). Doors: the Panels picker and Super Search
+  (`ownership`, `insider trades`, `13f`, `congress trades`). Not a route,
+  so flag off means no marks, no rows and no panel. Reads are
+  guest-readable but need the backend. Source only (2026-12-19;
+  `src/components/ownership/OwnershipPanel.vue`,
+  `src/composables/chart/useMarketEvents.ts`). Guest recipe: set
+  `{"stock-ownership":true}`, open AAPL, type `ownership` in Super Search,
+  expect the three tabs; on BTC expect `ownership-not-stock`.
+- `rp-portfolio` (`4e53810f39`, `154ce55f4b`, dark behind
+  `portfolio-page`) `/portfolio` shows one Hyperliquid or paper account's
+  closed trades: net (`portfolio-hero-net`), six stats
+  (`portfolio-stat-<key>`), a running line, a month calendar
+  (`portfolio-calendar-day-btn`, `portfolio-day`) and a Breakdown by
+  weekday, hour or symbol; `?period=quarter|year`. Doors: the account
+  panel's Portfolio tab `Open as a page`
+  (`hl-account-portfolio-open-page-btn`, shown at rest), Super Search
+  `open-portfolio`; not the Products menu. Flag off, `/`; with no account
+  on the device, `Portfolio covers Hyperliquid and paper accounts`. Source
+  only (2026-12-19; `src/pages/portfolio/PortfolioPage.vue`). Needs a
+  paper or Hyperliquid account with closed trades.
+- `rp-options-payoff` (`5f858490b4`, behind `options-payoff-table` and
+  `options-desk`, signed in) the Options desk's Strategy view gains a
+  `Chart` / `Table` switch (`options-desk-payoff-view-<id>`,
+  `options-desk-payoff-table` with `Today`, whole days and `Expiry`
+  columns) and `Copy link` (`options-desk-strategy-link-copied`, `Link
+  copied`), whose `legs` key restores the strategy. The finder lists only
+  rows that make money inside the move (`3e7f67e95b`). Source only
+  (2026-12-19; `src/components/options/desk/DeskPayoffTable.vue`). Needs a
+  signed-in session with both flags.
 
 ## How to get to it (user POV)
 
@@ -1210,7 +1344,7 @@ an open panel.
   print` (default and floor $1M) and `Smallest flag` ($10M), kept in the
   Tape's `darkPoolChartSettings`
   (`src/utility/trades/dark-pool-chart-settings.util.ts`); still no close
-  and no more menu. Price only now names this layer among what it pauses
+  and no more menu. Price only (`Live price` since `bdac63e2d7`) now names this layer among what it pauses
   (`b7ffd40d4b`).
 - **`rp-objects`.** `tb-panels-row-objects` opened `Objects`
   (`Nothing on this chart yet`) with no wall. **Folders (driven 2026-11-25

@@ -316,6 +316,10 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
 - `ss-theme` a `dark` or `light` query toggles the theme, and a theme name
   (`volt`, `percept`, ...) applies that colour theme.
 - `ss-formula` a ratio query such as `SPY / GLD` plots a formula chart.
+  Since `6c72ba88c1` a chain of three to five symbols (`SPY / GLD / TLT`,
+  `BTC + ETH + SOL`) plots too, and a sixth keeps its row greyed with the
+  cap sentence (`948593bc85`; see the symbol guide's `sym-formula-chain`).
+  Source only (2026-12-19, `1933c0df9f`).
 - `ss-grey-reason` (`fe17468c83`) a row the active chart cannot serve
   stays listed, dimmed, and says why on the line under its title in place
   of its subtitle (`.ss-row-reason`, wrapped, never cut): the words the
@@ -884,7 +888,10 @@ DS="document.querySelector('#tc-container-0').__vueParentComponent.setupState"
   led with `axis:bid-ask-line` and `axis:bid-ask-label`). `SPY / GLD` still
   lists `Plot SPY ÷ GLD` (`Formula · Ratio`). The terms are checked against
   the local market list, so on a fresh device with no list loaded yet the
-  syntax alone decides (source).
+  syntax alone decides (source). Since `6c72ba88c1` a chain of three or more
+  terms is picked in `chainTypedFormulaAssets` (two terms still in
+  `pairTypedFormulaAssets`) and the row id joins every term with its
+  operator; the multi-term id is not driven (source, 2026-12-19).
 - **`ss-settings` (driven 2026-11-13 on `963af59de1`; `f3f2993a12`).** Fill
   `settings`: `super-search-result-settings:dialog-btn` (`Settings`) led,
   then `settings:tab:my-info`, `settings:chart-settings:display` and the

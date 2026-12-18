@@ -515,8 +515,12 @@ Preconditions:
   `a4488341f6` (`feature-flags.constants.ts`, marked launched 2026-10-27);
   the gate simply no longer reads it. Stale comments still name it
   (`KScriptWorkspace.vue`, `useIndicatorCatalogV2.ts`). Its CME twin,
-  `cme-user-scripts`, stays a dark flag and since `ebea84a61a` also opens a CME
-  chart's own options chains to a user study (signed-in only). Not driven.
+  `cme-user-scripts`, was a dark flag and since `ebea84a61a` also opened a CME
+  chart's own options chains to a user study (signed-in only). **Since
+  `c3c9f29e30` that flag is retired:** a user script runs on CME on the
+  viewer's CME entitlement alone (signed in, not a guest, CME data terms
+  not refused; `src/utility/chart/cme-user-scripts-entitlement.util.ts`),
+  and a guest stays walled. Not driven.
   Since `a6b1b28fe1` three more dark flags, `cme-lanes`, `opra-lanes` and
   `stocks-lanes`, open strategy testing, Cloud runs and every alert kind on
   their plane; a strategy or Cloud run on CME pauses only while `cme-lanes`

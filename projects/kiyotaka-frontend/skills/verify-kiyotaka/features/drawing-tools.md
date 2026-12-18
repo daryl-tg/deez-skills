@@ -4,7 +4,15 @@ The left toolbar holds the drawing tools: trend line, Fibonacci, patterns,
 positions, brush, shapes, arrows, text, emoji and the ruler. A user picks a tool,
 clicks the chart to place it, and gets a floating toolbar for colour, width,
 lock, settings and delete. A tool search (the `;` key or the magnifier at the
-top of the toolbar) finds a tool by name. Driven 2026-12-18 on
+top of the toolbar) finds a tool by name. Source re-read 2026-12-19 on
+`1933c0df9f`, not driven (Aside reported a newer CLI; load 32.9 on 10
+cores): since engine `1329.209` (`5991f32f05`) a new measure from the rail
+replaces the last one, so measures no longer stack and darken the chart
+(pin `tests/utility/chart/engine-measure-one-at-a-time.pin.spec.ts`;
+recipe: place three measures, expect one Ruler); since `1329.210`
+(`1933c0df9f`) a drawing point past the newest tick or range bar gets no
+made-up time tag on the axis (a pixel check, behind `tick-charts` or
+`range-charts`). Driven 2026-12-18 on
 `e807755591` (`origin/main`, 72 commits past `a3d2fa60f4`), lane `18140`,
 a no-session lane through Aside's REPL: `toolbar-item-trendline:tool-icon-btn`
 then clicks at `400 400` and `800 300` placed a trend line with

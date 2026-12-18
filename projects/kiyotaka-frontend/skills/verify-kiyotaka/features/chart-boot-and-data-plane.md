@@ -2,7 +2,14 @@
 
 Opening `/chart/` mounts the chart engine, starts the Web Worker that owns every
 websocket, and draws candles for the last-used symbol. Every other proof in this
-map depends on this one working, so verify it first and never assume it. This
+map depends on this one working, so verify it first and never assume it.
+Source re-read on 2026-12-19 against `origin/main` `1933c0df9f` (111
+commits past `e807755591`), not driven: Aside reported a newer CLI and the
+machine load was 32.9 on 10 cores. On that tree the engine pin is
+`1329.210`; the footer's calendar button is now `Date ranges` and opens the
+range dial (`boot-date-ranges`); the countdown corner reads `aria-pressed`
+`false` while the countdown is held and says why (`boot-countdown`); and a
+watched Wrapped opens on its share card (`boot-wrapped`). This
 entry was last DRIVEN on 2026-12-18 against product tree `e807755591`
 (`origin/main`, 72 commits past `a3d2fa60f4`), lane `18140`, a no-session
 lane through Aside's REPL with the backend unreachable (the tracked
@@ -451,7 +458,36 @@ s). NOT driven: the process-suspend lane and a real machine sleep.
   that bar on US stocks, forex, DEX pools and CFD brokers, where it showed
   the oldest loaded bars. Guest recipe: NVDA 1d, Go to date to a
   day already loaded, `Apply`, expect that day mid-screen. Source only
-  (2026-12-17, `a3d2fa60f4`).
+  (2026-12-17, `a3d2fa60f4`). Since `9c5f94aba1` the footer button that
+  opened the dialog opens the range dial instead; Go to date is the dial's
+  last row, and the `history` key and the palette row still open it
+  directly (see `boot-date-ranges`).
+- `boot-date-ranges` (`9c5f94aba1`, `4a47c81eef`, no flag) starred date
+  ranges sit as buttons left of the footer's calendar button; one press
+  shows that span on the active chart, on the interval the range prefers
+  (1D 1m, 5D 5m, 1M 30m, 3M 1h, 6M 2h, YTD and 1Y 1d, 5Y 1w, All 1M) or
+  a coarser one when the pane's caps refuse it
+  (`DATE_RANGE_PREFERRED_INTERVAL`). The calendar button (`footer-go-to-date-btn`,
+  now labelled `Date ranges`, `aria-haspopup="dialog"`) opens the dial
+  (`footer-date-range-dial`, aria-label `Date range`), which lists the
+  nine ranges (`footer-date-range-dial-pick-btn`), a star per range
+  (`footer-date-range-dial-star-btn`, `Keep in the bottom bar` or `Remove
+  from the bottom bar`) and a Go to date row
+  (`footer-date-range-dial-go-to-date-btn`), and takes the keyboard focus
+  once placed. A shortcut is `footer-date-range-btn` with `data-range`
+  (`1D`, `1M`, `1Y` by default) and `aria-pressed`; its title is the
+  sentence (`Last month on 30m candles`) or `Date ranges are not available
+  on this chart` on built-bar charts, replay and window cells. A pan
+  clears the lit range. A guest's star press raises the sign-up wall.
+  Super Search rows `dateRange:<id>` (`Date range 1M`; `range`, `date
+  range`, `zoom`). Source `src/components/footer/FooterDateRangeShortcuts.vue`,
+  `src/components/footer/FooterDateRangeDial.vue`,
+  `src/composables/chart/useDateRanges.ts`,
+  `src/utility/chart/date-range.util.ts`. Guest recipe: wait for candles,
+  press `footer-date-range-btn[data-range="1M"]`, expect the interval
+  button on 30m or coarser, the shortcut `aria-pressed` `true` and about a month in
+  view; press `footer-go-to-date-btn`, pick `5D`, press Escape. Live
+  verification pending (source only, 2026-12-19, `1933c0df9f`).
 - `boot-wrapped` (`a83c4345a8`, dark behind `charts-wrapped`, never a
   guest) Charts Wrapped 2026: a signed-in account whose year report exists
   gets a banner over the chart (`wrapped-banner`, `Your 2026 Wrapped is
@@ -482,14 +518,27 @@ s). NOT driven: the process-suspend lane and a real machine sleep.
   then `Tap to reveal`, then the share row (`wrapped-share-actions`:
   `wrapped-post-x`, `wrapped-post-board` with the Board on, and
   `wrapped-share`, whose menu `wrapped-share-menu` has Download, Copy
-  image and Copy link). **Posting on X uploads the picture and makes a
-  public share link, so a check stops before `wrapped-post-x` and
-  `wrapped-post-board`.** Recipe: signed in on a dev build with
+  image and Copy link). **Posting on X uploads the picture to make a
+  `share.openmarket.xyz/<id>` link and opens an X post with words
+  (`4eb96b0efd`); Copy link makes the same link, so a check stops before
+  `wrapped-post-x`, `wrapped-post-board` and Copy link.** A computer's
+  share sheet gets the picture alone (`2205a68c05`). The share carousel
+  (`wrapped-share-carousel`, `wrapped-share-page`, `wrapped-share-dots`)
+  shows more of the next page, and a press on a peeking page
+  (`wrapped-share-peek`, `Show {page}`) pages to it (`5c495092a7`,
+  `30e8f6016d`). Since `5a2b102121` an account that reached the last card
+  on this device opens every door on the share card, pack open and bars
+  full (`kiyo.wrapped2026.watched.<user id>`), with a round `Rewind`
+  plate (`wrapped-rewind`) that replays from card 1. A long name or
+  ticker shrinks to fit on one line (`835813c140`). Recipe: signed in on a dev build with
   `{"charts-wrapped":true}` in `kiyo.flag-overrides` and an account with a
-  report, clear `kiyo.wrapped2026.banner.<user id>`, reload, press
+  report, clear `kiyo.wrapped2026.banner.<user id>` and
+  `kiyo.wrapped2026.watched.<user id>`, reload, press
   `wrapped-banner-watch`, walk to the last card with ArrowRight, close,
   and expect `footer-wrapped-btn` with no banner, the address unchanged
-  throughout. A guest proves only that `/chart/wrapped` lands on the
+  throughout; press `footer-wrapped-btn` and expect the share card with
+  `wrapped-rewind`, then press it and expect card 1 (source only,
+  2026-12-19, `1933c0df9f`). A guest proves only that `/chart/wrapped` lands on the
   chart: driven 2026-12-18 on `e807755591`, a no-session lane, it
   redirected to `/chart/` with no `wrapped-story`, no `wrapped-banner` and
   no `wrapped-page`. The signed-in story is source only (2026-12-18,
@@ -1501,7 +1550,14 @@ damaged slot, and a `main-heal-commit` with `reason: interior-change`.
   while `price-scale-corner-countdown` still read `aria-pressed` `true`;
   back on 1h the tag read `36:12`. The
   Super Search setting row and Apply to all charts read the same default
-  (source).
+  (source). **Since `f7398d136e` the corner reads `aria-pressed` `false`
+  while the countdown is held, and its tooltip says why** (source, not
+  driven): `Not shown on this interval: its bars have no fixed close
+  time.`, `Not shown while the last price label is off: the countdown is
+  drawn inside it.`, and one line each for range and tick charts
+  (`candleCountdownHeldHint` in
+  `src/composables/chart/usePriceAxisSettings.ts`). Recipe: pick `1M`,
+  expect the corner `aria-pressed` `false` and the interval hint on hover.
 - **`boot-index-stand-in` (source on `511ce25e50`; live verification
   pending).** Open INDEX US500 on `1D` and pan back to the first bar:
   `window.tc[0].metadata[0].rawData[0][0]` should be the 2026-03-20 trade

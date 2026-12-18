@@ -3,7 +3,15 @@
 The ticker bar is the chart's primary control strip: the symbol picker, a variant
 chip, quick-interval buttons, the interval chevron, the chart-type picker, and the
 layout picker. Changing any of them re-drives the whole data plane, so each proof
-must show the chart actually reloaded — not just that a menu opened. This entry
+must show the chart actually reloaded — not just that a menu opened.
+Source re-read 2026-12-19 on `origin/main` `1933c0df9f`, not driven (Aside
+reported a newer CLI; load 32.9 on 10 cores): US stocks open on `Live
+price` for everyone without the real-time add-on, guests included, and
+`Price only` is `Live price` everywhere (`bdac63e2d7`, see `sym-stock-live-home`);
+a typed formula takes three to five symbols in every search
+(`6c72ba88c1`, `948593bc85`, see `sym-formula-chain`); the bond venue
+reads `ICE` (`7b617ebcf0`, see `sym-bonds`); the engine pin is
+`1329.210`. This entry
 was last DRIVEN on 2026-12-18 against product tree `e807755591`
 (`origin/main`, 72 commits past `a3d2fa60f4`), lane `18140`, a no-session
 lane through Aside's REPL with the backend unreachable:
@@ -361,13 +369,37 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
   (`e12e19a764`): driven 2026-11-16, `find role tab click --name "Economy"
   --exact` listed economic series (India Foreign Exchange Reserves first) and
   no FINRA short-volume rows.
+- `sym-stock-live-home` (`bdac63e2d7`) a US stock opens on `Live price`
+  for everyone without the real-time add-on, guests included, and on
+  `Trades` for an add-on holder; a chart already on Live price keeps it,
+  and a chart holding a trades tool opens Trades. `stock-feed-home`'s star
+  follows the tier, and the words are `Live price`, `Live price ·
+  estimated price, no trades`, `Keep Live price` (`stockFeedHome` in
+  `src/utility/stocks/stock-feed.util.ts`). Guest recipe: search `aapl`,
+  press Enter, expect `stock-feed-chip` reading `Live price`. Source only
+  (2026-12-19, `1933c0df9f`). This replaces the older line that Enter on
+  the Stock row opens Trades.
+- `sym-formula-chain` (`6c72ba88c1`, `948593bc85`, no flag) a typed
+  formula of three to five symbols (`BTC + ETH + SOL`, `SPY / GLD / TLT`)
+  offers a Plot row in Super Search, the ticker's quick search, the symbol
+  dialog and the phone's add-symbol sheet; legs share an asset class where
+  they can. A sixth symbol is refused by name: the Super Search row stays,
+  greyed with the cap sentence, and the dialog shows `A formula can hold up
+  to 5 symbols` and keeps the typed words (`MAX_FORMULA_SYMBOLS`,
+  `src/utility/symbol-selection/typed-formula-parse.util.ts`). The search
+  card grows with a formula's wrapped rows (`6ff6ea14ba`). Guest recipe:
+  type `SPY / GLD / TLT` in Super Search, expect a `Plot` row, press it
+  and expect three legs in the chart title; type six and expect the greyed
+  row. Source only (2026-12-19).
 - `sym-bonds` (`e807755591`, dark behind `bonds-otc`, not a guest default)
   government bond yields on the venue `BONDS_OTC`: 262 instruments in 30
   countries (`US10Y`, `DE02Y`, `GB10YIL`), a `Bonds` tab in the full
   dialog only (`search-v2-category-bonds-btn`; never in the compact quick
   search), a Bonds class chip and the typed word `bonds` as a scope token.
   `US10Y` then lists both the `INDICES_OTC` and the `BONDS_OTC` market.
-  The gate reads the venue's flag and stays dark until the flags fetch
+  Since `7b617ebcf0` the venue label reads `ICE`, not `Bond`
+  (`BONDS_OTC_VENUE_LABEL`), and a token saved as `BOND|...` still reads
+  back as ICE. The gate reads the venue's flag and stays dark until the flags fetch
   answers, so the dev override alone does not light it on a lane whose
   backend is down. Recipe: a lane whose flags fetch answers, set
   `{"bonds-otc":true}` in `kiyo.flag-overrides`, reload, open the dialog,
@@ -515,7 +547,9 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
   the Trades feed (built in the browser from the consolidated tape: the
   EQUITIES tape read, then the stocks gate's per-print TRADE). A stock on
   Price only refuses with `Price only has no trades to count. Switch the
-  chart to Trades for a tick chart.` (`stock-price-feed`). Without the
+  chart to Trades for a tick chart.` (`stock-price-feed`; since
+  `bdac63e2d7` the words read `Live price has no trades to count. Switch
+  the chart to Trades for a tick chart.`). Without the
   real-time add-on a stock's tape is 905 s late, so its bars are about 15
   minutes late. `NYSE` names no tape, so the door waits up to 15 s on the
   tape lookup (a size pick 3 s) and keeps the saved size on a miss; a
@@ -776,7 +810,8 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
   read the symbol button, the tab title or the legend, never
   `window.tc[0].metadata[0].symbol`, which stays `AAPL/USD`. **The feed
   chip and the delay tag are one control (`f8eff0c288`, `688e9254cc`).**
-  `stock-feed-chip` reads the feed name alone (`Trades` or `Price only`),
+  `stock-feed-chip` reads the feed name alone (`Trades` or `Price only`,
+  `Live price` since `bdac63e2d7`),
   then one timing span: `stock-feed-chip-delay` (`· Delayed 15 minutes`)
   while the tape is delayed, or `stock-feed-chip-realtime` (`· Real-time`);
   `cme-delay-badge` stays hidden while the chip carries the words. Go live is

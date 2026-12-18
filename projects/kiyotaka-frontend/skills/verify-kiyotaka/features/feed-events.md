@@ -6,8 +6,8 @@ A relay feed carries a short list of events beside its readings. The chart draws
 
 - `events-marks`: filled once it has happened, hollow before, a diamond for the owner's own, dim for an estimated date, a shaded band for an event with an end. Marks closer than 18 px stack.
 - `events-next`: the next event waits as a tag above the marks at the right edge while its time is further right than the view and the view still holds now. Scrolled back into the past, there is no tag.
-- `events-card`: a press opens the card. Three rows, then a count that opens the rest.
-- `events-owner`: on the owner's own feed, the card offers Remove on every event and Edit only on events the owner added. Add event is in the right-click menu only where the pane draws one of the owner's feeds that already holds an event. Viewers see none of the three. These follow the `feeds` flag; the marks and the card do not. Since `8121989d` the Add event form says `Anyone who can read this series sees it.` under the day.
+- `events-card`: a press opens the card. Since `b797773dd1` it lists the whole stack newest first in one list that scrolls; nothing is folded away (there is no count row and no `feed-event-more`).
+- `events-owner`: on the owner's own feed, the card offers Edit and Remove only on events the owner added (`origin` `owner`); a report or a calendar date has no Remove, so the chart never drops what the watch recorded (`b797773dd1`). Add event is in the right-click menu only where the pane draws one of the owner's feeds that already holds an event. Viewers see none of the three. These follow the `feeds` flag; the marks and the card do not. Since `8121989d` the Add event form says `Anyone who can read this series sees it.` under the day.
 - `events-only-row`: a FEED row with events and no readings on the price pane has no price scale, no value and no cadence word.
 - `events-off`: a feed with no event draws nothing and leaves the navigation buttons where they were. With events they rise 36 px.
 - `events-replay`: a replay hides every event after its cursor.
@@ -48,10 +48,11 @@ A relay feed carries a short list of events beside its readings. The chart draws
 - Marks, card, next tag, band, both chart kinds. Add, edit and remove reached the relay.
 - With the real `om` lane: turned on, marks on the open chart 32 s later with no reload; turned off, gone within a minute.
 - Re-read against the merged source on 2026-12-17 (`a3d2fa60f4`), not driven again. Corrected then: when the next tag shows, who gets Add event, Edit and Remove, and what the `feeds` flag gates.
+- Re-read on 2026-12-19 (`1933c0df9f`), not driven. Corrected then: the card lists the whole stack, and Remove is only on the owner's own events (`b797773dd1`).
 
 ### Handles
 
-`feed-events-<chart index>`, `feed-event-mark-<key>`, `feed-event-band`, `feed-event-line`, `feed-event-reading`; the card `feed-event-card` with `feed-event-row-title`, `feed-event-more`, `feed-event-edit`, `feed-event-remove`; the menu row `chart-ctx-add-event`; the form `feed-event-form` with `feed-event-title`, `feed-event-day`, `feed-event-reach`, `feed-event-save`.
+`feed-events-<chart index>`, `feed-event-mark-<key>`, `feed-event-band`, `feed-event-line`, `feed-event-reading`; the card `feed-event-card` with `feed-event-row-title`, `feed-event-edit`, `feed-event-remove`; the menu row `chart-ctx-add-event`; the form `feed-event-form` with `feed-event-title`, `feed-event-day`, `feed-event-reach`, `feed-event-save`.
 
 ## Gotchas
 
