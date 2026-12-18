@@ -1,5 +1,7 @@
 # The approval ledger from the CLI
 
+*Re-driven 2026-12-19 (nightly), tree `ae426e9ff` (origin/main, v0.511.0+internal; #3027 `f31fd81b3`), one bare lane on 18140 through `bootstrap.internal.ts` (dummy data key, dead service URLs), the stand-in model on 18143 calling `order_place` over `POST /chat/turn`. First live proof of `order-account`: unpaired, the card read `ACCOUNT  Hyperliquid · not paired`; with a seeded testnet pairing, `ACCOUNT  Hyperliquid testnet · main · 0x12…cdef`; after the account moved under the open card, a typed yes over `POST /chat/approve` failed the row with `order_account_changed` and no execution receipt. The model's `order_place` schema had no `approved_account`. `approvals list` listed a parked order card and `om deny` answered it. Not driven: `order_twap`, `order_place_polymarket`, a real pairing, a yes that places an order. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261219/r1/` (`http/04-order-unpaired.txt`, `http/05-order-paired.txt`, `http/06-order-account-changed.txt`, `cli/01-approvals-panel-card.txt`).*
+
 *Re-driven 2026-12-02 (nightly), tree `3d72c81c6f` (origin/main, v0.501.0+internal), guest lane on 18152 through `bootstrap.internal.ts`. First live proof of the `scope` kind (#2828 follow-ups): an engine start filed `scope_ask_<id>`, listed as `scope` with `1 pending: 1 scope`; `deny` resolved it, a second `deny` was refused, `approve` was refused by the harness guard. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261202/r1/` (`cli/51-*`, `cli/53-*`, `cli/56-*` to `cli/62-*`).*
 
 *Re-driven 2026-12-01 (nightly), tree `0cdd5aa108` (origin/main, v0.501.0+internal), guest lane on 18150 through `bootstrap.internal.ts`. `approvals list --format json` `[]`; first live proof of #2404's multi-id `deny`, which stops at the first unknown id (JSON and text). Source only: the draft row's staged time and agent. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261201/r1/` (`cli/approvals.txt`, `cli/deny2.txt`, `cli/deny2t.txt`).*
@@ -59,6 +61,19 @@ card, and a chain request only at an interactive terminal.
   reaches capital is `answer_on_card`; a card with a typed size is
   `approval_typed_mismatch` (`refuseCapitalYesOffCard`,
   `runner/approvals/wire.ts:107-125`).
+- `order-account` (#3027, live 2026-12-19): an `order_place`, `order_twap` or
+  `order_place_polymarket` card has an `ACCOUNT` row: `Hyperliquid · main ·
+  0x12…cdef`, `Hyperliquid testnet · …` on testnet, `Polymarket · deposit
+  wallet · …`, or `<venue> · not paired`. The row reads the paired account's
+  settings when the card is shown (`hyperliquid:account_address`, else
+  `hyperliquid:address`; `polymarket:funder_address`) and stores it in the
+  row's `meta_json.orderAccount`. The yes writes `approved_account`; if the
+  account moved in between, the handler refuses `order_account_changed`
+  (`the Hyperliquid account changed after the card; nothing was placed.`,
+  hint `Ask again to raise a fresh card.`) before any vault, signer or venue
+  call. The model's schema leaves `approved_account` out. CLI, MCP and
+  unattended dispatches carry no binding. Source:
+  `actions/orders/_order-account.ts`.
 - `chain-request` (#2340, source only): a `chain_arm` row's card reads
   `Answer in your terminal: om approve <id>`; `om approve` is
   `terminal_required` off a TTY or with `--format json`.
@@ -113,8 +128,33 @@ seed rows the way the product's own test does.
 8. **Stream.** `approvals.sse` holds two `approval_changed` and two
    `approval_resolved` events.
 
+### An order card names its account (#3027)
+
+1. Start the lane with a stand-in model that, on a cue, calls `tool_search
+   {"names":["order_place"]}` and then `order_place` with `{"venue":
+   "hyperliquid","asset":"BTC","side":"buy","order_type":"limit","size":
+   {"mode":"base","value":0.01},"limit_px":60000}`. The fixture shape in
+   `test/fixtures/approval-carrier/cards/fixtures.json` (`exchange`, `symbol`)
+   fails the live schema with `invalid_input`.
+2. `curl -sN -X POST "$(control-om url /chat/turn)" -d '{"message":"<cue>"}'`.
+   The `tool.approval_request` frame's `summary` ends `ACCOUNT  Hyperliquid ·
+   not paired`; its `challenge` is `type 0.01 to confirm (base-asset units)`.
+3. Deny it (`POST /chat/approve {"approvalId":"apr_…","approve":false}`).
+4. Pair without a venue: insert `hyperliquid:address`,
+   `hyperliquid:account_address` and `hyperliquid:network` (`testnet`) into
+   `settings` in the lane's `accounts/guest/om.sqlite` (`updated_at` is epoch
+   ms). This is scaffolding; `om setup hyperliquid` needs a real account.
+   Raise the card again: `ACCOUNT  Hyperliquid testnet · main · 0x12…cdef`.
+5. Change `hyperliquid:account_address`, then `POST /chat/approve
+   {"approvalId":"apr_…","approve":true,"typed":"0.01"}` answers 200. The row
+   (`approvals`) is `failed` with `result_json` naming `order_account_changed`,
+   and `execution_receipts` stays empty. The chat gets `[approval answered:
+   order_place · failed · by web]`.
+
 ## Gotchas
 
+- An `order_place` with the same arguments while one is pending re-shows that pending approval and its first card, even after the pairing changed (seen 2026-12-19). Deny it before raising a card that should read differently.
+- The dashboard's Venues page shows `hyperliquid:address`, the signing key (`0x1...0abc` on 2026-12-19), while the card names `hyperliquid:account_address`, the account it trades for. With an API wallet the two differ.
 - **`om approve` cannot succeed from an agent session.** The harness check runs
   before any store read, so `answer_on_card` and `approval_typed_mismatch` are
   unreachable from a run like this one. Proving them needs an operator shell.

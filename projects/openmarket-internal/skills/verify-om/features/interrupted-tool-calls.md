@@ -1,5 +1,7 @@
 # A tool call that was cut off
 
+*Re-checked 2026-12-19 (nightly), tree `ae426e9ff` (origin/main, v0.511.0+internal): #3028 changed step 5. A client that hung up mid-reply over `POST /chat/turn` no longer stopped the turn (live, [agent-panel.md](agent-panel.md) `turn-resume`); `/chat/cancel` is the stop. Hanging up in the middle of a tool call was not driven again; by source it takes the same path (`agent/channels/web.ts`, `turnLogResponse`).*
+
 *Verified: 2026-12-17 (nightly), tree `c6f2c084d` (origin/main, v0.511.0+internal; #3006 `3ea5b4aee`), lane on 18140 through `bootstrap.internal.ts`, a scripted model on 18143 and a feed relay stand-in on 18142 that can hold each answer. Driven in `om chat` in a terminal: every outcome below, a late result handed over once, and `kill -9` in the middle of a call. Driven over `POST /chat/turn`: the client leaving mid-call, and `kill -9` of the daemon. Not driven: a browser click or type that times out (`computer_act`), a late result after a restart. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261217/r1/` (`http/model-outcome-requests.txt`, `http/chat-daemon-kill.txt`, `tui/02` to `tui/12`, `tui/39`).*
 
 When you stop om, or the process dies, while a tool is working, om keeps one honest line for that call. The model reads it with your next message, so it does not repeat an action that may have happened.
@@ -23,7 +25,7 @@ In `om chat`, press esc or ctrl+c while a tool runs, then send another message. 
 2. Delay 7 s, ask the scripted model to call `feed_show {"address":"@priya/latea"}`, press esc after 3 s. In the lane's `om.sqlite`, `select state, name from agent_tool_call_journal` reads `running`, then `pending`, then `late` once it answers, and the row is gone after the message that delivers it.
 3. Assert on the request the model stand-in receives, not on the screen.
 4. Crash: delay 20 s, `kill -9` the `owner_pid` in that table, launch `om chat` again and send a message.
-5. Daemon: the same with `POST /chat/turn`. A client that hangs up mid-call counts as a stop. After `kill -9` of the daemon and a new `up`, the next turn streams `turn.status` `waiting_conversation` frames first.
+5. Daemon: the same with `POST /chat/turn`, stopping with `POST /chat/cancel {turnId}`. Since #3028 a client that hangs up is no longer a stop: the turn runs on and the client reattaches ([agent-panel.md](agent-panel.md), `turn-resume`). The 2026-12-17 drive of a client leaving mid-call predates #3028. After `kill -9` of the daemon and a new `up`, the next turn streams `turn.status` `waiting_conversation` frames first.
 
 ## Gotchas
 

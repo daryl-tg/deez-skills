@@ -1,5 +1,7 @@
 # The dashboard agent panel
 
+*Re-driven 2026-12-19 (nightly), tree `ae426e9ff` (origin/main, v0.511.0+internal; #3028, #3027), one bare lane on 18140 through `bootstrap.internal.ts` (PR #24's wrapper from a scratch copy, pinned Bun 1.4.3, dummy data key, dead service URLs, a real `build:dashboard` bundle) and the stand-in model on 18143. `turn-resume` (#3028), live over curl: a client that hung up after the first frame did not stop the turn, and its reply landed in `/chat/history`; `GET /chat/turn` reattached after `Last-Event-ID: 1` and streamed frames 2 to 14; a resend of the same `clientMessageId` joined with no second model request; `/chat/cancel` ended a dropped turn with `turn.error` `cancelled`; 10 minutes after the end the turn answered 404 `turn_not_found` and the same `clientMessageId` ran a new turn. In the panel an order card was raised and dropped at once (Gotchas). Not driven: a reload in `/rooms` (verify-om-chat owns it), reattach with an agent secret, a roster turn. Aside could not drive (its browser profile was not connected), so the panel ran on agent-browser. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261219/r1/` (`http/01-drop.txt` to `http/07-retention.txt`, `04-panel-order-card.png`).*
+
 *Re-driven 2026-12-16 (nightly), tree `780b8a62f` (origin/main, v0.511.0+internal), one bare lane on 18140 through `bootstrap.internal.ts` (dummy data key, stand-in model on 18143). Daemon facts behind two sub-features, driven through `om chat` rather than the door: a successful compaction (`compact-door`'s pass), and what the turn after `history-damage` does to the store (Gotchas). The dashboard panel was not opened. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261216/r1/` (`tui/25-*`, `cli/31-rows-after-damage.txt`).*
 
 *Re-driven 2026-12-15 (nightly), tree `97744ed86` (origin/main, v0.511.0+internal), one bare lane on 18140 through `bootstrap.internal.ts` (PR #24's wrapper from a scratch copy, pinned Bun 1.4.3, dummy data key, dead service URLs), the stand-in model on 18143 for the daemon. Only the daemon's chat door was driven, with curl, for two new sub-features. `compact-door` (#2997): `POST /chat/compact` with nothing stored answered 200 `nothing_to_compact`, a GET 405, a 600-character `keep` 400 and a numeric `keep` 400; after three turns it answered 502 `failed` (`Couldn't compact: the model's summary failed. Nothing changed. Run /compact again.`) and `messageCount` stayed 6, because the stand-in model cannot write a summary. `history-damage` (#2996): one stored row made unreadable, the lane restarted, and the next turn's `sent` context carried `[history: 1 earlier message could not be read]`. The panel was not reopened. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261215/r1/` (`http/40-*` to `http/51-*`).*
@@ -57,10 +59,28 @@ back a page at a time.
 - `connections` is where a missing credential is fixed.
 - `full-page` is the two-pane `/agent` workspace the panel hands off to.
 - `turn-stream` (#2389): the panel speaks `POST /chat/turn`, an SSE stream of
-  `tool.call`, `tool.result`, `assistant.text` and `turn.done` frames. Each
+  `turn.accepted`, `tool.call`, `tool.result`, `assistant.text` and
+  `turn.done` frames. Since #3028 every frame has an `id:` line, and the first
+  is `turn.accepted {turnId, clientMessageId}`. Each
   `tool.result` frame's `result` carries `modelViewChars` (the result's size
   as the model reads it) and `capped` (past the tool's cap); the stored
   transcript has neither.
+- `turn-resume` (#3028, live 2026-12-19): a turn runs on its own. A client
+  that hangs up, a reload or a failed write no longer stops it; only
+  `POST /chat/cancel {turnId}` does, and then the log ends `turn.error`
+  `cancelled`. `GET /chat/turn?turnId=<id>` with `Last-Event-ID: <n>` (or
+  `?lastEventId=`) streams the frames after `n`, live, until the end.
+  `GET /chat/turns` lists global, lane and roster turns
+  (`{turnId, clientMessageId, thread, state: running|finished, startedAt,
+  finishedAt, lastEventId}`). A `POST` with a `clientMessageId` the daemon
+  still holds joins that turn instead of running a second one. A turn is kept
+  for 10 minutes after it ends (at most 200): then the reattach answers 404
+  `turn_not_found` (`This turn is no longer kept. Reload the thread.`) and the
+  same `clientMessageId` runs a new turn. Refusals: a non-numeric
+  `Last-Event-ID` is 400 `` `Last-Event-ID` must be a whole number.``; a
+  `clientMessageId` that is not 1-64 word characters is 400; a turn begun with
+  an agent secret reattaches only with that secret. Source:
+  `agent/channels/web.ts`, `agent/channels/web-turn-log.ts`.
 - `compact-door` (#2997): `POST /chat/compact` with `{kind, contextId?, keep?}`
   folds everything but the newest turn into one summary and answers 200
   `{ok: true, message: "Compacted <n> messages into 1 summary"}`. It answers
@@ -144,6 +164,17 @@ Preconditions:
   of 806 rows on 2026-11-07; `{"pageSize":0}` alone is `result_too_broad`.
   Send the next page with the same arguments plus `"cursor":"<next_cursor>"`;
   by source, other arguments give `page_cursor_mismatch` (not driven).
+- **Drop a turn and reattach (#3028).** Make the fake model stream slowly
+  on a cue (one delta a second), then
+  `curl -sN -m 3.5 -X POST "$(control-om url /chat/turn)" -H 'Content-Type: application/json' -d '{"message":"<cue>","clientMessageId":"<run>-1"}'`.
+  Note the `turnId` in the `turn.accepted` frame and the last `id:` read.
+  `curl -s "$(control-om url /chat/turns)"` shows it `running`. Then
+  `curl -sN "$(control-om url /chat/turn)?turnId=<id>" -H 'Last-Event-ID: <n>'`
+  streams the rest to `turn.done`, and `GET /chat/history?kind=global` holds the
+  whole reply. Post the same body again with `Last-Event-ID` and count the
+  model's requests: no new one. For cancel, drop a second turn and send
+  `POST /chat/cancel {"turnId":"<id>"}`; a reattach from 0 ends `turn.error`
+  `cancelled`. For the keep window, wait 10 minutes past `finishedAt`.
 - **The panel is not the whole surface.** `/agent` is a real route holding a
   two-pane workspace (a conversation history list beside the chat), reached
   either by `Open full conversation` or by the sidebar brand link whose
@@ -154,11 +185,14 @@ Preconditions:
   (also the sidebar brand link `OpenMarket, chat with your agent`) renders
   an `Agent conversations` rail with `heading "Conversations"` and, on an
   empty conversation, the H1 `What can I help with?`. Driven at `42d044b02`.
-  `Load earlier messages`, the `Stop reply` button and tool approval cards need
-  a credentialed conversation and stay unreachable on a guest lane.
+  `Load earlier messages` and the `Stop reply` button need a longer
+  conversation than a fake model gives and are not driven. A tool approval
+  card is reachable with a fake model (Gotchas).
 
 ## Gotchas
 
+- **Known, not verified-good: the panel drops a parked approval card (seen 2026-12-19).** A fake model calling `order_place` from the panel raised the card: the stream carried `tool.approval_request` (with the `ACCOUNT` row), a `tool.result` `Waiting for your OK (apr_…). The result arrives in a follow-up.` and `turn.done` `stopReason: toolUse`. The panel cleared the card when the turn's stream ended (`apps/dashboard/src/components/agent/provider.tsx:266-267`), so it showed only `Activity 0s`. The approval stayed pending; `om approvals list` listed it and `om deny` answered it. Evidence `04-panel-order-card.png`, `cli/01-approvals-panel-card.txt`.
+- The same tool and arguments while an approval is pending re-show that approval, with the card it was raised with. Deny the old one before raising a card that should read differently.
 - **A real conversation is out of reach on a guest lane.** The concrete unmet
   prerequisite is an LLM credential (`om init`, or `OPENMARKET_LLM_KEY` in the
   daemon's environment). The chat turn returns `missing_llm_key` with the
