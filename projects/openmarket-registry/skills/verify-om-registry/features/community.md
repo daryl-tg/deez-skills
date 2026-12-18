@@ -15,6 +15,14 @@ is a Discover page of shelves, the header links Discover, Watches, Agents and In
 `/indicators` lists the Indicators, and a publisher's page is a profile grouped by kind that
 `/saved`, `/following` and `/me` share.
 
+Re-driven 2026-12-19 on openmarket-registry `f02f15fd` (two commits since `106a0dfb`, both on the
+Discover home; fresh detached worktree, Bun 1.3.14; the 2026-12-18 lanes and scripts again, HTTP
+only, because Aside reported a newer CLI, 2.26.1218.1125 over the installed 2.26.1215.1717): the
+2026-12-18 HTTP scope with the same results, and the new shelf pager and figure card as served
+markup on lanes 18130 (`watches`, `indicators`, `series`, `agents` with a pager; `posts` without),
+18176 and 18186, with their rules in the served stylesheet and script. Not driven: the pager's
+show, disable and scroll in a browser, the figure card's layout, the scrollbar's look and the
+620px rule.
 Re-driven 2026-12-18 on openmarket-registry `106a0dfb` (fresh detached worktree, Bun 1.3.14; the
 2026-12-17 lanes again with `OM_REGISTRY_RANK_KEY`, HTTP, and Aside's REPL for the browser steps;
 the community on lane 18176): by HTTP, the `/watches` row order the same on two reads, no
@@ -229,7 +237,19 @@ arrow buttons and the narrow-screen rails were not driven; search v2 and the sea
   `section[data-home-section]` in the order `watches`, `indicators`, `followed` (signed in, only
   when a followed author has work), `books`, `series`, `agents`, `posts`, each card
   `[data-home-item="@scope/name"]` and each shelf linking out (Indicators to `/indicators`). An
-  empty shelf is left out. The home has no "Surprise me". Any other query (`/?catalog=1`,
+  empty shelf is left out. Since `f02f15fd` (!365) every shelf but `posts` carries a pager after
+  its "See all" link in `.dh-head`: `span.dh-pager[data-home-pager]`, served `hidden`, holding two
+  `button.dh-page` named "Scroll <shelf title> back" and "Scroll <shelf title> forward" ("Scroll
+  Trending watches back", "Scroll Live series forward", "Scroll Agents back"). From source
+  (`HOME_SHELF_SCRIPT` in `src/community/discover/home-shelf-script.ts`), the page script shows the
+  pager only while the row overflows, disables back at the start and forward at the end, and one
+  click scrolls the row by 90% of its width (`scrollBy`, smooth unless `prefers-reduced-motion:
+  reduce`); under 620px the stylesheet hides the pager and the row is swiped. Since `9caf4abd`
+  (!364) a figure card (the `books` and `series` tiles, and the watches shelf's figure) puts the
+  change under the value: `span.hm-tile-fig` is a grid holding `b.hm-tile-v` ("59 %") and then
+  `span.hm-chg[data-tone]` ("+1 %"), and the sparkline sits at the card's foot. The shelf rows
+  (`.hm-scroll`) get a 10px pill scrollbar whose thumb darkens on hover or focus, and Firefox's
+  `scrollbar-width: thin`. The home has no "Surprise me". Any other query (`/?catalog=1`,
   `/?q=vol`, a filter or a page) and the cookie `om_shelf=indicators` keep the catalog
   (`data-catalog-root`): h1 "Discover", "Surprise me", the "Shelf" navigation (All, Watches,
   Indicators), the "Sort packages" navigation (Latest, Popular) and a card per package (title,
@@ -584,6 +604,15 @@ Preconditions:
 - **Anonymous.** `$CR browser open $O/`; the cards name both packages. Save the pair. Click "Agents";
   the URL is `/agents`. `curl -s -o /dev/null -w '%{http_code} %{redirect_url}' $O/surprise` reads
   303 and a package URL. `GET /v1/search?q=tutor` names the agent.
+- **Shelf pager (not yet driven in a browser).** On a lane whose home has a shelf of four or more
+  watch cards (lane 18130's `watches` served seven on 2026-12-19), open `/` at 1280x1400. In
+  `section[data-home-section="watches"]`, the button "Scroll Trending watches back" is visible and
+  disabled and "… forward" is enabled; the `.hm-scroll` row's `scrollLeft` reads 0. Click forward
+  and wait about 0.5 s: `scrollLeft` is about 90% of the row's `clientWidth` and back is enabled.
+  Click forward until it is disabled, then back once. A shelf that fits (lane 18130's one-card
+  `indicators` and `agents`) keeps `[data-home-pager]` hidden, and `posts` has none. At 390 px
+  wide both buttons are hidden. Over HTTP, `curl -s $O/` shows only the served markup, with every
+  pager `hidden`.
 - **Watches.** `$CR browser open $O/watches` anonymously; save the pair. A snapshot shows the
   complementaries "Browse watches" and "Around the watches", the navigations "Sort watches" and
   "Topics", and one article per row with "Open <title>", "@scope" and "Install" (no count). Read

@@ -14,6 +14,11 @@ its recipe only when the creator ships it. With `OM_REGISTRY_WATCH_PAGE_V2` on (
 every watch pack's page leads with a cover head and two buttons, drops its tabs and action card, and
 folds the developer's facts into Details.
 
+Re-driven 2026-12-19 on openmarket-registry `f02f15fd` (no change to watch packs since `106a0dfb`;
+fresh detached worktree, Bun 1.3.14; the 2026-12-18 lanes and scripts again, HTTP only, because
+Aside reported a newer CLI): the 2026-12-18 HTTP scope with the same results, and for the first
+time a withdrawal freeing an ask at the limit of ten (`wanted-list`). The browser steps and the
+Chart block's lane did not run.
 Re-driven 2026-12-18 on openmarket-registry `106a0dfb` (fresh detached worktree, Bun 1.3.14; the
 2026-12-17 lanes again with `OM_REGISTRY_RANK_KEY`, HTTP, and Aside's REPL for the browser steps;
 lanes 18130, 18132, 18134 and 18172): proved in a browser for the first time (Aside),
@@ -365,7 +370,8 @@ current kind yet." was not reachable (see Gotchas).
   three or more people made shows to everyone, still with no count (`WANTED_PUBLIC_FLOOR` and
   `openAsks` in `src/server/routes/wanted.ts`). One account keeps at most ten open
   asks on a package: the eleventh answers 409 `wanted_limit_reached` ("you have 10 open asks on
-  @acme/haze; one frees when the creator covers it"; from source, a withdrawal frees one too). It may
+  @acme/haze; one frees when the creator covers it"), and a withdrawal frees one too: after a
+  `DELETE` the eleventh answers 201 (live 2026-12-19). It may
   also send only five at once and then one a minute: the next answers 429 `wanted_rate_limited` with
   `retry-after: 60`, so reaching ten takes about five minutes.
 - `priced-results-only`: a priced pack's record keeps the headline, the Performance panel, the
