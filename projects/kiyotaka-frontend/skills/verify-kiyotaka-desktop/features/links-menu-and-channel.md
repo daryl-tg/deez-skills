@@ -77,21 +77,28 @@ by unit tests only.
   and Linux. Live 2026-12-16 on `435636987f` (scratch drive on production, the items clicked from the main process):
   from `/chart/etfs` Back landed on `/chart/world/japan`, Forward on `/chart/etfs` and Return to OpenMarket on
   `/chart/`, which drew candles again. The shortcuts and side buttons are undriven.
-- `links-root-address` a World, ETF, Calendar or Home page stays under `/chart/` in the shell, where a browser tab on
-  `openmarket.xyz` shows it at the host root (`/world`, `/etfs`, `/calendar`, `/home`). The page keeps the base because it finds
+- `links-root-address` a World, ETF, Calendar, Screener or Home page stays under `/chart/` in the shell, where a browser tab on
+  `openmarket.xyz` shows it at the host root (`/world`, `/etfs`, `/calendar`, `/screener`, `/heatmap`, `/home`). The page keeps the base because it finds
   `window.openmarketDesktop` (`src/router/home-address-host.ts` `insideAppWindow`); the link policy counts only
   `/chart/` as the app, so a `window.open` of the root form goes to the system browser. Live 2026-12-16 on `435636987f`
   as a guest on production for World, a country page and ETFs, 2026-12-17 on `a3d2fa60f4` for a fund's page (`/chart/etfs/IVV`, its root form leaving for the browser), and for `https://openmarket.xyz/world` leaving,
   2026-12-18 on `e807755591` for the Calendar (`/chart/calendar` and `/chart/calendar/earnings` stayed, with the
   week's events; a `window.open` of `https://openmarket.xyz/calendar` and an in-window move to
   `https://openmarket.xyz/calendar?country=us` each logged `desktop: external` and left the window on its page, 6 of
-  6); a Home page needs a signed-in account and is live verification pending.
+  6), and 2026-12-19 on `1933c0df9f` for the Screener (`5645e4378b`, on production as `b488f3ba18`): as a guest,
+  `/chart/screener/etfs?q=gold` stayed under `/chart/` with the ETF table ("102 of 5,859 ETFs"), `/chart/heatmap/coins`
+  ended on the chart home `/chart/` with candles because the Screener's markets flag is dark for a guest
+  (`src/router/guards/screener-page.guard.ts`; only the ETF table opens dark), and a `window.open` of
+  `https://openmarket.xyz/screener/etfs` and an in-window move to `https://openmarket.xyz/heatmap/coins` each logged
+  `desktop: external` and left the window where it was, 6 of 6; a Home page needs a signed-in account and is live verification pending.
 - `links-blank-tab` a `window.open('', '_blank')`, or the `about:blank` popup form, returns null: the shell denies every
   new window, and `about:blank` is not an address it hands to the browser. A web flow that opens the tab first, inside
   the click, and fills it in later must handle null or take its own path in the shell. Live 2026-12-17 on `a3d2fa60f4`
   (scratch drive on production, 10 of 10 with the fund page below). Who does it on that tree, source-read: Wrapped's
   "Post on X" (`WrappedStory.vue` `postOnX`) returns with no message, so the button does nothing in the app, a product
-  gap (on `main` behind `charts-wrapped`, not yet on `origin/production`); Synoptic's checkout (`SynopticStreamPage.vue` `startCheckout`) ends in its `POPUP_BLOCKED` line, whose link
+  gap (behind `charts-wrapped` on `main` and, since `d246b6d015` on 2026-12-18, on `origin/production`; since
+  `4eb96b0efd` the tab it would send goes to `x.com/intent/tweet?text=` with a `share.openmarket.xyz` link, source-read
+  2026-12-19 on `1933c0df9f`, still after the null return); Synoptic's checkout (`SynopticStreamPage.vue` `startCheckout`) ends in its `POPUP_BLOCKED` line, whose link
   leaves for the browser; the cTrader and NinjaTrader links take the system browser in a packaged app; a Board layout
   applies in the same window; the phone chat's share sheet never mounts here. Wrapped's copy and download buttons use
   no tab.
@@ -121,7 +128,7 @@ Preconditions:
   `navigationStayedOnChart`, `navigationOpenedInBrowser`, `windowOpenDocs`, `windowOpenSign`,
   `windowOpenChartInPlace`, `updateCheckSkippedUnpackaged`, `darwinStaysOpenWithNoWindow`,
   `darwinSecondInstanceReopens` and `darwinActivateReopens`. It saves `unit-02-external-link.png`.
-- **Known red since 2026-10-27 (last 2026-12-18, `e807755591`, 62 s on its own at its canvas wait, `launch.mjs:102`, before the overlay step, the scratch mirror 15 of 15 in 31 s on its second run; 2026-12-17, `a3d2fa60f4`, 67 s on its own at `launch.mjs:237`, the scratch mirror 15 of 15 in 40 s the same night; 2026-12-16, `435636987f`, 64 s on its own at `launch.mjs:237`; 2026-12-15, `5bb4b10984`, 76 s on its own at `launch.mjs:237`; 2026-12-14, `d6a48d4bcd`, 176 s for the call at `launch.mjs:237`, after `window`; 2026-12-13, `597a708095`, 953 s at `launch.mjs:237`, after `window`; 2026-12-12, `18619218fb`, 65 s; 2026-12-11, `61e5181b22`, 64 s; 2026-12-10, `a73b7098c5`, 63 s; the scratch mirror not repeated).** The scenario clicks "Got it" on the "Draw by holding" tip, then clicks `chart-watermark-link`.
+- **Known red since 2026-10-27 (last 2026-12-19, `1933c0df9f`, 67 s on its own at its canvas wait, `launch.mjs:102`, before the overlay step, the looping scratch mirror 15 of 15 in 37 s on its first run; 2026-12-18, `e807755591`, 62 s on its own at its canvas wait, `launch.mjs:102`, before the overlay step, the scratch mirror 15 of 15 in 31 s on its second run; 2026-12-17, `a3d2fa60f4`, 67 s on its own at `launch.mjs:237`, the scratch mirror 15 of 15 in 40 s the same night; 2026-12-16, `435636987f`, 64 s on its own at `launch.mjs:237`; 2026-12-15, `5bb4b10984`, 76 s on its own at `launch.mjs:237`; 2026-12-14, `d6a48d4bcd`, 176 s for the call at `launch.mjs:237`, after `window`; 2026-12-13, `597a708095`, 953 s at `launch.mjs:237`, after `window`; 2026-12-12, `18619218fb`, 65 s; 2026-12-11, `61e5181b22`, 64 s; 2026-12-10, `a73b7098c5`, 63 s; the scratch mirror not repeated).** The scenario clicks "Got it" on the "Draw by holding" tip, then clicks `chart-watermark-link`.
   A `.dialog-overlay` (the guest signup prompt, `guest-signup-modal-close-btn`) intercepts the click and Playwright times out after 30 s at
   `launch.mjs:237` (`:234` until the leave lane's lines went in above it), so no summary prints. The throw ends the whole `run launch` call: a scenario before `links` in the same call prints no summary and one after it never runs (2026-12-14, `window links leave`), so give `links` its own call. Until the lane dismisses that dialog, report every links sub-feature as
   pending and quote the timeout. The parity sweep closes the same prompt itself.
@@ -152,7 +159,15 @@ Preconditions:
   `/chart/calendar` about 10 s later; then `window.open('https://openmarket.xyz/calendar', '_blank')` and
   `window.location.href = 'https://openmarket.xyz/calendar?country=us'` must each reach the recorder with a
   `desktop: external` line and leave the window on `/chart/calendar/earnings`. It passed 6 of 6 on 2026-12-18 on
-  `e807755591` in 38 s, on the locked console. It proves the shell's half only; the root form in a browser tab is the
+  `e807755591` in 38 s, on the locked console. For the Screener, set it to
+  `https://openmarket.xyz/chart/screener/etfs?q=gold`, then `/chart/heatmap/coins`, and read each about 12 s later:
+  the ETF table stays under `/chart/screener/etfs`, and for a guest the heatmap lands on `/chart/` (the markets flag is
+  dark; a signed-in account with `screener-all-markets` on stays on `/chart/heatmap/coins`). Then
+  `window.open('https://openmarket.xyz/screener/etfs', '_blank')` and
+  `window.location.href = 'https://openmarket.xyz/heatmap/coins'` must each reach the recorder with a
+  `desktop: external` line and leave the window under `/chart/`. Only the ETF table proves a Screener page itself
+  for a guest; `/chart/screener/cex` would also end on the chart home. It passed 6 of 6 on 2026-12-19 on `1933c0df9f`
+  in 45 s, on the locked console. It proves the shell's half only; the root form in a browser tab is the
   web app's own check.
 - **Empty tab and fund page (no lane; a scratch script).** Launch as the scratch drive above does, on production, and
   close the guest signup prompt. Evaluate `window.open('', '_blank') === null` and
