@@ -1451,6 +1451,34 @@ Nightly pass, 2026-12-19: product tree `6abe757d` (GitLab origin/main; rooms-cli
 - **Inventory:** 321 rows, `unmapped` 5, counted mechanically.
 - **Evidence:** `http://127.0.0.1:8098/vomc-nightly-20261219/r1/`.
 
+Nightly pass, 2026-12-20: product tree `6abe757d` (GitLab origin/main; rooms-client 0.127.0), no commits since the 2026-12-19 pass.
+
+- **Aside unavailable:** the last line of `aside guide` reported a newer CLI (2.26.1218.1125 against 2.26.1215.1717 installed), and its renderers were still at 100% CPU. Updating Aside is the operator's call, so all driving ran on the agent-browser step runner (`run-artifacts/vomc-tools/run.py`) on run-owned lanes (`/rooms/` 18183, 18186 and 18187, `/chat/` 18184 and 18188, openscape 18185).
+- **Source discovery:** two read-only readers. One traced the four rows left pending on 2026-12-19, and the other the carried step failures. No census was repeated, because nothing changed since 2026-12-19.
+- **New proofs (both hosts):**
+  - The Desk note row, its menu, **Open Note** and **Remove from Desk**. It needs `homeSpace` overridden on `view=dm`. See direct-messages-and-home.md.
+  - The Library tree's empty-area menu, and the docked panel's folder menu. See your-library.md.
+  - The channel ⋯ menu's **Join voice** / **Cancel joining voice** row. See voice-and-calls.md.
+  - On `/chat/`, a lone category's menu with no **Move to...** row.
+  - The invite landing's accepted join, which clears the route.
+
+  These proofs use stub sessions and recorded calls. They show what the app displays and calls, not the wire. `unmapped` went from 5 to 2.
+- **Harness finding:** on `/chat/` a reload leaves the fixture (see "A reload on `/chat/` leaves the fixture" above). Two blocks had been reading empty results after a reload without failing: `d1128-category-menu-chat` and `cashtag-teach`. Both now open the fixture again instead.
+- **Carried step faults, all repaired** (`run-artifacts/vomc-tools/steps-n1220-repair.txt`):
+  - The DM home block's mute and edit steps. The mute tile is a `menuitem`, and the edit needs the message's own toolbar **More** once the row menu is closed.
+  - The ticket panel's **Cancel**, which opens a **Discard this ticket?** confirm whose backdrop takes the next click.
+  - The invite landing's second **Accept**. A refused card has no Accept left; the map already said so.
+  - The first-crash card, whose 250 ms reload overtook a probe under load.
+  - Three `n1218c` blocks that put `VIEWPORT` after `OPEN`. The runner reads it only first.
+
+  All repaired forms pass on agent-browser. The `n1215-reactors-*` blocks now run only on `/rooms/`, where all three pass.
+- **Re-drive, complete (agent-browser, load 25–30):** 720 block runs, and every page booted.
+  - Against 2026-12-19: 5510 steps identical, 32 differing only in numbers, and 39 differing in text.
+  - The text differences are blocks that 12-19's repairs now let pass (the message-request banner's **Report** and **Block**, **Report user**, the voice dock's **Click to listen**, **Move to…** › **Category**), random stand-in values, and sampled states that match 12-19 when re-run alone.
+  - 13 steps failed, all of them step faults repaired above. No step failed for a product reason.
+- **Inventory:** 321 rows, `unmapped` 2, counted mechanically.
+- **Evidence:** `http://127.0.0.1:8098/vomc-nightly-20261220/r1/`.
+
 | User outcome | Product source path | Existing guide / sub-feature | Live verification | Remaining prerequisite or gap |
 |---|---|---|---|---|
 | Move between channels and topics, and back | `packages/chat-ui/src/components/Sidebar.tsx`; `TopicListView.tsx`; `src/lib/routing.ts` | [channel-and-topic-navigation.md](channel-and-topic-navigation.md) | live verified 2026-11-02 (nightly, both hosts: topic open and Back, Hide this channel's topics, switcher, peek, resize, bottom pin); live verified 2026-11-01 (nightly, both hosts: topic open and **Back to #ops**, dock **Members**, the topic row menu, the switcher, the deep link flash, all three peeks; `/chat/` **Open full**); live verified 2026-10-31 (nightly, both hosts: topic open and **Back to #ops**, Hide/Show topics, dock **Members**, topic row menu, switcher, deep link, channel/DM/topic peeks); live verified 2026-10-29 (topic peek, and the `357b2df5` chevron holding still on hover at a 200 px sidebar, on both hosts); topic row menu 2026-10-28 | Topic peek needs a host-specific URL, and **Open full** works only on `/chat/` (root fixture lacks `promoteTopicPeek`); dock collapse toggle not driveable in the fixture. |
