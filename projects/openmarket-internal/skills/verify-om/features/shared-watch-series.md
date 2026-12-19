@@ -1,5 +1,15 @@
 # A shared watch carries its series
 
+*Re-driven 2026-12-20 (nightly) on om origin/main `ae426e9ff` (v0.511.0+internal) with relay main `027a047`, registry main `f02f15fd` and collab main `e2c7c26`, all on the rig. `journey.sh` passed 46 of 47 checks in 529 s:
+- **A (public share):** the card's Series row, the feed declared public, and an edit reaching the relay.
+- **C (follow from `/open`):** the card, the follow, `watch show`, a receipt that links the follower's own chart, the main symbol, and one FEED view.
+- **E (knock):** the card, `followers` with the topic, 403 then 200 after approval, and the chart after approval.
+- **S (series-only change):** both ways, with no review.
+- **F (take-back):** private, 0.1.1 with no feed, and the follower keeping its chart.
+- **Isolation:** nothing left loopback.
+
+The one failure is the script's stale `Knock filed` check: the screen showed the #2699 receipt. Not driven: the Events row and chart (source only, below), the private and priced doors, a registry page click, and the chart app. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261220/r1/series-journey/`.*
+
 *Re-checked 2026-11-26 (nightly), tree `1c10d34a9` (origin/main, v0.498.1+internal), from source only: since #2710 a follow charts the publisher's feed layout (its main column and up to 8 panes) where it drew ONE FEED view, and `om install`/`om watch install` chart the installer's own feed from the share's layout (`--no-chart` skips it; the result adds `series[]` and a `Chart: <url>` row). Not driven: it needs the relay and registry rig.*
 
 *Re-driven 2026-11-24 after two fixes, om `70a057fbe5` (#2699, merged `9f5fc1fd1c`) and `506965cff6` (#2700, merged `cc28549836`), same rig, registry `9b98ef8`, relay `e9e3ad2`. 48 of 48 plain follows and 12 of 12 follows that carry a series exited 0 with no `database is locked` (main had failed 15 of 48); 6 of 6 follows sent right after a share never answered the binding mismatch; 12 unfollow and follow cycles left exactly 1 FEED view in the follower's chart, from 1 add in total. Not verified: the compiled binary, a busy daemon, a production relay's 15 second activation tick.*
@@ -23,7 +33,12 @@ A person shares a watch that writes a relay feed (pushed readings, or a charted 
 - `series-only-change`: a new version on the same topic whose only change is the series is adopted with no review. The binding gains or drops `feed`; no chart is made. A review raised for another reason carries `Series: added, N columns, adds a chart to your workspace` or `Series: removed`.
 - `refollow-once` (#2700): following again after an unfollow reads the chart first and adds only a view it does not hold, so the chart keeps one view however many times the person re-follows. A view the follower removed comes back once; a view they changed is left alone and the missing one is added beside it. A chart that cannot be read answers `not_added` and the follow still lands.
 - `follow-opening` (#2699): a follow sent while a fresh share's topic is still activating answers `stream_topic_opening` (`… was shared moments ago and is still opening` / `Nothing was created; run om watch follow … again in a few seconds.`) and creates nothing. A closed topic or a real disagreement keeps `stream_topic_binding_mismatch`.
-- `knock-receipt` (#2699): after a knock from the chat card the receipt reads `Access requested for <pkg>. The publisher decides; you'll see their answer here. Open /follows to check it or stop waiting.`, with a line per status (unconfirmed, approved, denied).
+- `knock-receipt` (#2699): after a knock from the chat card, the receipt reads `Access requested for <pkg>. The publisher decides; you'll see their answer here. Open /follows to check it or stop waiting.` (live 2026-12-20). The other statuses are source only (`agent/runtime.ts` ~4149-4160):
+  - approved: `The publisher approved <pkg>; it goes live within 30 s. Open /follows.`
+  - denied or revoked: `The publisher denied|revoked access to <pkg>. Open /follows to ask again or remove it.`
+  - unconfirmed: `Access requested for <pkg>; om is filing it again. …`
+  - A plain follow's receipt: `Following <pkg>. Open /follows.`
+- `share-events` (#3008, #3021, source only): a watch that charts its events adds `Events: major events and upcoming dates, read by <who>` and `Chart: <symbol> on <venue>, with its events` to the share card (`runner/feeds/share-series.ts`). `--no-series` drops both rows along with the Series row. The dry run is driven in [watch-chart-events.md](watch-chart-events.md).
 - `unfollow-chart`: `watch_unfollow` leaves the chart and answers `Chart: stays in your workspace (<url>)` when the follow had charted.
 - `followers-read` (relay): a feed declared `followers` is read by its owner, its token and every signed-in account its topic admits; a stranger, a signed-out reader and a `?chart=` grant get 403 `feed_private` ("…is read by the followers of its owner's topic"). A plain read holds its answer up to 60 s.
 - `registry-series-block` (registry): the pack page shows a Series block. On a free public door it draws one server-rendered line from the relay's bars with `Read by anyone`, the state and last reading, the range, the cadence and the columns. On any other door it shows the columns, the cadence and who reads, and makes no relay read.
@@ -39,6 +54,13 @@ The publisher runs `om watch share <watch>` (or asks om chat to share it) and re
 ### The rig
 
 The scripts are in the task's evidence folder, `dev-notes/om-series-watch-distribution/run-artifacts/rig/` (README, `scripts/env.sh`, `bin/rig-up`, `bin/rig-down`, `bin/rig-reset`, `journey.sh`). One rig is a relay served on 127.0.0.1 with mongod, a registry over HTTPS with a rig CA (the registry refuses an `http://` origin for device enrollment), a stand-in for auth and the chart backend, collab, and two `control-om` lanes. Every port takes an override from the environment (`RIG_*_PORT`, defaults 18120 to 18129); another run may hold the defaults, so check with `lsof` and move the range. Export `RIG_OM`, `RIG_REGISTRY_TREE` and `RIG_RELAY_TREE` to the trees under test.
+
+Bring-up as of 2026-12-20. The source trees in `env.sh` are gone.
+- **Trees:** make detached worktrees of `~/Gitlab/openmarket-relay`, `~/Gitlab/openmarket-registry` and `~/Gitlab/collab-service` at `origin/main`. Install relay and collab with `pnpm install --frozen-lockfile --ignore-scripts` and the registry with `bun install`. Export `RIG_RELAY_TREE`, `RIG_REGISTRY_TREE`, `RIG_COLLAB_TREE` and `RIG_OM`, and `RIG` to a fresh scratch directory.
+- **Scratch copy:** copy `scripts/` to scratch and make every edit there.
+- **Registry key:** the registry main now refuses to boot without `OM_REGISTRY_RANK_KEY`: 32 bytes in standard base64, 44 characters, for example `openssl rand -base64 32`. Add it to the `env -i` line in `bin/registry-up`.
+- **Internal entry:** put PR #24's `control-om` first on `PATH` so the lanes print `+internal`.
+- **`pyte`:** `tty-drive.py` imports `pyte`, and without it every chat step (C4, C5, E8) fails with no screen. Put a venv that has it (`python3 -m venv …; pip install pyte`) first on `PATH` before `journey.sh`.
 
 - Every om origin is pinned to the rig or to `http://127.0.0.1:9`. An unset `OM_LEDGER_ORIGIN` dials the production relay.
 - A lane with no model holds inbound events in intake. The journey sets the watch to `--classifier-mode accept_all` so posts flow.
@@ -61,6 +83,7 @@ The chart app boots against a made-up backend stand-in once it answers `GET /api
 
 ## Gotchas
 
+- `journey.sh`'s `E8 the knock is filed` looks for `Knock filed`, which the receipt no longer says since #2699. It fails on a healthy tree. The receipt that passes reads `Access requested for @person1/turnout-knock. …` in `logs/journey-knock/after.txt`, and the approval checks after it still pass. Read that screen rather than the verdict.
 - agent-browser's `--allowed-domains` pauses every request and left 517 vite module requests unanswered, so the chart app sat on its start screen. Use the dead proxy.
 - A tree older than #2699 (`9f5fc1fd1c`) can exit `om watch follow` 2 with `database is locked` while the follow goes live, about one time in three on the rig, and answers `stream_topic_binding_mismatch` to a follow sent within seconds of a share. Since #2699 a too-early follow answers `stream_topic_opening`; `journey.sh` and `follow-race-setup.sh` poll until the follow lands.
 - A tree older than #2700 (`cc28549836`) adds the series' view again on every re-follow; after ten the chart service refuses with `TIER_LIMIT_EXCEEDED` and the follow answers `not_added`. `rig/scripts/follow-series-race.sh` prints the FEED view count per cycle.
