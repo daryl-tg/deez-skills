@@ -5,6 +5,12 @@ up. Each saved watch is a versioned record: a create, then updates that name the
 change, then a delete that leaves a tombstone. Each account also has one stable salt that its om
 clients share. Both are the account's own: no other account can read them.
 
+Re-driven 2026-12-20 on openmarket-registry `f02f15fd` (the same tree as 2026-12-19; fresh detached
+worktree, Bun 1.3.14; the 2026-12-19 lanes and scripts again, HTTP only, because Aside still
+reported a newer CLI, 2.26.1218.1125 over the installed 2.26.1215.1717; lane 18148 for the new
+checks): the 2026-12-19 scope with the same results, and proved for the first time the 16 MiB
+envelope limit and that the caller check comes before it. Not driven: `next_since` (it needs 501
+saved watches).
 Re-driven 2026-12-16 on openmarket-registry `25a32e59` (!361, the one `src/` commit since
 `7ddf6303`; fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer
 CLI, 2.26.1215.1717 over the installed 1.26.1126.1735; lane 18172 with the 2026-12-12 scope again;
@@ -68,7 +74,11 @@ the 413 size limits and the list's `since` paging were not driven.
   saved watch looks like it holds a key") with `"matches":[{"entry":"morning-watch",
   "kind":"aws_access_key_id"}]`. The answer never repeats the key, and nothing is stored.
 - `size-limit`: a `body` over 8 MiB answers 413 `saved_watch_too_large` ("a saved watch can hold at
-  most 8 MiB").
+  most 8 MiB"). The whole request has its own limit, 16 MiB plus 4 KiB
+  (`SAVED_WATCH_ENVELOPE_MAX_BYTES` in `src/server/routes/saved-watches.ts`): a 17,000,000-byte
+  request answers the same 413 (live 2026-12-20 with curl). The caller is checked first: a service
+  key gets 403 `owner_only` for the same request, and no bearer on a seed-token lane 503
+  `verifier_not_configured`.
 - `since-paging`: `GET /v1/saved-watches?since=1` lists only the records changed after revision 1; a
   `since` that is not a whole number (`abc`, `-1`) answers 400 `invalid_since`. From source,
   `next_since` appears past 500 records.
@@ -102,12 +112,19 @@ Preconditions:
   example key; 422, then the record read is 404) and one with a `body` of 8 MiB plus one byte (413).
   Create `morning-watch` and `evening-watch` and read `?since=1`. For `runs-on` enrol
   `0a1b2c3d4e5f` first ([Devices](./devices.md) `auto-approve`).
+- **Envelope limit.** Write 17,000,000 bytes to a scratch file and `curl -X PUT
+  $O/v1/saved-watches/morning-watch -H 'authorization: Bearer dev-token' --data-binary @<file>`:
+  413 `saved_watch_too_large`. The same with `-H 'x-om-service-key: <key>'` and
+  `-H 'x-om-account-id: acct-dev'` instead: 403 `owner_only`.
 - **Delete.** `DELETE` with `If-Match: <current revision>` (204). Second view: the list shows the
   record with `deleted_at`.
 
 ## Gotchas
 
 - `If-Match` decides the verb: absent creates only, present updates only.
+- Send an oversized body with curl (`--data-binary @file`), not Bun's `fetch`. On 2026-12-20 Bun's
+  client reported 431 with no body for the 17,000,000-byte request and the next request on that
+  connection was reset, while curl got the 413 and the lane stayed healthy.
 - An envelope without `editor_label`, or with any key besides `body` and `editor_label`, answers
   422 `saved_watch_invalid` "invalid saved watch" (`SavedWatchPutBodySchema`, strict). A body that
   is not a watch of the path's id answers the same code with a longer message that names the spec

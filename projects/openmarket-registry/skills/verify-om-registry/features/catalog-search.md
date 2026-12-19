@@ -7,6 +7,17 @@ orders by use and no row carries a usage number: every list is the hand-set Offi
 staff-written rank board of names, then a weekly shuffle keyed by `OM_REGISTRY_RANK_KEY`; New is
 first publish with at most two rows of one publisher per block of 30.
 
+Re-driven 2026-12-20 on openmarket-registry `f02f15fd` (the same tree as 2026-12-19; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI, 2.26.1218.1125 over the
+installed 2.26.1215.1717; new lanes 18140 to 18146 with `REGISTRY_WRUN_KINDS=on`): proved for the
+first time the shuffle's key (twelve Indicators from four publishers read in one order on two boots
+under one key and in another under a second key, with and without `kind`, one row per publisher in
+each round of four), the internal doors `PUT /v1/internal/rank-board` and
+`POST /v1/internal/rank-facts` with their refusals, `rank=trending` after a board, New's block of
+30 with 29 publishers, and the boot's refusal of a key that is not 32 bytes. Still not driven: test
+uploads last (it needs the indicator labels), publishers new this week last (every lane publisher
+is new), a board older than 21 days (the age is the server's write clock, so only a unit test can
+show it), the board reaching a second process, the value of `revision`, and `official_rank`.
 Re-driven 2026-12-18 on openmarket-registry `106a0dfb` (fresh detached worktree, Bun 1.3.14; the
 2026-12-17 lanes again with `OM_REGISTRY_RANK_KEY`, HTTP, and Aside's REPL for the browser steps;
 lane 18172 for the rank board and New): by HTTP, the search row fields (`downloads: 0`, no `boost`,
@@ -121,17 +132,38 @@ see [Community](./community.md).
   reads `listed`. From source: other processes read the board at most once a minute (`BOARD_PULL_MS`
   in `src/server/board-pull.ts`), a board older than 21 days is ignored (`BOARD_MAX_AGE_MS`), at
   most 100 names a list, and a name that lists nothing is skipped (`storeLists` in
-  `src/server/rank-order.ts`).
+  `src/server/rank-order.ts`). `rank=trending` is the board's `trending` rows, then every other row
+  in Popular order (live 2026-12-20: one board name, then the rest), while the store front's
+  Trending tab holds the board's rows only.
+- `rank-doors`: the rank service's own doors take `x-om-service-key` with a key whose name is on
+  the `rank` roster (`OM_REGISTRY_RANK_SERVICE_NAMES`, default `rank`;
+  `src/server/routes/rank-door.ts`). Live 2026-12-20: `PUT /v1/internal/rank-board` with the admin door's body answers 200
+  `{"ok":true}` (not the admin door's `{"stored":true,…}`), and its `popular` name leads
+  `rank=popular` at once; no key 401 `unauthorized`, a bearer 401 `unauthorized` ("the rank door is
+  a service surface"), an unknown key 401 `service_key_invalid`, a key off the roster 403
+  `service_scope`, an extra key or 101 names 400 `invalid_rank_board`. `POST
+  /v1/internal/rank-facts` with `{"names":[…]}` (1 to 200) answers
+  `{"items":[{"asked","name","owner","listed","priced"}]}` for the names it knows and leaves unknown
+  and malformed names out; `buyers` appears on a priced row (from source). An extra key or an empty
+  list answers 400 `bad_request`, a key off the roster 403 `service_scope`. Both answer 404 under
+  `NODE_ENV=production` (from source).
 - `store-order`: off the board, `popular` and `paid` are the week's keyed shuffle (`shuffled`): one
-  row of each publisher per round, publishers in an order keyed by the rank key and week, test
-  uploads last, and publishers whose first public row is from this week after everyone (from
-  source; one key gives the same order on every read). Official rows lead every list in the
+  row of each publisher per round, publishers in an order keyed by the rank key and week, and
+  publishers whose first public row is from this week after everyone. Test uploads go last only in
+  the Indicator store's lists (`kind=wrun-indicator`: an Indicator whose label score `test` is 0.8
+  or more, `testUploadsOf`); search for any other kind and the Discover pages shuffle with no test
+  rule (from source). Each list has its own label (`store:popular`, `search:<kind|any>`), so one
+  boot orders `rank=popular` with and without `kind` differently. Live 2026-12-20: one key gives
+  one order on every read and on a second boot, a second key another, and each round of four holds
+  one row of each of the four publishers. Official rows lead every list in the
   hand-set order of `src/server/official-order.json` (`officialOrder`, from source).
 - `new-order`: `rank=new` is first publish, newest first, with at most two rows of one publisher
   in each block of 30 before another publisher's row; a third waits for the next block unless only
   that publisher's rows are left (`newOrder`, `NEW_PER_PUBLISHER`). Live: publishing
   `@acme/new-n1`, `@rival/new-r1`, `@acme/new-n2`, `@acme/new-n3` in that order reads `@acme/new-n3
-  @acme/new-n2 @rival/new-r1 @acme/new-n1`.
+  @acme/new-n2 @rival/new-r1 @acme/new-n1`. Live 2026-12-20 with 28 one-row publishers and then 40
+  rows of `@flood`: the first block of 30 is two `@flood` rows, then the 28 others; the second block
+  is 30 `@flood` rows, since only that publisher is left.
 - `card-actions`: a card's action buttons (`.card .actions .btn`) stay on one line (`white-space:
   nowrap`). Live on the SSO refusal card ("Sign-in did not complete", "Try again" and "Back to the
   registry"): both 38 px tall with no overflow at 1280, 390 and 320 px wide; at 320 they stack, each
@@ -182,7 +214,18 @@ Preconditions:
   `path="/v1/admin/rank-board"`.
 - **New.** Publish `@acme/new-n1` (`dev-token`), `@rival/new-r1` (`other-token`), `@acme/new-n2`
   and `@acme/new-n3`, in that order. `/v1/search?kind=wrun-indicator&rank=new` lists them as
-  `@acme/new-n3 @acme/new-n2 @rival/new-r1 @acme/new-n1`.
+  `@acme/new-n3 @acme/new-n2 @rival/new-r1 @acme/new-n1`. For the block of 30, give the lane one
+  seed token per publisher and `OM_REGISTRY_NEW_NAME_BURST=100`, publish one Indicator under each of
+  28 scopes with distinct names (`@p1/amber-tape`, `@p2/basil-tape`, …), then 40 under `@flood`,
+  and read `rank=new&limit=30` with `cursor=0`, then `cursor=30`.
+- **Key.** Boot two lanes with one `OM_REGISTRY_RANK_KEY` and a third with another, publish the same
+  Indicators to each (three each under four scopes, one seed token per scope), and compare the
+  names of `/v1/search?kind=wrun-indicator&rank=popular&limit=50`: the same on the first two,
+  different on the third.
+- **Rank doors.** Boot with `OM_REGISTRY_SERVICE_KEYS="rank:svc-rank,other:svc-other"`, then
+  `PUT $O/v1/internal/rank-board -H 'x-om-service-key: svc-rank'` with the board body (200
+  `{"ok":true}`), the same with `svc-other` (403 `service_scope`), and `POST
+  $O/v1/internal/rank-facts` with `{"names":["@acme/vol-bands","@nope/missing"]}` (one item).
 - **Card actions.** In Aside, open a page with a `.card .actions` row (the SSO refusal "Sign-in did
   not complete", [Sign-in](./sign-in-and-account.md)) at 1280, 390 and 320 px wide; read each
   `.card .actions .btn`'s `getBoundingClientRect()` and `scrollWidth` against `clientWidth`: one
@@ -203,7 +246,12 @@ Preconditions:
   /v1/health"). A key that is not 32 bytes of standard base64 is refused too (from source).
   `OM_REGISTRY_STORE_RANKING` and `OM_REGISTRY_REACH` are retired and ignored.
 - The board's body takes exactly its four keys: a missing `paid`, even when it would be empty, is
-  400 `invalid_rank_board`.
+  400 `invalid_rank_board`. Its `week` is checked as a whole number and never compared with the
+  current week, so it cannot age a board; the 21 days count from the write.
+- `/v1/search` pages with `cursor` (the previous page's `next_cursor`); an `offset` parameter is
+  ignored, and every page then repeats the first.
+- Short names one character apart are refused as look-alikes: `@p2/solo` after `@p1/solo` answers
+  403 `name_confusable`. Give fixtures distinct names.
 - `PATCH /v1/packages/:scope/:name/boost` is gone (404 `not_found` for every caller), and no row
   carries `boost` but an Official built-in's (from source); an old recipe that boosts a row to
   lead a list is stale. Use the rank board.

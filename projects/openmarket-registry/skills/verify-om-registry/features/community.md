@@ -15,6 +15,14 @@ is a Discover page of shelves, the header links Discover, Watches, Agents and In
 `/indicators` lists the Indicators, and a publisher's page is a profile grouped by kind that
 `/saved`, `/following` and `/me` share.
 
+Re-driven 2026-12-20 on openmarket-registry `f02f15fd` (the same tree as 2026-12-19; fresh detached
+worktree, Bun 1.3.14; the 2026-12-19 lanes and scripts again, HTTP only, because Aside still
+reported a newer CLI, 2.26.1218.1125 over the installed 2.26.1215.1717): the 2026-12-19 HTTP scope
+with the same results. The shuffle's key was proved on `/v1/search`, whose lists use the same
+`shuffled` as `/watches` and Discover ([Catalog and search](./catalog-search.md) `store-order`);
+the `/watches` page itself was not re-read under a second key. A source check corrected one claim:
+`/watches` and the Discover shelves shuffle with no test-upload rule. Still not driven in a
+browser: the shelf pager, the figure card's layout, the scrollbar and the 620px rule.
 Re-driven 2026-12-19 on openmarket-registry `f02f15fd` (two commits since `106a0dfb`, both on the
 Discover home; fresh detached worktree, Bun 1.3.14; the 2026-12-18 lanes and scripts again, HTTP
 only, because Aside reported a newer CLI, 2.26.1218.1125 over the installed 2.26.1215.1717): the
@@ -328,10 +336,13 @@ arrow buttons and the narrow-screen rails were not driven; search v2 and the sea
   up to 8 rows (`main` carries `data-ws-stream`, not `data-cm-discover`). Popular is each watch's
   place in the week's keyed shuffle (`discover:watches`, `watchSortKey` in
   `src/community/discover/index.ts`): one row of each publisher per round, publishers in an order
-  keyed by `OM_REGISTRY_RANK_KEY` and the rank week, test uploads last, and publishers whose first
-  public row is from this week after everyone (`shuffled` in `src/server/rank-order.ts`, from
-  source). No engagement or install count moves it; two reads give the same order (live). The
-  right complementary "Around the watches" holds only "Authors to follow"; the "Popular this week"
+  keyed by `OM_REGISTRY_RANK_KEY` and the rank week, and publishers whose first public row is from
+  this week after everyone (`shuffled` in `src/server/rank-order.ts`, from source; the same
+  function's key and rounds are live on `/v1/search`, [Catalog and search](./catalog-search.md)
+  `store-order`). Unlike the Indicator store, `/watches` passes no test-upload rule
+  (`shufflePlaces` in `src/community/discover/index.ts` calls `shuffled` without one). No
+  engagement or install count moves it; two reads give the same order (live). The right
+  complementary "Around the watches" holds only "Authors to follow"; the "Popular this week"
   box is gone. Authors to follow lists up to six authors, the most watches first, then by handle
   (`authorsOf` in `src/community/discover/watches-rail.ts`), never the signed-in viewer's own
   scope, each the author's picture or letter, the link "@scope", "N watches", a Follow control

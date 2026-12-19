@@ -7,6 +7,13 @@ install the package; everyone else gets nothing. The owner also edits the listin
 description. No reader, the owner included, learns how many people saw the Indicator: the seen
 mark is kept for shipped apps and counts nothing, and the reach reads are gone.
 
+Re-driven 2026-12-20 on openmarket-registry `f02f15fd` (the same tree as 2026-12-19; fresh detached
+worktree, Bun 1.3.14; the 2026-12-19 lanes and scripts again, HTTP only, because Aside still
+reported a newer CLI, 2.26.1218.1125 over the installed 2.26.1215.1717; lane 18148 for the new
+checks): the 2026-12-19 scope with the same results, and proved for the first time a grant with
+`until` and its expiry, the access batch's 500-item cap, and the grants batch's 50-alias cap. Not
+driven: a grants batch row other than `not_found`, and the access sweep's removal of rows expired
+more than 7 days ago.
 Re-driven 2026-12-18 on openmarket-registry `106a0dfb` (fresh detached worktree, Bun 1.3.14; the
 2026-12-17 lanes again with `OM_REGISTRY_RANK_KEY`, HTTP, and Aside's REPL for the browser steps):
 on lane C2 (18180), `POST …/seen` answering 200 `{"recorded":true}` with `cache-control: no-store`
@@ -117,6 +124,15 @@ another account, no bearer and a missing row. Limitations: groups, personal link
   `GET …/access` answers `{"people":[…],"total",…,"by_source":{…}}`; `DELETE …/access/id:<account>`
   answers 204 and the grantee is back to 403. On a watch pack it answers 422 `not_an_indicator`
   ("the Access API exists for Indicators only").
+- `access-until`: `PUT …/access/id:<account>` with `{"until":"<ISO date or date-time with a
+  zone>"}` grants until then. Live 2026-12-20 with an `until` 20 seconds ahead: the answer and the
+  read carry it in `toISOString()` form (`…T21:59:15.000Z`), the read says `"state":"active"`, the
+  list counts it in `total` and `ending_soon` and shows it under `?view=ending`, and the grantee
+  reads the package. Once it passes, with no write in between: the read answers 404, `total` is 0
+  and the grantee's `/v1` read answers 403. An `until` in the past answers 400 `bad_request`
+  ("'until' must be in the future"; from source, the present instant too), and a date-time with no
+  zone 400. In a batch a past `until`
+  is refused per row as `{"subject","code":"bad_request"}`.
 - `access-keys`: `POST …/access/keys` with `{"label"}` answers the key once (`"key":"omk_…"`);
   `GET …/access/keys` lists it without the secret. The key reads `…/access` of its own package,
   and any other route answers 403 `insufficient_scope`. After `DELETE …/access/keys/:id` (204) the
@@ -194,8 +210,10 @@ another account, no bearer and a missing row. Limitations: groups, personal link
   answers `{"added","updated","removed","not_found":[],"refused":[]}`, and the second view
   `GET …/access` lists (then, after a remove, drops) the account. On a public package each add is
   refused as `{"subject","code":"not_invite_only"}`; `{"add":"x"}` answers 400 `bad_request`;
-  another account 403 `forbidden` ("only @acme's owner can manage access"). From source, at most
-  500 items and the whole batch counts against the write budget.
+  another account 403 `forbidden` ("only @acme's owner can manage access"). At most 500 items, adds
+  and removes together: 400 adds and 101 removes answer 400 `bad_request` ("a batch carries at most
+  500 items in total") and nothing is applied (live 2026-12-20). From source the whole batch counts
+  against the write budget of 600 a minute (429 `rate_limited` with `retry-after`).
 - `personal-links`: on a private Indicator, `GET …/access/links/salt` answers `{"salt"}`, the same
   each call; a public one 422 `not_invite_only`, a watch pack 422 `not_an_indicator` ("invite
   links exist for Indicators only"), another account 403 `forbidden`. `POST …/access/links/batch`
@@ -214,7 +232,10 @@ another account, no bearer and a missing row. Limitations: groups, personal link
 - `grants-batch`: `POST /v1/grants/batch` with `{"aliases":[…]}` is a service door: a bearer gets
   403 `forbidden` ("the grants batch read is a service surface"); a roster key with
   `x-om-account-id` answers `{"results":[{"alias","status"}]}`. Only a migration writes aliases,
-  so a lane only sees `"status":"not_found"`.
+  so a lane only sees `"status":"not_found"`. Its cap is 50 aliases, not the access batch's 500:
+  51 answer 400 `bad_request` ("'aliases' is capped at 50 ids per request") and 50 answer 200 (live
+  2026-12-20 with the `orange` key; from source any service key passes). With the tharamine grants backend it answers 410
+  `grants_batch_retired` before any key check (from source).
 - Plans: see [Owner lifecycle](./owner-lifecycle.md) `plans`.
 
 ## How to get to it (user POV)

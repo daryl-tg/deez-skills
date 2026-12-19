@@ -3,8 +3,17 @@
 Three switches change what the whole registry lets a caller write. The terms gate asks a
 publisher to accept the current marketplace terms before a publish creates a listing. The geo
 gate refuses every write from a blocked country or region, while reads stay open. A `guest` tier
-account is not let in at all unless the registry allows guest publishing.
+account is not let in at all unless the registry allows guest publishing. A fourth switch,
+internal-only mode, hides the public face: the site reads "Coming soon" and search is empty, while
+exact-name reads and publishing stay open.
 
+Re-driven 2026-12-20 on openmarket-registry `f02f15fd` (fresh detached worktree, Bun 1.3.14; HTTP
+only, because Aside still reported a newer CLI, 2.26.1218.1125 over the installed
+2.26.1215.1717): proved for the first time `OM_BLOCKED_REGIONS` set by hand (lane 18148 with
+`OM_REGISTRY_GEO_GATE=on OM_BLOCKED_REGIONS=US-TX`) and `internal-only` (lane 18136 with
+`OM_REGISTRY_INTERNAL_ONLY=on` and no rank key). Not driven: an internal viewer's view of
+internal-only mode (it needs a platform profile with `internal: true`), its sign-in (the lane had
+no SSO), and the kScript write fence.
 Re-driven 2026-12-16 on openmarket-registry `25a32e59` (!361, the one `src/` commit since
 `7ddf6303`; fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer
 CLI, 2.26.1215.1717 over the installed 1.26.1126.1735; lane 18180 with the 2026-12-12 scope again;
@@ -68,6 +77,24 @@ terms gate's checkbox on the browser forms, `OM_BLOCKED_REGIONS` set by hand, an
   available in your region."): the report door and an owner's `PATCH` alike. The same region code
   under another country (`US`, `43`) passes the gate, and so does `MY`. A read from a blocked
   country answers as usual (`src/geo-gate.ts`; the gate runs in `dispatch` before any route).
+  `OM_BLOCKED_REGIONS` and `OM_BLOCKED_COUNTRIES` count only while `OM_REGISTRY_GEO_GATE=on`.
+  `OM_BLOCKED_REGIONS` is a comma list of full ISO 3166-2 codes and replaces the default four; an
+  empty value keeps them. Live 2026-12-20 with `OM_BLOCKED_REGIONS=US-TX`: the boot log reads `geo
+  gate ON: blocks countries CU,IR,KP and regions US-TX on writes`; `POST /v1/me/terms` with
+  `cf-ipcountry: US` and `cf-region-code: TX` (or `US-TX`, taken whole) answers 403
+  `region_blocked`, `US` with `CA` and `UA` with `43` pass the gate (the default list is gone), `KP`
+  is still refused, a `cf-region-code` with no `cf-ipcountry` is ignored, and `/v1/health` and the
+  home page answer 200 from `US-TX`.
+- `internal-only`: with `OM_REGISTRY_INTERNAL_ONLY=on` the boot log reads `registry: internal-only
+  mode ON (OM_REGISTRY_INTERNAL_ONLY=on)` and the lane boots without `OM_REGISTRY_RANK_KEY` (each
+  boot draws its own, so orders change per boot). Live 2026-12-20 for a seed-token caller: the
+  home answers 200 "The OpenMarket registry Coming soon."; a package page and a scope page 404;
+  `/watches`, `/agents`, `/indicators`, `/discover`, `/buy`, `/store` and `/seller` 404;
+  `/v1/search` 200 with no rows; while a publish (200), the exact-name read
+  `/v1/packages/acme/io-probe` (200), its tarball (200) and `/v1/health` (200) stay open. From
+  source only an internal viewer (a web session or bearer whose platform profile says `internal:
+  true`, `src/internal-only.ts`) sees the site, and sign-in, `/me` and `/sell` stay open. The
+  switch is a strict word: `on`, `off` or unset; anything else stops the boot.
 - `guest-tier`: while `OM_REGISTRY_ALLOW_GUEST_PUBLISH` is not `1`, a seed token with
   `"tier":"guest"` answers 401 `unauthorized` ("a valid bearer token is required") on every route
   that needs a bearer, `GET /v1/me` as well as a publish: the verifier drops it (`src/auth.ts`).
@@ -101,6 +128,12 @@ Preconditions:
   visibility with `dev-token` and `KP` answers 403.
 - **Guest.** `GET /v1/me` and an ontology-pack publish with `guest-token`: 401 `unauthorized`. On a
   lane with `OM_REGISTRY_ALLOW_GUEST_PUBLISH=1` both answer 200.
+- **Regions by hand.** A lane with `OM_REGISTRY_GEO_GATE=on OM_BLOCKED_REGIONS=US-TX`: `POST
+  $O/v1/me/terms` with `dev-token`, `{}` and the two headers. `US`/`TX` answers 403
+  `region_blocked`; `US`/`CA` and `UA`/`43` reach the door, which answers 400 for the empty body.
+- **Internal-only.** A lane with `OM_REGISTRY_INTERNAL_ONLY=on` (no rank key needed): publish an
+  Indicator with `dev-token`, then read `/`, `/@acme/<name>`, `/v1/search?q=<word>`,
+  `/v1/packages/acme/<name>` and its `tarball_url`.
 
 ## Gotchas
 

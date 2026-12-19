@@ -4,6 +4,12 @@ Static pages explain how the marketplace works and its terms; the terms also rea
 artwork collection is public, and the service reports its health and metrics, including a count and
 a timing of every answer, pages included, by route family.
 
+Re-driven 2026-12-20 on openmarket-registry `f02f15fd` (fresh detached worktree, Bun 1.3.14; HTTP
+only, because Aside still reported a newer CLI, 2.26.1218.1125 over the installed 2.26.1215.1717;
+lane 18140): `/metrics` with `path="/v1/internal/rank-board"` and `path="/v1/internal/rank-facts"`
+after the internal rank doors were called, each with its own `status_code` (200, 400 and 403 for
+the facts door). Not recorded tonight: the pages, terms, artwork and static assets (last
+2026-12-12).
 Re-driven 2026-12-18 on openmarket-registry `106a0dfb` (fresh detached worktree, Bun 1.3.14; the
 2026-12-17 lanes again with `OM_REGISTRY_RANK_KEY`, HTTP, and Aside's REPL for the browser steps;
 lane 18172): by HTTP, `/metrics` with the new route label `path="/v1/admin/rank-board"` after a
@@ -78,8 +84,8 @@ account page](./sign-in-and-account.md).
   `http_request_duration_ms` count every answer, pages included; `path` is the route
   template (`/v1/search`, `/`, `/guide/:page`), not the raw URL. Every 404
   reads `path="unknown"`, and every OPTIONS request `path="preflight"`. The rank board doors have
-  their own labels, `/v1/admin/rank-board` (live) and `/v1/internal/rank-board` and
-  `/v1/internal/rank-facts` (from source; `src/server/request-metrics.ts`). There is no
+  their own labels, `/v1/admin/rank-board`, `/v1/internal/rank-board` and
+  `/v1/internal/rank-facts` (all three live; `src/server/request-metrics.ts`). There is no
   `om_registry_http_*` series any more.
 - `registry-counters`: since `805cf4a2` there is no `om_registry_installs_total` and no
   `om_registry_package_seen_total` (live); `/metrics` carries no install or seen-mark series. The
