@@ -1192,6 +1192,17 @@ What `?channels=categories` shows (driven 2026-11-28 on `/rooms/`):
   Research, Desk, Testing. Focus lands on the **Desk** header, and the live
   region reads **Moved category Desk to position 2 of 3**.
 
+A lone category, driven 2026-12-20 on `/chat/` (`d1128-category-menu-chat`).
+The `cats-stub.js` seed is `[{name:"Desk"}]`, put in `sessionStorage`, and the
+fixture is then opened again (not reloaded; see the README on `/chat/`
+reloads):
+
+- The only header is **Desk**.
+- Its menu reads Mark As Read, Collapse Category, Mute Category, Notification
+  Settings, Edit Category Permissions, **Mark as alert category** and Create
+  Channel in Desk.
+- There is no **Move to...** row, because neither move could apply.
+
 What the stubs showed (driven 2026-11-19 on both hosts, before `126e2426`
 merged the two Move rows):
 
@@ -1927,7 +1938,9 @@ returns the birth row's name ("Born outside the list"); a list row's name wins
 
 ### Verification record
 
-**Last verified:** 2026-12-19 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-18 pass). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18183 and 18186, `/chat/` 18184, openscape 18185, run-owned lanes), because Aside could not inspect its windows all night: 706 block runs, every block of this guide included. Blocks whose page did not boot under load were re-run alone. Against 2026-12-18 and 2026-12-17 no step newly failed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261219/r1/`.
+**Last verified:** 2026-12-20 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-19 pass). **Scope:** New on `/chat/` (agent-browser `run.py`): the lone category's menu with no **Move to...** row, the fixture re-opened rather than reloaded (`d1128-category-menu-chat`; on 2026-12-19 this block's reload had left the fixture and read nothing). **Limitations:** categories come from the `cats-stub.js` seed. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261220/r1/`.
+
+**Previous record:** 2026-12-19 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-18 pass). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18183 and 18186, `/chat/` 18184, openscape 18185, run-owned lanes), because Aside could not inspect its windows all night: 706 block runs, every block of this guide included. Blocks whose page did not boot under load were re-run alone. Against 2026-12-18 and 2026-12-17 no step newly failed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261219/r1/`.
 
 **Previous record:** 2026-12-18 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-17 pass). **Scope:** New (both hosts unless the section says otherwise): which read verb a row offers, a channel mute's effect on `/rooms/`, saved messages in Bookmarks, who may remove someone from a topic, the topic index picker, the Focus toggle's writes, **Continue there**, opening a Revisit row and the 50-flag cap, and the real `topicName`. The full scripted re-drive, driven in Aside for the first time (`aside repl` through the step translator `vomc-tools/aside/aside-run.py`; `/rooms/` 18183 and 18186, `/chat/` 18184, openscape 18185, run-owned lanes, storage cleared per block). Every block ran, including those of this guide; the 13 blocks that need a network route or a file upload ran on agent-browser. Against 2026-12-17 no step newly failed. **Limitations:** the new proofs use stub sessions, mounted components and recorded calls, so they cover what the app shows and calls, not the wire. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261218/r1/`.
 

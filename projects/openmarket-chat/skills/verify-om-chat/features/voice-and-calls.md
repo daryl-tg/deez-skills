@@ -127,6 +127,23 @@ text "CONNECTING TO VOICE Joining #ops Cancel", and the pill **Cancel joining
 voice** with `data-voice-joining="true"`. **Cancel voice join** records
 `["cancel"]` and the dock goes.
 
+The channel header's ⋯ (**More channel actions**) carries the same verb as its
+first row (`ChannelHeaderMenus.tsx`, `voiceAction`). That row exists only in a
+joined room. It reads **Join voice** when idle, **Leave voice** in the call
+and **Cancel joining voice** while joining. Driven on both hosts
+(`n1220-voice-cancel-header-menu`, `?view=room&alerts=quiet#/room/ops`, with
+`__om.voice = null` and `leaveVoice` and `joinVoice` recorded):
+
+- Idle, the menu leads with **Join voice**.
+- With `voiceJoining = {kind:"room",room:"ops"}`, it leads with **Cancel
+  joining voice**, and the **CONNECTING TO VOICE Joining #ops** dock shows.
+- Pressing that row calls `leaveVoice()` once.
+
+Open the ⋯ with an `eval` click on `button[aria-label="More channel actions"]`.
+The pill alone is proved again by `n1220-voice-cancel-joining`, which reads
+`aria-label`, `data-voice-joining`, `aria-busy` and `aria-pressed`, then
+`leaveVoice()`.
+
 ### DM call (`n1129-dm-call-dock`)
 
 Open `shell-fixture.html?view=dm&dm=ana&alerts=quiet`. Seed
@@ -211,7 +228,9 @@ Not proved: the session call sites that ring on a live frame, and `/chat/`.
 
 ### Verification record
 
-**Last verified:** 2026-12-19 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-18 pass). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18183 and 18186, `/chat/` 18184, openscape 18185, run-owned lanes), because Aside could not inspect its windows all night: 706 block runs, every block of this guide included. Blocks whose page did not boot under load were re-run alone. Against 2026-12-18 and 2026-12-17 no step newly failed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261219/r1/`.
+**Last verified:** 2026-12-20 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-19 pass). **Scope:** New on both hosts (agent-browser `run.py`): the channel ⋯ menu's voice row, **Join voice** when idle and **Cancel joining voice** while joining, calling `leaveVoice()` (`n1220-voice-cancel-header-menu`); the pill re-proved (`n1220-voice-cancel-joining`). **Limitations:** joins and leaves are stub calls; no LiveKit server was reached. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261220/r1/`.
+
+**Previous record:** 2026-12-19 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-18 pass). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18183 and 18186, `/chat/` 18184, openscape 18185, run-owned lanes), because Aside could not inspect its windows all night: 706 block runs, every block of this guide included. Blocks whose page did not boot under load were re-run alone. Against 2026-12-18 and 2026-12-17 no step newly failed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261219/r1/`.
 
 **Previous record:** 2026-12-18 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-17 pass). **Scope:** The full scripted re-drive, driven in Aside for the first time (`aside repl` through the step translator `vomc-tools/aside/aside-run.py`; `/rooms/` 18183 and 18186, `/chat/` 18184, openscape 18185, run-owned lanes, storage cleared per block). Every block ran, including those of this guide; the 13 blocks that need a network route or a file upload ran on agent-browser. Against 2026-12-17 no step newly failed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261218/r1/`.
 

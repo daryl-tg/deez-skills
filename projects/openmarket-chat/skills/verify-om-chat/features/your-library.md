@@ -666,9 +666,52 @@ and `onTreeContextMenu`). Both hosts, `?view=library&alerts=quiet#/library` on
   deleted. Confirming, the Restore-all toast and the other items were not
   driven.
 
-The tree's empty-area menu (New note, New from template..., New folder, Import
-document..., Import folder..., Export all as Markdown..., Daily note) is
-source-only. Its background opener was not traced.
+### The tree's empty-area menu (added 2026-12-20)
+
+A right-click on the tree's background opens the tree menu
+(`LibraryView.tsx`, the `[data-home-library-tree]` `onContextMenu`, which
+yields to a row's own handler). The header chevron **Library menu** opens the
+same menu. To drive it, dispatch `contextmenu` on `[data-home-library-tree]`
+itself on `?view=library&alerts=quiet#/library` (`n1220-library-tree-empty-menu`,
+`n1220-library-tree-empty-menu-chat`):
+
+- `/rooms/` lists **New note** ⌘N, **New from template...**, **New folder**,
+  **Import document...**, **Import folder...**, **Daily note** ⌘D, **Filter
+  notes...**, **Collapse all folders** and **Hide the note list**.
+- `/chat/` adds **Export all as Markdown...** after **Import folder...**. It is
+  offered only without a library daemon. The cloud fixture sets
+  `libraryDaemon: null`, while the root fixture leaves it to a truthy INERT,
+  which hides the item.
+- **Collapse all folders** sets every folder row's `data-folder-state` to
+  `collapsed` (**Journal** and **plans** on `/rooms/`).
+- On `/chat/`, with `__om.exportLibraryMarkdown` and `__om.openDailyNote`
+  wrapped, **Export all as Markdown...** calls `exportLibraryMarkdown("s1")`
+  and **Daily note** calls `openDailyNote()`.
+
+The menu labels carry their shortcut, so the accessible names are `New note ⌘N`
+and `Daily note ⌘D`. An `exact` match on **Daily note** misses. The import and
+new-note items were not driven.
+
+### The folder menu in the docked panel (added 2026-12-20)
+
+The channel's Library panel has its own folder menu (`LibraryPanel.tsx`, the
+`.doc-tree-folder` rows with `data-library-folder`). Open
+`?view=room&alerts=quiet&panel=library&scope=server`, then right-click
+`[data-library-presentation="side"] .doc-tree-folder`. Scope the selector to the
+panel, because the full page uses the same `data-tree-key` attribute.
+Driven on both hosts (`n1220-library-panel-folder-menu`):
+
+- The **Server** scope shows the folders **Journal**, **Journal/2026** and
+  **plans**, all open.
+- **Journal**'s menu lists **Upload file here...**, **Upload folder here...**,
+  **Move folder...**, **Copy folder link**, **Export folder as Markdown...** and
+  **Collapse**. The two upload items need server scope and upload rights, and
+  both fixtures grant them.
+- **Export folder as Markdown...** calls `exportLibraryMarkdown("s1",
+  "Journal")`, recorded through a wrapped `__om.exportLibraryMarkdown`.
+- **Collapse** sets the row's `data-folder-state` to `collapsed`.
+
+**Copy folder link**, **Move folder...** and the uploads were not driven.
 
 ## Gotchas
 
@@ -714,7 +757,9 @@ source-only. Its background opener was not traced.
 
 ### Verification record
 
-**Last verified:** 2026-12-19 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-18 pass). **Scope:** New, both hosts: the folder menu in the full-page tree, its rename dialog and its delete question. Driven on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18187, `/chat/` 18188, run-owned lanes) because Aside could not inspect its windows. **Limitations:** stub sessions and recorded writes, so the proof covers what the app shows and stores, not the wire. Also the full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18183 and 18186, `/chat/` 18184, openscape 18185, run-owned lanes), because Aside could not inspect its windows all night: 706 block runs, every block of this guide included. Blocks whose page did not boot under load were re-run alone. Against 2026-12-18 and 2026-12-17 no step newly failed. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261219/r1/`.
+**Last verified:** 2026-12-20 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-19 pass). **Scope:** New on both hosts (agent-browser `run.py`, run-owned lanes 18187 and 18188): the tree's empty-area menu (`n1220-library-tree-empty-menu`, `-chat`) with **Collapse all folders**, and on `/chat/` the **Export all as Markdown...** and **Daily note** calls; the docked panel's folder menu (`n1220-library-panel-folder-menu`) with its export call and **Collapse**. **Limitations:** exports and the daily note are recorded calls, not a download or a created note; **Copy folder link**, **Move folder...**, the uploads and the new-note items were not driven. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261220/r1/`.
+
+**Previous record:** 2026-12-19 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-18 pass). **Scope:** New, both hosts: the folder menu in the full-page tree, its rename dialog and its delete question. Driven on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18187, `/chat/` 18188, run-owned lanes) because Aside could not inspect its windows. **Limitations:** stub sessions and recorded writes, so the proof covers what the app shows and stores, not the wire. Also the full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18183 and 18186, `/chat/` 18184, openscape 18185, run-owned lanes), because Aside could not inspect its windows all night: 706 block runs, every block of this guide included. Blocks whose page did not boot under load were re-run alone. Against 2026-12-18 and 2026-12-17 no step newly failed. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261219/r1/`.
 
 **Previous record:** 2026-12-18 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-17 pass). **Scope:** New (both hosts unless the section says otherwise): today's note: the chord and the session method. The full scripted re-drive, driven in Aside for the first time (`aside repl` through the step translator `vomc-tools/aside/aside-run.py`; `/rooms/` 18183 and 18186, `/chat/` 18184, openscape 18185, run-owned lanes, storage cleared per block). Every block ran, including those of this guide; the 13 blocks that need a network route or a file upload ran on agent-browser. Against 2026-12-17 no step newly failed. **Limitations:** the new proofs use stub sessions, mounted components and recorded calls, so they cover what the app shows and calls, not the wire. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261218/r1/`.
 

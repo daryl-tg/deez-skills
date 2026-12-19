@@ -429,7 +429,11 @@ location to `/chat/projects/s1?view=room&alerts=quiet`.
 For the channel panel, open `shell-fixture.html?view=room&alerts=quiet&panel=todos`
 with the same two stubs and read the `complementary` **Tickets in #ops**. Press
 **New ticket in #ops**, fill **TITLE**, and confirm **Create** turns enabled,
-then press **Cancel**.
+then press **Cancel**. The form now holds a title, so Cancel opens **Discard this
+ticket?** ("What you typed here is not kept.", **Keep editing**, **Discard**).
+Press **Discard** before you touch the list. Under agent-browser the open
+confirm's backdrop otherwise swallows the next click on a ticket row
+(re-driven 2026-12-20).
 
 Press the row "Fix alert dedupe !1 Open High" in that panel to open the ticket
 inside it (`complementary` **Ticket !1**); Escape returns to **Tickets in #ops**.
@@ -804,7 +808,9 @@ the list shows two **Ops** role rows of 1 member each. Give a second member
 
 ## Verification record
 
-**Last verified:** 2026-12-19 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-18 pass). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18183 and 18186, `/chat/` 18184, openscape 18185, run-owned lanes), because Aside could not inspect its windows all night: 706 block runs, every block of this guide included. Blocks whose page did not boot under load were re-run alone. Against 2026-12-18 and 2026-12-17 no step newly failed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261219/r1/`.
+**Last verified:** 2026-12-20 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-19 pass). **Scope:** The channel panel recipe now presses **Discard** on the **Discard this ticket?** confirm that a dirty **Cancel** opens; re-driven on `/rooms/` (`projects__projects-panel`), where it had failed every agent-browser night. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261220/r1/`.
+
+**Previous record:** 2026-12-19 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-18 pass). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18183 and 18186, `/chat/` 18184, openscape 18185, run-owned lanes), because Aside could not inspect its windows all night: 706 block runs, every block of this guide included. Blocks whose page did not boot under load were re-run alone. Against 2026-12-18 and 2026-12-17 no step newly failed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261219/r1/`.
 
 **Previous record:** 2026-12-18 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-17 pass). **Scope:** New (both hosts unless the section says otherwise): the open `@` list repainting after a role change. The full scripted re-drive, driven in Aside for the first time (`aside repl` through the step translator `vomc-tools/aside/aside-run.py`; `/rooms/` 18183 and 18186, `/chat/` 18184, openscape 18185, run-owned lanes, storage cleared per block). Every block ran, including those of this guide; the 13 blocks that need a network route or a file upload ran on agent-browser. Against 2026-12-17 no step newly failed. **Limitations:** the new proofs use stub sessions, mounted components and recorded calls, so they cover what the app shows and calls, not the wire. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261218/r1/`.
 
