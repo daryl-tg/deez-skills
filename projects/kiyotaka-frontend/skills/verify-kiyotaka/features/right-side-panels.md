@@ -5,6 +5,14 @@ panels to the right of the chart: Orderbook, the Tape with its docked
 Liquidations, Alerts, Objects, the ETF screener, the heatmap switch and Options,
 among others. Some open for a guest and some stop at the sign-in wall, and a
 panel can open with no data when the backend has none. Created 2026-10-27.
+Source re-read 2026-12-20 on `origin/main` `05209501ae` (20 commits past
+`1933c0df9f`), not driven (Aside again reported a newer CLI): the futures
+Screener opens on `Popular` with `Gainers` and `Losers` and wider
+Overview columns (`rp-screener-futures`), the wrun table is a Plus row
+(`rp-screener-wrun-plus`), page rows are one line (`rp-screener-page-rows`),
+an alert edit keeps its stored level (`rp-alert-fired-row`), a no-time
+release frames its own date's candle (`rp-markets-pages`) and Congress
+trades list by trade date (`rp-ownership`).
 Source re-read 2026-12-19 on `origin/main` `1933c0df9f`, not driven (Aside
 reported a newer CLI; load 32.9 on 10 cores): the Calendar page's search
 and importance levels moved onto the week line (`rp-markets-pages`), the
@@ -417,6 +425,13 @@ panels, which a guest is not offered.
   in a one-line field of the quick alert window or the create form presses
   Set alert (`alert-dialog-set-btn`; `7412fb99a4`). Source only
   (2026-12-11, `61e5181b22`); never press Set against production.
+  Since `3d5d27de25` an alert edit opens on its stored level, with every
+  stored digit when the form's own print would round it (`0.01216`, not
+  `0.0122`; a prediction market in chance points), and a Save with no
+  change keeps the stored number; a number field focused and left with
+  no typing writes nothing (`storedAlertLevelText` in
+  `src/utility/alert/alert-price-tick.util.ts`, `PropsNumberField.vue`;
+  source only, 2026-12-20).
 - `rp-alert-sentence` (`90d42f7944`, `ce5bbfce69`) signed in with Ask's
   `pick` lane open, the Alerts panel has a box `Alert me when...`
   (`alert-sentence-box`, `alert-sentence-input`) above its search, the
@@ -650,7 +665,13 @@ panels, which a guest is not offered.
   2026-12-19). Releases with no time of day are drawn on their day and
   listed first, a printed release is never named as still to come, and
   the Earnings pager steps as far forward as Dividends (`25d80968f3`,
-  `67046dbaff`, `13e710c439`, source; they need rows). The ids
+  `67046dbaff`, `13e710c439`, source; they need rows); since
+  `29013f211c` a release with no time of day pressed onto a daily or
+  longer chart frames the candle of its own publisher date (14:30 UTC of
+  that date), where a viewer east of UTC used to get the candle before,
+  and its pop-up date is the UTC date; intraday charts are unchanged
+  (`drawnInstant` in `market-events.util.ts`, source only, 2026-12-20).
+  The ids
   `cal-list-seg-<id>` and `mp-state-retry` are built from props, so a
   plain source grep for them finds nothing. Doors: the Products menu's `Calendar`
   row (`nav-products-calendar-btn`), a country page's `cp-week-door`, and
@@ -984,9 +1005,19 @@ panels, which a guest is not offered.
   from `/v3` (`0a945b08de`); a spot market reads `No liquidation feed for
   these markets` (`tape-liquidations-unavailable`).
 - `rp-screener-futures` (`d4c92d3cc1`, behind `screener-all-markets`)
-  `/screener/futures` lists one front-month CME contract per product (Last,
-  Chg %, Expiry; performance and technicals tabs; one ready-made screen,
-  gainers; no save, CSV or heatmap; 1h by default; footer `CME Group`).
+  `/screener/futures` lists one front-month CME contract per product
+  (Overview Last, Chg %, 1W, 1M, 3M, Expiry since `544eb39f85`; performance
+  and technicals tabs; no save, CSV or heatmap; 1h by default; footer `CME
+  Group`). Since `f67fcdb339` it opens on the ready-made `Popular` screen
+  (42 products), beside `Gainers` and `Losers`, which carry a clearable
+  `Contracts` = Popular chip (the `Contracts` filter offers Popular and
+  Others); rows wear the exchange's logo and the gateway's product name
+  where it has one; `screener-more-btn` is not drawn on Futures, and an open
+  screen that is not ready-made shows its name as `screener-more-name`; a
+  view kept from before opens on Popular. After a failed load the retry
+  waits at least 5 s (`FUTURES_RETRY_GAP_MS`, `c0ccc2a7db`), a closed
+  sign-in or terms door waits nothing, and a slow head read no longer holds
+  the list.
   A guest or a session with no token sees `screener-locked` (`Sign in to
   see CME prices`) and `screener-locked-door-btn` raises the sign-in card;
   a signed-in account without the CME data terms gets `Accept the CME data
@@ -1002,7 +1033,7 @@ panels, which a guest is not offered.
   reading `Updating`. Stock technicals follow the interval, now `1m` to
   `4h` too, under `Minute and hour figures through {time}` (`47442ec8b3`).
   The DEX market has no holders tab, holders filters or lower-risk screen
-  any more (`b466f4499d`). Column heads show whole (`ea68d44544`). On a
+  any more (`b466f4499d`), and since `88cc15695f` no 5M column either. Column heads show whole (`ea68d44544`). On a
   root host (`openmarket.xyz`, `localhost`, `127.0.0.1`) the address bar
   shows `/screener/...` and `/heatmap/...` at the host root
   (`5645e4378b`, `isScreenerLanePath` in `src/router/home-address.ts`).
@@ -1014,6 +1045,50 @@ panels, which a guest is not offered.
   from `screener-locked-door-btn`; open `/chart/screener/coins`, press
   `screener-view-heatmap-btn`, expect `/heatmap/coins`, and read
   `location.pathname` for the root form.
+- `rp-screener-wrun-plus` (`1a3ea7849d`, behind `screener-all-markets`)
+  the Screener's wrun table (one of your indicators run across a list) is
+  a plan row: Free 0 symbols per run, Plus 20, Max 50
+  (`FEATURE_LIMITS.wrunScreenerSymbols`). A viewer whose limit is 0, a
+  guest included, gets `screener-wrun-locked` (`Available on Plus`, hint
+  `Run one of your indicators across a list: up to 20 symbols on Plus, 50
+  on Max.`) with `screener-wrun-upgrade-btn` (`Upgrade`) in place of the
+  wrun body; no wrun code loads and no run starts. The page's market
+  switch and the docked market menu show a lock on the wrun door. Upgrade
+  opens the upgrade sheet on the Screener page itself (`Indicator scans
+  are part of Plus`; since `89b92f8c8b` its USDC choice opens the USDC
+  checkout there, behind `plus-usdc-autopay`); a guest is asked to sign
+  in. Wrun indicators on charts, in the editor and in alerts are not
+  gated. Plan cards gain `Indicator scans (symbols per run)` while the
+  wrun tab is on for the viewer. Source only (2026-12-20, `05209501ae`;
+  `src/components/screener/ScreenerPanel.vue`,
+  `src/composables/screener/wrunScreenerPlan.ts`,
+  `src/components/screener/ScreenerPageDialogs.vue`). Guest recipe: set
+  `{"screener-all-markets":true}`, open `/chart/screener/wrun`, expect
+  `screener-wrun-locked` and the lock on the market switch's wrun door,
+  press `screener-wrun-upgrade-btn` and expect the sign-in card.
+- `rp-screener-page-rows` (`544eb39f85`, `88cc15695f`, `c7ee3fb6a5`) on
+  the Screener page (not the dock) a row is one 40 px line: a 24 px seat,
+  the ticker in a plate with the name beside it (a long name is cut
+  before the ticker, each with its own `title`), the figures straight
+  after the name, a 32 px header, a symbol column of 1.9 dock widths but
+  at least 340 px that narrows to 240 px before the table scrolls
+  sideways, and an 18-row first-load skeleton; the ETF screener's page
+  table follows. The testers' round (`88cc15695f`): a coin in several
+  sectors is listed under each in the Sector pick list, stock
+  candle-pattern filters are Any / Yes / No picks, share counts are
+  whole, a column row shows its whole label with the timeframe words in
+  muted ink, Exchange name and Mini-Russell 2000 filters are hidden
+  unless a screen already uses them, CSV is capped at 10,000 rows with a
+  toast when cut, and Down, Up, Home and End walk the rows without
+  opening them while Enter opens the focused row (every panel host but
+  the Watchlist's).
+  Escape closes a screen, filters or columns menu (Screener and ETF
+  screener) even after the focused control left the page, a search field
+  with text clearing first (`c7ee3fb6a5`). Source only (2026-12-20).
+  Recipe: open `/chart/screener/etfs` (no flag) at a wide viewport,
+  expect ticker and name on one line with the figures beside the name;
+  open a screener menu, remove a filter chip, press Escape and expect the
+  menu closed.
 - `rp-breadth` (`f1aa7c7d8e`, `989bb98e74`, dark behind `market-breadth`)
   `/breadth` is a US-stock breadth page: a hero percent
   (`breadth-hero-figure`, `breadth-hero-label` such as `of US stocks
@@ -1069,7 +1144,11 @@ panels, which a guest is not offered.
   `src/components/ownership/OwnershipPanel.vue`,
   `src/composables/chart/useMarketEvents.ts`). Guest recipe: set
   `{"stock-ownership":true}`, open AAPL, type `ownership` in Super Search,
-  expect the three tabs; on BTC expect `ownership-not-stock`.
+  expect the three tabs; on BTC expect `ownership-not-stock`. Since
+  `e887d04ff6` the Congress tab lists by trade date, newest first, the
+  day its Date column shows (ties keep the server's order), not by filing
+  date: read the Date column down `ownership-congress-row` and expect it
+  never to rise (source only, 2026-12-20).
 - `rp-portfolio` (`4e53810f39`, `154ce55f4b`, dark behind
   `portfolio-page`) `/portfolio` shows one Hyperliquid or paper account's
   closed trades: net (`portfolio-hero-net`), six stats

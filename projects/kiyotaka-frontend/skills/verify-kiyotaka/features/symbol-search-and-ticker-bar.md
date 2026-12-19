@@ -4,6 +4,12 @@ The ticker bar is the chart's primary control strip: the symbol picker, a varian
 chip, quick-interval buttons, the interval chevron, the chart-type picker, and the
 layout picker. Changing any of them re-drives the whole data plane, so each proof
 must show the chart actually reloaded — not just that a menu opened.
+Source re-read 2026-12-20 on `origin/main` `05209501ae` (20 commits past
+`1933c0df9f`), not driven (Aside again reported a newer CLI): bond search
+lists one row per yield with its yield and bp move, and the quick
+dropdown has a Bonds tab (`2850fee8e1`, see `sym-bonds`); a pair typed
+whole opens itself before the remembered venue (`754e9e34d6`, see
+`sym-forex`); the engine pin is `1329.211`.
 Source re-read 2026-12-19 on `origin/main` `1933c0df9f`, not driven (Aside
 reported a newer CLI; load 32.9 on 10 cores): US stocks open on `Live
 price` for everyone without the real-time add-on, guests included, and
@@ -393,18 +399,32 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
   row. Source only (2026-12-19).
 - `sym-bonds` (`e807755591`, dark behind `bonds-otc`, not a guest default)
   government bond yields on the venue `BONDS_OTC`: 262 instruments in 30
-  countries (`US10Y`, `DE02Y`, `GB10YIL`), a `Bonds` tab in the full
-  dialog only (`search-v2-category-bonds-btn`; never in the compact quick
-  search), a Bonds class chip and the typed word `bonds` as a scope token.
-  `US10Y` then lists both the `INDICES_OTC` and the `BONDS_OTC` market.
+  countries (`US10Y`, `DE02Y`, `GB10YIL`), a `Bonds` tab
+  (`search-v2-category-bonds-btn`) in the full dialog and, since
+  `2850fee8e1`, in the quick dropdown's compact strip too, a Bonds class
+  chip and the typed word `bonds` as a scope token. Since `2850fee8e1`
+  search lists one row per yield: a bond row hides its index twin
+  (`US02Y`, `US05Y`, `US10Y`, `US30Y` on `INDICES_OTC`) and its publisher
+  twins on the All scope, while the Indices tab keeps the four index rows;
+  a bond row prints its yield (`4.980%`) and its day move in basis points
+  (`↑ 1.2 bp`, `↓ 1.2 bp`, `0.0 bp`). The quick dropdown's Bonds tab sends
+  no gateway request and opens on each lead country's 10-year yield (US,
+  DE, GB, JP, FR, IT), cut at five rows with a `See all Bonds` tail; its
+  figures are `quick-search-v2-bond-figure`; a typed tenor (`10y`) or the
+  venue word (`ice us10y`) lists bonds there too (`bondLanePolicy` in
+  `src/utility/tickerBar/quickSymbolSearchDropdown.ts`).
   Since `7b617ebcf0` the venue label reads `ICE`, not `Bond`
   (`BONDS_OTC_VENUE_LABEL`), and a token saved as `BOND|...` still reads
   back as ICE. The gate reads the venue's flag and stays dark until the flags fetch
   answers, so the dev override alone does not light it on a lane whose
   backend is down. Recipe: a lane whose flags fetch answers, set
   `{"bonds-otc":true}` in `kiyo.flag-overrides`, reload, open the dialog,
-  expect the Bonds tab and the two `US10Y` markets; remove the override
-  and expect neither. History starts 2026-12-17, so the candles are thin.
+  type `US10Y` and expect the Bonds tab and one `US10Y` bond row with its
+  yield and bp move (the Indices tab still lists the index row); open the
+  quick dropdown's Bonds tab and expect five 10-year rows with
+  `quick-search-v2-bond-figure`; remove the override and expect no tab.
+  Source only for the yield rows and the quick tab (2026-12-20,
+  `05209501ae`). History starts 2026-12-17, so the candles are thin.
   Attempted 2026-12-18 on `e807755591` with the backend unreachable: no
   tab, a LIGHTER.F perp row only. Source: `src/utility/symbol-search-v2/bond-search-gate.util.ts`,
   `src/components/symbolSearchV2/CategoryStrip.vue`, product doc
@@ -650,7 +670,16 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
 - `sym-quick` hovering the symbol button opens a quick-search list, and a pick
   switches the symbol without the full dialog.
 - `sym-forex` a typed currency opens its dollar pair's group (since
-  `701ff501d2`), and a typed metal or forex pair is listed at once.
+  `701ff501d2`), and a typed metal or forex pair is listed at once. Since
+  `754e9e34d6` a pair typed whole (`GBPJPY`, `GBP/JPY`, `gbp jpy`,
+  `XAUEUR`) and Enter pressed before its own row arrives opens that pair's
+  spot market, not the venue remembered for its asset's group (GBP/CHF);
+  memory decides only among the markets the text names, so a bare `GBP`
+  still opens the remembered pair, and Enter reads the text the field
+  shows (`src/utility/symbol-search-v2/default-venue.util.ts`,
+  `enter-target.util.ts`). Source only (2026-12-20). Guest recipe: type
+  `GBPJPY` in `symbol-selection-search-input` and press Enter at once;
+  expect the symbol button to read GBP/JPY.
 - `sym-pair-once` a currency pair on a venue that settles it in another
   currency (Lighter's USDCAD perpetual, settled in USD) reads as the pair,
   `USD/CAD`, not `USDCAD` plus `USD`, in search rows, the current-symbol

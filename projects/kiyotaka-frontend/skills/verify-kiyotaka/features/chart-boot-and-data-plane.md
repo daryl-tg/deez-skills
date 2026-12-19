@@ -3,6 +3,13 @@
 Opening `/chart/` mounts the chart engine, starts the Web Worker that owns every
 websocket, and draws candles for the last-used symbol. Every other proof in this
 map depends on this one working, so verify it first and never assume it.
+Source re-read on 2026-12-20 against `origin/main` `05209501ae` (20
+commits past `1933c0df9f`), not driven: Aside again reported a newer CLI.
+On that tree the engine pin is `1329.211` (`b35a0036e4`: the footprint's
+Shift lens labels a row by its first tick, month charts place slots past
+the last bar by calendar, and hover cards keep clear of the boxes the app
+hands the engine, which Replay's bar now does, `05209501ae`); a held
+countdown row takes no click (`boot-countdown`).
 Source re-read on 2026-12-19 against `origin/main` `1933c0df9f` (111
 commits past `e807755591`), not driven: Aside reported a newer CLI and the
 machine load was 32.9 on 10 cores. On that tree the engine pin is
@@ -1556,8 +1563,18 @@ damaged slot, and a `main-heal-commit` with `reason: interior-change`.
   time.`, `Not shown while the last price label is off: the countdown is
   drawn inside it.`, and one line each for range and tick charts
   (`candleCountdownHeldHint` in
-  `src/composables/chart/usePriceAxisSettings.ts`). Recipe: pick `1M`,
-  expect the corner `aria-pressed` `false` and the interval hint on hover.
+  `src/composables/chart/usePriceAxisSettings.ts`). Since `933199b3e8` a
+  held countdown also takes no click: the price axis menu's
+  `labels-countdown` row is greyed (`menu-item--disabled`,
+  `aria-disabled` `true`, the same hint as its `title`) and a press on it
+  or on `price-scale-corner-countdown` writes nothing and leaves the menu
+  open, so the countdown comes back by itself when the hold lifts (the
+  held previous close and pre/post rows no longer close the menu either;
+  `flipUnlessHeld`). Recipe: pick `1M`, expect the corner `aria-pressed`
+  `false` and the interval hint on hover; right-click the price axis,
+  expect `labels-countdown` with `aria-disabled` `true`, press it and
+  expect the menu still open; back on `1h` expect the countdown shown.
+  Source only for the no-click rule (2026-12-20, `05209501ae`).
 - **`boot-index-stand-in` (source on `511ce25e50`; live verification
   pending).** Open INDEX US500 on `1D` and pan back to the first bar:
   `window.tc[0].metadata[0].rawData[0][0]` should be the 2026-03-20 trade

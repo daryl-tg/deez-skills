@@ -18,6 +18,13 @@ a right click on the chart listed `chart-ctx-settings`, which opened
 `settings-panel` with `settings-target-picker-btn`,
 `settings-search-btn` and `settings-page-list`; the Watchlist and
 Indicator editor walls read `Verify your email to unlock <feature>`.
+Source re-read 2026-12-20 on `05209501ae`, not driven (Aside reported a
+newer CLI): the Board's call pill reads `Notify me` and `Notifying`, a
+graded call's notice is named, a call's chart draws on every market
+(`4d1dcbe8d7`), the right column follows the feed (`5070983efa`), and
+Super Search's `Date range` rows no longer throw when built outside a
+component, which took every local row of that search down with them
+(`2b1b116845`, see the boot guide's `boot-date-ranges`).
 Source, not driven: `/wrapped` opens the story over the chart (see the
 boot guide's `boot-wrapped`); no one is shown a share's use count any
 more, the maker included (`1a8f37e4d5`); Board search says when it fails
@@ -486,13 +493,25 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
   its own author made is drawn as a call post, with no frame: the fields
   Market, then Above, Below, Stays in or Path, then By or Until
   (`social-call-block`, `social-call-status`), over a chart that runs to
-  the row's edges. Track sits beside the `…` menu (`<row testid>-track`),
-  and the author gets none. Any other call (several cards, someone else's
-  call, a quote, an article, the guest om page) keeps the frame, with
-  Track as `social-call-track`. The separate call page is gone: a call's
+  the row's edges. Its track pill sits beside the `…` menu (`<row
+  testid>-track`), and the author gets none. Any other call (several
+  cards, someone else's call, a quote, an article, the guest om page)
+  keeps the frame, with the pill as `social-call-track`. Since
+  `4d1dcbe8d7` the pill reads `Notify me` with a bell (title `Get a
+  notice when this call hits or misses`) and is hidden once the call is
+  graded; a graded call's notice is one named row (`{a} called it`,
+  `{a}'s call missed`, `{a}'s call was voided`, `A call was graded` for a
+  tracker, `Your call was graded` for the author) quoting the call, and a
+  call's chart draws on every market: crypto, pools and prediction venues
+  read the shared call route, CME, US stock, FX and ICE markets read the
+  reader's own series (nothing when the reader cannot read it), and OPRA
+  draws none (`socialCallBarsLane` in
+  `src/composables/academy/social/cards/call/social-call-bars-lane.ts`).
+  Source only (2026-12-20, `05209501ae`). The separate call page is gone: a call's
   address shows the om itself, larger, with `Share` in the action row.
-  Track is done in place (`c0e33905be`): the pill reads `Tracking`, no
-  chart or page opens, and a second press while the first is running does
+  The pill acts in place (`c0e33905be`): since `4d1dcbe8d7` it reads
+  `Notifying` with a filled bell (before, `Tracking`), no chart or page
+  opens, and a second press while the first is running does
   nothing (`fb1c953f3c`). A call past its target reads `at the target`
   (`c52a47a845`). **Join requests** (`e29b1d0d99`): up to three show whole
   with their note and `Accept`, `Decline` and `View profile`
@@ -505,7 +524,8 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
   of it needs a signed-in session with the override and Board data.
   **Since 2026-12-16** (source only, 2026-12-17, `a3d2fa60f4`, same
   needs): a call post shared in a message is drawn as the call post too,
-  one shaded block with Track on its head line and no `…` menu or action
+  one shaded block with the track pill (`Notify me` since `4d1dcbe8d7`)
+  on its head line and no `…` menu or action
   row (`39fbfd4aa6`), so a quote no longer keeps the frame. Home's pill
   for waiting oms (`social-page-new-oms`) shows as soon as the feed is
   scrolled more than 8 px, and scrolling back to the top by hand puts them
@@ -556,15 +576,19 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
     `?article=<id>`); the phone keeps one column. No menu row leads there:
     Super Search `Articles` (signed in) and the article doors do.
   - Right column (`eed9257279`, `60b5f09dd1`, `200d93119b`;
-    `social-board-page-side`, `-side-scroll`, `-side-body`, `-side-top`,
+    `social-board-page-side`, `-side-column` (since `5070983efa`, which
+    removed `-side-scroll` and `-side-body`), `-side-top`,
     `social-page-side`): signed in, News (`social-page-side-news`, rows
     `-news-row-<i>`), `-talking`, `-charting`, `-indicators`, then Who to
     follow (`social-suggested`, pill Follow buttons) and the legal foot;
     a guest gets Who to follow and the foot, and Who to follow leads for
     a reader following fewer than 5. No post box. It drops out at 1099 px
     and below, is not rendered on a phone, and hides on Messages, Clans,
-    Articles and clan boards. It scrolls by itself only while it
-    overflows; otherwise the wheel scrolls the feed. Since `9443dbd9a9` a
+    Articles and clan boards. Since `5070983efa` it has no scroller of
+    its own: it travels with the feed until its foot meets the window
+    bottom going down, or its top meets the window top going up, then
+    holds (the way X's does); a column shorter than the window stays at
+    the top. Source only (2026-12-20, `05209501ae`). Since `9443dbd9a9` a
     clan board gives its chat more width than the wall.
   - Phone (`2845fa90bf`, `095fd30c97`, `8e01371a30`, `b1c39b747d`): with
     the flag on, the bottom bar's Chat slot is `Board`
