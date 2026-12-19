@@ -112,6 +112,10 @@ Preconditions:
   subscription and the page's console instead.
 - The bridge follows the window. While an OAuth page is in the window the preload still runs there, which is why the
   main process holds returns until a chart page is back.
+- The `returns` scenario closes the "Draw by holding" tip with a "Got it" button (`launch.mjs:443`) that a computer
+  has not shown since 2026-12-17: the tip now closes by its X, `ink-tutorial-close`. The click's failure is swallowed, so
+  a returns frame can show the tip over the chart; read the frame for it and close it with `ink-tutorial-close` in a
+  scratch drive (source-read 2026-12-20, `05209501ae`; the scenario was not driven, see the dev lane blocker).
 - The `returns` scenario has no sign-in, checkout or NinjaTrader-link step; those links have no shell driver in the
   lane.
 - `shell-version.util.ts` no longer names a spec that keeps `MIN_DESKTOP_SHELL_VERSION` equal to

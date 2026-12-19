@@ -49,7 +49,11 @@ events" over `chart-watermark-link`. That overlay is the guest signup prompt ("S
 (`firstRunStartBlocker`, `src/components/onboarding/first-run-handoff.ts`). On 2026-11-04 the same prompt showed
 over the returns frame in the shell and in Chromium on the dev lane. It is a product-lane gap, not load: `launch.mjs`
 clicks "Got it" on the "Draw by holding" tip and waits up to 10 s for `.dialog-overlay` to detach (`launch.mjs:226`,
-`:231`; `:223` and `:228` before the leave lane's lines), then clicks the watermark (`:237`) without closing this prompt. `launch.mjs` changed between `bf1c9bac3c` and `8bcd72f8f5` only to add the `crash` scenario, and
+`:231`; `:223` and `:228` before the leave lane's lines), then clicks the watermark (`:237`) without closing this prompt.
+That "Got it" no longer exists on a computer: since the tip became a design-system dialog (`aa2160eaca` on `main`
+2026-12-16, on production since `99a1c8dc2f` on 2026-12-17) it closes by its header X, `ink-tutorial-close`, and only
+the phone sheet keeps `ink-tutorial-got-it` (`src/components/chart/InkTutorialDialog.vue`). The lane's 15 s click finds
+no button and leaves the tip over the chart (source and live, 2026-12-20). `launch.mjs` changed between `bf1c9bac3c` and `8bcd72f8f5` only to add the `crash` scenario, and
 `GuestSignupPromptDialog.vue` and `src/composables/dialogs/useGuestSignupPrompt.ts` did not change between `8436920004`
 and `27fb2d4621`.
 The context menu and the chart CSV download were last driven live by the gaps lane's guest rows (see
@@ -128,7 +132,7 @@ Preconditions:
   `navigationStayedOnChart`, `navigationOpenedInBrowser`, `windowOpenDocs`, `windowOpenSign`,
   `windowOpenChartInPlace`, `updateCheckSkippedUnpackaged`, `darwinStaysOpenWithNoWindow`,
   `darwinSecondInstanceReopens` and `darwinActivateReopens`. It saves `unit-02-external-link.png`.
-- **Known red since 2026-10-27 (last 2026-12-19, `1933c0df9f`, 67 s on its own at its canvas wait, `launch.mjs:102`, before the overlay step, the looping scratch mirror 15 of 15 in 37 s on its first run; 2026-12-18, `e807755591`, 62 s on its own at its canvas wait, `launch.mjs:102`, before the overlay step, the scratch mirror 15 of 15 in 31 s on its second run; 2026-12-17, `a3d2fa60f4`, 67 s on its own at `launch.mjs:237`, the scratch mirror 15 of 15 in 40 s the same night; 2026-12-16, `435636987f`, 64 s on its own at `launch.mjs:237`; 2026-12-15, `5bb4b10984`, 76 s on its own at `launch.mjs:237`; 2026-12-14, `d6a48d4bcd`, 176 s for the call at `launch.mjs:237`, after `window`; 2026-12-13, `597a708095`, 953 s at `launch.mjs:237`, after `window`; 2026-12-12, `18619218fb`, 65 s; 2026-12-11, `61e5181b22`, 64 s; 2026-12-10, `a73b7098c5`, 63 s; the scratch mirror not repeated).** The scenario clicks "Got it" on the "Draw by holding" tip, then clicks `chart-watermark-link`.
+- **Known red since 2026-10-27 (last 2026-12-19, `1933c0df9f`, 67 s on its own at its canvas wait, `launch.mjs:102`, before the overlay step, the looping scratch mirror 15 of 15 in 37 s on its first run; 2026-12-18, `e807755591`, 62 s on its own at its canvas wait, `launch.mjs:102`, before the overlay step, the scratch mirror 15 of 15 in 31 s on its second run; 2026-12-17, `a3d2fa60f4`, 67 s on its own at `launch.mjs:237`, the scratch mirror 15 of 15 in 40 s the same night; 2026-12-16, `435636987f`, 64 s on its own at `launch.mjs:237`; 2026-12-15, `5bb4b10984`, 76 s on its own at `launch.mjs:237`; 2026-12-14, `d6a48d4bcd`, 176 s for the call at `launch.mjs:237`, after `window`; 2026-12-13, `597a708095`, 953 s at `launch.mjs:237`, after `window`; 2026-12-12, `18619218fb`, 65 s; 2026-12-11, `61e5181b22`, 64 s; 2026-12-10, `a73b7098c5`, 63 s; the scratch mirror not repeated).** On 2026-12-20, `05209501ae`, it went red again at its canvas wait (`launch.mjs:102`, 65 s on its own), and the scratch mirror passed 15 of 15 in 67 s only on its fourth run, once it closed the tip with `ink-tutorial-close` (see Driving). The scenario clicks a "Got it" button the tip has not shown on a computer since 2026-12-17, then clicks `chart-watermark-link`.
   A `.dialog-overlay` (the guest signup prompt, `guest-signup-modal-close-btn`) intercepts the click and Playwright times out after 30 s at
   `launch.mjs:237` (`:234` until the leave lane's lines went in above it), so no summary prints. The throw ends the whole `run launch` call: a scenario before `links` in the same call prints no summary and one after it never runs (2026-12-14, `window links leave`), so give `links` its own call. Until the lane dismisses that dialog, report every links sub-feature as
   pending and quote the timeout. The parity sweep closes the same prompt itself.
@@ -137,8 +141,13 @@ Preconditions:
   `-r` and the absolute path of `tools/verify/quiet-mac.cjs` on its own fresh `.verify-userdata/<name>` profile, replace `shell.openExternal` with
   a recorder as the lane does), wait for `canvas:visible` where the lane waits for the first canvas (see the
   [index](./README.md) Driving conventions), and add one step before the watermark click: for up to 75 s, click
-  `guest-signup-modal-close-btn` or `ink-tutorial-got-it` ("Got it" on the "Draw by holding" tip) whenever one is
-  visible, until no `.dialog-overlay` has been seen for 3 s. Closing each once in a fixed order is not enough: on
+  `guest-signup-modal-close-btn` or `ink-tutorial-close` (the X on the "Draw by holding" tip) whenever one is
+  visible, until no `.dialog-overlay` has been seen for 3 s. Do not click `ink-tutorial-got-it`: it is the phone sheet's
+  button and is not in a computer's DOM since 2026-12-17. On 2026-12-20 a mirror that still clicked it failed three
+  times: the guest prompt rose after its 3 s quiet window and covered the watermark, and with a longer window the tip
+  stood for 120 s with nothing to press. With `ink-tutorial-close` it passed 15 of 15 in 67 s (`closedGuestPrompt` and
+  `dismissedGuestTip` both true, `https://percept.one/` opened, `unit-02-external-link.png` shows candles and the
+  watermark with neither dialog). Closing each once in a fixed order is not enough: on
   2026-12-18 the tip came up after both closes had given up, covered the watermark, and the click timed out; the loop
   then passed 15 of 15 in 31 s. Run it with `desktop/` as the
   working directory. On 2026-11-20 on `cf9dbea566` (production chart, `61,834.99 ▲ BTC-USD`, locked console) that drive
