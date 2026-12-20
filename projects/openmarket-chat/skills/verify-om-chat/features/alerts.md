@@ -260,9 +260,20 @@ Ring cards in this channel and on the Alerts home." (Log for a Log feed).
 The posting URL and its curl example follow, then **Done**. The "<name> is
 live." headline and the "Repeats stack onto one card…" footnote are gone.
 
-The dialog is not reachable on the fixtures. `openConvertToAlerts` answers the
-inert stand-in, and `Shell.tsx` mounts the host from its own state.
-Live verification pending.
+The Shell's door does not open the dialog on the fixtures: `openConvertToAlerts`
+answers the inert stand-in, and `Shell.tsx` mounts the host from its own state.
+Mount `ConvertChannelHost` instead (`INIT shim,mount-helper,n1216-mounts`,
+`window.__fx.holdPatch = true`, `await __mountConvert()`), fill
+`#convert-create-name`, press **Create webhook**, then `__fx.release()`.
+Driven on both hosts (`n1221-convert-result`): `[data-convert-created]` reads
+"Posts show up as Ring cards in this channel and on the Alerts home.", the
+`.convert-channel-dialog pre` curl example carries the stub's posting URL
+`http://stub.test/webhooks/wh_1/tok`, and **Done** is there. The webhook, feed
+and binding calls are answered by the `__stubFetch()` stub, not a relay.
+
+The menu door is wired: with `__om.openConvertToAlerts` recorded and
+`alerts.hasLiveFeedFor` answering false, the ⋯ menu's **Convert to alerts...**
+calls `openConvertToAlerts("ops")` (`n1221-convert-menu-door`, `/rooms/`).
 
 ### Card fields on one line (added 2026-11-28)
 
@@ -377,8 +388,9 @@ the dialog shows only "#ops is already an alert channel. Add alerts from its
 Alerts tab, or bind more webhooks on the channel's Webhooks page." and no form.
 With false (and `__stubFetch()`), the create form opens in a 480 px dialog, and
 a very long channel name keeps the title on one clipped line with a "Convert to
-alerts" tooltip. The Shell's door (`openConvertToAlerts`) is still inert in the
-fixture.
+alerts" tooltip. The Shell's door (`openConvertToAlerts`) is inert in the
+fixture; its recorded call is in "Convert to alerts is hidden on an alert
+channel" above.
 
 ### An acked or silenced card (added 2026-12-18)
 
@@ -449,7 +461,9 @@ onto two or more at 200 px. The description is clamped with **Show more**
 
 ### Verification record
 
-**Last verified:** 2026-12-20 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-19 pass). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18183 and 18186, `/chat/` 18184, openscape 18185, run-owned lanes), because `aside guide` reported a newer CLI, which only the operator updates: 720 block runs, every block of this guide included. Against 2026-12-19 no step failed for a product reason. Three `n1218c` blocks logged `unknown verb: VIEWPORT` because the line sat after `OPEN`. The default viewport is the same, so their readings stand, and the line is dropped from next night's streams. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261220/r1/`.
+**Last verified:** 2026-12-21 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-20 pass). **Scope:** New on both hosts: the Convert to alerts result step on a mounted `ConvertChannelHost` (`n1221-convert-result`), and on `/rooms/` the ⋯ menu's **Convert to alerts...** calling `openConvertToAlerts("ops")` (`n1221-convert-menu-door`), driven on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18187, `/chat/` 18188, run-owned lanes), because `aside guide` reported a newer CLI, which only the operator updates. **Limitations:** stub sessions and recorded calls, so the proofs cover what the app shows and calls, not the wire. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261221/r1/`. The webhook, feed and binding calls are answered by `__stubFetch()`.
+
+**Previous record:** 2026-12-20 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-19 pass). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18183 and 18186, `/chat/` 18184, openscape 18185, run-owned lanes), because `aside guide` reported a newer CLI, which only the operator updates: 720 block runs, every block of this guide included. Against 2026-12-19 no step failed for a product reason. Three `n1218c` blocks logged `unknown verb: VIEWPORT` because the line sat after `OPEN`. The default viewport is the same, so their readings stand, and the line is dropped from next night's streams. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261220/r1/`.
 
 **Previous record:** 2026-12-19 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-18 pass). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18183 and 18186, `/chat/` 18184, openscape 18185, run-owned lanes), because Aside could not inspect its windows all night: 706 block runs, every block of this guide included. Blocks whose page did not boot under load were re-run alone. Against 2026-12-18 and 2026-12-17 no step newly failed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261219/r1/`.
 

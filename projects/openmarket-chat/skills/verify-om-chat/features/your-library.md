@@ -689,8 +689,45 @@ itself on `?view=library&alerts=quiet#/library` (`n1220-library-tree-empty-menu`
   and **Daily note** calls `openDailyNote()`.
 
 The menu labels carry their shortcut, so the accessible names are `New note ⌘N`
-and `Daily note ⌘D`. An `exact` match on **Daily note** misses. The import and
-new-note items were not driven.
+and `Daily note ⌘D`. An `exact` match on **New note** or **Daily note** misses.
+
+The new-note and import items, driven on both hosts
+(`n1221-home-tree-new-note-import-r2`). Wrap `__om.createDoc` (return a
+promise: the view calls `.catch` on it), `__om.requestDocImport` and
+`__om.importHomeLibraryFolder`, and set `__om.libraryDaemon = false`, so
+**Import folder...** uses the browser's folder input instead of the daemon's
+picker:
+
+- **New note** calls `createDoc("s1", "Untitled.md", …)`.
+- **Import document...** opens `input[data-home-library-import-input]`. A file
+  set on it calls `requestDocImport(file, {spaceId: "s1", folder: ""})`.
+- **Import folder...** opens `input[data-home-library-import-folder-input]`,
+  a `webkitdirectory` input. It takes a DIRECTORY path: an `UPLOAD` of a single
+  file into it fires no change. With a folder of `a.md` and `b.md` it calls
+  `importHomeLibraryFolder([b.md, a.md], "s1", "")`.
+
+These are recorded calls, not a created or imported note.
+
+### The import progress card (added 2026-12-21)
+
+A running folder import shows `LibraryImportProgress` (`[data-library-import-progress]`,
+`role="status"`): in the full page for a `home` job, and in the docked panel for
+a `server` job, which stays as `[data-library-import-settled]` once settled.
+Seed it through the shim with `__om.libraryImports = {job: {id, face, label,
+phase, total, done, failures}}`, then bump `version` and `closeConfirm()`.
+Driven on both hosts (`n1221-import-progress-home`, `-server`):
+
+- `uploading`, 2 of 5, label `notes`: "Uploading 2 of 5 · notes", tone
+  `--active`, the ring's `stroke-dashoffset` 26.39 (0.6 of the 43.98
+  circumference).
+- `settled`, 5 done, one failure `bad.md`: "Processed 4 of 5 · notes · failed:
+  bad.md", tone `--warn`.
+- `reading`: "Reading notes...", and the ring has `is-indeterminate`.
+- Panel, `server`, settled 3 of 3, label `runbooks`: "Processed 3 of 3 ·
+  runbooks", tone `--ok`, inside `[data-library-import-settled]`.
+
+The seed proves what the card shows for each job state, not a real import's
+progress events.
 
 ### The folder menu in the docked panel (added 2026-12-20)
 
@@ -711,7 +748,29 @@ Driven on both hosts (`n1220-library-panel-folder-menu`):
   "Journal")`, recorded through a wrapped `__om.exportLibraryMarkdown`.
 - **Collapse** sets the row's `data-folder-state` to `collapsed`.
 
-**Copy folder link**, **Move folder...** and the uploads were not driven.
+The other items, driven on both hosts (`n1221-folder-link-and-move`,
+`n1221-server-upload-inputs`):
+
+- **Copy folder link** writes `om://folder/s1/Journal/?home=server` to the
+  clipboard (`buildFolderUri`, `lib/doc-uri.ts`) and toasts "Folder link
+  copied". The clipboard call is optional-chained, so headless it fails
+  silently: replace `navigator.clipboard` with
+  `Object.defineProperty(navigator, "clipboard", {value: {writeText}, configurable: true})`
+  to read it.
+- **Move folder...** is offered only when every note under the folder passes
+  `canManageDoc` (or `canEditDoc`); set `__om.canManageDoc = () => true`. It
+  opens **Move Journal** ("Enter the destination folder. Use / to move this
+  folder to the Library root.", button **Move folder**). With `archive`
+  entered, it calls `moveDoc` once per note:
+  `Journal/2026/2026-08-07.md` → `archive/Journal/2026/2026-08-07.md`.
+- **Upload file here...** clicks `input[data-server-library-upload-file-input]`.
+  A Markdown file set on it is importable, so it calls
+  `importServerLibraryFolder(["README.md"], {spaceId: "s1", folder: "Journal"})`.
+  A type that is not importable goes to `requestDocImport` instead (from
+  source, not driven).
+
+**Upload folder here...** was not driven. The moves and uploads are recorded
+calls, not a changed tree.
 
 ## Gotchas
 
@@ -757,7 +816,9 @@ Driven on both hosts (`n1220-library-panel-folder-menu`):
 
 ### Verification record
 
-**Last verified:** 2026-12-20 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-19 pass). **Scope:** New on both hosts (agent-browser `run.py`, run-owned lanes 18187 and 18188): the tree's empty-area menu (`n1220-library-tree-empty-menu`, `-chat`) with **Collapse all folders**, and on `/chat/` the **Export all as Markdown...** and **Daily note** calls; the docked panel's folder menu (`n1220-library-panel-folder-menu`) with its export call and **Collapse**. **Limitations:** exports and the daily note are recorded calls, not a download or a created note; **Copy folder link**, **Move folder...**, the uploads and the new-note items were not driven. Also the full scripted re-drive on agent-browser (720 block runs, every block of this guide included); against 2026-12-19 no step failed for a product reason. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261220/r1/`.
+**Last verified:** 2026-12-21 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-20 pass). **Scope:** New on both hosts: the tree empty-area menu's **New note**, **Import document...** and **Import folder...** (`n1221-home-tree-new-note-import-r2`); the docked panel's **Copy folder link**, **Move folder...** and **Upload file here...** (`n1221-folder-link-and-move`, `n1221-server-upload-inputs`); the import progress card in its uploading, settled and reading states (`n1221-import-progress-home`, `-server`), driven on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18187, `/chat/` 18188, run-owned lanes), because `aside guide` reported a newer CLI, which only the operator updates. **Limitations:** stub sessions and recorded calls, so the proofs cover what the app shows and calls, not the wire. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261221/r1/`. **Upload folder here...** and the template and filter items were not driven.
+
+**Previous record:** 2026-12-20 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-19 pass). **Scope:** New on both hosts (agent-browser `run.py`, run-owned lanes 18187 and 18188): the tree's empty-area menu (`n1220-library-tree-empty-menu`, `-chat`) with **Collapse all folders**, and on `/chat/` the **Export all as Markdown...** and **Daily note** calls; the docked panel's folder menu (`n1220-library-panel-folder-menu`) with its export call and **Collapse**. **Limitations:** exports and the daily note are recorded calls, not a download or a created note; **Copy folder link**, **Move folder...**, the uploads and the new-note items were not driven. Also the full scripted re-drive on agent-browser (720 block runs, every block of this guide included); against 2026-12-19 no step failed for a product reason. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261220/r1/`.
 
 **Previous record:** 2026-12-19 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-18 pass). **Scope:** New, both hosts: the folder menu in the full-page tree, its rename dialog and its delete question. Driven on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18187, `/chat/` 18188, run-owned lanes) because Aside could not inspect its windows. **Limitations:** stub sessions and recorded writes, so the proof covers what the app shows and stores, not the wire. Also the full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18183 and 18186, `/chat/` 18184, openscape 18185, run-owned lanes), because Aside could not inspect its windows all night: 706 block runs, every block of this guide included. Blocks whose page did not boot under load were re-run alone. Against 2026-12-18 and 2026-12-17 no step newly failed. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261219/r1/`.
 

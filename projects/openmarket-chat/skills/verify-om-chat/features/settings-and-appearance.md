@@ -566,6 +566,41 @@ on this device** once permission is granted). The button mounts on the lane
 enrollment itself need a real daemon and a non-headless browser, so pressing it
 proves nothing here.
 
+### The push worker and the install manifest on `/chat/` (added 2026-12-21)
+
+The hosted app's service worker (`apps/cloud/src/sw.ts`) only adds event
+listeners at its top level. On a `/chat/` fixture page, `self` is `window`, so
+`await __imp("app:sw.ts")` (`INIT shim,mount-helper`) registers the real
+`push` and `notificationclick` handlers on the page. Stub `window.registration`
+(`scope`, `showNotification`) and `window.clients` (`matchAll`, `openWindow`),
+then dispatch `new Event("push")` with `data.json()` and `waitUntil`.
+Driven on `/chat/` (`n1221-sw-push-dedupe`, `n1221-sw-tap`):
+
+- With a visible tab open, `mention` and `dm` pushes show nothing, while
+  `reply` and `alert` each show a notification tagged with the payload's
+  `collapseKey` (`room:ops`).
+- `renderPushNotification` sets `renotify` and carries `seq`.
+  `parsePushPayload` refuses a `v:2` payload (`null`).
+- A tap with an open tab focuses it once and posts `om-chat:navigate` with the
+  hash `#/room/ops/msg/5`, whose path matches `deepLinkPath`. With no tab, it
+  opens one window at `clickTargetUrl`.
+
+The page half is not provable on the dev lane. `registerServiceWorker` returns
+early unless `import.meta.env.PROD` (`apps/cloud/src/lib/pwa.ts`), so the page's
+`om-chat:navigate` listener, a real registration and a real push service need a
+served build.
+
+The install manifest (`n1221-pwa-manifest`): `/chat/manifest.webmanifest`
+reads `display: standalone`, `scope` and `start_url` `./`, and four icons, all
+of which load. The source has no `beforeinstallprompt` handler, so there is no
+in-app install control. The prompt belongs to the browser.
+
+On the dev server, `apps/cloud/index.html`'s `%BASE_URL%` links come out
+doubled (`/chat/chat/manifest.webmanifest`, the icons too), and that URL serves
+the app's HTML. A built `index.html` from the same source reads
+`/chat/manifest.webmanifest`, so this is a dev-server quirk, not a product
+gap. Read the manifest by its own URL, not through the dev page's link.
+
 ### Motion and feedback sounds (added 2026-11-02)
 
 `settings-fixture.html?host=user&page=accessibility` has a **Motion and
@@ -1197,7 +1232,9 @@ the accepted path. The real accept needs auth and a relay.
 
 ### Verification record
 
-**Last verified:** 2026-12-20 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-19 pass). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18183 and 18186, `/chat/` 18184, openscape 18185, run-owned lanes), because `aside guide` reported a newer CLI, which only the operator updates: 720 block runs, every block of this guide included. Against 2026-12-19 no step failed for a product reason. New on both hosts: the invite landing's accepted join (`joinWithCode` then `onClear`, on a freshly mounted card), in the repaired `n1218a-invite-landing-accept`, whose second **Accept** on a refused card had failed every night. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261220/r1/`.
+**Last verified:** 2026-12-21 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-20 pass). **Scope:** New on `/chat/`: the push worker's real `push` and `notificationclick` handlers imported onto a fixture page (`n1221-sw-push-dedupe`, `n1221-sw-tap`) and the install manifest with its icons (`n1221-pwa-manifest`), driven on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18187, `/chat/` 18188, run-owned lanes), because `aside guide` reported a newer CLI, which only the operator updates. **Limitations:** stub sessions and recorded calls, so the proofs cover what the app shows and calls, not the wire. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261221/r1/`. The page's `om-chat:navigate` listener, a real registration, a push service and the browser's install prompt need a served build.
+
+**Previous record:** 2026-12-20 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-19 pass). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18183 and 18186, `/chat/` 18184, openscape 18185, run-owned lanes), because `aside guide` reported a newer CLI, which only the operator updates: 720 block runs, every block of this guide included. Against 2026-12-19 no step failed for a product reason. New on both hosts: the invite landing's accepted join (`joinWithCode` then `onClear`, on a freshly mounted card), in the repaired `n1218a-invite-landing-accept`, whose second **Accept** on a refused card had failed every night. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261220/r1/`.
 
 **Previous record:** 2026-12-19 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-18 pass). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18183 and 18186, `/chat/` 18184, openscape 18185, run-owned lanes), because Aside could not inspect its windows all night: 706 block runs, every block of this guide included. Blocks whose page did not boot under load were re-run alone. Against 2026-12-18 and 2026-12-17 no step newly failed. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261219/r1/`.
 
