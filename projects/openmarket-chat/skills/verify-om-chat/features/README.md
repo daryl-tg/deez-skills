@@ -1482,7 +1482,7 @@ Nightly pass, 2026-12-20: product tree `6abe757d` (GitLab origin/main; rooms-cli
 Nightly pass, 2026-12-21: product tree `6abe757d` (GitLab origin/main; rooms-client 0.127.0), no commits since the 2026-12-20 pass.
 
 - **Aside unavailable:** the last line of `aside guide` again reported a newer CLI (2.26.1218.1125 against 2.26.1215.1717 installed), and its renderers were at 100% CPU. All driving ran on the agent-browser step runner (`run-artifacts/vomc-tools/run.py`) on run-owned lanes (`/rooms/` 18183, 18186 and 18187, `/chat/` 18184 and 18188, openscape 18185).
-- **Source discovery:** two read-only readers. One traced the items left undriven on 2026-12-20. One ran an independent census of the settings pages, slash commands, menus, the desktop menu and tray, and the cloud host against this table. Every cited path resolves except the rooms-client path `roster/remote-routes.ts`, which lives outside this repo. One user-visible component had no row: the Library import progress card. The census did not diff the route parser's kinds or the right-panel kinds.
+- **Source discovery:** two read-only readers. One traced the items left undriven on 2026-12-20. One ran an independent census of the settings pages, slash commands, menus, the desktop menu and tray, and the cloud host against this table. Every cited path resolves except the rooms-client path `roster/remote-routes.ts`, which lives outside this repo. One user-visible component had no row: the Library import progress card. The route parser's kinds (`src/lib/routing.ts`) and the Shell's modal and panel kinds were then diffed against this table by hand, and each has a row.
 - **New proofs:**
   - The Library panel's **Copy folder link**, **Move folder...** and **Upload file here...**, and the tree's **New note**, **Import document...** and **Import folder...** (both hosts). See your-library.md.
   - The import progress card, in a new row (both hosts). See your-library.md.
@@ -1492,6 +1492,10 @@ Nightly pass, 2026-12-21: product tree `6abe757d` (GitLab origin/main; rooms-cli
 
   These proofs use stub sessions and recorded calls. They show what the app displays and calls, not the wire. `unmapped` went from 2 to 0, and the one bare `live verification pending` row (the convert result) is now live.
 - **Recipe traps:** a `webkitdirectory` input takes a directory path in `UPLOAD`, not a file. On the `/chat/` lane open `tools/visual/shell-fixture.html`: `apps/cloud/tools/visual/…` under the `/chat/` base is not the fixture, so the page ends on `/chart/` with no shim.
+- **Re-drive, complete (agent-browser, load 20–33):** 732 block runs, and every page booted.
+  - Against 2026-12-20: 5613 steps identical, 34 differing only in numbers, and 19 differing in text.
+  - The text differences are 12-20 repairs now passing in the streams, random stand-in values (emoji code points, ids), sampled panel-exit states, and the device-code door's poll count at the moment it is sampled. Four blocks whose readings differed under load (`om-card`, `n1206-slash-resolve-target`, `n1201-resolved-load-more`, `n1217-connection-failed`) matched 2026-12-20 when re-run alone.
+  - No step failed in its final run. The DM home block's edit steps failed twice with an empty message menu, a race between the hover and the **More** click. With a 500 ms settle after the hover they passed twice (`run-artifacts/vomc-tools/steps-n1221-repair.txt`).
 - **Inventory:** 322 rows, `unmapped` 0, counted mechanically.
 - **Evidence:** `http://127.0.0.1:8098/vomc-nightly-20261221/r1/`.
 
