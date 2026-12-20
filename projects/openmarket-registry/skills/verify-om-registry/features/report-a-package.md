@@ -1,9 +1,17 @@
 # Report a package
 
-Anyone, signed in or not, can report a package from its page: pick a reason, add details and submit.
-The page confirms the report and the package is queued for review. Clients send the same report as
-JSON, and each reporter gets a small budget of reports per minute.
+Anyone, signed in or not, can report a package from its page: pick a reason, optionally say what is
+wrong (a category), add details and submit. The page confirms the report and the package is queued
+for review. Clients send the same report as JSON, and each reporter gets a small budget of reports
+per minute.
 
+Re-driven 2026-12-21 on openmarket-registry `fcfc763e` (the report category; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI, 2.26.1218.1125 over the
+installed 2.26.1215.1717; lane 18190 with feeds, SSO and `acct-dev` as admin): the form's "What is
+wrong (optional)" group, a JSON report with `"category":"licensed_data"` (201), the 400 for an
+unknown category and for `null`, the form's category (200) and its 400 page, an empty form value
+(200), and a repeat with no category clearing it. The category in the admin views is in [Admin
+moderation](./admin-moderation.md).
 Re-driven 2026-12-16 on openmarket-registry `25a32e59` (!361, the one `src/` commit since
 `7ddf6303`; fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer
 CLI, 2.26.1215.1717 over the installed 1.26.1126.1735; lane 18172 with the scope below again; lane
@@ -50,16 +58,29 @@ proved in [Admin moderation](./admin-moderation.md).
 
 - `report-form`: h1 "Report @scope/name", reasons "Malware or harmful behavior", "Steals keys or
   credentials", "Spam or name-squatting", "Impersonates another project", "Something else", the
-  "Details" textbox, "Submit report" and "Cancel". A reason is required.
+  "What is wrong (optional)" group, the "Details" textbox, "Submit report" and "Cancel". A reason
+  is required.
+- `report-category`: since `fcfc763e` a package report may carry one category: `licensed_data`
+  "It copies exchange or vendor data", `misleading` "It is false or misleading", `impersonation`
+  "It is a scam, or it pretends to be someone", `personal_data` "It holds personal data", `other`
+  "Something else" (`REPORT_CATEGORIES` in `src/store/metadata.ts`, `REPORT_CATEGORY_LABELS` in
+  `src/pages.ts`). The radios sit between Reason and Details and none is picked. The JSON body
+  takes `"category"`; an unknown value, or `null`, answers 400 `bad_request` "'category' must be one
+  of: licensed_data, misleading, impersonation, personal_data, other when present". The form treats
+  a missing or empty `category` as none and answers an unknown one with a 400 "Invalid report" page,
+  "Pick one of the listed problems, or none." A repeat from the same reporter replaces the
+  category, and a repeat without one clears it. A marketplace listing's report form has no
+  category group (served markup, 2026-12-21).
 - `report-sent`: "Report received" and "Thanks. @scope/name is flagged for review; …", with "Back to
   the registry".
-- `report-json`: `POST /v1/packages/:scope/:name/report` with `{"reason","details"}` answers 201
+- `report-json`: `POST /v1/packages/:scope/:name/report` with `{"reason","category"?,"details"?}`
+  answers 201
   `{"ok":true,"id","updated":false}`; the same reporter again answers 200 `"updated":true` with the
   same id. Reasons are `malware`, `credential-theft`, `spam`, `impersonation` and `other`.
 - `report-limit`: the sixth report from one reporter within a minute answers 429
   `report_rate_limited` with `retry-after: 60`.
-- `report-refused`: a non-JSON body answers 415 `unsupported_media_type`, an unknown reason 400
-  `bad_request`, and an unknown package 404.
+- `report-refused`: a non-JSON body answers 415 `unsupported_media_type`, an unknown reason or
+  category 400 `bad_request`, and an unknown package 404.
 - The admin queue and its decisions: [Admin moderation](./admin-moderation.md).
 
 ## How to get to it (user POV)
@@ -87,6 +108,13 @@ Preconditions:
   `curl -sS -i -X POST $O/v1/packages/acme/btc-dip-alerts/report -H 'content-type: application/json' -H 'cf-connecting-ip: 203.0.113.7' -d '{"reason":"spam","details":"probe"}'`.
   Expect 201, then 200 `"updated":true` four times, then 429. Metrics then show
   `op="upsertOpenReport"` at 5.
+- **Category.** From a fresh `cf-connecting-ip`, post
+  `{"reason":"other","category":"licensed_data","details":"probe"}` (201), then
+  `{"reason":"other","category":"bogus"}` from another address (400). Post the form as
+  `reason=other&category=misleading&website=` (200 "Report received") and `category=zzz` (400
+  "Pick one of the listed problems, or none."). `GET /v1/admin/reports?status=new` with an admin
+  bearer shows each stored `category`; a repeat of `{"reason":"spam"}` from the first address
+  answers 200 `"updated":true` and the category is gone.
 
 ## Gotchas
 
@@ -98,4 +126,5 @@ Preconditions:
   `putReport`, and all of them share one budget of five. A distinct `cf-connecting-ip` gives a
   reporter of its own, stored through `upsertOpenReport`.
 - The footer's "Report abuse" link is not this door; on the package page it points to `#`.
+- Leave `category` out of a JSON body to send none: `"category":null` is refused with 400.
 - A report is stored in the lane's memory and disappears with it; no cleanup is needed.

@@ -3,10 +3,22 @@
 A feed is a package of kind `live-series`: a series of readings that lives on the relay, with the
 registry holding its listing. Its page shows a FEED table that says how far to trust the numbers
 (when the provider last checked in, the date of the newest reading and the relay's state word), the
-cadence, units and value columns, the provider's check-in record, and a RECORD table with uptime and
-lag. Publishing one asks the relay whether the publisher owns the feed. Since `805cf4a2` neither
-the page nor the search row carries an install count.
+cadence, units and value columns, the provider's check-in record, and a RECORD table with uptime,
+lag and, when the relay knows them, the on-time shares and the worst delays. Under the description
+it names the publisher's stated source and says the data was published by the scope, not checked
+by OpenMarket. Publishing one asks the relay whether the publisher owns the feed. Feed search can
+order by on-time share. Since `805cf4a2` neither the page nor the search row carries an install
+count.
 
+Re-driven 2026-12-21 on openmarket-registry `fcfc763e` (the on-time order, the source and the
+first reading; fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer
+CLI, 2.26.1218.1125 over the installed 2.26.1215.1717; lane 18190 against a relay stub on 18192
+holding four feeds): the "Source:" line, escaped and trimmed, on a feed that states one and none on
+one that does not or states more than 280 characters; the "not by OpenMarket" notice on every feed
+page; the six delivery rows in RECORD and none for a relay record without `on_time`;
+`kind=live-series&rank=on_time` ordering by the 30-day share with the unknown last, across two
+cursor pages; the search row's `source`, `first_ts` (the head's, else the record's) and
+`record.on_time_30d`. The 2026-12-17 lane 18180 recipe ran again too (publish, page rows, search).
 Re-driven 2026-12-18 on openmarket-registry `106a0dfb` (fresh detached worktree, Bun 1.3.14; the
 2026-12-17 lanes again with `OM_REGISTRY_RANK_KEY`, HTTP, and Aside's REPL for the browser steps;
 lane 18180 against the same stub): by HTTP, the page's RECORD without Installs ("Uptime 30 d 97%
@@ -75,10 +87,28 @@ one bar drew no chart on the feed page.
 - `feed-facts`: Cadence ("every 15 m"), Grain and Exact interval ("not available" when nothing
   states them), Units, Values (`value (AQI): last`, `station: last`) and Reach.
 - `feed-record`: RECORD reads "Uptime 30 d 97%", "Median lag 0 s" and "Read by 0 indicators" from
-  the relay's `…/record`; the Installs row is gone since `805cf4a2`.
+  the relay's `…/record`; the Installs row is gone since `805cf4a2`. Since `fcfc763e`, when the
+  record carries them, rows sit between Median lag and Read by: "On time 30 d 50%", "On time 90 d
+  95%", "On time, all 90%", "Worst lag 14 m, Sep 21, 2026", "Longest gap 2 h, Sep 10, 2026" and
+  "Added later 4.1% of readings" (`feedRecordSection` in `src/pages.ts`). A record without
+  `on_time`, `worst_lag`, `longest_gap` or `added_later_share` prints only the old three rows.
+- `feed-source`: since `fcfc763e` the page reads the relay's declaration
+  (`GET /api/v2/feeds/{scope}/{name}`, the owner lookup) for `feed.source` and shows "Source: ECB
+  SDW" after the description, HTML-escaped and trimmed. A missing source, or one longer than 280
+  characters, prints no line (`feedDeclarationFactsOf` in `src/feeds/relay-client.ts`). After it,
+  every feed page reads "Published by @acme, not by OpenMarket. We did not check this data. It can
+  be late or wrong. It is not investment advice." (`feedNoticeHtml`).
 - `feed-search`: `GET /v1/search?kind=live-series` lists the feed. The row has no `downloads` key,
-  and its `feed.record` is `{"uptime_30d":0.97,"median_lag_s":0.4,"installs":null,"read_by":0}`:
-  `installs` is always null (`src/feeds/search-projection.ts`).
+  and its `feed` carries `first_ts` (the head's, else the record's, else null), `source` (string or
+  null) and `record`
+  `{"uptime_30d":0.99,"median_lag_s":12,"on_time_30d":0.8,"installs":null,"read_by":0}`:
+  `installs` is always null and `on_time_30d` null when unknown (`src/feeds/search-projection.ts`).
+- `feed-on-time`: `GET /v1/search?kind=live-series&rank=on_time` orders the feeds by the record's
+  30-day on-time share, highest first, with an unknown share last; `cursor` pages keep the order
+  (`rankFeedSearchByOnTime`). Without `rank` the feeds keep the state order. Any other search reads
+  `rank=on_time` as `rank=popular` (`parseSearchStoreRank` in `src/server/rank-order.ts`): on a
+  nine-row lane with no `kind` the two orders were equal and differed from no `rank`. No page
+  offers this order; it is the API's.
 
 ## How to get to it (user POV)
 
@@ -90,10 +120,13 @@ one bar drew no chart on the feed page.
 Preconditions:
 
 - A relay stub on a free agent port that answers, for each `@scope/name` it holds,
-  `GET /api/v2/feeds/{scope}/{name}` (`{"owner":"acct-dev"}`), `…/head`, `…/record` and
-  `…/bars`.
+  `GET /api/v2/feeds/{scope}/{name}` (`{"owner":"acct-dev","feed":{"source":"ECB SDW"}}`),
+  `…/head`, `…/record` and `…/bars`.
   A head: `{"state":"lagging","clock_state":"source_lagging","received_at":<now-7200>,"last_ts":<now-3 days>,"first_ts":…,"cadence_s":900,"units":"AQI","values":[{"key":"value","unit":"AQI"},{"key":"station"}],"provider":{"window_s":18144000,"appends":28,"late_appends":2,"longest_silence_s":777600,"text_changes":{"station":2}}}`
-  (epoch seconds). A record: `{"uptime_30d":0.97,"median_lag_s":0.4}`. Bars:
+  (epoch seconds). A record: `{"uptime_30d":0.97,"median_lag_s":0.4}`; for the delivery rows and
+  the on-time order add
+  `"on_time":{"d30":0.5,"d90":0.95,"all":0.9},"worst_lag":{"s":840,"ts":1789990000},"longest_gap":{"s":7200,"ts":1789000000},"added_later_share":0.041,"first_ts":1760000000`
+  and give each feed its own `d30`. Bars:
   `{"interval_s":900,"bars":[[ts,o,h,l,c,vol,value],…]}`. A small Bun server that re-reads a JSON
   file on every request lets you change the head between loads; `test/series-fixture.ts` is the
   model.
@@ -113,11 +146,18 @@ Preconditions:
   silent`.
 - **Search.** `curl -sS "$O/v1/search?kind=live-series"` names `@acme/kl-aqi`; its row has no
   `downloads` key and `feed.record.installs` is `null`.
+- **On-time order.** Publish three or more feeds whose stub records carry different `d30` shares
+  and one with no `on_time`. `curl -sS "$O/v1/search?kind=live-series&rank=on_time"` lists them by
+  share, the unknown last; with `&limit=2`, the `next_cursor` page holds the rest in the same order.
+- **Source and notice.** `curl -sS $O/@acme/<feed>` holds `<p class="feed-source">Source: …</p>`
+  for a feed whose lookup states a source, and `class="feed-notice muted"` on every feed.
 
 ## Gotchas
 
-- The registry caches a head for 10 seconds, a record and bars for 60, so a changed stub shows
-  only after that.
+- The registry caches a head for 10 seconds, a record, the declaration (the source) and bars for
+  60, so a changed stub shows only after that.
+- The source comes from the owner lookup's route, so a stub that answers it with only `{"owner"}`
+  leaves the page with no "Source:" line; the notice still prints.
 - A page read waits 1.5 seconds for the relay (`FEED_READ_BUDGET_MS`); a slower stub leaves the
   page at "state unknown" and caches that failure for 5 seconds.
 - The stub owner must be the publishing account, or the publish answers 422 `feed_missing`.

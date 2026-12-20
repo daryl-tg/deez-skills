@@ -10,6 +10,11 @@ publishing, and, given the username the person holds now, says whether their pub
 follow it and what the next publish would do. No admin page shows an install count. An admin also
 writes the week's rank board, which orders the store's Popular and Trending lists.
 
+Re-driven 2026-12-21 on openmarket-registry `fcfc763e` (the report category; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI; lane 18190 with SSO
+against the orange stub and `acct-dev` as admin): a categorized report's label in the queue's
+Latest report and on the case page, the `category` in `/v1/admin/reports`, both gone after a
+repeat with no category, and the non-admin 403.
 Re-driven 2026-12-18 on openmarket-registry `106a0dfb` (fresh detached worktree, Bun 1.3.14; the
 2026-12-17 lanes again with `OM_REGISTRY_RANK_KEY`, HTTP, and Aside's REPL for the browser steps):
 for the first time, `rank-board` on lane 18172 (the 200 and its effect on `rank=popular`,
@@ -113,10 +118,14 @@ review](./scope-review.md).
 - `package-queue`: `/admin/reports` shows "registry / admin / reports", h1 "Moderation queue",
   links "open cases N", "suspended N", "closed N" and "the record", comboboxes "reason" and
   "kind" with "Filter", and a table Package, Reports, Publisher, Latest report (no Reach) with an
-  "open" link per row.
+  "open" link per row. Latest report reads "just now, anonymous" (or "signed in"), then
+  " · <category label>" when the report carried a category, such as "· It copies exchange or
+  vendor data" ([Report a package](./report-a-package.md) `report-category`), then the details.
 - `package-case`: `/admin/reports/@scope/name` shows h1 "@scope/name <kind> open · N report",
   FACTS, REPORTS, "WHAT IT SHIPS (<version>, IMMUTABLE)", DECIDE and "HISTORY ON THIS PACKAGE"
-  (the section labels are uppercase on screen). DECIDE holds the textboxes "Note
+  (the section labels are uppercase on screen). Each REPORTS entry reads "just now · <reason> ·
+  <category label> · anonymous" with its details; the category part is absent when none was
+  picked, and a repeat without one removes it. DECIDE holds the textboxes "Note
   (required, for the record)" and "Sentence shown to installers (required for suspend and ban;
   the author reads it too)", and the buttons "Dismiss", "Suspend package" and "Suspend + ban
   publisher". Dismiss lands on `?done=dismiss` with "Recorded: dismiss." and "no open reports".
@@ -142,7 +151,8 @@ review](./scope-review.md).
 - `the-record`: `/admin/audit` shows h1 "The record" and a WHEN (UTC), WHO, ACTION, TARGET, NOTE
   table.
 - `admin-json`: `GET /v1/admin/reports?status=new|closed` with an admin bearer answers
-  `{"reports":[…]}`; another account answers 403 `forbidden` ("report triage is registry-admin or
+  `{"reports":[…]}`, each report with its stored `category` when it has one; another account
+  answers 403 `forbidden` ("report triage is registry-admin or
   moderation only").
 - `community-queue`: `/admin/community` shows h1 "Community queue", "open N", "closed N",
   "package queue" and "the record", and a CONTENT, ACCOUNT, REPORTS, REPORTED, STATE table with
