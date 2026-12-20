@@ -18,6 +18,18 @@ a right click on the chart listed `chart-ctx-settings`, which opened
 `settings-panel` with `settings-target-picker-btn`,
 `settings-search-btn` and `settings-page-list`; the Watchlist and
 Indicator editor walls read `Verify your email to unlock <feature>`.
+Source re-read 2026-12-21 on `bf2f6b1f7b`, not driven (Aside again
+reported a newer CLI): a member's clan page is the wall first, with no
+band and no chat (`97acaaaa8a`, `ss-social` clan board); the clan trades
+sheet adds a Lighter door and keeps a disconnected broker's shared row
+(`0cb1d866a5`, `d05498c61e`); an article's cards draw in one frame and
+are chosen inside the block menu (`a1b305f9da`, `124e2c98c0`); a post
+has one shape on every surface, the role beside the time
+(`0cbfac37fe`); a chart capture that fails on a foreign abort toasts
+`Failed to take screenshot` and closes the dialog (`95397b1cc0`; signed
+in, a guest's camera is walled); Super Search finds the renamed crypto
+Screener markets by their old names (`411fa4741d`, see the panels
+guide's `rp-etf`).
 Source re-read 2026-12-20 on `05209501ae`, not driven (Aside reported a
 newer CLI): the Board's call pill reads `Notify me` and `Notifying`, a
 graded call's notice is named, a call's chart draws on every market
@@ -464,8 +476,16 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
   `clan-trade-sheet-open-<clanId>`, `-mode-<mode>`, `-when-<when>`,
   `-stop`) has venue doors in the order Hyperliquid (the Board's wallet
   row), NinjaTrader (the chart's broker connection; Allow opens
-  `clan-trade-ask` and waits up to 30 s), Bybit and Binance (a read-only
-  mainnet key in `clan-trade-key`, both fields masked). Reads go to
+  `clan-trade-ask` and waits up to 30 s), Bybit, Binance and Lighter.
+  Bybit and Binance take a read-only mainnet key in `clan-trade-key`,
+  both fields masked; since `0cb1d866a5` Lighter takes one field,
+  `Read-only token`, with the link `Create one on Lighter`
+  (`clan-trade-key-token-link`), and lists as `#<account index>`. Since
+  `d05498c61e` a shared NinjaTrader account the server no longer lists
+  keeps its row, `<label> · Sim · Not connected`, with its switch on and
+  no markets button; switched off, it saves the share without it and
+  stays until the sheet closes, disabled, with the tip `Connect <venue>
+  on the chart to share it`. Source only (2026-12-21). Reads go to
   `API_ENDPOINT/social` (`/clan-trades/mine`, `/clans/:clanId/positions`,
   `/clan-trades/keys`). Source only (2026-12-15, `5bb4b10984`).
   **The Post dialog and the call maker** (`533ad50725`, `a470e7a7d1`):
@@ -575,6 +595,18 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
     `-drafts-more`, `-published`, `-more`; the open draft is
     `?article=<id>`); the phone keeps one column. No menu row leads there:
     Super Search `Articles` (signed in) and the article doors do.
+    Since `a1b305f9da` a card inside an article draws in one frame, 720
+    px wide with a 54 px head, through the Board's own card blocks
+    (`article-card`): a watchlist card shows five rows with `Show all
+    <n>` and `Show fewer` (`article-watch-more`), an indicator card the
+    writer's values (`article-settings-values`), an alert card its
+    distance to the level (`article-alert-line`); a draft's card draws
+    but never acts. Since `124e2c98c0` `/` in the editor opens
+    `article-slash-menu`, and Indicator, Layout, Watchlist, Alert, Market
+    poll and Verified trade each open a page inside the menu
+    (`article-slash-page-<kind>`, `article-slash-page-back`); Esc goes
+    back one level, then closes, and a card already in the article says
+    `This card is already in the article.` Source only (2026-12-21).
   - Right column (`eed9257279`, `60b5f09dd1`, `200d93119b`;
     `social-board-page-side`, `-side-column` (since `5070983efa`, which
     removed `-side-scroll` and `-side-body`), `-side-top`,
@@ -589,7 +621,23 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
     bottom going down, or its top meets the window top going up, then
     holds (the way X's does); a column shorter than the window stays at
     the top. Source only (2026-12-20, `05209501ae`). Since `9443dbd9a9` a
-    clan board gives its chat more width than the wall.
+    clan board gave its chat more width than the wall; since
+    `97acaaaa8a` the board has no chat. It is three parts: the clan's
+    card on the left (`social-clans-head` with `You: <role>`,
+    `-head-members`, `-head-invite`, `-head-more`, which holds Who can
+    post) over Made by, the wall in the centre (`social-clan-wall-tabs`:
+    `Wall`, `Your threads` for members with an `<n> new` pill, `Media`;
+    `social-clan-wall-replies` with `Mark read` above it), and Trades,
+    `Calls` (`social-clans-board-calls`) and the `Public Lobby` door
+    (`social-clans-board-lobby-door`, which opens the Lobby in the centre)
+    on the right. A post opens in place with `?post=<omId>` and `Back to
+    the wall`. Clan chat stays in the docked clan. A post on the wall and
+    in the feed has one shape, a 40 px face in its own column and the
+    role beside the time (`Owner · now`, `0cbfac37fe`). Source only
+    (2026-12-21); recipe: signed in, a clan member, `om-social-network`
+    on, 1,100 px or wider, open `/clan/<slug>`, expect
+    `social-clans-head` and `social-clan-wall-tabs`, press
+    `social-clan-wall-tab-threads`, then the Lobby door.
   - Phone (`2845fa90bf`, `095fd30c97`, `8e01371a30`, `b1c39b747d`): with
     the flag on, the bottom bar's Chat slot is `Board`
     (`mobile-nav-btn-Board`, unread `mobile-nav-btn-badge`; a signed-in

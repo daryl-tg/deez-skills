@@ -4,6 +4,9 @@ The ticker bar is the chart's primary control strip: the symbol picker, a varian
 chip, quick-interval buttons, the interval chevron, the chart-type picker, and the
 layout picker. Changing any of them re-drives the whole data plane, so each proof
 must show the chart actually reloaded — not just that a menu opened.
+Source re-read 2026-12-21 on `origin/main` `bf2f6b1f7b` (29 commits past
+`05209501ae`), not driven (Aside again reported a newer CLI): the engine
+pin is `1329.212`; the security info card is redrawn (`sym-security-info`).
 Source re-read 2026-12-20 on `origin/main` `05209501ae` (20 commits past
 `1933c0df9f`), not driven (Aside again reported a newer CLI): bond search
 lists one row per yield with its yield and bp move, and the quick
@@ -983,6 +986,24 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
   (`0c457ea5a8`, `src/utility/symbol-selection/symbol-row-numbers.util.ts`).
   Source only (2026-12-08): a guest's star walls, so a guest has no
   favourites to read.
+- `sym-security-info` a stock pane's legend (i) button
+  (`chart-security-info-btn`, Polygon venues only) opens the security info
+  card (`security-info-dialog`). Since `86b4f51ab7` its title is the
+  company name with the ticker and exchange muted (`security-info-name`,
+  `security-info-listing`), then the description, then one row per fact:
+  `security-info-sector`, `-industry`, `-website-btn`, `-tick-size`,
+  `-round-lot`, `-point-value`, `-copy-cik-btn` and `-copy-figi-btn`. Tick
+  size and point value carry the currency (`0.01 USD`), round lot reads
+  `<n> shares`, and an empty fact has no row. A copy shows a check glyph
+  and no toast. A session line (`security-info-session-state`, `-now`,
+  `-next`) reads `Closed` or `Regular hours` in New York time over a bar
+  of `Pre-market`, `Regular hours` and `After-hours`
+  (`security-info-hours`). A failed read toasts `Failed to load security
+  information` and closes the card. Source only (2026-12-21,
+  `bf2f6b1f7b`; `src/components/dialogs/SecurityInfoDialog.vue`); guest
+  recipe: open AAPL, press `chart-security-info-btn`, expect the company
+  title, the fact rows with units and the session line, then press
+  `security-info-copy-cik-btn` and expect a check and no toast.
 
 ## How to get to it (user POV)
 

@@ -4,7 +4,13 @@ A user adds an indicator from the Indicators dialog; it mounts as an overlay wit
 an engine-drawn legend carrying a settings button, a visibility toggle, a close
 button, and a loading spinner. Overlays are either native (heatmap, volume, open
 interest) or script-backed (TypeScript Indicators; kScript rows are retired and
-leave the chart at restore). Driven 2026-12-18 on `e807755591`
+leave the chart at restore). Source re-read 2026-12-21 on `bf2f6b1f7b`,
+not driven (Aside again reported a newer CLI): saving a Volume Footprint's
+or Aggregated Volume Footprint's settings re-derives its session for the
+chart's interval, so one added on 1h and saved on 1m still draws per-bar
+profiles with no POC, VAH or VAL labels (`2e082d96e9`; recipe: add Volume
+Footprint on 1h, switch to 1m, open its settings, Save, expect no POC
+label). Driven 2026-12-18 on `e807755591`
 (`origin/main`, 72 commits past `a3d2fa60f4`), lane `18140`, a no-session
 lane through Aside's REPL with the catalog answering `502`:
 `tb-indicators-btn` opened the store landing over the chart (`What do you

@@ -4,7 +4,14 @@ The left toolbar holds the drawing tools: trend line, Fibonacci, patterns,
 positions, brush, shapes, arrows, text, emoji and the ruler. A user picks a tool,
 clicks the chart to place it, and gets a floating toolbar for colour, width,
 lock, settings and delete. A tool search (the `;` key or the magnifier at the
-top of the toolbar) finds a tool by name. Source re-read 2026-12-19 on
+top of the toolbar) finds a tool by name. Source re-read 2026-12-21 on
+`bf2f6b1f7b`, not driven (Aside again reported a newer CLI): engine
+`1329.212` (`8d80efd68d`) adds a `Degree` on Elliott waves
+(`dt-elliott-degree`) and a `Fill` switch on Fib Retracement and
+Trend-Based Fib Extension (`dt-fib-fill`); the more menu ends with
+`tqb-menu-hide` and a hidden drawing shows no toolbar (`597d8a15a9`);
+typing a level equal to another row's keeps `Color each level` off
+(`ee4f3fcbfe`). Source re-read 2026-12-19 on
 `1933c0df9f`, not driven (Aside reported a newer CLI; load 32.9 on 10
 cores): since engine `1329.209` (`5991f32f05`) a new measure from the rail
 replaces the last one, so measures no longer stack and darken the chart
@@ -273,6 +280,17 @@ the cancelled creation, the right-click menu and the magnet.
   section: off hides the connecting lines and keeps the circled labels,
   and `Reset` turns the lines back on (`d4fa6c4716`, engine `1329.153` or
   newer; source).
+- `dt-elliott-degree` the five Elliott waves show a `Degree` select under
+  `Labels` while Labels is on: `Grand Supercycle`, `Supercycle`, `Cycle`,
+  `Primary` (the default), `Intermediate`, `Minor`, `Minute`, `Minuette`
+  and `Subminuette`. It changes only the label notation, and `Reset` puts
+  it back (`8d80efd68d`, engine `1329.212`; source only, 2026-12-21).
+  Recipe: place an Elliott Impulse Wave, open its settings, pick `Minor`
+  and expect the labels to change notation.
+- `dt-fib-fill` Fib Retracement and Trend-Based Fib Extension show a
+  `Fill` switch above `Opacity`: off removes the shaded bands, keeps the
+  lines and labels, and hides `Opacity` (`8d80efd68d`; source only,
+  2026-12-21).
 - `dt-place` a tool places a drawing on the chart.
 - `dt-toolbar` the floating toolbar appears for the selected drawing.
 - `dt-delete` the selected drawing is removed.
@@ -552,7 +570,15 @@ the top overlay cleared.
   on 2026-11-04; on 2026-12-06 a Long Position's menu led with
   `tqb-menu-reverse` and `tqb-menu-clone` read `Duplicate` (nine rows).
   The `-templates` row moved out to `tqb-templates-btn`
-  (`20b0fce8b3`). A guest got no `tqb-menu-sync-<scope>` row.
+  (`20b0fce8b3`). A guest got no `tqb-menu-sync-<scope>` row. Since
+  `597d8a15a9` the menu's last row, after a separator, is `tqb-menu-hide`
+  (`Hide`): it hides the drawing and the rest of its selection in one undo
+  step, and is absent on a drawing already hidden and during the Replay
+  start pick. No toolbar shows over a hidden drawing; showing it again
+  while it is still selected brings the toolbar back. Source only
+  (2026-12-21); recipe: place a trend line, `tqb-more-btn`, then
+  `tqb-menu-hide`; expect the drawing and `tqb-more-btn` gone, and Ctrl+Z
+  to bring the drawing back.
 - **`dt-templates`: the bar's templates list (driven 2026-11-04).** `find
   testid tqb-templates-btn click` sets its `aria-expanded` to `true` and opens
   `.settings-templates-menu--bar`, whose rows are the settings card's own:
@@ -810,6 +836,9 @@ the top overlay cleared.
   (`Classic`) set it back to `each`. Not driven: a picked colour through
   `levels-ink-swatch-add` (`custom`), the recent-colour swatches, and the
   Gann and pitchfork families (19 types share the row, source).
+  Since `ee4f3fcbfe` typing a level value equal to another row's (the
+  `0.618` level set to `0.5`) keeps `tool-levels-each-toggle` off (source
+  only, 2026-12-21).
   **Switching `Color each level` off restores the single ink
   (`b50b05eb21`; driven 2026-11-21 on `92f4a841ef`).** With
   `levels-ink-swatch-down` picked (`levelsInk` `down`, the swatch

@@ -3,6 +3,16 @@
 Opening `/chart/` mounts the chart engine, starts the Web Worker that owns every
 websocket, and draws candles for the last-used symbol. Every other proof in this
 map depends on this one working, so verify it first and never assume it.
+Source re-read on 2026-12-21 against `origin/main` `bf2f6b1f7b` (29
+commits past `05209501ae`), not driven: Aside again reported a newer CLI.
+On that tree the engine pin is `1329.212` (`8d80efd68d`: the Elliott
+`Degree` and the fib `Fill` switch, see drawing tools); an
+extended-hours stock keeps its saved candles on screen and trusted
+(`bf2f6b1f7b`, `boot-footer-session`); a date range press lights at once
+and a range seen before repaints from the saved candles (`dde7698750`,
+`boot-date-ranges`); Replay's hover cards read the bar's box on each
+card, so they stay clear after the bar moves with its pane
+(`a05e318a56`).
 Source re-read on 2026-12-20 against `origin/main` `05209501ae` (20
 commits past `1933c0df9f`), not driven: Aside again reported a newer CLI.
 On that tree the engine pin is `1329.211` (`b35a0036e4`: the footprint's
@@ -440,6 +450,10 @@ s). NOT driven: the process-suspend lane and a real machine sleep.
   POLYGON feed) draws its 45m, 2h, 4h, 6h, 8h and 12h bars on the
   gateway's 04:00 New York grid (Trades-feed bars keep UTC boundaries),
   and `bb12009d56` drops the cached candles once for that move. Since
+  `bf2f6b1f7b` an extended-hours stock's saved candles stay on screen and
+  count as proven on a reload or an interval switch, so they paint with
+  no gap and no blank loader (source only, 2026-12-21; recipe: AAPL on
+  ETH, wait for candles, reload). Since
   `4dcc1bdc1d` an RTH/ETH switch on a count market (stocks, forex) keeps
   both edges of the view in time; the candle count changes with it.
   Since `3eb970c8b4` and `b37473a166` a scrolled-back view also holds
@@ -494,7 +508,13 @@ s). NOT driven: the process-suspend lane and a real machine sleep.
   press `footer-date-range-btn[data-range="1M"]`, expect the interval
   button on 30m or coarser, the shortcut `aria-pressed` `true` and about a month in
   view; press `footer-go-to-date-btn`, pick `5D`, press Escape. Live
-  verification pending (source only, 2026-12-19, `1933c0df9f`).
+  verification pending (source only, 2026-12-19, `1933c0df9f`). Since
+  `dde7698750` a press lights its shortcut (`aria-pressed` `true`) at
+  once, before anything loads, and it stays lit until another pick or the
+  person's own move; a range the pane loaded before repaints from the
+  saved candles with no loader, while a range's first press waits for the
+  data (source only, 2026-12-21; recipe: press `1M`, read `aria-pressed`
+  at once, press `1Y`, then `1M` again and expect no loader).
 - `boot-wrapped` (`a83c4345a8`, dark behind `charts-wrapped`, never a
   guest) Charts Wrapped 2026: a signed-in account whose year report exists
   gets a banner over the chart (`wrapped-banner`, `Your 2026 Wrapped is

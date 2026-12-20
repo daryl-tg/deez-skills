@@ -5,6 +5,16 @@ panels to the right of the chart: Orderbook, the Tape with its docked
 Liquidations, Alerts, Objects, the ETF screener, the heatmap switch and Options,
 among others. Some open for a guest and some stop at the sign-in wall, and a
 panel can open with no data when the backend has none. Created 2026-10-27.
+Source re-read 2026-12-21 on `origin/main` `bf2f6b1f7b` (29 commits past
+`05209501ae`), not driven (Aside again reported a newer CLI): the
+`options-desk` flag graduated, so the desk and the main Options page open
+for any signed-in session once its flag answers are in (`rp-options`);
+the crypto Screener markets read `Cryptocurrencies`, `Perps & spot` and
+`Memecoins` (`rp-etf`); an impossible Screener figure is `—`; Memecoins
+prices name their quote token; Ownership hover cards list every mark at
+a shared spot; the payoff table keeps its sign when narrow; Portfolio
+waits for accounts on a direct open; an alert summary prints its level
+as the saved row does.
 Source re-read 2026-12-20 on `origin/main` `05209501ae` (20 commits past
 `1933c0df9f`), not driven (Aside again reported a newer CLI): the futures
 Screener opens on `Popular` with `Gainers` and `Losers` and wider
@@ -468,7 +478,20 @@ panels, which a guest is not offered.
 - `rp-etf` the ETF screener opens with its column sets. Since `961829dda2`
   and `2a86fdf129` it is the Screener, one panel for every market (stocks,
   ETFs, crypto coins, CEX pairs, DEX pairs and wrun, plus heatmaps of
-  stocks, ETFs and coins). The stored type, the pin and the Panels row
+  stocks, ETFs and coins). Since `411fa4741d` the three crypto markets
+  read `Cryptocurrencies`, `Perps & spot` and `Memecoins`; the ids
+  `coins`, `cex` and `dex` in `screener-market-<id>-btn` are unchanged, and Super
+  Search still finds them by the old names (`crypto coins`, `cex pairs`,
+  `dex pairs`, `solana tokens`). Since `94fbb87bd2` a Memecoins price
+  names its quote token (`0.0₇2991 SOL`; a USDC or USDT pool reads a bare
+  dollar price), a pair under a day old shows its change since launch
+  (`+1.2M%`, the whole figure on hover), and the Cryptocurrencies table
+  lists no stock tickers. Since `5f7282683d` a figure that cannot be true
+  (past its ceiling, or not a number) is `—` in the table, the heatmap
+  and the CSV, and Futures drop a return of -99% or less. Source only
+  (2026-12-21, `bf2f6b1f7b`); recipe: with `{"screener-all-markets":true}`, open `screener-market-dex-btn`, expect
+  `Memecoins` and a Price cell ending in ` SOL`, then type `dex pairs` in
+  Super Search and expect `Screener: Memecoins`. The stored type, the pin and the Panels row
   keep their names (`EtfScreener`, `tb-panels-row-etfScreener`), but the
   title reads `Screener` and the panel opens on the last view
   (`localStorage['kiyo.screener.view.v1']`), so `etf-screener-panel` shows
@@ -812,15 +835,20 @@ panels, which a guest is not offered.
   the guest gate from the arrow. Source
   only (2026-12-10, `bf129a8550`; `src/pages/options/OptionsEntryPage.vue`,
   `src/router/guards/option-chain.guard.ts`; product doc
-  `docs/features/search/options-desk.md`). **Since `1ce8372c02` the desk
-  and the main page are dark behind `options-desk`.** With it off there is
-  no `tb-options-desk-arrow`, Super Search lists neither `Options` nor
+  `docs/features/search/options-desk.md`). **Since `c9cdc86e7f` the
+  `options-desk` flag is graduated and gone:** the desk and the main
+  page open for a signed-in session once its flag answers (`opra`,
+  `options-payoff-table`) are in (`isOptionsDeskEnabled`,
+  `src/utility/options/desk/options-desk-gate.util.ts`); a guest never
+  sees them. Until the map lands, or after a failed flag fetch, there is
+  no `tb-options-desk-arrow` and Super Search lists neither `Options` nor
   `Options desk` (`src/composables/superSearch/providers/options-desk.ts`;
   the panels provider's `Options` panel row stays for a signed-in
-  session), and `/options` and `/options/chain` move to
-  `/options/all-expiries` with the same query
+  session). The route guard waits for the map, so `/options` opens the
+  desk; only after a failed fetch do `/options` and `/options/chain` move
+  to `/options/all-expiries` with the same query
   (`src/router/guards/options-desk.guard.ts`), the every-expiry chain page
-  with no link to the desk. A guest at `/options`, `/options/chain` or
+  with no link to the desk. Source only (2026-12-21, `bf2f6b1f7b`). A guest at `/options`, `/options/chain` or
   `/options/all-expiries` is sent, whatever the flag, to the sign-in page
   (`Auth`, replacing the entry) with `redirect` set to the full address,
   so signing in opens the link with every key it carried; before
@@ -830,10 +858,9 @@ panels, which a guest is not offered.
   `?move=` (`down-10-5`, `down-5-2`, `flat-2`, `up-2-5` or `up-5-10`):
   the desk opens its Strategy finder on that zone and drops the key from
   the address, and a value outside the list marks the link repaired
-  (`src/constants/options-desk.constants.ts`). The flag-on recipe
-  needs a signed-in session plus `{"options-desk":true}` in
-  `localStorage['kiyo.flag-overrides']` on a dev build or an internal
-  role. Since `4a210346c3` the Options pages' search covers every
+  (`src/constants/options-desk.constants.ts`). The desk recipe
+  needs only a signed-in session since `c9cdc86e7f`: no override, and a
+  local override answers only its own key. Since `4a210346c3` the Options pages' search covers every
   exchange. Since `18619218fb` each main-page tile is 222 px high in
   every state with a logo, the price, a triangle and percent, a day line
   on a dotted baseline with a dot, and one expected-move sentence
@@ -849,7 +876,8 @@ panels, which a guest is not offered.
   every-expiry page, so `options-desk-back`, See on chart and the
   every-expiry page's Back (`options-chain-page`) return to that chart,
   not `/`, and switching the underlying keeps it. Super Search's
-  `Options` row needs a signed-in session and both rows need the flag.
+  `Options` row needs a signed-in session and both rows need the desk's
+  flag answers in.
   Since `2460bbfe71` the chain's Strike heading is a button
   (`option-chain-strike-sort-btn`, `Reverse strike order`, with an arrow
   and `aria-sort`) that reverses the strikes in the Options panel and on
@@ -863,7 +891,7 @@ panels, which a guest is not offered.
   `29300463c8` the desk, the main page and their panels use one fixed
   green and red (`--market-up-ink`, `--market-down-ink`), not the chart
   theme's candles; the Options panel keeps the theme's pair. Since
-  `9cd72899da` a signed-in desktop account with `options-desk` on gets
+  `9cd72899da` a signed-in desktop account with its flag answers in gets
   the Options launch window once (release 4.65.0,
   `options-desk-launch-hero`, tabs
   `options-desk-launch-hero-tab-<strategy|levels|volatility|flow>`,
@@ -899,14 +927,14 @@ panels, which a guest is not offered.
   (under 1000 px) and under about 1260 px. Source only (2026-12-16,
   `435636987f`; `src/pages/options/OptionsDeskPage.vue`,
   `src/utility/options/desk/desk-pane-width.util.ts`). Recipe: signed in
-  with the flag at 1440 px, open
+  at 1440 px, open
   `/chart/options?symbol=SPY&venue=opra&lens=strategy`, drag
   `options-desk-split` to both stops, press `options-desk-views-close`,
   expect `views=closed` and no `options-desk-lens-body`; reload and expect
   them still closed; press Back and expect the views open again; press the
   empty edge of an `options-desk-ladder-call-ask` cell and expect a leg.
-  **Since 2026-12-16** (source only, `a3d2fa60f4`; all signed in, the desk
-  and `/options` behind `options-desk`):
+  **Since 2026-12-16** (source only, `a3d2fa60f4`; all signed in; the
+  `options-desk` flag graduated in `c9cdc86e7f`):
   - Each ladder column is at least as wide as its longest figure and does
     not shrink while one chain is on screen, so a narrow pane scrolls
     sideways and never cuts a number (`d805512e50`, `a8d29cf24a`). The
@@ -1032,7 +1060,7 @@ panels, which a guest is not offered.
   back only for the same query, interval, tab and columns, with the page
   reading `Updating`. Stock technicals follow the interval, now `1m` to
   `4h` too, under `Minute and hour figures through {time}` (`47442ec8b3`).
-  The DEX market has no holders tab, holders filters or lower-risk screen
+  The DEX market (`Memecoins` since `411fa4741d`) has no holders tab, holders filters or lower-risk screen
   any more (`b466f4499d`), and since `88cc15695f` no 5M column either. Column heads show whole (`ea68d44544`). On a
   root host (`openmarket.xyz`, `localhost`, `127.0.0.1`) the address bar
   shows `/screener/...` and `/heatmap/...` at the host root
@@ -1148,7 +1176,14 @@ panels, which a guest is not offered.
   `e887d04ff6` the Congress tab lists by trade date, newest first, the
   day its Date column shows (ties keep the server's order), not by filing
   date: read the Date column down `ownership-congress-row` and expect it
-  never to rise (source only, 2026-12-20).
+  never to rise (source only, 2026-12-20). Since `730f4b0100` the hover
+  card of a mark that shares its candle and level with another (an
+  earnings, dividend or insider mark) lists every mark there in drawn
+  order, and a Congress card says when it was filed: `Filed <day>, N days
+  later`, or `Last filed <day>, N days later` when one day's trades were
+  filed on different days. Source only (2026-12-21); recipe: with the
+  override, hover a Congress mark on an earnings candle and expect both
+  sections and the filed line.
 - `rp-portfolio` (`4e53810f39`, `154ce55f4b`, dark behind
   `portfolio-page`) `/portfolio` shows one Hyperliquid or paper account's
   closed trades: net (`portfolio-hero-net`), six stats
@@ -1160,16 +1195,24 @@ panels, which a guest is not offered.
   `open-portfolio`; not the Products menu. Flag off, `/`; with no account
   on the device, `Portfolio covers Hyperliquid and paper accounts`. Source
   only (2026-12-19; `src/pages/portfolio/PortfolioPage.vue`). Needs a
-  paper or Hyperliquid account with closed trades.
-- `rp-options-payoff` (`5f858490b4`, behind `options-payoff-table` and
-  `options-desk`, signed in) the Options desk's Strategy view gains a
+  paper or Hyperliquid account with closed trades. Since `291e92806d` a
+  direct open or refresh of `/portfolio` shows the skeleton until the
+  device's accounts answer, so the no-account line no longer flashes; a
+  day box reads cents under $100 (`-$0.66`) and whole dollars from $100
+  (`-$310`); the weekday Breakdown always lists Monday to Sunday; the bar
+  shares the content column's width. Source only (2026-12-21).
+- `rp-options-payoff` (`5f858490b4`, behind `options-payoff-table`,
+  signed in; `options-desk` graduated in `c9cdc86e7f`) the Options desk's Strategy view gains a
   `Chart` / `Table` switch (`options-desk-payoff-view-<id>`,
   `options-desk-payoff-table` with `Today`, whole days and `Expiry`
   columns) and `Copy link` (`options-desk-strategy-link-copied`, `Link
   copied`), whose `legs` key restores the strategy. The finder lists only
   rows that make money inside the move (`3e7f67e95b`). Source only
   (2026-12-19; `src/components/options/desk/DeskPayoffTable.vue`). Needs a
-  signed-in session with both flags.
+  signed-in session with `options-payoff-table`. Since `4e1c3a33c8` a
+  narrow table writes one money form that fits every cell, so the sign
+  survives (`+588` at about 1000 px, `+$588.15` wide), and date heads fall
+  back from `Jan 5` to `1/5`. Source only (2026-12-21).
 
 ## How to get to it (user POV)
 

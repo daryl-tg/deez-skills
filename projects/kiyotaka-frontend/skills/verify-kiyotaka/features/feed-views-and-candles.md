@@ -13,6 +13,8 @@ A person's own relay feed draws on the chart in two ways: as the main plot, by o
 - `seconds-intervals`: 1s, 5s, 15s and 30s for a feed chart. A signed-out viewer's interval menu walls them.
 - `feed-silence`: a silence longer than one bar breaks the line in the main and in every pane at the same stamps.
 - `feed-stream`: after the first reads, new readings arrive on `GET /api/v2/feeds/stream?feeds=…`, with no polling (except the defect below).
+- `feed-history-kept`: since `d83775f995` a feed pane keeps its points on the device (IndexedDB `kiyotaka-feed-history`, with the hint `localStorage['kiyo.feed-history']` once an entry is kept); on a reload they paint first and only the tail after the kept cursor is read, and logout deletes the database. Source only (2026-12-21, `bf2f6b1f7b`, `src/services/feed-history-cache.service.ts`); recipe: with `{"feeds":true}` and a FEED pane, reload and expect the points before the tail request.
+- `feed-record`: since `db3b3ede03` the Indicators dialog shows a feed's delivery record. A feed row ends with its on-time share and age (`99.9% on time · 14 months`, or `new, 6 days` under 30 days), and under 90% it takes the warning tone. The detail panel carries `indicator-detail-record-section` with 30-day, 90-day and all-time shares, the notice `indicator-detail-feed-notice` (`Published by <scope>, not by OpenMarket. …`), and `Report` (`indicator-detail-feed-report-btn`), which opens `feed-report-dialog` with five reasons, a note, Cancel and Send (`feed-report-send`). A guest is walled before Report sends. Source only (2026-12-21, `src/components/dialogs/indicator-dialog-v2/IndicatorDetailPanel.vue`, `FeedReportDialog.vue`); needs the relay's record and, for Send, a registry session.
 
 ## How to get to it (user POV)
 
