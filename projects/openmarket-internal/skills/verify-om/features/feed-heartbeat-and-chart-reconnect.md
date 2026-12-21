@@ -1,5 +1,7 @@
 # Feed heartbeat and chart reconnect
 
+*Re-driven 2026-12-22 (nightly), tree `84ba691c6` (origin/main, v0.512.0+internal), `key-username` only and its first live proof (#3040). Lane on 18130 seeded with an account key that holds no username, auth and relay stand-ins on 18131. Not re-driven: the heartbeat, the chart reconnect, a real key renewal. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261222/r1/` (`cli/h05-*` to `cli/h12-*`, `standin.jsonl`).*
+
 *Re-driven 2026-12-17 (nightly), the heartbeat half only, tree `c6f2c084d` (origin/main, v0.511.0+internal), lane on 18140 seeded with a username, relay stand-in on 18142. `POST …/watch.chips/heartbeat` arrived 11 times over 45 minutes, at boot and about every 5 minutes. A watch whose feed holds only chart events got none. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261217/r1/` (`http/relay-standin.jsonl`).*
 
 *Re-checked 2026-11-22 (nightly), tree `01482928a5` (origin/main, v0.496.0+internal), guest lane on 18188 through `bootstrap.internal.ts`. `/healthz` `loops` listed `feed-heartbeat` and `feed-quiet`, both `inactive`, `not signed in`, `stallAfterMs` 900000, with one enabled inbound watch and after all three watches were paused. The no-watch reason string is corrected from source. Not re-driven: the heartbeat against a relay, the chart reconnect. (`cli/40-*`.) Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261122/r1/`*
@@ -15,8 +17,8 @@ Two daemon behaviours with no visible surface of their own, proven through stubs
 - `feed-heartbeat`: the daemon sends the relay feed of each enabled watch that holds one (an inbound watch, or a watch a chart holds a series of) a heartbeat every 5 minutes, so its chart panes stop reading offline between pushes. A paused watch gets none. `/healthz` lists the lane as `feed-heartbeat`, with `inactive` and a reason when it has nothing to do (`no enabled watch with a feed`, `not signed in`, `no account username`; the first read `no enabled inbound watch` until the loop widened, `packages/cli/src/runner/feeds/heartbeat.ts:30-32`).
 - `chart-reconnect`: a chart connection the gateway closed after the daemon joined (1008, or a same-user replacement) is parked, retried every 10 to 11 minutes, and resumed. `runner.log` names each close, park and resume, and `om chart status --format json` carries `parked` while a chart waits.
 - `bars-pane`: an inbound watch's histogram series converts to a saved bars feed pane, as a line does. Not driven.
-- `key-username` (#3040, source and unit tests, live proof pending): a renewed account key keeps its username. A home whose active key has none looks it up from the credential keeper (`runner/credentials/username-confirm.ts`), then the held chart events and the readings dropped meanwhile are sent. Until then `om watch show` reads `waits for your account to have a username`.
-- `event-dates` (#3042, driven through the `watch-events` eval on throwaway homes, a running daemon pending): the weekly look keeps the next 4 dates of each repeating event, nearest first, applies the holiday moves the event's page names, and keeps every date found before (`runner/feeds/event-dates.ts`, `event-dates-answer.ts`).
+- `key-username` (#3040; the repair live 2026-12-22, the renewal itself source and unit tests): a renewed account key keeps its username. A home whose active key has none looks it up with no restart: the credential keeper asks `POST <OM_AUTH_BASE_URL>/auth/validate-api-key` at boot, then 1, 5, 15 and 60 minutes after a failure (live: boot, +1 min, +5 min), and every 6 hours when the account really has no username (source, `runner/credentials/username-confirm.ts`). Until then `om watch show` and `om watch events` read `Events: on, waits for your account to have a username`, the readings row reads `Charting waits for a sign-in with a username (om login)`, and `meta` holds `feed_push_outbox.withheld_readings`. On the answer the log says `[credential-refresh] confirmed the account's username (@<name>)`; within 2 s the feed is declared and both held readings go up with their own times; the events follow inside a minute and the `meta` row is gone. A guest key is never looked up.
+- `event-dates` (#3042, live on a running daemon 2026-12-22, see [watch-chart-events.md](watch-chart-events.md) `events-dates`): the weekly look keeps the next 4 dates of each repeating event, nearest first, applies the holiday moves the event's page names, and keeps every date found before (`runner/feeds/event-dates.ts`, `event-dates-answer.ts`).
 
 ## How to get to it (user POV)
 
@@ -33,6 +35,13 @@ Nothing to open. Push rows into an inbound watch from a signed-in daemon and lea
 - Point `OM_BASE_URL`, `OM_AUTH_BASE_URL`, `OM_ROOM_CHAT_API_URL`, `OM_ROOMS_WS_URL` and `OM_ALERT_TOPICS_URL` at a dead port (`http://127.0.0.1:9`), so the boot key probe reads unknown and records no revocation.
 - Do not set `OM_API_KEY`. It replaces the stored key.
 - `control-om om --` calls carry the caller's environment, not `up --env`. Export the same URLs in the shell.
+
+### A key with no username (`key-username`)
+
+1. Seed as above, but skip `setKeyOwnerIdentity`. `setActiveKey` stores the key as kind `device`. Keep `sessionOrigin` out of its claims, or om reads it as a session and never asks.
+2. Point `OM_AUTH_BASE_URL` at a stand-in whose `POST /auth/validate-api-key` answers 500, and `OM_LEDGER_ORIGIN` at the relay stand-in.
+3. `up`, then `watch create chips --inbound --cadence 1m --column kospi`, `accept_all`, two `event push chips --text … --values '{"kospi": …}'`, `watch events chips on`. Pass: the waiting rows above and no request to the relay.
+4. Make the stand-in answer `{"userId":"<the key's sub>","username":"priya","email":null}`. The next try is on the ladder, so allow up to 5 minutes. Pass: the log line, then `PUT …/priya/watch.chips`, one `POST …/rows` with both readings, and `om watch show` with `Feed: @priya/watch.chips`.
 
 ### Heartbeat for an inbound watch's feed
 

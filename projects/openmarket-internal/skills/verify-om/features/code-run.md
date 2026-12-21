@@ -1,5 +1,7 @@
 # Removed: `om code run` and `om code runs`
 
+*Re-checked 2026-12-22 (nightly), tree `84ba691c6` (origin/main, v0.512.0+internal): `code run` and `code runs` are still unknown commands, exit 1. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261222/r1/` (`cli/23-code.txt`, `cli/24-code-runs.txt`).*
+
 *Verified removed: 2026-12-12 (nightly), tree `2586b9c4fb` (origin/main, v0.511.0+internal; the removal is `b7ba462c2`, #2990), guest lane on 18160 through `bootstrap.internal.ts`. Driven: `code run` and `code runs` exit 1 `om: unknown command 'code'; did you mean one of 'home', 'todo'?`; `om --help` lists no `code`; over MCP stdio `tools/list` still has 505 tools and no `code_run` or `code_runs`, and a `tools/call` of `code_run` answers `MCP error -32602: Tool code_run not found`; a `code_runs` table and its `code_runs_at` index planted in the lane's `om.sqlite` are gone after one `om watch list`. Source only: a package that declares the `code:run` scope is now refused as an unknown scope. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261212/r1/` (`cli/code-run.txt`, `cli/code-runs.txt`, `cli/help-top.txt`, `cli/code-runs-table-drop.txt`, `mcp/mcp-1.json`). The feature was live from 2026-12-05 (#2924) to 2026-12-11.*
 
 The terminal's QuickJS sandbox is gone. A person who types `om code run` gets the unknown-command line. Nothing replaces it; `om computer repl` keeps its own sandbox and is unchanged.

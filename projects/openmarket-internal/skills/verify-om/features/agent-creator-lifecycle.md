@@ -1,5 +1,7 @@
 # Agent creator lifecycle and private-state isolation
 
+*Re-driven 2026-12-22 (nightly), tree `84ba691c6` (origin/main, v0.512.0+internal), guest lane on 18120 through `bootstrap.internal.ts` (PR #24's wrapper, a decoy `HOME`), the guest-lane section, with two agents made by `agent create`. With `OM_DEV=1`: `agent runs`, `runs run_x --proof`, `runs --proof`, `pause nope`, `steer nope hi`, `roster list` (two `local` rows), `roster measures` (`p50` 146 ms, no longer zeroed once a run has started). Always on: `agent list`, `show`, `configure --paused` and `--shadow`, `ps`, `try`, `init`, `eval`, `publish --dry-run`. Drift fixed: `agent eval` needs no `OM_DEV`. The `@om-core` defaults still answer 404. Still open: `uninstall` of a folder-installed agent (`not_installed`) and a rename on a guest home (500). Not driven: work runs, the registry install path, sharing, the GUI. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261222/r1/` (`cli/a1*` to `cli/a5*`).*
+
 *Re-driven 2026-11-21 (nightly), tree `3c4839c59d` (origin/main, v0.496.0+internal), guest lane on 18188 through `bootstrap.internal.ts`, the lane log reading `om-skills defaults installed 8 package(s)`. With `OM_DEV=1` on the CLI call: `agent --help` lists `runs`, `pause` and `steer`; `agent runs` answers `{"ok":true,"result":{"items":[],"next":null}}`; `agent runs run_x --proof` exits 1 `Work proof was not found.`; `roster list` shows the six registry agents and a local one. Drift fixed: `steer` is listed. Not re-driven: work runs, the registry install path, sharing, the GUI. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261121/r1/` (`cli/77`).*
 
 *Re-driven 2026-11-09 (scheduled maintenance), tree `0d3d29cd27` (origin/main, v0.493.0), bare lane on 18145 (dummy `OM_API_KEY`, dead service URLs) with a scripted fake model on 18144. `OM_DEV=1 agent runs` `{ok:true, result:{items:[], next:null}}`; `agent runs run_x --proof` exit 1 `not_found` `Work proof was not found.` Evidence: `http://127.0.0.1:8098/verify-om-maint-20261109/r1/`.*
@@ -34,8 +36,8 @@
 > or `false`. Only the CLI verbs are dev-gated: `om roster`, `om project token|delivery`
 > (`om project link` and `om project list` are always on since #2438, and `om project unlink` since #2450, see
 > [coding-project-link.md](coding-project-link.md)), and
-> the `runs`/`pause`/`eval` subcommands of `om agent` register
-> only when the CLI process itself has `OM_DEV=1`. Since #2282 `om agent cancel`
+> the `runs`/`pause`/`steer` subcommands of `om agent` register
+> only when the CLI process itself has `OM_DEV=1` (`eval` is always on, live 2026-12-22). Since #2282 `om agent cancel`
 > is the always-on run cancel ([agents-cli-and-tui.md](agents-cli-and-tui.md)),
 > and `OM_DEV=1 om agent --help` lists `steer` beside `runs` and `pause` (live 2026-11-21; it listed none on 2026-11-04). The GUI half (openmarket-chat
 > MR !75, the Agents surface in `/rooms`) belongs to `verify-om-chat` and was not
@@ -103,6 +105,21 @@ Create/import, Try and install are HTTP routes the GUI calls (`imports/*`,
 and `POST .../plan/decision`. Anything past a refusal needs an installed agent,
 an LLM credential or coding brain, and an account. `roster drive --once` and
 `roster conformance` are a fake-brain dev harness, not product proof.
+
+An agent's everyday life needs no `OM_DEV` (driven 2026-12-22 on an agent from
+`agent create --file draft.json --yes`; the draft is in
+[agent-create.md](agent-create.md), the full verb map in
+[agents-cli-and-tui.md](agents-cli-and-tui.md)):
+
+```sh
+control-om om -- agent list                                   # pricer-local  plugin  om/inherits  shadow  1 today  v0.1.0
+control-om om -- agent configure pricer-local --paused on     # Paused on / Applies next run; list reads paused
+control-om om -- agent configure pricer-local --paused off --shadow off   # list reads idle
+control-om om -- agent show pricer-local                      # About, Reach, Settings, Schedules
+control-om om -- agent ps                                     # runs; each new agent also queues a portrait run
+control-om om -- agent eval pricer-local                      # runs 9  correct 0  score 0.00 on a fake model
+control-om om -- agent publish pricer-local --dry-run         # Would publish @your-username/pricer-local 0.1.0
+```
 
 ### Default agents from `@om-core` (driven 2026-10-28 and 2026-10-29)
 

@@ -1,5 +1,7 @@
 # Chart catalog reads
 
+*Re-driven 2026-12-22 (nightly), tree `84ba691c6` (origin/main, v0.512.0+internal), guest lane on 18120 through `bootstrap.internal.ts` (PR #24's wrapper, a decoy `HOME`). The catalogue recipe with no drift, and the first live refusals of `chart-push-market` (#3036). A stamped push was not driven: it needs a chart workspace. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261222/r1/` (`cli/50-*` to `cli/58-*`, `cli/c*`).*
+
 *Re-driven 2026-12-13 (nightly), tree `2586b9c4fb` (origin/main, v0.511.0+internal), guest lane on 18160 through `bootstrap.internal.ts` (PR #24's wrapper). `indicator schema rsi` (`target.kind` `stock`, `@om-core/rsi` 0.1.1, `period` int default 14) and with `--keys period`; `nonsense` exit 2 `indicator_unknown`; `TECHNICAL_SCRIPT --sub-type RSI` (`target.kind` `script`); `TECHNICAL_SCRIPT` alone exit 2 `invalid_arguments`; `@om-core/rsi` exit 2 `kind_retired`; `EMA --sub-type RSI` exit 2 `stock_indicator_subtype` (`subType does not apply to the stock indicator 'EMA': om draws it as its own series.`); `indicator list --query rsi` (`scriptSubTypes` `["RSI"]`, packages); `drawing schema DisjointChannel` (`anchorCount` 3); `chart status` `workspaces: []`. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261213/r1/` (`cli/cc*`).*
 
 *Re-driven 2026-11-30 (nightly), tree `e02fd3b840` (origin/main, v0.500.0+internal, SDK 0.503.0; contracts 5.74.0), guest lane on 18184 through `bootstrap.internal.ts`. First live proof of `chart-drawing-anchors` (#2775, #2776): `drawing schema DisjointChannel` reads `anchorCount: 3` (`topLeft`, `topRight`, `bottomRight`) and `DoubleCurve` `anchorCount: 4`; four `drawing add` shape refusals exit 2 `CLIENT_VALIDATION` without reaching the relay; three earlier shapes pass the anchor check and stop at the relay with `UNAUTHORIZED` `invalid api key` on a guest. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261130/r1/` (`cli/46-*`, `cli/47-*`).*
@@ -73,6 +75,25 @@ chart verbs that change a workspace, which need a human's GUI chart tab.
   which a guest answers `UNAUTHORIZED` `invalid api key`. Placing the drawing
   and `chart drawing auto`'s too-few-swings refusal need a signed-in chart.
 
+- `chart-push-market` (#3036; the refusals live 2026-12-22, the drawing itself
+  source): what you send to a chart belongs to one market, and the web chart
+  draws it only while the pane shows that market. `chart series push` (a metric
+  or `--kind levels`, off the main pane), `chart widget push` (`drawings`,
+  `ladder`), `backtest chart` and `backtest play` send `asset` (`EXCHANGE:SYMBOL`); a backtest also sends `revision`. A metric or
+  a backtest names its own market; levels, drawings and a ladder take the pane's,
+  so om must be able to read the pane (`chart indicator preview` uses the same
+  check). Refusals, exit 2:
+  - No workspace at all: `no_active_workspace` (series, widget, preview).
+  - `--workspace-id <id>` the daemon is not attached to: levels and drawings
+    answer `chart_market_not_attached` `The daemon is not attached to workspace
+    <id>, so chart 0's market is unknown.`, hint `Run om chart select <id>`; a
+    metric series answers `invalid_selector` `The chart's current market is
+    unavailable.`; the preview answers `wrun_preview_not_attached`.
+  - A pane whose market cannot be read: `chart_market_pane_unreadable` (source).
+  Items on another market no longer use up the pane's slots, and a relay that
+  refuses the new fields gets the push without them (source,
+  `runner/collab/pushed-market.ts`, `runner/collab/bridge.ts`).
+
 ## How to get to it (user POV)
 
 - `om chart indicator schema rsi` before `om chart indicator add`.
@@ -102,6 +123,15 @@ Preconditions: a lane the run started. No chart, workspace or account needed.
 - **Drawing tools.** `control-om om -- chart drawing schema` with no tool lists
   every supported tool. An unknown tool returns `invalid_options` with a hint to
   run it bare.
+
+- **A push with no chart** (`chart-push-market`). `control-om om -- chart widget
+  push --kind drawings --id d1 --title probe --items
+  '[{"kind":"line","x1":1,"y1":1,"x2":2,"y2":2}]' --format json` answers
+  `no_active_workspace`; add `--workspace-id deadbeef` for
+  `chart_market_not_attached`. The levels form is `chart series push --id s1
+  --title probe --kind levels --prices '[1,2]' --values '[1,2]' --pane overlay
+  --dock right`: a title under three characters or no `--dock` is refused
+  `invalid_options` first.
 
 ## Gotchas
 

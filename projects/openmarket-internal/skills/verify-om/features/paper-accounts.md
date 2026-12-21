@@ -1,5 +1,7 @@
 # Paper trading accounts
 
+*Re-driven 2026-12-22 (nightly), tree `84ba691c6` (origin/main, v0.512.0+internal), guest lane on 18120 through `bootstrap.internal.ts` (PR #24's wrapper, a decoy `HOME`). The whole recipe: `create` with and without `--yes`, `set`, the ticket cap, two hand lots, a `close` (`queued on the desk (paper-hand-…); the lot was paper-desk-…'s`, then `log --outcome closed` with the P&L), `digest`, a stored `digest-set`, `give` before and after the arm, a `reset`, and the Paper tab. A book step fed by `event push` booked a lot only once the row text carried `"op":"open"`. New gap: after a `reset` a closed decision loses its market (see Gotchas). Not driven: `reset-all`, `paper_give_step_ambiguous`, a judge-fed chain. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261222/r1/` (`cli/30-*` to `cli/40-*`, `cli/70-*` to `cli/76-*`, `cli/p*`, `03-paper.png`).*
+
 *Re-driven 2026-12-05 (nightly), tree `33df98e9cb` (origin/main, v0.508.1+internal), guest lane on 18156 through `bootstrap.internal.ts`. First live proof of #2915 (`paper-give`): `paper create vom-give` and `vom-other`, a hand lot on `vom-give` (`paper open … --signal '{"market":{"venue":"hyperliquid","coin":"BTC"},"side":"long","limit_price":200000,"exit":{"max_hold_secs":7200}}'`, filled at 49471, owner `paper-desk-<uuid>`), and two imported watches `book-give` and `book-other`, each with one `book` step on its own account. `paper give vom-give <lot> --watch book-give` without `--yes` exit 2 `confirmation_required`; before the arm `paper_give_no_book_step` (`book-give has no enabled book step on vom-give`, hint `… and is armed`); `--watch book-other` the same refusal; `--watch nope-watch` `watch_not_found`; after `watch arm book-give --yes`, an unknown lot `paper_lot_unknown` (`vom-give holds no lot pl_nope`), the give `lot <id> on vom-give is now book-give's (step book)`, and a second give `paper_lot_not_desks` (`… belongs to book-give, not the desk`, hint `Only a hand-opened or adopted lot can be given.`). `paper show` then read `owner_watch_id` and `opened_by_watch_id` `book-give`, and the dashboard Paper tab (through Aside) listed the lot and its `opened` decision under Watch `book-give`. Over MCP stdio `paper_lot_give` (input `account`, `lot_id`, `watch`) opened an approval card (`approval_pending`), denied with `om deny`. Not driven: `paper_give_step_ambiguous`, `paper_give_market_held`, the book step closing the given lot. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261205/r1/` (`g-paper-*.txt`, `g-give-*.txt`, `paper-tab.png`, `g-mcp-full-2.json`).*
 
 *Re-driven 2026-12-04 (nightly), tree `f72a2c13b9` (origin/main, v0.508.1+internal), bare lane on 18154 through `bootstrap.internal.ts`. Since #2898 the entry cap reads per UTC day everywhere: `paper create vom-desk --entries 6 --yes --format text` and `paper show` print `Rules: ticket $25.00 (cap $50.00), 6 entries a UTC day, $250.00 open, one position per market`, and `paper set vom-desk --entries 5 --yes` prints `Paper vom-desk: ticket $25.00, 5 entries a UTC day, $250.00 open` (live). Source only: #2906 lifts the late fence on model-run watches, and #2882's `{"skip":…}` answer. Not driven: everything else.*
@@ -88,7 +90,7 @@ product's money-shaped surfaces, because none of it is money.
 - `paper-arm-from-chat` (#2575, live 2026-11-19): `paper.arm_from_chat` (default `off`) decides whether a paper chain arms from a chat card or only at the terminal.
 - `paper-late-fence` (#2707, #2906, source only): a paper book at the end of a slow chain is no longer fenced at five minutes from the fire, so it books its trade where it used to skip with `a step ran out of time · money skipped: 1`. Since #2906 a watch whose sources are all timers or model runs has no fence of its own (`actWithinMs` in `runner/watch-engine/spec.ts` returns none); an explicit `act_within` still binds. Orders, transfers and purchases keep the five-minute limit. Provoking it needs a chain slower than five minutes; `packages/cli/test/paper-book-late-fence.test.ts`, `late-fence.test.ts` and `late-fence-fence.test.ts` pin it.
 - `paper-judge-skip` (#2882, source only): a `paper_signal` ai step may answer `{"skip":"<one sentence>"}`; `om watch history` then reads `no_decision: <why>` (clipped to 200 characters, whole in `--format json`), and a `skip` that is missing or not a string reads `no_decision: the step booked nothing`. Needs a model.
-- `paper-give` (#2915, live 2026-12-05): `om paper give <account> <lot> --watch <watch> [--step <id>] [--yes]` hands one open desk lot (a hand trade or an adopted lot) to a watch's armed book step on the same account; the watch then owns, reports and closes it. The card reads `Give paper lot <lot> on <account> to <watch>?` with rows `Account:`, `Market:`, `To:` and `Paper: not a venue account` (source). Success prints `lot <id> on <account> is now <watch>'s (step <step>)`; the lot's `owner_watch_id` and `opened_by_watch_id` both become the watch, and its decisions move with it. Refusals: `paper_give_no_book_step` (no enabled book step on that account, which includes an unarmed one), `paper_lot_unknown`, `paper_lot_not_desks`, `watch_not_found`, and from source `paper_lot_not_open`, `paper_give_step_ambiguous`, `paper_give_market_held`. The action `paper_lot_give` is tier 3 on chat, MCP and the CLI.
+- `paper-give` (#2915, live 2026-12-05): `om paper give <account> <lot> --watch <watch> [--step <id>] [--yes]` hands one open desk lot (a hand trade or an adopted lot) to a watch's armed book step on the same account; the watch then owns, reports and closes it. At the terminal the question reads `Give paper lot <lot> on <account> to <watch>?` over one sentence; the rows `Account:`, `Market:`, `To:` and `Paper: not a venue account` are on the chat and MCP card (source, `cmd/paper.ts:316-336`, `actions/paper/_hand.ts:208-215`). Success prints `lot <id> on <account> is now <watch>'s (step <step>)`; the lot's `owner_watch_id` and `opened_by_watch_id` both become the watch, and its decisions move with it. Refusals: `paper_give_no_book_step` (no enabled book step on that account, which includes an unarmed one), `paper_lot_unknown`, `paper_lot_not_desks`, `watch_not_found`, and from source `paper_lot_not_open`, `paper_give_step_ambiguous`, `paper_give_market_held`. The action `paper_lot_give` is tier 3 on chat, MCP and the CLI.
 - `paper-digest` renders the digest now, without posting it. The all-accounts form opens with a `Steps:` paragraph: `Steps: none`, or the step count with `Holding` and `Realized`. Each account block may add `Step: <id> of <watch>` rows for target-step lots (#2192).
 
 ## How to get to it (user POV)
@@ -167,7 +169,10 @@ credential, no venue.
   `"channels": []`, else the import is `watching_action_destination_unresolved`
   (both live 2026-11-28; the whole file is in
   [watch-trading-record.md](watch-trading-record.md)). Its row text is parsed as the
-  signal, or a JSON array of up to 10 signals, each booked as its own lot.
+  signal, which must carry `"op":"open"` or `"op":"close"` (`paper open
+  --signal` needs no `op`; without it the step row reads `money_word_unlisted:
+  the paper signal does not parse: paper_signal.op: expected "open" or
+  "close"` and nothing is booked, live 2026-12-22), or a JSON array of up to 10 signals, each booked as its own lot.
 - **Read the claims.** `sqlite3 <lane home>/om.sqlite "select root_row_id,
   signal_index, leg_index, state, json_extract(receipt,'$.outcome') from
   money_invocations"`. An exit close appears as the next `leg_index` under
@@ -199,9 +204,17 @@ credential, no venue.
   `--watch`, `--limit` and `--cursor`. Driven refusals: `log --outcome bogus`
   (exit 2 `invalid_options`), `digest-set on --cadence weekly` with no `--day`
   (exit 2 `paper_digest_day`, hint `--day fri`), `open --signal '<not JSON>'`
-  (exit 2 `paper_signal_invalid`). A successful `open`, `close <account> <lot>`,
-  `reset-all` and a stored `digest-set` were not driven; treat their output
-  shapes as unverified.
+  (exit 2 `paper_signal_invalid`). `reset --yes` answers
+  `{account, generation: 1, cash: 1000, watches: [<armed book watches>]}`, and a
+  stored `digest-set on --cadence weekly --day fri --yes` answers `{"on":true,
+  "runs":"fri at 08:00 home time","goes_to":"the home's default notice
+  channel"}` (both live 2026-12-22). `digest-set maybe` exits 2
+  `paper_digest_state`. `reset-all` was not driven.
+- **After a `reset`, a closed decision has no market** (product gap, live
+  2026-12-22): `paper log` answers `market: null` for the `closed` row that read
+  `Hyperliquid BTC` before, and the Paper tab leaves its MARKET cell empty. The
+  `opened` rows keep theirs. `paper_log` reads a close's market off the lot row
+  (`actions/paper/log.ts:104-108`), which the reset removes.
 - `paper create` also writes a `watches/paper-desk-<account uuid>.json` desk
   watch, even with `desk: off`. `watch archive` refuses it while the account
   exists (see [watch archive](./watch-archive.md)).

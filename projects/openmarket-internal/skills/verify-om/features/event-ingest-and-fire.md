@@ -1,5 +1,7 @@
 # Event ingest and fire
 
+*Re-driven in part 2026-12-22 (nightly), tree `84ba691c6` (origin/main, v0.512.0+internal), guest lane on 18120 through `bootstrap.internal.ts` (PR #24's wrapper, a decoy `HOME`): the first live proof of `single-reask` (#3042), both ways, and the bearer door's 202. Not re-driven: the stream, the journal, the dashboard row. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261222/r1/` (`cli/g1-*`, `cli/g6-*`, `cli/s09-push.txt`).*
+
 *Re-driven 2026-12-17 (nightly), tree `c6f2c084d` (origin/main, v0.511.0+internal), lane on 18140: one push to an `accept_all` watch, followed on the door, the stream (`watch_committed`, `watch_appended`, `watch_fired`), the journal and the dashboard row under one event id, `c88fb0a3…`. No drift. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261217/r1/` (`cli/27-ingest-fire.txt`).*
 
 *Re-driven 2026-12-16 (nightly), tree `780b8a62f` (origin/main, v0.511.0+internal), one bare lane on 18140 through `bootstrap.internal.ts` (dummy data key, stand-in model on 18143). The chain on one id: 401 with no token, 202 with one, `watch_committed`, `watch_appended`, `watch_fired` and `watch_delivered` on `/events/v1`, the text in `events.md`, the post at the webhook sink, and the row on the dashboard's News page. No drift. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261216/r1/` (`http/ingest.txt`, `http/events.txt`).*
@@ -93,6 +95,8 @@ of it needs an account.
 - `fire-dashboard` shows the watch in the selectable Watches list with its
   status and last-update time; the exact instant is in the row's `time` value.
 
+- `single-reask` (#3042, live 2026-12-22, main `84ba691c6`): when a watch is judging one headline and om cannot read the answer, it asks the model once more at once. The daemon log says `classifier batch answer unusable; asking once more (items=1, code=…)`, and if the second answer is unreadable too, `…; keeping the item for a later try (…)`. Two model calls at most. A batch of several still says `asking again in smaller slices` (source). While an item waits, `om watch list` reads `the judge answered badly · om re-asks in smaller batches · 1 item waiting · om watch retry <watch>`. Recipe: a fake model whose first answer to a prompt holding `INCOMING_BATCH_JSON` is `{not json` and whose second is `{"items":[{"item_id","echo","outcome":"update","confidence":0.9,"notify":false,"title"}]}`, with `item_id` and `echo` copied from the prompt; the schema is strict, so an extra key such as `reason` is unreadable as well. Then `watch create <w> --inbound --goal …` with no `accept_all`, and one `event push`. `om watch history` shows the item filed.
+
 ## How to get to it (user POV)
 
 - Create an inbound watch, then push events into it from a script or a service.
@@ -179,6 +183,9 @@ Use it when the door is not what is under test; use the door when it is.
 - **On a busy host, `event push` can bypass a live lane.** The CLI gives `/healthz` 200 ms, then one more second (`runner/client.ts:87-91`). A slower answer counts as `busy`, and `event push` then checks the daemon pidfile. A foreground `om run` never writes one: only daemon mode does (`runner/index.ts:2285`). So the push writes the journal itself and reports `delivery:"direct"` with `The daemon is not running…` (`actions/watch/push.ts:182-218`). Since #2693 this holds for a foreground `om run` (every lane) only: when the background service (daemon mode, with a pidfile) is slow to answer its probe, `event push`, `event rows` and `event push --file` send to it and wait up to 60 s (`OM_DEADLINE_INBOUND_PUSH_BUSY` moves the bound), never write locally beside it, and end in `event_push_daemon_stalled` (`… so it may or may not have landed.`) when it never answers (source; a lane has no pidfile, so it cannot reach the wait). Driven 2026-10-30 at load average about 150, when `/healthz` took 2 to 3 s. The event still reached the journal, but it never crossed the stream. Use the HTTP door when the stream is under test, and check `uptime` before calling a `direct` result drift. This is a product gap (README).
 - An unauthenticated `POST /ingest/v1/<watch>` is `401 {"error":"unauthorized"}`.
   That is the door working, not a broken route.
+- `rotate-token` also stops the watch's armed steps until you arm them again
+  (product gap, live 2026-12-22; [watch-agent-step.md](watch-agent-step.md)
+  Gotchas). Mint before you arm.
 - `rotate-token` revokes the previous token. Mint once per run and keep it — in
   a shell variable, not in the artifact directory. Its JSON carries a working
   bearer and a `curl` line containing it, and `evidence publish` copies the whole
