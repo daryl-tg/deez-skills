@@ -2,10 +2,10 @@
 
 Joining a channel's voice room, calling someone from a DM, answering a ring,
 and the sounds that go with them. The dock is `VoiceDock.tsx`, mounted at the
-bottom of the Shell (`packages/chat-ui/src/components/Shell.tsx:4993`). The
+bottom of the Shell (`packages/chat-ui/src/components/Shell.tsx:5016`). The
 channel header pill is `LiveCallPill.tsx`, the DM header pill is
 `DmLiveCallPill` (`ChannelToolbar.tsx:149-165`, mounted at `:465`), and the
-ring card is `IncomingCallCard.tsx` (`Shell.tsx:4314`). The tones live in
+ring card is `IncomingCallCard.tsx` (`Shell.tsx:4337`). The tones live in
 `lib/ping.ts` and `lib/call-sounds.ts`.
 
 ## Sub-features
@@ -47,7 +47,7 @@ ring card is `IncomingCallCard.tsx` (`Shell.tsx:4314`). The tones live in
   `playCallSound("join" | "leave")` and `startOutgoingCallRing()` play short
   synthesised WAV data URIs, the outgoing ring every 2200 ms
   (`call-sounds.ts:41`, `:209-214`). The real incoming ring starts in
-  `presentIncomingCall` (`session.ts:21521`).
+  `presentIncomingCall` (`session.ts:21522`).
 - **Share your screen** appears only when you may publish and
   `screenShareSupported()` is true, which is the desktop shell (`VoiceDock.tsx:235-242`). Not driven.
 

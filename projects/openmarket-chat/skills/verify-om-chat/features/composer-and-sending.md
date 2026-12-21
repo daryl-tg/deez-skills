@@ -170,9 +170,9 @@ Read the gotchas for where the line now falls.
   fence, degraded cache, quota) no longer lock the box. While locked, the
   textarea is read-only and a banner reads *"This draft is open in another
   tab."* with **Type here instead** (`Composer.tsx:5462-5498`). That button
-  takes the draft over (`lib/session.ts:40969`, `takeOver`), fills the box
+  takes the draft over (`lib/session.ts:40961`, `takeOver`), fills the box
   with it, and leaves the other tab's next save refused. Only edits renew the
-  lease: re-saving identical text is skipped (`lib/session.ts:40926`). See
+  lease: re-saving identical text is skipped (`lib/session.ts:40918`). See
   "The cross-tab draft lease" below.
 - Send disabled while empty; Enter-to-send versus newline. The **Send message**
   button renders when `isMobile || showSendButton` (`Composer.tsx:7413`). The
@@ -229,9 +229,9 @@ Read the gotchas for where the line now falls.
   `composer-token` or a `[data-code-region]`.
 - The GIF picker: **Choose emoji or GIF** → **GIFs** opens dialog **Choose a GIF** with **Search KLIPY**; `?view=gif` is a standalone sizing harness (`/rooms/` only; the `/chat/` fixture has no GIF view).
 - **Invite card**, **opening-room queue**, **recovery nudge**, the printable-key focus handoff and the 30-entry slash list (each in its own section below, each with the stub it needs).
-- **A channel post over the cap is refused before it is queued** (`48046754`). The cap is 10,000 characters (`ROOM_MESSAGE_MAX_LENGTH`, `lib/dm-protocol.ts:13-16`). Every door into the room outbox runs the same check, `fitsSendCap` (`lib/session.ts:39189`): `postToRoom` (`:14390`), `postToRoomDurably` (`:14424`) and the two composer dispatchers (`:13890`, `:14242`, `:14254`). A longer post raises the toast "Too long for a message (10000 max)", paints no "sending" row and leaves the box as typed. Driven 2026-12-09 at the method level, see "Too-long and refused channel posts" below.
-- **A refused or too-long queued post stays failed and is never sent again by itself** (`2e381978`). A queued post over the cap is refused when a flush reaches it (`sendQueued`, `lib/session.ts:14668-14679`) and on **Retry** (`refireNow`, `:19479`). A server error that names a queued post marks it refused too (`:10344-10348`), except `NOT_IN_ROOM`, which is about the socket's membership (`:2104`). A refused post keeps its text across a reload, shows failed with **Retry** and **Delete**, and no reconnect flush wires it again (`refuseQueuedSend`, `:14769`). **Retry** clears the mark (`retrySend`, `:19558-19567`). Before, one 16,700-character post was re-sent on every reconnect with 70 posts stuck behind it.
-- **A socket that drops soon after reconnecting waits for the backoff** (`ff9cc630`). The first drop of a session, and a drop after the socket stayed up 30 s (`ROOM_IMMEDIATE_RECONNECT_STABLE_MS`, `lib/session.ts:1053`), redial at once; a quicker drop takes rooms-client's jittered backoff (`wireLifecycle`, `:6896-6916`). Driven 2026-12-09 at the method level.
+- **A channel post over the cap is refused before it is queued** (`48046754`). The cap is 10,000 characters (`ROOM_MESSAGE_MAX_LENGTH`, `lib/dm-protocol.ts:13-16`). Every door into the room outbox runs the same check, `fitsSendCap` (`lib/session.ts:39181`): `postToRoom` (`:14391`), `postToRoomDurably` (`:14425`) and the two composer dispatchers (`:13891`, `:14243`, `:14255`). A longer post raises the toast "Too long for a message (10000 max)", paints no "sending" row and leaves the box as typed. Driven 2026-12-09 at the method level, see "Too-long and refused channel posts" below.
+- **A refused or too-long queued post stays failed and is never sent again by itself** (`2e381978`). A queued post over the cap is refused when a flush reaches it (`sendQueued`, `lib/session.ts:14669-14680`) and on **Retry** (`refireNow`, `:19480`). A server error that names a queued post marks it refused too (`:10345-10349`), except `NOT_IN_ROOM`, which is about the socket's membership (`:2105`). A refused post keeps its text across a reload, shows failed with **Retry** and **Delete**, and no reconnect flush wires it again (`refuseQueuedSend`, `:14770`). **Retry** clears the mark (`retrySend`, `:19559-19568`). Before, one 16,700-character post was re-sent on every reconnect with 70 posts stuck behind it.
+- **A socket that drops soon after reconnecting waits for the backoff** (`ff9cc630`). The first drop of a session, and a drop after the socket stayed up 30 s (`ROOM_IMMEDIATE_RECONNECT_STABLE_MS`, `lib/session.ts:1054`), redial at once; a quicker drop takes rooms-client's jittered backoff (`wireLifecycle`, `:6897-6917`). Driven 2026-12-09 at the method level.
 - **The + menu** (**Add attachment or action**, `UploadMenu.tsx:98-228`): **Upload a File**, **Create Thread**, **Create Poll**, **Create Canvas** (only with the `canvas` product capability), **Use Apps**, **Import as library doc**, **Capture chat to doc**, and **Mark attachments as spoiler** once a file is staged. A phone adds **Insert emoji**, **Summon om**, **Sealed mode: Off** and **Approval mode: Ask**. A DM offers **Upload a File** only (`Composer.tsx:6060-6110`). Driven 2026-12-09 on both hosts, see "The + menu" below.
 - **A DM send keeps words typed while it was in flight** (`62fcc01a`). A DM
   send resolves only after its outbox commit, so words typed in that window
@@ -702,8 +702,8 @@ Typing `/` in the composer opens the command list from `SLASH_COMMANDS`
 `/follow`. Typing `/shr` narrows it to `/shrug` ("Appends ¯\_(ツ)_/¯ …").
 Settings → **Slash Commands** (`settings-fixture.html?host=user&page=slash-commands`)
 renders the guide page **Slash commands**. Running a command is pending: the
-real handler is `ChatSession.handleSlash` (`lib/session.ts:41203`, called at
-`:13636`, `:13854`, `:14182` and `:14249`), and the fixture's send only appends the text, so `/nick`,
+real handler is `ChatSession.handleSlash` (`lib/session.ts:41195`, called at
+`:13637`, `:13855`, `:14183` and `:14250`), and the fixture's send only appends the text, so `/nick`,
 `/status`, `/mute` and the daemon-bound verbs (`/chart`, `/capture`,
 `/summarize`, `/brief`, `/agent`, `/arm`, `/disarm`) need an
 authenticated or daemon rig. Driven 2026-10-30 on `/rooms/` (frame 51).
@@ -714,7 +714,7 @@ section.
 
 `/compact [what to keep]` (`6abe757d`) asks your om to replace the conversation
 so far with one summary. It works in your om conversation and in a private lane
-(`lib/session.ts:41230-41240`, `AgentThread.compact` in `lib/agent.ts`). Typing
+(`lib/session.ts:41222-41232`, `AgentThread.compact` in `lib/agent.ts`). Typing
 `/comp` leaves one row under **Agent Verbs**; Tab writes `/compact `. Away
 sessions hide it, like `/reset`. The command adds one plain line to the
 conversation; what was on screen stays.
@@ -1033,7 +1033,7 @@ agent-browser find role button click --name "Dismiss recovery reminder"   # -> t
 ### Keyboard: a printable key and the slash list (added 2026-11-09)
 
 With nothing focused, a printable key moves focus to the composer and types
-there (`Shell.tsx:1134-1177`): from `BODY`, `press a` left the textarea focused
+there (`Shell.tsx:1157-1200`): from `BODY`, `press a` left the textarea focused
 with the value `a`. Typing `/` in `#ops` lists 28 commands: /dm, /help, /topic,
 /channel-invite, /invite, /join, /leave, /follow, /mute, /nick, /poll,
 /status, /chart, /me, /shrug, /spoiler, /tableflip, /unflip, /note, /template,
@@ -1046,7 +1046,7 @@ fixture.
 
 **The legacy to-do grammar is text off Projects.** In a channel that is not on
 a Projects server, `/todo`, `/nudge`, `/assign` and `/unassign` post exactly as
-typed (`CHANNEL_TODO_FORMS`, `lib/session.ts:1932`, used at `:41216`). The one
+typed (`CHANNEL_TODO_FORMS`, `lib/session.ts:1933`, used at `:41208`). The one
 exception is `/todo <text> → me|here`, which still files to an Inbox. Typing `!`
 offers no verb list there either (`lib/composer-complete.ts:1671-1728`): a 1:1
 DM offers only `!nudge`, and a Projects channel offers the ticket verbs. Both
@@ -1059,7 +1059,7 @@ opens no listbox. The `→ me` capture was not driven.
 that starts with `om.chat.todos.v1.`, for every account (`:15`, `:35-46`), and
 deletes the IndexedDB database `om-chat-todo-folds` (`:14`, `:17-33`). It
 resolves even when another tab blocks the delete (`:28`). It runs on every
-`ChatSession.boot` (`lib/session.ts:6482`, not awaited), through the account
+`ChatSession.boot` (`lib/session.ts:6483`, not awaited), through the account
 scrub (`lib/account-scrub.ts:146`), and in the cloud sign-out purge
 (`apps/cloud/src/lib/user-data-purge.ts:223`). The fixtures never boot a
 session, so drive the module on a fixture page:
@@ -1082,7 +1082,7 @@ Not driven: the three callers (boot, the account scrub, the cloud purge).
 ### Esc steps back out (added 2026-11-16)
 
 With focus outside an editor, each Esc closes the topmost dismissable thing
-(`Shell.tsx:1177-1218`). The order is: the poll composer, a modal, the quick
+(`Shell.tsx:1200-1241`). The order is: the poll composer, a modal, the quick
 switcher, the topic peek, the right panel, the doc pane, an agent lane, and
 finally the topic view, which steps out to its channel. A plain channel keeps
 Esc inert. The settings shells handle their own Esc. Blur first with
@@ -1554,7 +1554,7 @@ URL again instead of reloading (see the README); driven that way on 2026-12-20.
 
 **Potentially dangerous download.** Before a risky file or link downloads, an
 alert dialog asks first (`DangerousDownloadDialog.tsx`, mounted at
-`Shell.tsx:4812`). Seed the request the session would set:
+`Shell.tsx:4835`). Seed the request the session would set:
 
 ```bash
 agent-browser eval '(()=>{const o=window.__om;window.__dl=[];o.closeDangerousDownload=()=>{o.dangerousDownload=null;o.closeConfirm()};o.dangerousDownload={kind:"link",name:"setup.exe",domain:"files.example.com",url:"https://files.example.com/setup.exe",onProceed:()=>window.__dl.push("proceed")};o.closeConfirm();return 1})()'

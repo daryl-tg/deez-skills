@@ -22,7 +22,7 @@ topics. The most-driven surface in the app and the cheapest one to prove.
   Pressing it opens a dialog named **Channel Topic** with the channel
   (`#ops`) and the full text, closed by **Close channel topic** or Escape. An
   empty or blank topic draws nothing. The text comes from `session.channelTopic`
-  (`lib/session.ts:26644`): the landed directory listing's description wins,
+  (`lib/session.ts:26645`): the landed directory listing's description wins,
   else the room's cached topic. See "Channel topic in the header" below.
 - **The Resolved view in the topic list** (`e7422b94`, `f8c77a62`): the topic
   list's **Filter topics** group has **All**, **Unread**, **Following** and
@@ -127,12 +127,12 @@ topics. The most-driven surface in the app and the cheapest one to prove.
   glyph both sit 12 px from the edges; on a phone the dismiss hit box is 44 px.
 - The desktop rail lives in a `complementary` landmark named **Workspace
   navigation** holding the `nav` **Workspaces, agents and people**, which no
-  longer carries `role="toolbar"` (`Shell.tsx:3777`, `:3787`; `01bf4481`). Locate the rail
+  longer carries `role="toolbar"` (`Shell.tsx:3800`, `:3810`; `01bf4481`). Locate the rail
   by those names, not by a toolbar role.
 - Message deep links (`#/room/<name>/msg/<seq>`) jump to and flash the message; the **New topic** draft pane (`TopicDraftPane.tsx`, `panel=topic-draft`).
 - **DM message links** (`463424a8`, `fb5535fe`): `#/dms/<conversationId>/msg/<messageId>` on `/rooms/` and `/chat/dms/<conversationId>/msg/<messageId>` on `/chat/` open the viewer's own DM and land on the message (`followDmMessageLink`, `lib/dm-message-link.ts`; `lib/open-dm-message-link.ts`). A 1:1 opens by username, a group by its conversation id. A viewer who is not in it gets one toast, "You can't open this message", and stays put. Following a link lands once; an older navigation it overtook no longer re-applies the address. The link is copied from the DM message menu; see [message-actions.md](message-actions.md).
 - **Topic handoff banner** ("This conversation continues in …", **Dismiss** persisted) and the **Alt+Up / Alt+Down** channel chords.
-- **Add People to a private topic** (`TopicAddPeoplePopover.tsx`, mounted at `Shell.tsx:4624`): a popover named **Add people to <topic>** with a channel search and one **Add** row per channel member not already in the topic.
+- **Add People to a private topic** (`TopicAddPeoplePopover.tsx`, mounted at `Shell.tsx:4647`): a popover named **Add people to <topic>** with a channel search and one **Add** row per channel member not already in the topic.
 - **Channel peek empty, unread and failed states** (`ChannelPeekPopover.tsx`): "No preview available." with an **Open # <channel>** door, "Nothing to preview here yet." with no door (`:161-171`), an unread door "4 unread · open # <channel>" (`:90-94`), and "Couldn't load this preview." with the door (`:134-140`).
 - **Focus is clear**: with Focus on and nothing needing you, the tree is replaced by "Focus is clear", "N channels, nothing needs you" and **Show all** (`Sidebar.tsx:1250-1264`), which turns Focus off (`:4694-4696`).
 - **A topic card's newest message from the topic list**: a topic whose rows the loaded window never held still previews its newest message and age from the list's `lastEntry` (`TopicListView.tsx:839-842`, `TopicActivityCard.tsx:116-117`).
@@ -279,7 +279,7 @@ filed docs. An empty note is left out. A relay was not involved.
   no state change and no toast, and `roomAttentionFor` / `roomMuteUntilFor`
   answer `null`. Since `4ca34c9a`, muting a room this socket never joined (an
   alert channel never opened this session) retries over REST after the relay's
-  `NOT_IN_ROOM` refusal (`lib/session.ts:33664`, `:33759`). That path is
+  `NOT_IN_ROOM` refusal (`lib/session.ts:33665`, `:33760`). That path is
   covered only by `packages/chat-ui/test/ui/mute-durations.test.ts`. The topic
   pill's mute is stubbed (`tools/visual/shell-fixture.tsx:3654-3664`, writes
   `data-fixture-topic-attention`), but it is a different code path.
@@ -333,7 +333,7 @@ Verified 2026-10-29 at `cdfb1b0f` (scheduled maintenance). Evidence: `http://127
 person off a **public** topic too; before, only private topics had removal.
 Who may remove, and the confirm's words, follow the topic kind
 (`lib/topic-member-remove.ts`). There are two doors: the roster row's hover
-button **Remove <handle> from this topic** (`RightPanels.tsx:1870-1894`) and
+button **Remove <handle> from this topic** (`RightPanels.tsx:1885-1909`) and
 the member menu item **Remove from Topic** (`UserContextMenu.tsx:766`). Since
 `82badafc` the menu item draws the person-minus glyph, not trash.
 
@@ -687,7 +687,7 @@ Driven 2026-12-15 on `/rooms/` and `/chat/`, identical results:
 ### Right panel slide-out (added 2026-11-25)
 
 Since `4453a6b9` a closing right panel slides out before it unmounts
-(`RightPanels.tsx:668-708`, `shared/right-panel.css:248-270`). The drawer's
+(`RightPanels.tsx:685-723`, `shared/right-panel.css:248-270`). The drawer's
 `data-state` reads `open`, `closing` or `closed`. While `closing` the drawer
 keeps its width (the conversation changes width once), is `inert` and
 `aria-hidden="true"`, and its child goes to `opacity: 0` and
@@ -716,6 +716,46 @@ keeps its width (the conversation changes width once), is `inert` and
   needs no import: on 2026-11-26 both hosts reached opacity 0 and
   `matrix(1, 0, 0, 1, 24, 0)` while `closing`, then unmounted.
 
+### One right slot: a swap happens in place (added 2026-12-22)
+
+A right panel, a docked note and the topic peek share one slot. Since `67866414`
+taking the slot from another tenant is a swap, not a close and an open.
+`rightSlotHolder` (`lib/right-region.ts:82-89`) names the holder;
+`RightPanelLayer` (`RightPanels.tsx:531`) and `DockedDocLayer`
+(`Shell.tsx:545`) leave in the commit the new tenant arrives in, and the new
+one lands at full width.
+
+The fixtures' `openDocRouted` and `openTopicPeek` do not clear `rightPanel`
+(only the `/chat/` peek does), but the real session does
+(`claimRightSlotForDockedDoc`). Wrap them first, or the panel never yields:
+
+```js
+const o = __om, open = o.openDocRouted;
+o.openDocRouted = (id, x) => { o.rightPanel = null; return open(id, x); };
+document.documentElement.classList.remove("reduced-motion");
+```
+
+Sample `.right-panel-drawer` and `.docked-doc-drawer` (`data-state` and width)
+with a MutationObserver and on every animation frame. Driven on both hosts at
+1440x900 (`n1222-slot-*`):
+
+- Click a note in the Library panel: `panel open 324` → `doc open 560`. Never
+  two drawers, and never an empty slot between them.
+- A panel takes the slot back from the note: `doc open 560` → `panel open 324`.
+- Members to the topic peek, once the peek has loaded: the panel leaves in the
+  same commit the peek arrives in, and the two are never on screen together.
+- A plain close still slides out (`open 324` → `closing 324` → gone), and an
+  open into an empty slot still grows in (`closed 0` → `open 324`).
+- At 900x800 the edge sheet keeps its slide (`closed` → `open`).
+
+The same probe on `6abe757d` showed the old fault: `panel closing 324` beside
+`doc closed 0`, two drawers at once.
+
+**The first peek of a page load can leave the slot empty for a moment.**
+`TopicPeekPane` is a lazy surface (`lazy-surfaces.tsx:250`), so the panel leaves
+before the peek's chunk arrives. Seen on both dev-server lanes under heavy load;
+not measured on a built bundle.
+
 ### Resize handles and the sidebar lens (added 2026-11-01)
 
 Two keyboard-driveable `role="separator"` handles sit in the shell, and a
@@ -726,7 +766,7 @@ third demo lives in the gallery (driven 2026-11-01 on `/rooms/` at `936f5b64`):
   **ArrowLeft** three times → 210, written to `om.chat.sidebarWidth`; **Home**
   → 200 (the minimum, not the default). This is the key the chevron recipe
   above seeds by hand.
-- **Resize the side panel** (`.column-resize`, `RightPanels.tsx:711`,
+- **Resize the side panel** (`.column-resize`, `RightPanels.tsx:726`,
   `ColumnResize`): present only while a right panel is open and not in overlay
   mode (`panel=pins` read 304, `panel=members` 324, `panel=search` 364; min
   224, max 464). The commit persists to `om.chat.rightPanelWidth`
@@ -783,9 +823,9 @@ nested row's `.channel-row-identity`, not the row: the row's first button is
 Clicking **Focus: only what needs you** (`Sidebar.tsx:4302-4305`) or pressing
 ⌘⇧F changes nothing in either fixture. The chord is the `sidebar-focus` keymap
 entry (`lib/keymap.ts:84-88`, "Toggle Focus"). The Shell handler is inline
-(`Shell.tsx:882-903`): it calls `session.setSidebarFocus(spaceId, …)` for the
+(`Shell.tsx:905-926`): it calls `session.setSidebarFocus(spaceId, …)` for the
 rendered server column, and does nothing at Home, where `spaceId` is null.
-`setSidebarFocus` (`lib/session.ts:13279`) is unstubbed in both fixtures, so it
+`setSidebarFocus` (`lib/session.ts:13280`) is unstubbed in both fixtures, so it
 resolves to `INERT` and writes no pref (driven 2026-11-15 on both hosts: the
 label, `aria-pressed="false"` and the treeitem count were unchanged after
 Meta+Shift+F, and `om.chat.sidebarFocus` stayed null). Clear the key before any
@@ -958,13 +998,13 @@ fixture it does nothing: the route stays `#/room/ops`.
 ### Alt+Up and Alt+Down between channels (added 2026-11-09)
 
 From the page body on `#ops`, `press Alt+ArrowDown` moved to `#/room/signals`
-and `press Alt+ArrowUp` moved back to `#/room/ops` (`Shell.tsx:1110-1132`).
+and `press Alt+ArrowUp` moved back to `#/room/ops` (`Shell.tsx:1133-1155`).
 After the first chord the focus sat in the composer, and a second chord did
 nothing until the textarea was blurred. Blur first (`document.activeElement.blur()`).
 
 ### Other shell chords (added 2026-11-10)
 
-`handleShellKeydown` (`Shell.tsx:734-1212`) listens on `window` and matches
+`handleShellKeydown` (`Shell.tsx:757-1235`) listens on `window` and matches
 `event.key` with exact modifiers (`lib/keymap.ts`, `matchesCombo`); mod is
 Meta when `navigator.platform` is Mac, which it is in the agent-browser
 Chromium. An open `[aria-modal="true"]` blocks every chord but Cmd+K.
@@ -1036,7 +1076,7 @@ Since `0ff8092c`, `/resolve` is a Room & Presence slash command ("Resolve
 this topic (asks for an optional note)", `lib/slash-commands.ts:146-153`).
 Inside a topic it opens the topic menu's resolve prompt rather than
 resolving (`resolveTopicFromSlash`, `lib/topic-resolve.ts:122-154`, called
-from `handleSlash` at `lib/session.ts:41424-41431`); the prompt is seated at
+from `handleSlash` at `lib/session.ts:41416-41423`); the prompt is seated at
 the bottom edge, over the composer. Otherwise it toasts and opens nothing:
 "/resolve works inside a topic" (warn) outside a topic, "This topic is
 already resolved" (info), and "Only the topic's creator, people it tagged,
@@ -1075,11 +1115,11 @@ composer through the native `value` setter plus an `input` event: a `FILL`
 with empty text is not parsed by the runner.
 
 **From a peek or split composer.** A topic composer outside the active view
-sends through `sendToTarget(room, topicId, text)` (`lib/session.ts:14170`,
-`:14182`), which hands `/resolve` to `handleSlash` with that composer's room
-and topic as `explicitTarget` (`:41426-41433`). The peek composer itself sends
+sends through `sendToTarget(room, topicId, text)` (`lib/session.ts:14171`,
+`:14183`), which hands `/resolve` to `handleSlash` with that composer's room
+and topic as `explicitTarget` (`:41418-41425`). The peek composer itself sends
 through `sendToTargetDurably`, which passes a typed slash command to
-`handleSlash` the same way (`lib/session.ts:14248-14253`).
+`handleSlash` the same way (`lib/session.ts:14249-14254`).
 
 *Typed in the peek (driven 2026-12-07, both hosts).* Open the peek
 (`shell-fixture.html?view=room&topics=on&peek=cpi-print-aug&alerts=quiet`; on
@@ -1113,7 +1153,7 @@ opens the prompt and toasts nothing (`lib/topic-resolve.ts:131-138`: no inbox,
 no standing check). Driven 2026-12-06 by the kept step runner on both hosts
 (`n1206-slash-resolve-target`, `n1206-slash-resolve-cache-seeded` in
 `run-artifacts/vomc-tools/steps-n1206.txt`). There is no split pane to drive.
-The "split pane" in the comment at `lib/session.ts:41425` names no component, and
+The "split pane" in the comment at `lib/session.ts:41417` names no component, and
 the topic peek is the only composer with an explicit target
 (`TopicPeekPane.tsx:941`). Its typed `/resolve` is covered above. Not driven: the
 resolve itself against a store.
@@ -1122,8 +1162,8 @@ resolve itself against a store.
 
 Since `6e8fc705`, `8c286fa9` and `12f1ea24` (rooms-client 0.120.0), a server's
 categories have a stored order and an optional alert mark
-(`session.categoriesFor`, `setSpaceCategories`, `lib/session.ts:26292`,
-`:26305`). Categories render in the stored order, with unlisted names after
+(`session.categoriesFor`, `setSpaceCategories`, `lib/session.ts:26293`,
+`:26306`). Categories render in the stored order, with unlisted names after
 and empty pending categories last (`Sidebar.tsx:3412-3429`). Someone with
 manage-server rights can do three things:
 
@@ -1416,7 +1456,7 @@ deleted when `topics.topicRefState(room, id)` is `"deleted"`
 Since `1656f694` this survives a reload. The store marks the birth row
 `topicCreated.deleted`; `topicBirthDeleted` (`lib/topic-lane.ts:190`) reads
 the mark, and `topicRefState` checks it first (`lib/topics.ts:818`, wired at
-`lib/session.ts:6151`). A topic deep link to it reads "This topic was deleted,
+`lib/session.ts:6152`). A topic deep link to it reads "This topic was deleted,
 along with its messages." (`TopicListView.tsx:2895`). The topic intro hides
 **Follow** for a deleted topic.
 
@@ -1514,7 +1554,7 @@ skipped (`TopicListView.tsx:842`), were not driven.
 When a topic is not in any loaded topic list (a store with more than 200
 topics, or one deleted), its name comes from the row that created it
 (`metadata.topicCreated.name`, `lib/topic-lane.ts:161` `topicBirthName`) and
-not `topic:<id>` (`lib/session.ts:24563` `topicName`, `6014975c`). The topic
+not `topic:<id>` (`lib/session.ts:24564` `topicName`, `6014975c`). The topic
 view reads that name through `session.topicName` (`TopicListView.tsx:363-365`).
 The fixture's `topicName` is the inert stand-in, so route it through the
 page's own helper with the session-capture shim.
@@ -1732,7 +1772,7 @@ Clear one with Done revisiting first." as a warning; `toggleRevisit` returned
 
 ### A topic's name from its birth row: the session method (added 2026-12-18)
 
-`ChatSession.prototype.topicName` (`lib/session.ts:24563`) run on a small
+`ChatSession.prototype.topicName` (`lib/session.ts:24564`) run on a small
 context on both hosts (`n1218c-topic-name-real-method`): with no list row it
 returns the birth row's name ("Born outside the list"); a list row's name wins
 ("Row wins"); with no birth row, no room, or another topic id it returns
@@ -1752,7 +1792,7 @@ returns the birth row's name ("Born outside the list"); a list row's name wins
   exceeded" and an empty `#root` on the first character (reproduced on both
   hosts, block `n1207-peek-loop-repro`). The real `ChatSession`
   `setComposerDraftText` only writes its map and schedules a save; it notifies
-  nobody (`lib/session.ts:41167-41197`, `:40864-40889`). Stub it after load
+  nobody (`lib/session.ts:41159-41189`, `:40856-40881`). Stub it after load
   through the shim, before typing:
   `const d=new Map();__om.setComposerDraftText=(k,t)=>{d.set(k,t)};__om.composerDraftText=k=>d.get(k)??"";__om.version=Number(__om.version)+1;__om.closeConfirm()`.
   Typing in the main composer never looped: it passes no `target`.
@@ -1771,7 +1811,7 @@ returns the birth row's name ("Born outside the list"); a list row's name wins
 - **`panel=members` on a public topic blanks the whole shell, on both hosts.**
   `?view=topic&topic=cpi-print-aug&panel=members&topics=on` leaves `#root`
   empty. The thrown error, read on `/rooms/`, is `session.topicFollowers(...)?.then is not a
-  function` (`RightPanels.tsx:1480-1481`): the fixtures never stub
+  function` (`RightPanels.tsx:1495-1496`): the fixtures never stub
   `topicFollowers`, so the call answers `INERT`, whose `then` is not a
   function. No error boundary wraps `MemberList`. The same effect line was in
   `cdfb1b0f`, so this predates `2a49cebf`; it is a fixture gap, not that
@@ -1938,7 +1978,9 @@ returns the birth row's name ("Born outside the list"); a list row's name wins
 
 ### Verification record
 
-**Last verified:** 2026-12-21 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-20 pass). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18183 and 18186, `/chat/` 18184, openscape 18185, run-owned lanes), because `aside guide` reported a newer CLI, which only the operator updates: 732 block runs, every block of this guide included. Against 2026-12-20 no step failed for a product reason; blocks whose readings differed under load matched when re-run alone. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261221/r1/`.
+**Last verified:** 2026-12-22 (nightly maintenance). **Product commit:** `edff4e7e` (GitLab origin/main; rooms-client 0.127.0; three commits past `6abe757d`). **Scope:** New on both hosts: the right-slot swap between a panel, a docked note and the topic peek, the plain close and open beside it, and the edge sheet at 900x800 (`n1222-slot-*`), with the same probe run on `6abe757d` for contrast; driven on agent-browser (`run-artifacts/vomc-tools/run.py`, run-owned lanes 18187 and 18188) because `aside guide` reported a newer CLI, which only the operator updates. **Limitations:** the note and peek doors run through a wrapper that adds the session's own slot claim, because the fixtures leave it out. The first-peek gap was not measured on a built bundle. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261222/r1/`.
+
+**Previous record:** 2026-12-21 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-20 pass). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18183 and 18186, `/chat/` 18184, openscape 18185, run-owned lanes), because `aside guide` reported a newer CLI, which only the operator updates: 732 block runs, every block of this guide included. Against 2026-12-20 no step failed for a product reason; blocks whose readings differed under load matched when re-run alone. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261221/r1/`.
 
 **Previous record:** 2026-12-20 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-19 pass). **Scope:** New on `/chat/` (agent-browser `run.py`): the lone category's menu with no **Move to...** row, the fixture re-opened rather than reloaded (`d1128-category-menu-chat`; on 2026-12-19 this block's reload had left the fixture and read nothing). **Limitations:** categories come from the `cats-stub.js` seed. Also the full scripted re-drive on agent-browser (720 block runs, every block of this guide included); against 2026-12-19 no step failed for a product reason. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261220/r1/`.
 

@@ -21,14 +21,14 @@ is `NewsStagedChip` in `NewsCard.tsx`.
   attached story** (`NewsCard.tsx:153`).
 - **Related story suggestion** in the composer (**Attach**, **Dismiss story
   suggestion**), from `session.news.matchDraft`. Not reachable: see Gotchas.
-- The rail's **News** feature (`Shell.tsx:2536-2547`) and the `news` key
-  binding (`:909`) exist only when `session.news.supported === true`, which
+- The rail's **News** feature (`Shell.tsx:2559-2570`) and the `news` key
+  binding (`:932`) exist only when `session.news.supported === true`, which
   needs a daemon news plane behind the origin.
 - **A stalled first read retries once.** `NewsStore.shellPainted()` runs the
   first read after an idle moment. If it threw and news is still not
   supported, one retry runs `NEWS_BOOT_RETRY_MS` (30 s) later
   (`packages/chat-ui/src/lib/news.ts:232`, `:351-364`). Until then the rail
-  icon (`Shell.tsx:3026`, `:3178-3191`) and the Home **Today** module
+  icon (`Shell.tsx:3049`, `:3201-3214`) and the Home **Today** module
   (`NewsTodayModule`, `NewsHomePane.tsx:1044-1053`) stay hidden.
 
 ## How to get to it (user POV)
@@ -118,7 +118,7 @@ Not proved: the rail **News** icon and its badge after the retry (see
 Gotchas); the daemon door's deadline that turns a stall into a throw, which
 needs a daemon-served rig. `/chat/` cannot show news at all: the hosted
 session answers every news read with `null`
-(`packages/chat-ui/src/lib/session.ts:4112-4119`).
+(`packages/chat-ui/src/lib/session.ts:4113-4120`).
 
 ## Gotchas
 

@@ -148,7 +148,7 @@ Driven 2026-10-31 on `/rooms/` (18135); the scope picker also on `/chat/`
 ### Cmd+F opens channel search (added 2026-11-09)
 
 From the page body, `press Meta+f` focuses the combobox **Search #<channel>**
-(`Shell.tsx:767`). Escape closes it.
+(`Shell.tsx:790`). Escape closes it.
 
 Since `9db9ac06` and `a5354f9d` (source and unit tests only, `lib/search-query.ts`,
 `lib/search-seam.ts`; `packages/chat-ui/test/search/query.test.ts`):

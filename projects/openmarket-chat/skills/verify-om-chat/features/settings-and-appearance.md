@@ -19,7 +19,7 @@ interaction end to end.
 
   **Eighteen is fixture truth, not app truth.** The Agents group gains an
   **OM Settings** row (id `om`) only when the caller supplies `omPage`.
-  `Shell.tsx:4592` always does, so the **running app shows nineteen**;
+  `Shell.tsx:4615` always does, so the **running app shows nineteen**;
   `settings-fixture.tsx` does not, so this lane shows eighteen. Both were
   counted on 2026-11-22: 18 buttons in `nav` **Settings navigation** on
   `settings-fixture.html?host=user&page=account`, and 19 in the dialog opened
@@ -1201,7 +1201,7 @@ the accepted path. The real accept needs auth and a relay.
   `dataset.accent` is always undefined and an assertion on it always fails.
 - Changing the theme mid-run changes every later screenshot. Capture the frames
   that need dark **before** you flip, or reopen with `?theme=` and start clean.
-- **Two Appearance extras exist only in the shell.** `Shell.tsx:4590` passes
+- **Two Appearance extras exist only in the shell.** `Shell.tsx:4613` passes
   `appearanceExtras` only when `session.mode === "home"`, and today that is the
   **"Open World chat"** group with a **"Chat pane font size"** range, 12–24px
   (`WorldChatPreferences.tsx`, `#world-chat-font-size`). `settings-fixture.tsx`

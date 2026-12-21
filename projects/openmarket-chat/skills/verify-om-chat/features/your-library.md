@@ -64,7 +64,7 @@ Archive renders `data-home-library-archive` (`LibraryView.tsx:8725`) with an
 "Archived" heading, a **Refresh** button, and per-row **Restore** buttons on
 `data-home-archived-doc={docId}` (`:8775`).
 - Import a folder into Your Library (`ImportFolderModal.tsx`; `homeImport=open`). The conversation To-dos panel is gone: `05df35a7` deleted `TodosPanel.tsx`, and a channel's right panel now offers only the Projects tickets panel ([projects.md](projects.md) / Channel panel).
-- **Canvas docs** (`CanvasPane.tsx`, passed as `renderCanvasBody` at `Shell.tsx:612`, `:668`, `:679`): a doc whose path ends in `.excalidraw` opens as an Excalidraw canvas in the doc pane instead of the Markdown editor (`lib/canvas-doc-kind.ts:68`).
+- **Canvas docs** (`CanvasPane.tsx`, passed as `renderCanvasBody` at `Shell.tsx:635`, `:691`, `:702`): a doc whose path ends in `.excalidraw` opens as an Excalidraw canvas in the doc pane instead of the Markdown editor (`lib/canvas-doc-kind.ts:68`).
 - **Drag a note into a folder** on the full page's tree (`onDragOver={onTreeDragOver}`, `LibraryView.tsx:3445`; the drop ends in `moveTreeItem`, `:2242-2265`, which calls `session.moveDoc`).
 - **Bulk move**: two or more selected notes raise a `toolbar` named **N notes selected** with **Move N notes to folder** (`LibraryView.tsx:3390-3409`), which opens `BulkDocMoveModal` (`Modals.tsx:243`, mounted at `LibraryView.tsx:4017-4025`). A note already in the target folder is left alone (`planTreeDocMoves`, `lib/doc-tree-selection.ts:93-112`).
 
@@ -130,7 +130,8 @@ across the collapse. A proof that asserts on the route will see nothing happen
 and call it broken; assert on `data-library-presentation`.
 
 Other seeding routes confirmed present in the fixture: `?docs=500` (a
-1337-doc corpus, `shell-fixture.tsx:285`), `?list=flat` (**not sticky** — it
+509-note corpus with one template, `Templates/Meeting.md`, on `/rooms/` only;
+1337 is its random seed; `shell-fixture.tsx:285`), `?list=flat` (**not sticky** — it
 writes `localStorage["om.chat.libraryList"]` and the `else` branch at
 `:134-135` removes it, so the next load without the parameter clears it;
 measured live: `flat`, then `null`), `?note=long|wrapped`, and
@@ -150,7 +151,7 @@ Verified 2026-10-27 at `6c15b0fb` (maintenance pass, fixture lane). Evidence: `h
 On `shell-fixture.html?view=room&alerts=quiet&panel=library&scope=server`,
 right-click the **runbook.md** treeitem in the library panel, or focus it and
 press the ContextMenu key (`LibraryPanel.tsx:699`, `:1197`). Either one opens
-`DocContextMenu` (`DocContextMenu.tsx`, mounted at `Shell.tsx:4644-4650`), a
+`DocContextMenu` (`DocContextMenu.tsx`, mounted at `Shell.tsx:4667-4673`), a
 `menu` with no accessible name and 12 items: Open, Open in floating window,
 Edit, History, Share..., Copy link, Export as Markdown..., Copy path, Move /
 rename, Make read-only, Archive and Delete. Escape closes it. The full page's
@@ -186,7 +187,7 @@ Driven 2026-11-08: the row on `/rooms/`, its absence on `/chat/`.
 The full page's **Today's note ⌘D** button (`[data-library-action="daily-note"]`
 with `data-daily-note-day` set to the local day, `LibraryView.tsx:3226-3234`;
 the add menu lists it as **Daily note**, `:3762`, `:4133`; the `d` key at
-`:1771`) calls `session.openDailyNote()` (`:1602`; `lib/session.ts:36918`),
+`:1771`) calls `session.openDailyNote()` (`:1602`; `lib/session.ts:36919`),
 which the fixture never stubs. On `?view=library&alerts=quiet` the button is
 there with `data-daily-note-day="2026-11-01"`, and clicking it opens nothing:
 no doc pane, no `.library-daily-note` section (`LibraryView.tsx:6541`), no toast, hash still
@@ -708,6 +709,25 @@ picker:
 
 These are recorded calls, not a created or imported note.
 
+The template and filter items, driven on both hosts (`n1222-template-*`,
+`n1222-tree-filter`):
+
+- **New from template...** opens a picker. A template is any note under
+  `Templates/`. With none, it reads "Add notes under Templates/ to create notes
+  from them." Neither fixture seeds one by default: add a doc with a
+  `Templates/…` path to a wrapped `__om.library.docsFor`, then bump `version`.
+- Picking **Standup** opens **New from Standup** ("Template variables expand
+  once into the new note…", button **Create note**). `Weekly` calls
+  `createDocFromTemplate("s1", "Weekly.md", …)` with `{{title}}` and `{{date}}`
+  already filled in. From the **plans** folder menu the path is
+  `plans/Sprint.md`.
+- **Filter notes...** shows and focuses the **Filter notes** box above the tree.
+  `rotation` leaves **plans** and its note; clearing the box brings all six rows
+  back; Escape closes it. The match is on the note's path.
+- **A filter with no match shows nothing at all:** the tree goes blank under
+  **NOTES**, with no message. The docked panel's own filter has a
+  no-match line (`LibraryPanel.tsx:2218-2234`, from source).
+
 ### The import progress card (added 2026-12-21)
 
 A running folder import shows `LibraryImportProgress` (`[data-library-import-progress]`,
@@ -766,11 +786,21 @@ The other items, driven on both hosts (`n1221-folder-link-and-move`,
 - **Upload file here...** clicks `input[data-server-library-upload-file-input]`.
   A Markdown file set on it is importable, so it calls
   `importServerLibraryFolder(["README.md"], {spaceId: "s1", folder: "Journal"})`.
-  A type that is not importable goes to `requestDocImport` instead (from
-  source, not driven).
+  Importable means `.md`, `.markdown` or `.txt`. Any other file goes to
+  `requestDocImport(file, {kind: "server", folder: "Journal"})`, seen with a
+  `.json` and a `.csv` (`n1222-server-upload-importable-vs-not`).
+- The real `requestDocImport` then opens the import dialog for a type it can
+  convert (`notes.csv`) and refuses the rest: "data.json is not a supported
+  document import" (`n1222-request-doc-import-real-path`, the session method on a
+  small context).
+- **Upload folder here...** clicks
+  `input[data-server-library-upload-folder-input]`, which takes a DIRECTORY
+  path. A folder of `a.md` and `b.md` calls `importServerLibraryFolder` once
+  with both and `folder: "Journal"`. **Add to server library** › **Upload
+  folder...** makes the same call with `folder: ""`
+  (`n1222-server-upload-folder-door`).
 
-**Upload folder here...** was not driven. The moves and uploads are recorded
-calls, not a changed tree.
+The moves and uploads are recorded calls, not a changed tree.
 
 ## Gotchas
 
@@ -816,7 +846,9 @@ calls, not a changed tree.
 
 ### Verification record
 
-**Last verified:** 2026-12-21 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-20 pass). **Scope:** New on both hosts: the tree empty-area menu's **New note**, **Import document...** and **Import folder...** (`n1221-home-tree-new-note-import-r2`); the docked panel's **Copy folder link**, **Move folder...** and **Upload file here...** (`n1221-folder-link-and-move`, `n1221-server-upload-inputs`); the import progress card in its uploading, settled and reading states (`n1221-import-progress-home`, `-server`), driven on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18187, `/chat/` 18188, run-owned lanes), because `aside guide` reported a newer CLI, which only the operator updates. **Limitations:** stub sessions and recorded calls, so the proofs cover what the app shows and calls, not the wire. **Upload folder here...** and the template and filter items were not driven. Also the full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18183 and 18186, `/chat/` 18184, openscape 18185, run-owned lanes): 732 block runs, every block of this guide included; against 2026-12-20 no step failed for a product reason. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261221/r1/`.
+**Last verified:** 2026-12-22 (nightly maintenance). **Product commit:** `edff4e7e` (GitLab origin/main; rooms-client 0.127.0; three commits past `6abe757d`). **Scope:** New on both hosts: **New from template...** (empty picker, create, and from a folder), **Filter notes...**, the docked panel's **Upload folder here...** and **Upload folder...**, and the split between an importable file and one that goes to `requestDocImport` (`n1222-template-*`, `n1222-tree-filter`, `n1222-server-upload-*`, `n1222-request-doc-import-real-path`). The `?docs=500` size was corrected (509 notes, `/rooms/`); driven on agent-browser (`run-artifacts/vomc-tools/run.py`, run-owned lanes 18187 and 18188) because `aside guide` reported a newer CLI, which only the operator updates. **Limitations:** recorded calls and stub sessions, so the proofs cover what the app shows and calls, not a stored note. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261222/r1/`.
+
+**Previous record:** 2026-12-21 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-20 pass). **Scope:** New on both hosts: the tree empty-area menu's **New note**, **Import document...** and **Import folder...** (`n1221-home-tree-new-note-import-r2`); the docked panel's **Copy folder link**, **Move folder...** and **Upload file here...** (`n1221-folder-link-and-move`, `n1221-server-upload-inputs`); the import progress card in its uploading, settled and reading states (`n1221-import-progress-home`, `-server`), driven on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18187, `/chat/` 18188, run-owned lanes), because `aside guide` reported a newer CLI, which only the operator updates. **Limitations:** stub sessions and recorded calls, so the proofs cover what the app shows and calls, not the wire. **Upload folder here...** and the template and filter items were not driven. Also the full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18183 and 18186, `/chat/` 18184, openscape 18185, run-owned lanes): 732 block runs, every block of this guide included; against 2026-12-20 no step failed for a product reason. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261221/r1/`.
 
 **Previous record:** 2026-12-20 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-19 pass). **Scope:** New on both hosts (agent-browser `run.py`, run-owned lanes 18187 and 18188): the tree's empty-area menu (`n1220-library-tree-empty-menu`, `-chat`) with **Collapse all folders**, and on `/chat/` the **Export all as Markdown...** and **Daily note** calls; the docked panel's folder menu (`n1220-library-panel-folder-menu`) with its export call and **Collapse**. **Limitations:** exports and the daily note are recorded calls, not a download or a created note; **Copy folder link**, **Move folder...**, the uploads and the new-note items were not driven. Also the full scripted re-drive on agent-browser (720 block runs, every block of this guide included); against 2026-12-19 no step failed for a product reason. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261220/r1/`.
 

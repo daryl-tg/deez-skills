@@ -90,7 +90,7 @@ who reacted.
 - Reactions under to-do update events (`d919f889`) exist in source and unit
   tests (`packages/chat-ui/test/todo/event-reaction*.test.tsx`), but no fixture
   seeds a to-do event. Live verification pending.
-- A vote on a poll in a topic's older message reads and patches the row its lane holds, not only the channel window's (`57781089`; `lib/session.ts:31577`, `:31584`, `:31897`). Source and unit tests only; the shared helpers were driven on 2026-12-09 ([message-editing.md](message-editing.md), "Editing a topic's older message").
+- A vote on a poll in a topic's older message reads and patches the row its lane holds, not only the channel window's (`57781089`; `lib/session.ts:31578`, `:31585`, `:31898`). Source and unit tests only; the shared helpers were driven on 2026-12-09 ([message-editing.md](message-editing.md), "Editing a topic's older message").
 
 ## How to get to it (user POV)
 

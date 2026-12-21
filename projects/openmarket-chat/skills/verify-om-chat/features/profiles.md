@@ -47,7 +47,7 @@ says about them.
   will be removed from every channel in this server. They can rejoin with a
   new invite.", **Cancel** and **Kick** (`:554`); then it toasts "<name> was
   kicked" (`:560`). Driven 2026-11-29 on both hosts.
-- **Report a person** (`openDmReportDialog`, `lib/session.ts:11488-11538`).
+- **Report a person** (`openDmReportDialog`, `lib/session.ts:11489-11539`).
   Doors: **Report user** in the profile drawer (`ProfilePanel.tsx:784-791`),
   **Report** in the user menu (`UserContextMenu.tsx:370-374`), and **Report**
   on a DM message-request banner (`ChatPane.tsx:5473-5478`). The drawer and

@@ -191,7 +191,7 @@ card, **+ Wire an agent** and "server apps live in server settings →".
   **"Agents, needs your om running"**. An armed count does not mask away: the
   desktop label states both, **"Agents, N armed, your om is not running"**,
   and only a connected, armed om reads the bare **"Agents, N armed"**
-  (`Shell.tsx:3121-3136`; mobile segments `Shell.tsx:3664-3709`). So an
+  (`Shell.tsx:3144-3159`; mobile segments `Shell.tsx:3687-3732`). So an
   `--exact` match on the bare name misses several different ways, and matching
   the mobile string on desktop misses too. Away is a whole-app state, a
   different thing from the daemon not running.
@@ -199,18 +199,18 @@ card, **+ Wire an agent** and "server apps live in server settings →".
   On desktop there is a **third** state neither of those covers:
   `#829` made the rail label its destinations during a reconnect, so both
   doors carry a `railUnsettled` spelling — **"Your om, reconnecting"**
-  (`Shell.tsx:3841`) and, crossing armed × away × reconnecting,
+  (`Shell.tsx:3864`) and, crossing armed × away × reconnecting,
   **"Agents, N armed, reconnecting"** / **"Agents, reconnecting"**
-  (`Shell.tsx:3127`, `:3132`). Two states is the old shape; matching on it
+  (`Shell.tsx:3150`, `:3155`). Two states is the old shape; matching on it
   during a flaky connect misses silently.
 
   **Away has a remote-control spelling too.** When the session is away and a
   remote device answers over the relay, the doors read
   **"Your om, connected remotely"** and **"Agents, connected remotely"**, or
   **"…, remote control off"** when a device is reachable but none is selected
-  (`Shell.tsx:1561`; accessible names at `:3134`, `:3676`, `:3701`,
-  `:3803`). The tooltips spell it with a colon instead, "Agents: connected
-  remotely" (`:3085`, `:3785`), so match the name, not the tooltip. The shell fixture cannot show it: its session stub
+  (`Shell.tsx:1584`; accessible names at `:3157`, `:3699`, `:3724`,
+  `:3826`). The tooltips spell it with a colon instead, "Agents: connected
+  remotely" (`:3108`, `:3808`), so match the name, not the tooltip. The shell fixture cannot show it: its session stub
   answers `remoteControl: () => null` (`shell-fixture.tsx:4978`). The pane
   those labels point at is driven standalone; see **Remote control** below.
 
@@ -241,8 +241,8 @@ card, **+ Wire an agent** and "server apps live in server settings →".
   persists device-locally while the server keeps the flattened order. Markers
   are `data-rail-group-id`, `data-rail-group-collapsed` (present only while
   collapsed) and `.rail-group-open` on the expanded container
-  (`Shell.tsx:4083-4136` for spaces; the zone-1 feature folders use the same
-  markers at `Shell.tsx:3903-3941`).
+  (`Shell.tsx:4106-4159` for spaces; the zone-1 feature folders use the same
+  markers at `Shell.tsx:3926-3964`).
 
   **It takes two steps to reach, and neither is a query parameter.** The
   fixture seeds one space, so there is nothing to group, and the layout is
@@ -360,7 +360,7 @@ card, **+ Wire an agent** and "server apps live in server settings →".
 - **OM Settings, through Settings.** `c40dbc5d` added **OM Settings** and
   **Persona** rows to the Agents group of user settings; `#978` then **retired
   the Persona row** ("now that Agents is its home"), so only **OM Settings**
-  remains (`UserSettings.tsx:278-282`), supplied by `Shell.tsx:4592`. That is
+  remains (`UserSettings.tsx:278-282`), supplied by `Shell.tsx:4615`. That is
   why the shell's settings nav is **nineteen** entries while the settings
   fixture shows eighteen — the settings fixture does not pass `omPage`. Open
   it through the shell instead:
@@ -384,8 +384,8 @@ card, **+ Wire an agent** and "server apps live in server settings →".
   the shared presentation (`tool-result-text.ts:4`, `remote-control.ts:1961,
   1914`). That seed does not provide a `personText` comparison.
 - **Agent access consent card** (`AgentConsentCard.tsx:594-840`, one per
-  pending request at `Shell.tsx:4371`). The shell polls the daemon's pending
-  asks (`useAgentGrants`, `Shell.tsx:1564`). The card reads "Agent asks for
+  pending request at `Shell.tsx:4394`). The shell polls the daemon's pending
+  asks (`useAgentGrants`, `Shell.tsx:1587`). The card reads "Agent asks for
   access" when a post capability or a whole room is asked, otherwise "Agent
   asks to read" (`AgentConsentCard.tsx:608`). It shows the badge and session,
   the quoted reason, and one checkbox row per resource. Since `d7dab2cd` a
@@ -399,7 +399,7 @@ card, **+ Wire an agent** and "server apps live in server settings →".
   (`:822-833`). A posting ask (one `deputy` entry for `posting`) draws
   instead "Let <badge> post on its own?", a `POSTS` row "as itself, anywhere
   you can post", **Keep as is** and **Yes** (`:543`, `:582`). Resolving toasts
-  "Agent access approved" or "Agent access denied" (`Shell.tsx:4384-4386`).
+  "Agent access approved" or "Agent access denied" (`Shell.tsx:4407-4409`).
   `/rooms/` only: `apps/cloud/src/lib/om-daemon.ts:320-322` returns null for
   `fetchPendingGrantRequests`.
 - **Agent draft reason line** (`AgentDraftReason.tsx`, the dock's `reason`
@@ -430,7 +430,7 @@ card, **+ Wire an agent** and "server apps live in server settings →".
   **Exclude server** / **Include server** on each server group
   (`AwayPanel.tsx:1520`); an excluded server's rooms are disabled with
   "Excluded with this server; include the server to restore it." (`:1556`).
-- **"Away coverage ended" toast** (`Shell.tsx:1365`, `useAwayRecapNotice` at
+- **"Away coverage ended" toast** (`Shell.tsx:1388`, `useAwayRecapNotice` at
   `lib/away-store.ts:545`). When an active session ends on its own (no stop
   from you), the next poll (every 5 s, `LIVE_POLL_MS`, `:18`) toasts "Away
   coverage ended. Your Activity recap is ready." and the Away indicator
@@ -760,7 +760,7 @@ ask waiting…"), which opens Front Desk (`AgentConsentCard.tsx:846-889`; driven
 When your agent runs into one of its hourly limits, a card appears beside the
 consent cards: "Your agent hit its 20 posts/hour cap in #ops", then "claude-code
 waits until 04:56 AM. Raising takes effect now." (`AgentBudgetNotice.tsx`,
-mounted at `Shell.tsx:4410`). A reads limit names no channel.
+mounted at `Shell.tsx:4433`). A reads limit names no channel.
 
 - **Raise** doubles the limit, up to 1,000,000, toasts "Posts cap is now
   40/room/hour" (or "Reads cap is now N/hour") and closes the card. Past that
@@ -806,6 +806,64 @@ the desk answers that remote control is off, it adds "Remote control stays off
 until it is switched on…" and a disclosure "I run om — how do I switch it on?".
 Driven 2026-12-17 on `/chat/` with `mode = "away"` and a `remoteControl` stub
 (`n1217-om-away`).
+
+### A dropped om reply is picked back up (added 2026-12-22)
+
+Since `08013b6d` a reply survives a lost connection, a reload or a session
+switch. The daemon names the turn in a `turn.accepted` frame; the browser
+remembers it in `sessionStorage` under `om.chat.turn.open:<thread>` and asks
+`GET /chat/turn?turnId=…` for the rest (`lib/agent.ts`, `lib/agent-turn-stream.ts`).
+
+What a person sees in your om:
+
+- **While the connection is down:** the partial reply stays, and
+  `[data-agent-live-status]` under it reads **Reconnecting...**. The browser
+  retries after 0.5, 1, 2 and 4 s, then every 5 s, for up to 10 minutes.
+- **When it comes back:** the reply finishes in the same bubble, with no
+  repeated words and no error.
+- **After a reload:** the question and the whole reply come back.
+- **When om restarted and the reply is gone:** a card reads **That turn hit a
+  problem**, "This reply was lost when om restarted. Send it again.", with
+  **Retry**. Retry sends the lost question.
+- **Retry from here** no longer borrows an earlier turn's question. A resumed
+  reply with no question row of its own offers no retry button.
+
+Drive it on `/rooms/` only, with a stubbed stream
+(`run-artifacts/vomc-tools/init/turn-stub.js`, `n1222-om-turn-*`). Open
+`?view=agent&g1=spacer&alerts=quiet` with the `**/healthz*` stub: only
+`g1=spacer` makes `__om.agent` a real `AgentThread`. The stub answers
+`/chat/turn` (POST and GET), `/chat/turns` and `/chat/history`, and the fixture
+never resumes by itself:
+
+```js
+const h = { onUpdate: () => { __om.version = Number(__om.version) + 1; __om.closeConfirm(); },
+            onAnswer: (text, aborted) => { window.__ans = [text, aborted]; } };
+__om.agent.run("What is the desk long?", h);   // stream drops after event 3
+// [data-agent-live-status] "Reconnecting..."; every GET carries Last-Event-ID 3
+// let a GET succeed: "The desk is net long gold." once, no [data-agent-entry=error]
+__om.agent.resumeOpenTurn(h);                   // after a second open of the page
+```
+
+- A reload asks from event 0, not from the last one seen: the new page has no
+  partial reply to continue, so it needs the whole turn again. The stub replays it.
+- With nothing stored, opening your om reads `GET /chat/turns` and joins a
+  running turn that matches the thread. That reply has no question row, and it
+  marks your om unread, refreshes the session list and checks library proposals.
+  A room lane resumes the same way but never marks unread
+  (`openAgentThread`, `openLaneThread` in `lib/agent-turn-hooks.ts`, called on
+  real threads; `n1222-om-turn-doors`).
+- `6abe757d` on the same stub ended at "The reply was cut off before it
+  finished." with an error card and no second request.
+- **`/chat/` has none of this.** Its transport refuses every call
+  (`apps/cloud/src/lib/agent-transport.ts`), so a resume does nothing and a send
+  answers "The hosted app has no local agent transport", with no request sent
+  (`n1222-om-turn-hosted`).
+- The connection strip and the voice dock also say **Reconnecting...**. Scope
+  the match to `[data-agent-live-status]`.
+
+Not driven: a real daemon's stream, an agent conversation's resume
+(`lib/agents/agent-conversations.ts:125`) and a session switch
+(`lib/om-sessions.ts:187`), which call the same `resumeOpenTurn`.
 
 ### Badge posting after one room yes (added 2026-12-04, on main since `d7dab2cd`)
 
@@ -892,7 +950,7 @@ shows. Driven 2026-12-08 on `/rooms/` (18186) by the kept step runner, blocks
 `run-artifacts/vomc-tools/steps-n1208.txt`.
 
 **The push line for a pinned badge.** This is not a dock line. When a badge
-asks for access, `ChatSession.notifyAgentAsk` (`lib/session.ts:38131-38170`)
+asks for access, `ChatSession.notifyAgentAsk` (`lib/session.ts:38132-38171`)
 raises an OS notification built by `agentAskPushPayload`
 (`lib/agent-ask-push.ts:190-208`). The title is "claude-code asks for access".
 For a whole-room ask on `#ops` the body follows the pinned send mode
@@ -929,7 +987,7 @@ parts on any `/rooms/` fixture page:
 Driven 2026-12-08 on `/rooms/` by the kept step runner (blocks
 `n1208-ask-push-payload` and `n1208-ask-push-notify`). Every wording and all
 four suppressions matched, and the click asked for `agent-access`. Not driven:
-the knock reaching the method (`agentGrants.onKnock`, `Shell.tsx:1571-1576`, from an
+the knock reaching the method (`agentGrants.onKnock`, `Shell.tsx:1594-1599`, from an
 `agent_grant_requested` event on `/events/v1`), a real OS notification, and any
 of this against a real daemon.
 
@@ -1214,7 +1272,9 @@ agent-browser open "$(control-om-chat url 'tools/visual/shell-fixture.html?view=
 # click the LAST .agent-mention[data-handle=debugger]: the card reads "debugger AGENT agent", no door
 ```
 
-**Last verified:** 2026-12-21 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-20 pass). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18183 and 18186, `/chat/` 18184, openscape 18185, run-owned lanes), because `aside guide` reported a newer CLI, which only the operator updates: 732 block runs, every block of this guide included. Against 2026-12-20 no step failed for a product reason; blocks whose readings differed under load matched when re-run alone. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261221/r1/`.
+**Last verified:** 2026-12-22 (nightly maintenance). **Product commit:** `edff4e7e` (GitLab origin/main; rooms-client 0.127.0; three commits past `6abe757d`). **Scope:** New: a dropped om reply on `/rooms/` (the **Reconnecting...** row, the finish without repeats, the reload, the lost-reply card and its **Retry**, the retry button's question, the your-om and lane resume doors) and the hosted no-op on `/chat/` (`n1222-om-turn-*`, `n1222-om-retry-user-text`), with the drop and retry blocks also run on `6abe757d` for contrast; driven on agent-browser (`run-artifacts/vomc-tools/run.py`, run-owned lanes 18187 and 18188) because `aside guide` reported a newer CLI, which only the operator updates. **Limitations:** the stream is a fetch stub, not a daemon. The agent-conversation and session-switch resumes were not driven. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261222/r1/`.
+
+**Previous record:** 2026-12-21 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-20 pass). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18183 and 18186, `/chat/` 18184, openscape 18185, run-owned lanes), because `aside guide` reported a newer CLI, which only the operator updates: 732 block runs, every block of this guide included. Against 2026-12-20 no step failed for a product reason; blocks whose readings differed under load matched when re-run alone. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261221/r1/`.
 
 **Previous record:** 2026-12-20 (nightly maintenance). **Product commit:** `6abe757d` (GitLab origin/main; rooms-client 0.127.0; no commits since the 2026-12-19 pass). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18183 and 18186, `/chat/` 18184, openscape 18185, run-owned lanes), because `aside guide` reported a newer CLI, which only the operator updates: 720 block runs, every block of this guide included. Against 2026-12-19 no step failed for a product reason. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261220/r1/`.
 
