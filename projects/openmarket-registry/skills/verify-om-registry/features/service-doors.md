@@ -4,10 +4,17 @@ Other OpenMarket services call the registry with a service key: Enterprise reads
 catalog, the commerce service reads a seller's terms state and activates grants and sales, the
 ledger posts package stats, and the paint checker posts verdicts. Each door admits only the
 services on its own roster, and an Enterprise read carries the tenant it is for. The user service's
-scorer reads rank facts and sends the week's rank board through two internal rank doors. No door
+scorer reads rank facts and sends the week's rank board through two internal rank doors. The relay
+reports a feed's held checks, refusals, appeals and plan ends through the feed events door. No door
 hands a usage count to a service: the catalog's `downloads` is a place, and a receipt carries no
 install count.
 
+Re-driven 2026-12-22 on openmarket-registry `afd2964e` (fresh detached worktree, Bun 1.3.14; HTTP
+only, because Aside still reported a newer CLI, 2.26.1220.1820 over the installed 2.26.1215.1717;
+lane 18120 against one stub on 18122 for the relay, orange and the staff webhook): `feed-events` for
+a hold, a refusal, an appeal and an idle warning, its repeat, and the 401, 403, 400 and 413; a
+second lane (18194) with `OM_REGISTRY_FEED_EVENT_SERVICE_NAMES=orange` took the `orange` key and
+refused `tharamine`; lane 18172 with no relay answered 404. `number_held` is from source.
 Re-driven 2026-12-18 on openmarket-registry `106a0dfb` (fresh detached worktree, Bun 1.3.14; the
 2026-12-17 lanes again with `OM_REGISTRY_RANK_KEY`, HTTP, and Aside's REPL for the browser steps):
 on lane 18172, an install receipt for another account
@@ -171,7 +178,8 @@ agent pin was not driven on its own.
   the platform's (tharamine)"); an unknown key 401 `service_key_invalid`; the `tharamine` key with
   no `x-om-account-id` 400 ("'X-OM-Account-Id' is required with a service key"); the same label
   twice 400; a reserved label 400 ("to_label: 'all' is a reserved label").
-- `rank-doors`: from source, not driven. `POST /v1/internal/rank-facts` with `{"names":[…]}` (1 to
+- `rank-doors`: driven 2026-12-20 on `f02f15fd` and again 2026-12-22 on `afd2964e` ([Catalog and
+  search](./catalog-search.md) `rank-doors`). `POST /v1/internal/rank-facts` with `{"names":[…]}` (1 to
   200 `@scope/name`) answers `{"items":[{"asked","name","owner","listed","priced","buyers"?}]}`,
   following renames; a bad body 400 `bad_request`, a failed label read 503
   `rank_facts_unavailable`. `PUT /v1/internal/rank-board` takes the same strict body as the admin
@@ -179,6 +187,16 @@ agent pin was not driven on its own.
   `invalid_rank_board`. Both take only a key on the `rank` roster (`OM_REGISTRY_RANK_SERVICE_NAMES`,
   default `rank`) and answer 404 under `NODE_ENV=production` (`createRankDoorRoutes` in
   `src/server/routes/rank-door.ts`).
+- `feed-events`: `POST /v1/internal/feed-events` with a key on the
+  `OM_REGISTRY_FEED_EVENT_SERVICE_NAMES` roster (default `tharamine`), `x-om-account-id` and exactly
+  `{"address","owner","kind","at","detail"?}` answers 202 `{"ok":true,"duplicate":false}`; the same
+  address, kind and `at` again answers `"duplicate":true` and sends nothing. Kinds: `check_held`,
+  `number_held`, `check_refused`, `check_appeal`, `idle_warned`, `plan_ended`. A hold or an appeal
+  puts the feed in the admin queue ([Admin moderation](./admin-moderation.md) `held-checks`) and
+  posts the staff notice "Feed held by the checks: …"; every kind but an appeal mails the creator
+  through orange's `creator-notices`. Refusals: no key 401, another service's key 403
+  `service_scope`, no account header or an extra key 400, over 16 KB 413. Without
+  `FEEDS_RELAY_ORIGIN` the door is 404 (`src/feeds/staff/feed-events.ts`).
 - Sales, managed activation and the other doors' writes: live verification pending.
 
 ## How to get to it (user POV)
@@ -232,6 +250,11 @@ Preconditions:
   -H 'x-om-account-id: svc' -H 'content-type: application/json'
   -d '{"owner_account_id":"acct-dev","from_label":"vip","to_label":"gold"}'` reads
   `{"updated":1}`; second view: the Indicator's `GET …/grants` with `dev-token`.
+- **Feed events.** On a lane with `FEEDS_RELAY_ORIGIN` and
+  `OM_REGISTRY_SERVICE_KEYS="tharamine:svc-tharamine"`, post
+  `{"address":"@lab/wind","owner":"acct-other","kind":"check_held","at":"2026-12-22T01:00:00Z","detail":{"category":"licensed data","note":"probe"}}`
+  twice. Second view: the feed's row under "Held by the checks" on
+  `/admin/reports`.
 
 ## Gotchas
 

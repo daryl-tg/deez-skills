@@ -10,6 +10,18 @@ publishing, and, given the username the person holds now, says whether their pub
 follow it and what the next publish would do. No admin page shows an install count. An admin also
 writes the week's rank board, which orders the store's Popular and Trending lists.
 
+On a registry with a feeds relay, the package queue also lists the feeds the relay's checks hold and
+the new sold feeds waiting for a look before sale. Staff can then freeze a feed, stop a listing's
+sales, hold a seller's payouts and mark a verified provider.
+
+Re-driven 2026-12-22 on openmarket-registry `afd2964e` (fresh detached worktree, Bun 1.3.14; HTTP
+only, because Aside still reported a newer CLI, 2.26.1220.1820 over the installed 2.26.1215.1717;
+lane 18120 with SSO, `OM_COMMERCE=1` and `acct-dev` as admin, against one stub on 18122 for the
+relay, orange and the staff webhook): every feed staff verb below with the exact relay and orange
+calls it sent, its refusals, orange and the relay down, a sold feed's suspend and lift, and "Suspend
++ ban publisher" and unban on a feed. On lane 18172, with no relay, none of the tables, buttons or
+the feed case exist. The rest of the 2026-12-21 scope passed again. Not driven: the real relay and
+orange, a suspension with orders remaining, more than one failed notice.
 Re-driven 2026-12-21 on openmarket-registry `fcfc763e` (the report category; fresh detached
 worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI; lane 18190 with SSO
 against the orange stub and `acct-dev` as admin): a categorized report's label in the queue's
@@ -140,7 +152,9 @@ review](./scope-review.md).
   storefront](./commerce-storefront.md) `listing-report`) gets its own queue row and the case page
   `/admin/reports/listing/<scriptId>`: "Marketplace listing scr_1 · open the listing. Listing
   takedowns stay with the platform; this case takes dismiss only.", the reports, "Dismiss" and
-  "History on this listing". It needs `OM_COMMERCE=1`; a non-admin reads 404 (`listingCase` in
+  "History on this listing". With `FEEDS_RELAY_ORIGIN` set the line ends "A feed's takedown is its
+  package's suspend; here sales stop or reopen." and the buttons "Stop new sales" and "Allow sales"
+  join Dismiss (`sales-and-payouts`). It needs `OM_COMMERCE=1`; a non-admin reads 404 (`listingCase` in
   `src/server/routes/admin-pages.ts`).
 - `service-suspend`: a moderation service key (`pim-moderation` on the default roster) suspends with
   `PATCH /v1/packages/:scope/:name` `{"moderation_suspended":true,"reason":"…"}`. The owner's
@@ -148,6 +162,41 @@ review](./scope-review.md).
   shows "Suspended by moderation on Dec 16, 2026. Reason: … Nobody can install or view it. To
   appeal, write to <address> with the package name." as a mail link. The address is
   `OM_REGISTRY_ABUSE_CONTACT`, else `abuse@openmarket.xyz` (the default from source).
+- `queue-order`: rows sort rights owner cases first, by answer date (the chip "rights owner · answer
+  by <date>"), then by reporters in the last 7 days ("1 · 1 reporter in 7 d"), then by the oldest
+  open report (`compareQueueRows` in `src/server/routes/admin-pages.ts`). A report never suspends
+  anything.
+- `held-checks`: with `FEEDS_RELAY_ORIGIN` set, "Held by the checks N" sits above the tabs: each
+  feed the relay reported held ([Service doors](./service-doors.md) `feed-events`), why, any
+  "Appeal: “…”", and a form with "note for the record", "Approve" and "Refuse…". Approve
+  (`action=check_approve`) tells the relay `check.state` `passed` and the row leaves; Refuse
+  (`check_refuse`) needs the sentence the creator reads, else 400, sends `refused` with it and mails
+  the creator. Empty, it reads "No feed is held by the checks." The model's note and the appeal
+  print escaped.
+- `look-before-sale`: "A look before sale N" lists the listings orange holds for staff, feed bundles
+  included. "Allow sale" (`sale_allow`) reads the feed's check first, or each component's for a
+  bundle: not passed is 409. "Refuse" (`sale_refuse`) needs a sentence and mails the seller. With
+  orange down the table reads "The marketplace did not answer; the listings could not be read."
+- `feed-case`: `/admin/reports/feed/@scope/name` is the case of a feed with no package: Checks,
+  Reports (a rights owner's email as a `mailto:` link and the answer date), Decide with "Dismiss",
+  "Freeze feed", "Unfreeze feed", "Approve checks" and "Refuse", and "History on this feed". It
+  answers 404 to a non-admin and for a feed with no report, check or history. Freeze needs the
+  sentence and sends the relay `"state":"frozen"`; a feed that has a package answers 409 (suspend
+  the package instead); a relay that fails answers 502, keeps the record row and adds "feed:
+  unavailable (HTTP 500)".
+- `sales-and-payouts`: on a listing's case, "Stop new sales" (with a sentence) and "Allow sales" set
+  orange's sales hold. On an account's page the section "Payouts and provider mark" has "Hold
+  payouts" (with a sentence) and "Release payouts". Each stop or hold mails the seller; orange down
+  answers 502.
+- `provider-mark`: the same section's "Mark verified provider", with an optional desk line, marks
+  every scope the account owns, and the scope page shows the seal ([Public scope
+  page](./public-scope.md) `scope-provider`). It then offers "Update provider mark" and "Remove
+  provider mark". An account with no scope answers 404.
+- `feed-takedown`: suspending a feed's package also tells the relay `"state":"suspended"`, asks
+  orange to stop and refund a sold one (`listings/<listing>/suspension`, `"refundUnused":true`) and
+  mails the creator, each its own history row: "orange: suspended, 1 subscription canceled, 2
+  refunds ($7.00), 2 failed", "orange: refund failed for order ord_9 (…)", "feed: suspended",
+  "notice: sent suspended". Unsuspend sends `active` and `lifted` with no refund and no mail.
 - `the-record`: `/admin/audit` shows h1 "The record" and a WHEN (UTC), WHO, ACTION, TARGET, NOTE
   table.
 - `admin-json`: `GET /v1/admin/reports?status=new|closed` with an admin bearer answers
@@ -188,7 +237,9 @@ review](./scope-review.md).
   account's publish answers 403 `publishing_banned` ("publishing is banned for this account:
   <note>"), and `/admin/accounts/<account>` offers "Unban publisher" and "Run ban again". "Unban
   publisher" (`action=unban`, a note, no sentence) lands on `?done=unban` and lifts exactly the
-  ban's suspensions; `/admin/audit` lists both (`ban` in `src/server/routes/moderation.ts`).
+  ban's suspensions; `/admin/audit` lists both (`ban` in `src/server/routes/moderation.ts`). On a
+  feed's package the button records two actions, suspend then ban, so after an unban that package
+  stays suspended (403) until its own "Unsuspend" (2026-12-22).
 - `account-page`: `/admin/accounts/<account>` (admins only; 404 to others and for an account the
   registry holds nothing about) has the sections Facts (`#acct-facts`), Decide (`#acct-decide`:
   "Freeze publishing" or "Unfreeze publishing", "Ban publisher" or "Unban publisher" and "Run ban
@@ -306,9 +357,25 @@ Preconditions:
   reads `{"stored":true,"week":…}`. Second view: `GET $O/v1/search?kind=wrun-indicator&rank=popular`
   lists `@acme/vol-bands` first with `"ranked_in"`, and its summary's `standing.popular.state` is
   `listed`. Then the refusals with `other-token`, no bearer and a body with an extra key.
+- **Feed staff.** Boot with SSO, `OM_COMMERCE=1`, `FEEDS_RELAY_ORIGIN`, `ALERT_TOPICS_SERVICE_KEY`,
+  `OM_REGISTRY_STAFF_NOTICE_WEBHOOK` and `OM_REGISTRY_ORANGE_URL` at one stub; the log reads `feed
+  staff ON (store memory, orange legs on, staff notice on, events roster tharamine)`. The stub
+  answers `PUT /api/v2/feed-moderation/<scope>/<name>` with the state it was sent
+  (`{"state","at","check_state"}`), and under `/api/v1/internal/marketplace/` `creator-notices` with
+  `{"sent":true}`, `listings/<id>/suspension` with counts and `failures`, `listings/<id>/review`,
+  `listings/<id>/sales-hold` and `sellers/<id>/payout-hold` with `{}`, and
+  `listings?pendingReason=staff_review`. Send a `check_held` event, then post each verb to
+  `/admin/moderate` with the page's `csrf`, `note`, `back`, the target (`feed`, `listing`,
+  `account_id` or `package`) and `reason_shown`. Second view: the stub's log and the history rows.
 
 ## Gotchas
 
+- The feed staff surface follows `FEEDS_RELAY_ORIGIN` alone: without it the queue has no feed tables
+  and each staff verb answers 400 "Unknown action".
+- The relay's echo must name the state it was sent. An echo with another state counts as not landed
+  and answers 502 (from source).
+- A freeze or refusal mails nobody when the registry knows no owner: the history reads "notice:
+  skipped (owner unknown)". The owner is the scope's, else the one an event named.
 - Admin pages answer 404, not 403, to anyone outside `OM_REGISTRY_ADMIN_ACCOUNTS`, signed in or
   not.
 - A dismissed report leaves the package live; only suspend changes what installers see. Never

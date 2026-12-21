@@ -109,7 +109,8 @@ page](./watch-pack-and-trading-record.md) and [Community](./community.md).
   `{"yanked":true,"advisory","yanked_at","latest"}`; `…/unyank` answers `{"yanked":false}`. Another account
   answers 403 `forbidden` ("only @acme's owner or a registry admin can yank a version").
 - `visibility`: `PATCH /v1/packages/:scope/:name` with `{"visibility":"unlisted"|"public"|…}`
-  answers `{"package","visibility"}`.
+  answers `{"package","visibility"}`. A feed made public meets the relay's checks first
+  ([Feeds](./feeds.md) `feed-show-gate`).
 - `delete`: `DELETE /v1/packages/:scope/:name` answers `{"deleted":true,"name","versions"}`; the
   package then reads 410 `package_deleted`, and a new publish under the name answers 410 too.
   Another account answers 403 `owner_only` ("only @acme's owner can delete a package").
@@ -166,8 +167,8 @@ Preconditions:
   or `yanked_at` field at all, rather than `"yanked":false`.
 - **Visibility.** `curl -sS -X PATCH $O/v1/packages/acme/btc-dip-alerts -H "$H" -H 'content-type: application/json' -d '{"visibility":"unlisted"}'`.
   Second view: `GET /v1/me/packages` with the bearer lists the package with
-  `"visibility":"unlisted"`; `…/summary` carries no visibility field. The package page still
-  answers 200. Set it back to `public`.
+  `"visibility":"unlisted"`; `…/summary` carries no visibility field, except a feed's (2026-12-22,
+  `afd2964e`). The package page still answers 200. Set it back to `public`.
 - **Delete.** Publish a throwaway name and delete that, never the fixture the other guides use:
   `curl -sS -X DELETE $O/v1/packages/acme/throwaway -H "$H"`. Second view: `GET` answers 410
   `package_deleted`, and publishing the name again answers 410.

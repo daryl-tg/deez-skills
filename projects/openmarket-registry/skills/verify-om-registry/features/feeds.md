@@ -7,9 +7,25 @@ cadence, units and value columns, the provider's check-in record, and a RECORD t
 lag and, when the relay knows them, the on-time shares and the worst delays. Under the description
 it names the publisher's stated source and says the data was published by the scope, not checked
 by OpenMarket. Publishing one asks the relay whether the publisher owns the feed. Feed search can
-order by on-time share. Since `805cf4a2` neither the page nor the search row carries an install
-count.
+order by on-time share, by the week's reads share or by newest. Since `805cf4a2` neither the page nor
+the search row carries an install count.
 
+A signed-out visitor also meets a feed on a creator's own site (the embed), on the publisher's scope
+page ([Public scope page](./public-scope.md) `scope-provider`) and on its share card. Each reads the
+relay as a stranger, so a sold feed shows the reading of a day ago and says "a day late". An owner
+can keep a feed unlisted, and showing it to everyone waits for the relay's checks. Staff decide held
+feeds in [Admin moderation](./admin-moderation.md) `held-checks`; the relay reports holds through
+[Service doors](./service-doors.md) `feed-events`.
+
+Re-driven 2026-12-22 on openmarket-registry `afd2964e` (fresh detached worktree, Bun 1.3.14; HTTP
+only, because Aside still reported a newer CLI, 2.26.1220.1820 over the installed 2.26.1215.1717;
+lane 18120 against one stub on 18122 for the relay, orange and the staff webhook): the embed at both
+paths, its headers, themes, HEAD and misses; the feed card, free, sold and held; the search row's
+`reading`, `prev_day`, `spark` and `reads_share_7d`; `rank=popular`, `rank=new` and `paid=1`; a held
+feed left out of every list; an unlisted feed's publish, page and summary; the show gate's three
+refusals and one pass. The 2026-12-21 lane ran again too (45 of 45 checks). Limitations: only stub
+relays; the embed and card were read as markup and a JPEG, never framed in a browser; a hold
+landing between two search pages is from source.
 Re-driven 2026-12-21 on openmarket-registry `fcfc763e` (the on-time order, the source and the
 first reading; fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer
 CLI, 2.26.1218.1125 over the installed 2.26.1215.1717; lane 18190 against a relay stub on 18192
@@ -101,7 +117,7 @@ one bar drew no chart on the feed page.
 - `feed-search`: `GET /v1/search?kind=live-series` lists the feed. The row has no `downloads` key,
   and its `feed` carries `first_ts` (the head's, else the record's, else null), `source` (string or
   null) and `record`
-  `{"uptime_30d":0.99,"median_lag_s":12,"on_time_30d":0.8,"installs":null,"read_by":0}`:
+  `{"uptime_30d":0.99,"median_lag_s":12,"on_time_30d":0.8,"reads_share_7d":0.5,"installs":null,"read_by":0}`:
   `installs` is always null and `on_time_30d` null when unknown (`src/feeds/search-projection.ts`).
 - `feed-on-time`: `GET /v1/search?kind=live-series&rank=on_time` orders the feeds by the record's
   30-day on-time share, highest first, with an unknown share last; `cursor` pages keep the order
@@ -109,6 +125,37 @@ one bar drew no chart on the feed page.
   `rank=on_time` as `rank=popular` (`parseSearchStoreRank` in `src/server/rank-order.ts`): on a
   nine-row lane with no `kind` the two orders were equal and differed from no `rank`. No page
   offers this order; it is the API's.
+- `feed-reading`: since `1fa0eae3` each search row's `feed` carries what a stranger may read:
+  `reading` and `prev_day` (`{"ts","values":{"value":87}}`), and `spark`
+  (`{"from","to","values":[1,null,3,4]}`). A sold feed's row holds the late reading. A sold feed
+  whose relay answers live, without `"access":"late"`, has all three null: the registry treats that
+  answer as a 402 (`feedStrangerFetch` in `src/server.ts`).
+- `feed-orders`: on `kind=live-series`, `rank=popular` orders by the record's `reads.share_7d`,
+  highest first, unknown last, ties in the state order; `rank=new` keeps the newest first; `paid=1`
+  keeps only feeds with a live, priced sale (without the kind it filters nothing). Every order
+  leaves out a feed whose head says `"shown":false`, and `total` drops with it.
+- `feed-unlisted`: a manifest may say `"visibility":"unlisted"`. The feed publishes, opens by its
+  address and is in no list; `…/summary` of a feed carries `visibility`.
+- `feed-show-gate`: making a feed public, by `PATCH /v1/packages/:scope/:name` or by a publish,
+  reads the owner's head first (`feedShowGate` in `src/feeds/unlisted-gate.ts`). `check.state`
+  `held` answers 409 `feed_check_held`, and from source so does `refused`; `queued` answers the same
+  409 on a priced feed and passes on a free one; a relay that does not answer is 503
+  `feed_check_unavailable` for a priced feed and, from source, passes for a free one. Nothing is
+  written on a refusal.
+- `feed-embed`: `GET /embed/@scope/name` and `GET /@scope/name/embed` answer one HTML document with
+  no script: the title, "87 AQI", "+7 since yesterday · live · every 15 min", the line, "Runs on
+  OpenMarket" and "Open the live chart". `?theme=light` is light and anything else dark;
+  `?range=1D|1W|1M|3M|1Y|All`. It refreshes itself every cadence, at least each minute
+  (`content="900"`). Its policy has `frame-ancestors *`, where every other page keeps `'none'`, and
+  a 200 is `public, max-age=60`. HEAD answers with no body. A sold feed shows the late reading, "a
+  day late" and no price. A held, private, unknown or locked feed is a 404 "This feed is not
+  available.", and a relay that does not answer a 503 "This feed cannot be read right now.", both
+  `no-store` (`src/feeds/embed.ts`).
+- `feed-card`: a feed page's `og:image` names `/v1/packages/<scope>/<name>/card.jpg`, a 1200x630
+  JPEG of the feed alone: "LIVE · EVERY 15 MIN", the reading and its unit, the change, the line, the
+  handle and "Open the live chart". A sold feed's card says "A DAY LATE", and a free feed
+  that is then sold has its card redrawn on the next request, never served with the live reading. A held feed's page names
+  the brand image and its card answers 404 (`respondFeed` in `src/share-card/serve.ts`).
 
 ## How to get to it (user POV)
 
@@ -149,11 +196,29 @@ Preconditions:
 - **On-time order.** Publish three or more feeds whose stub records carry different `d30` shares
   and one with no `on_time`. `curl -sS "$O/v1/search?kind=live-series&rank=on_time"` lists them by
   share, the unknown last; with `&limit=2`, the `next_cursor` page holds the rest in the same order.
+- **The stranger's surfaces.** Let the stub's head carry `shown`, `reading` and `prev_day`, its
+  record `reads.share_7d`, `reading`, `prev_day` and `spark`, and its head add `check` when
+  `x-om-account-id` is sent. Publish a free feed, one the stub holds (`"shown":false`, 403 to
+  `as=anonymous`), one unlisted and two priced ones. Price a feed with
+  `PUT $O/v1/commerce/package-sale` under the `orange` key and
+  `{"package","seller_account_id":"acct-dev","provider":"stripe","listing_id","status":"live","pricing":{"model":"one-time","one_time_usd":5}}`.
+  Then `curl -si $O/embed/@acme/<feed>` for each, `GET $O/v1/search?kind=live-series` with
+  `&rank=popular`, `&rank=new` and `&paid=1`, and the `og:image` address of `$O/@acme/<feed>`.
+- **Show gate.** With the stub's `check` at `held`, `PATCH $O/v1/packages/@acme/<unlisted>` with
+  `{"visibility":"public"}` answers 409 `feed_check_held`; at `queued` a free feed answers 200.
+  Second view: `…/summary` reads `"visibility":"public"`.
 - **Source and notice.** `curl -sS $O/@acme/<feed>` holds `<p class="feed-source">Source: …</p>`
   for a feed whose lookup states a source, and `class="feed-notice muted"` on every feed.
 
 ## Gotchas
 
+- Relay paths carry no `@`: `/api/v2/feeds/acme/q1`, not `/@acme/q1`. A stub keyed by the package
+  name answers 404 and every publish is 422 `feed_missing`.
+- The stranger's calls carry `?as=anonymous` beside the service key. A stub that ignores it cannot
+  tell a stranger from the service, so give a sold feed two values and answer the late one with
+  `"access":"late","late_s":86400,"late_through":<ts>`.
+- Use one feed per state instead of flipping a stub and waiting: heads are held 10 seconds, records,
+  bars and the scope's provider facts 60.
 - The registry caches a head for 10 seconds, a record, the declaration (the source) and bars for
   60, so a changed stub shows only after that.
 - The source comes from the owner lookup's route, so a stub that answers it with only `{"owner"}`

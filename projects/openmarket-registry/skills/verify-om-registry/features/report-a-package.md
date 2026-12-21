@@ -3,8 +3,17 @@
 Anyone, signed in or not, can report a package from its page: pick a reason, optionally say what is
 wrong (a category), add details and submit. The page confirms the report and the package is queued
 for review. Clients send the same report as JSON, and each reporter gets a small budget of reports
-per minute.
+per minute. On a registry with a feeds relay, a creator feed that has no package can be reported too,
+and a rights owner can leave an email and is owed an answer in two working days.
 
+Re-driven 2026-12-22 on openmarket-registry `afd2964e` (fresh detached worktree, Bun 1.3.14; HTTP
+only, because Aside still reported a newer CLI, 2.26.1220.1820 over the installed 2.26.1215.1717;
+lane 18120 against one stub on 18122 for the relay, orange and the staff webhook): `POST
+/v1/feed-reports` with its 201, 200, 400s, 404s, 415, 429 and 503; the rights owner claim; a feed
+with a package filed as that package; the three staff notices; the new reason `personal_data` on the
+package door. Without a relay (lane 18172) the feed door is 404. The staff side is in [Admin
+moderation](./admin-moderation.md) `feed-case`. Not driven: a web token or browser session as the
+reporter.
 Re-driven 2026-12-21 on openmarket-registry `fcfc763e` (the report category; fresh detached
 worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI, 2.26.1218.1125 over the
 installed 2.26.1215.1717; lane 18190 with feeds, SSO and `acct-dev` as admin): the form's "What is
@@ -76,7 +85,27 @@ proved in [Admin moderation](./admin-moderation.md).
 - `report-json`: `POST /v1/packages/:scope/:name/report` with `{"reason","category"?,"details"?}`
   answers 201
   `{"ok":true,"id","updated":false}`; the same reporter again answers 200 `"updated":true` with the
-  same id. Reasons are `malware`, `credential-theft`, `spam`, `impersonation` and `other`.
+  same id. Reasons are `malware`, `credential-theft`, `spam`, `impersonation`,
+  `copied_licensed_data`, `false_or_misleading`, `personal_data` and `other` (`REPORT_REASONS`); the
+  form still offers the older five.
+- `feed-report`: `POST /v1/feed-reports` with exactly
+  `{"address":"@scope/name","reason","text","rights_owner"?,"contact_email"?}` answers 201
+  `{"ok":true,"id","updated":false}` and a repeat 200. Reasons are `copied_licensed_data`,
+  `false_or_misleading`, `impersonation`, `personal_data`, `spam` and `other`. The relay's head
+  confirms the feed: a feed it does not hold is 404 and a relay that does not answer 503
+  `read_unavailable`. An unknown key or reason is 400, a body that is not JSON 415, the sixth report
+  from one reporter 429. A feed that has a package is filed as that package's report. Every report
+  on a feed also asks the relay to check its numbers (`PUT /api/v2/feed-moderation/…` with
+  `{"via":"report","at","reported":true}`). Without `FEEDS_RELAY_ORIGIN` the door is 404
+  (`feedReportJson` in `src/server/routes/reports.ts`).
+- `rights-owner`: `"rights_owner":true` needs `contact_email`; a missing address, or one with `?`,
+  `&` or `%`, is 400. The stored row gets `answer_by`, two working days on. The package's
+  JSON door takes the same two fields.
+- `staff-notice`: with `OM_REGISTRY_STAFF_NOTICE_WEBHOOK` set, the registry posts `{"text"}` there:
+  "New report case: @lab/gale · copied_licensed_data · 1 reporter · <case link>" for a first report,
+  "Case reached 3 reporters: …" at the third reporter (each account once, all signed-out ones as
+  one), and "Rights owner report (answer within 2 working days): …" for a new claim, on a repeat
+  too. It never names a reporter. A value that is not an http(s) URL stops the boot.
 - `report-limit`: the sixth report from one reporter within a minute answers 429
   `report_rate_limited` with `retry-after: 60`.
 - `report-refused`: a non-JSON body answers 415 `unsupported_media_type`, an unknown reason or
@@ -115,6 +144,11 @@ Preconditions:
   "Pick one of the listed problems, or none."). `GET /v1/admin/reports?status=new` with an admin
   bearer shows each stored `category`; a repeat of `{"reason":"spam"}` from the first address
   answers 200 `"updated":true` and the category is gone.
+- **Feed report.** On a lane with `FEEDS_RELAY_ORIGIN` at a stub,
+  `curl -sS -X POST $O/v1/feed-reports -H 'content-type: application/json' -H 'cf-connecting-ip: 203.0.113.1' -d '{"address":"@lab/gale","reason":"spam","text":"probe"}'`
+  for a feed the stub holds and nobody
+  published. Second view: `GET /v1/admin/reports?status=new` shows the row with
+  `"feed":"@lab/gale"`.
 
 ## Gotchas
 

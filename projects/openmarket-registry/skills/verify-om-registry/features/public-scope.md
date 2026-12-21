@@ -3,8 +3,15 @@
 A publisher's page at `/@scope` names the scope and lists its public, listed packages, with a count.
 The scope's owner and claim state read at `/v1/scopes/:scope`, and the page has its own share card.
 With the community on, the page is the publisher's profile, its packages grouped by kind
-([Community](./community.md) `profile-by-kind`).
+([Community](./community.md) `profile-by-kind`). A scope that lists a feed also shows a provider block:
+how often its feeds are on time, each feed's reading, and a seal once staff verify the publisher.
 
+Re-driven 2026-12-22 on openmarket-registry `afd2964e` (fresh detached worktree, Bun 1.3.14; HTTP
+only, because Aside still reported a newer CLI, 2.26.1220.1820 over the installed 2.26.1215.1717;
+lane 18120 against one stub on 18122 for the relay, orange and the staff webhook): `scope-provider`
+on a scope with seven listed feeds, two of them for sale, before, during and after a provider mark,
+and `/v1/scopes/acme` with its `provider`. Community off. Not driven: the block with the community
+on, the publisher card's seal, a contact that is an https link or plain words.
 Re-driven 2026-12-18 on openmarket-registry `106a0dfb` (fresh detached worktree, Bun 1.3.14; the
 2026-12-17 lanes again with `OM_REGISTRY_RANK_KEY`, HTTP, and Aside's REPL for the browser steps;
 lanes 18172 and 18176): over HTTP, after `805cf4a2`, the community lane's `/@acme` profile reads
@@ -66,7 +73,17 @@ package was last driven 2026-12-02; a scope with only an unlisted kind was drive
 - `scope-rows`: each listed package is a row (link `@scope/name`, kind label, version,
   description) that opens its package page.
 - `scope-api`: `GET /v1/scopes/:scope` returns `scope`, `claimed`, `owner_account_id` and
-  `publisher`.
+  `publisher`, and `provider` when the scope lists a feed (`scope-provider`).
+- `scope-provider`: since `1fa0eae3` a scope with at least one listed feed shows `section.pv` above
+  its rows: "74.0 % on time, last 90 days", Feeds, Publishing, "For sale 2 of 7", "Fastest feed
+  every minute", then each feed's title, price, cadence, on-time share, "a day late" when sold, line
+  and reading, and "Follow" to the chart app's `/?feedScope=%40acme&follow=1`. A held feed is not in
+  it; a feed the relay did not answer keeps its row with no reading. Once staff mark the publisher
+  ([Admin moderation](./admin-moderation.md) `provider-mark`) it adds "Verified provider since 22
+  Dec 2026", "Private feeds for your desk" with the contact, and "We confirmed who runs this
+  account. We did not check the data." The API's `provider` carries `verified_at` (null until
+  marked), `feeds`, `publishing_since`, `for_sale`, `fastest_cadence_s` and `on_time_90d`
+  (`src/feeds/provider-page.ts`, `provider-facts.ts`).
 - `scope-unclaimed`: the API answers 200 `{"scope":"nobody","claimed":false}` for a name nobody
   holds, while its page answers 404.
 - `scope-platform`: a platform scope (`@om-core`, claimed through the mirror door) carries
@@ -98,6 +115,9 @@ Preconditions:
 - **Share card.** `curl -sS -o /dev/null -w '%{http_code} %{content_type}' …/v1/scopes/acme/card.jpg`
   reads `200 image/jpeg` once the scope page has been opened anonymously; before that it answers
   404, like the package card.
+- **Provider block.** On the feeds lane of [Feeds](./feeds.md) "The stranger's surfaces",
+  `curl -sS $O/@acme` holds `<section class="pv"`, and `$O/v1/scopes/acme` holds `"provider"`. Its numbers are
+  held for 60 seconds.
 
 ## Gotchas
 

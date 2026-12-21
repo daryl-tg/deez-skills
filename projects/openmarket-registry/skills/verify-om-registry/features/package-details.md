@@ -138,7 +138,8 @@ record](./watch-pack-and-trading-record.md); feeds have [Feeds](./feeds.md).
   read it with `curl -s $O/@scope/name | grep -o '<dt>Permissions</dt><dd>[^<]*'`.
 - `package-card`: `GET /v1/packages/:scope/:name/card.jpg` returns a JPEG share card, and the page's
   `og:image` names it with a `?v=` hash. The card exists only once an anonymous visitor has
-  rendered the page; before that it answers 404.
+  rendered the page; before that it answers 404. A feed's card is its own ([Feeds](./feeds.md)
+  `feed-card`).
 - `internal-only`: with `OM_REGISTRY_COMMUNITY` off, an agent-plugin's page, report page, `/v1`
   reads and tarball answer an anonymous caller the same 404 as an unknown package; the scope
   owner's bearer reads the package, its summary and its tarball with 200. The page itself reads
