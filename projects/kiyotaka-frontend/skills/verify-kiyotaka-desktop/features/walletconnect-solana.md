@@ -2,10 +2,10 @@
 
 In the shell only, a Wallet Standard wallet named WalletConnect pairs a phone wallet over WalletConnect's Solana
 namespace and offers `standard:connect`, `standard:disconnect`, `standard:events`, `solana:signMessage`,
-`solana:signTransaction` and `solana:signAndSendTransaction`. Pulse, the 1-click link proof and the subscribe lane
+`solana:signTransaction` and `solana:signAndSendTransaction`. The memecoin ticket, the 1-click link proof and the subscribe lane
 find it the way they find any Solana wallet. Since `c2b78bc91e` (2026-10-21) every Pulse connect start draws one shared
-pairing block, `onchain-wc-pairing`, with its QR, Copy and Cancel; it sits under the wallet menu items, in the top-right
-control, on the ticket and in the rail chip, and shows only while a pairing waits and no address is connected. Cancel
+pairing block, `onchain-wc-pairing`, with its QR, Copy and Cancel; it sits under the wallet menu items, on the ticket and
+in the trade rail's chip (the Pulse page and its top-right control are gone since `8393f7bc43`, 2026-12-20), and shows only while a pairing waits and no address is connected. Cancel
 refuses the pending connect. It registers only when `isDesktopShell()` holds and a WalletConnect project id is set.
 Live verification pending: never driven live. Unit 10's lane launch on 2026-10-12 was refused by the session's
 permission classifier. On 2026-10-27 (tree `7290d33d10`) source was re-read and nothing was driven, because the wrapper
@@ -18,15 +18,15 @@ spec this guide named for it, `tests/utility/solana/wallet/walletconnect-wallet-
 ## Sub-features
 
 - `wc-sol-register` the wallet registers in the shell with a project id, and not in a browser or without one.
-- `wc-sol-qr` choosing WalletConnect from a Pulse wallet menu draws `onchain-wc-pairing-qr` and opens the relay socket;
+- `wc-sol-qr` choosing WalletConnect from the ticket's or rail's wallet menu (`onchain-wallet-btn`) draws `onchain-wc-pairing-qr` and opens the relay socket;
   Cancel (`onchain-wc-pairing-cancel`) ends the pairing with a 4001 refusal.
 - `wc-sol-pair` a phone wallet approves the session and the row shows its address.
 - `wc-sol-sign` a message, a transaction and a swap sign on the phone.
 
 ## How to get to it (user POV)
 
-- Open Pulse on a Solana token, open a wallet menu (the top-right control, the ticket, or the rail chip), and choose
-  WalletConnect. Scan the code with Phantom or Solflare on a phone.
+- Signed in, open a Solana memecoin's chart (search for it, or open `/chart/pulse/<mint>?chain=solana`), open the trade
+  rail (`t`), open a wallet menu (the ticket or the rail chip), and choose WalletConnect. Scan the code with Phantom or Solflare on a phone.
 
 ## Driving it with control-kiyotaka-desktop
 
@@ -38,7 +38,7 @@ Preconditions:
 - A signed-in account, with the Solana flag and the sanctions read loaded, for Pulse's connect.
 
 - **QR in the shell.** Live verification pending. Launch the shell against the lane with Playwright's Electron
-  launcher on a fresh profile, open a Pulse wallet menu, choose Connect WalletConnect, and pass when
+  launcher on a fresh profile, open a memecoin chart's wallet menu, choose Connect WalletConnect, and pass when
   `[data-testid="onchain-wc-pairing-qr"]` is visible and a websocket to the WalletConnect relay is open. SDK 2.25.0's
   default relay is `relay.walletconnect.org`.
 - **Pairing and signing, operator.** `control-kiyotaka-desktop cli -- env WALLETCONNECT_PROJECT_ID=<public id> node
