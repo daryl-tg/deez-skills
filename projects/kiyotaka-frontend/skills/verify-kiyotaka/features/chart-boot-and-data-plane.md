@@ -3,6 +3,16 @@
 Opening `/chart/` mounts the chart engine, starts the Web Worker that owns every
 websocket, and draws candles for the last-used symbol. Every other proof in this
 map depends on this one working, so verify it first and never assume it.
+Source re-read on 2026-12-22 against `origin/main` `38b24349f1` (43
+commits past `bf2f6b1f7b`), not driven: Aside again reported a newer CLI.
+On that tree the engine pin is `1329.213` (`5eedd0c164`, see
+`dt-measure-escape` in drawing tools); the bars hold their seats on a
+reload (`boot-bar-seats`); a date range lands on its newest candle
+(`boot-date-ranges`); a regular-hours stock drops saved rows of other
+sessions and stops at an early close (`boot-footer-session`,
+`boot-nyse-holiday`); pushed chart items stay on their own market
+(`boot-pushed-items`); the Wrapped share row is one button that opens a
+studio (`boot-wrapped`).
 Source re-read on 2026-12-21 against `origin/main` `bf2f6b1f7b` (29
 commits past `05209501ae`), not driven: Aside again reported a newer CLI.
 On that tree the engine pin is `1329.212` (`8d80efd68d`: the Elliott
@@ -401,6 +411,29 @@ s). NOT driven: the process-suspend lane and a real machine sleep.
   proof is a crop of the price axis. Guest recipe: AAPL on a weekend, 1h,
   expect `Closed` under the last price. Source only (2026-12-16,
   `435636987f`; `src/components/chart/MarketClosureNote.vue`).
+- `boot-bar-seats` (`7cf8c603d2`, `435b390d63`) a reload draws the top bar's
+  and footer's late buttons in the first frame as stand-ins, so no button
+  moves when the real one lands. A stand-in has the real testid plus
+  `data-bar-seat-held`, and a press on it is replayed once the real button
+  lands, if that takes under 5 s. The seats are kept in
+  `localStorage['kiyo.barSeats.v1']`. **Wait until no
+  `[data-bar-seat-held]` is left before reading a bar button's state.**
+  Source only (2026-12-22, `38b24349f1`;
+  `src/utility/boot/bar-seat.util.ts`); guest recipe: load, reload at the
+  same width, and compare the x of `nav-products-door` and
+  `footer-date-range-btn` in the first frame and after the candles.
+- `boot-pushed-items` (`2288584ac9`) an item an agent or `om` pushes (a
+  backtest, metric or levels series, a drawings card, a price ladder) draws
+  only on its own `EXCHANGE:SYMBOL`; one with no market stamp is not drawn.
+  Removing a pushed backtest (`strategy-source-tab-remove-<index>`,
+  `strategy-strip-remove-all-menu-item`) survives a reload; when the server
+  clear fails the toast says `Removed from this chart only. It may come
+  back when the agent sends it again.` Source only (2026-12-22,
+  `38b24349f1`); needs a push to the lane's session.
+- `boot-tape-reload` (`1a2ea8cba7`) a stock listing on Trades starts on the
+  tape at a reload, with no `Loading chart` wipe about 2 s in
+  (`stock-feed-chip`). Source only (2026-12-22, `38b24349f1`); the old
+  fault showed only on a built site, so a dev lane cannot prove the fix.
 - `boot-shared-capsule` (`85999a0769`, no flag) on a desktop, someone
   else's chart says so in a capsule over the top of the chart that takes no
   row (`shared-chart-capsule`, `role=status`): `Shared chart` (or `@<name>'s
@@ -454,6 +487,10 @@ s). NOT driven: the process-suspend lane and a real machine sleep.
   count as proven on a reload or an interval switch, so they paint with
   no gap and no blank loader (source only, 2026-12-21; recipe: AAPL on
   ETH, wait for candles, reload). Since
+  `f77b726b42` a regular-hours stock drops saved rows its own session never
+  returned (after-hours rows on an early-close day), so a reload does not
+  paint them (source only, 2026-12-22; it needs such a day in the cache).
+  Since
   `4dcc1bdc1d` an RTH/ETH switch on a count market (stocks, forex) keeps
   both edges of the view in time; the candle count changes with it.
   Since `3eb970c8b4` and `b37473a166` a scrolled-back view also holds
@@ -514,7 +551,16 @@ s). NOT driven: the process-suspend lane and a real machine sleep.
   person's own move; a range the pane loaded before repaints from the
   saved candles with no loader, while a range's first press waits for the
   data (source only, 2026-12-21; recipe: press `1M`, read `aria-pressed`
-  at once, press `1Y`, then `1M` again and expect no loader).
+  at once, press `1Y`, then `1M` again and expect no loader). Since
+  `553d1209ff` a range lands with its newest candle at the right margin,
+  on a closed market too, and does not slide afterwards. An older saved
+  copy also paints at once: more than 3 candles behind, it is dimmed
+  (`cached-paint-veil`) with the `Updating` chip
+  (`cached-paint-updating-chip`). A copy too far behind (a third of the
+  range's slots, 83 candles at most) waits under the loader like a first
+  press. Source only (2026-12-22, `38b24349f1`); guest recipe: AAPL on a
+  weekend, press `1M`, `1Y`, then `1M`, and expect the last candle at the
+  right margin with no slide.
 - `boot-wrapped` (`a83c4345a8`, dark behind `charts-wrapped`, never a
   guest) Charts Wrapped 2026: a signed-in account whose year report exists
   gets a banner over the chart (`wrapped-banner`, `Your 2026 Wrapped is
@@ -542,14 +588,23 @@ s). NOT driven: the process-suspend lane and a real machine sleep.
   (`wrapped-alerts-fired`, `d0a3b2f2aa`), and every market form gets a
   logo, on the shared card too. The last card is a
   booster pack (`wrapped-pack`, `Swipe across or tap to rip it open`),
-  then `Tap to reveal`, then the share row (`wrapped-share-actions`:
-  `wrapped-post-x`, `wrapped-post-board` with the Board on, and
-  `wrapped-share`, whose menu `wrapped-share-menu` has Download, Copy
-  image and Copy link). **Posting on X uploads the picture to make a
-  `share.openmarket.xyz/<id>` link and opens an X post with words
-  (`4eb96b0efd`); Copy link makes the same link, so a check stops before
-  `wrapped-post-x`, `wrapped-post-board` and Copy link.** A computer's
-  share sheet gets the picture alone (`2205a68c05`). The share carousel
+  then `Tap to reveal`, then one `Share` button (`wrapped-share` in
+  `wrapped-share-actions`). Since `e7fc0c4fe6` it opens the share studio
+  (`wrapped-share-studio`, `Share your Wrapped`; a sheet below 600 px): the
+  picture (`wrapped-studio-page-<card|hours|market|most-charted>`, only
+  those the report earns), the size
+  (`wrapped-studio-size-<story|square|wide>`), four colors, `Show my
+  handle` and `Show my ranks` over `wrapped-studio-preview`, then
+  `wrapped-studio-link` with `wrapped-studio-copy-link`,
+  `wrapped-studio-share` (only where the browser shares files),
+  `wrapped-studio-x`, `wrapped-studio-board` (with the Board on),
+  `wrapped-studio-save` and `wrapped-studio-copy-image`. The old
+  X and Board buttons and the share menu are gone from the card.
+  **A person has one link, `share.openmarket.xyz/w/<id>`, painted on the
+  server from the chosen picture (`fe551cda80`), so a check stops before
+  Copy link, Share, X and Board, which save or publish it.** The studio is
+  source only (2026-12-22, `38b24349f1`;
+  `src/components/wrapped/WrappedShareStudio.vue`). The share carousel
   (`wrapped-share-carousel`, `wrapped-share-page`, `wrapped-share-dots`)
   shows more of the next page, and a press on a peeking page
   (`wrapped-share-peek`, `Show {page}`) pages to it (`5c495092a7`,
@@ -635,7 +690,9 @@ s). NOT driven: the process-suspend lane and a real machine sleep.
   included (`0dabf0e89c`; before, week bars opened on Thursdays).
 - `boot-nyse-holiday` a US stock's status is closed all day on an NYSE
   holiday and names the next real open; an early close ends at 13:00 ET
-  (`1904e61078`).
+  (`1904e61078`). Since `d8d7169d67` a regular-hours stock chart also stops
+  its live candles, CVD and Volume Delta at that early close (source only,
+  2026-12-22; needs an early-close day after 13:00 New York).
 - `boot-no-webgl` a browser that gives no WebGL still draws the candle bodies
   (`e5e707c109`, engine `1329.106`; source, not driven: needs a browser
   launched without WebGL).
@@ -650,7 +707,7 @@ s). NOT driven: the process-suspend lane and a real machine sleep.
   rest and holds its endless CSS animations, and any click, key or pointer
   input ends it; agent runs, collab and voice control hold it awake
   (`336a641123`). The same commit stills decoration for good: the footer
-  Streams bars, the Pulse mark's trace, the Black Friday mascot, the
+  Streams bars, the Black Friday mascot, the
   live-mark dots of Events, Earnings, Objects Sources, the tape pace and the
   Strategy Tester end point, and the ticker bar's price and day change
   now write in place with no roll (the phone layout still rolls); the

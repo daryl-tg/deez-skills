@@ -84,7 +84,7 @@ stock feeds on a symbol switch). **Only
 the guest-side is driven**: the doors and the sign-in wall were proven live.
 Source names more doors that wall the same way (read on `120d5d5d32`): Super
 Search's `panels:WatchlistPane` row (not even listed to a guest, since the
-provider uses `canOpen`), the chart context menu, the Pulse board, the Earnings
+provider uses `canOpen`), the chart context menu, the Earnings
 panel and Ask's watchlist rows (`watchlistGuestGate`); the Space and Arrow
 stepper is inert for a guest. Everything behind the wall is source-derived and
 UNVERIFIED, because this stack cannot be signed into by an agent — see Gotchas.

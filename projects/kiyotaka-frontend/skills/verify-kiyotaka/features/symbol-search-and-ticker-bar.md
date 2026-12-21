@@ -4,6 +4,12 @@ The ticker bar is the chart's primary control strip: the symbol picker, a varian
 chip, quick-interval buttons, the interval chevron, the chart-type picker, and the
 layout picker. Changing any of them re-drives the whole data plane, so each proof
 must show the chart actually reloaded — not just that a menu opened.
+Source re-read 2026-12-22 on `origin/main` `38b24349f1` (43 commits past
+`bf2f6b1f7b`), not driven (Aside again reported a newer CLI): a bond chart
+switches between Yield and Price, search rows show a bond's price, and
+`US10` finds `US10Y` (`sym-bond-price`); a priced bond has a security info
+card (`sym-security-info`); the Pulse page and its search row are gone
+(`sym-memecoins`); the engine pin is `1329.213`.
 Source re-read 2026-12-21 on `origin/main` `bf2f6b1f7b` (29 commits past
 `05209501ae`), not driven (Aside again reported a newer CLI): the engine
 pin is `1329.212`; the security info card is redrawn (`sym-security-info`).
@@ -346,7 +352,7 @@ peek (its sync toggles are now switches) and its `multi-chart` wall, a CRYPTOCAP
 SOLUSDT), and the input-method guard, whose composing `Escape` no longer closes
 the dialog. Earlier: 2026-10-28 on `29c9cda0a2` (the interval chevron to `5m`,
 the in-chart interval menu beside the legend, the Equities tab). Not driven:
-the memecoin and Pulse rows (signed-in only) and the third interval menu in
+the memecoin rows (signed-in only) and the third interval menu in
 `ChartArea`.
 
 ## Sub-features
@@ -367,8 +373,16 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
   Source only (2026-12-14, `d6a48d4bcd`); a guest enters Full chart and
   expects `full-chart-clock` reading the footer's time.
 - `sym-scope` the scope chips filter results (`search-v2`).
-- `sym-memecoins` the gated memecoin lane, liquidity-floor refinement, and Pulse
-  rows load or report their explicit warning/empty state.
+- `sym-memecoins` the gated memecoin lane, liquidity-floor refinement, and
+  memecoin rows load or report their explicit warning/empty state. Since
+  `8393f7bc43` the Pulse page and its doors are gone (the footer button, the
+  new-tab row, the Super Search row, the closing row in search, the token
+  panel's back button): `/chart/pulse` lands on the chart, while
+  `/chart/pulse/<mint>` still opens the token for a signed-in session. The
+  compact board (`pulse-compact-board`) stays in the Markets panel while the
+  focused chart holds a memecoin. Source only (2026-12-22, `38b24349f1`);
+  guest recipe: open `/chart/pulse` and expect it to land on
+  `/chart/`.
 - `tb-interval` quick buttons, the interval chevron and the in-chart interval
   menu beside the legend change interval. Since `8eb725bd17` the chevron opens
   the speed dial for every desktop user (the `interval-menu-short` flag is
@@ -432,6 +446,22 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
   tab, a LIGHTER.F perp row only. Source: `src/utility/symbol-search-v2/bond-search-gate.util.ts`,
   `src/components/symbolSearchV2/CategoryStrip.vue`, product doc
   `docs/features/data/bonds-otc.md`.
+- `sym-bond-price` (`8c87591f85`, `c99bdf29cf`, `d8a111cb15`, behind
+  `bonds-otc`, signed in, only yields with a reference bond) a bond chart
+  gets `tb-bond-value-switch` with `tb-bond-value-yield-btn` (the default)
+  and `tb-bond-value-price-btn`. Price redraws the candles per 100 of face
+  value with two decimals and names the bond in the legend (`5.000% Nov
+  2036`); it is saved with the chart, undoes, and Reset style returns to
+  Yield. In Price, marks on the time axis show where the benchmark bond
+  changed (`bond-benchmark-mark-<key>`, hover card `bond-benchmark-tip`).
+  Search rows print the price beside the yield (`asset-row-bond-price`,
+  `venue-row-bond-price`, `single-row-bond-price`,
+  `quick-search-v2-bond-price`), and `US10` finds `US10Y` unless a real
+  ticker is named that. Desktop only, one symbol, not a formula. Source only
+  (2026-12-22, `38b24349f1`;
+  `src/components/TickerBar/TBBondValueSwitch.vue`); recipe: on a lane whose
+  flags fetch answers, open `US10Y` on ICE, press Price, expect values near
+  100, undo, expect the yield.
 - `tb-price-precision` the header price, its popover and the tab title print
   at the chart's Value Precision (Integer or Manual N) on every symbol,
   crypto indices such as BTC.D included (`8683fb99d7`, `8733808579`).
@@ -618,7 +648,8 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
   `release-spotlight-tick-charts-not-now-btn`). It opens once by itself on
   a computer for a signed-in account older than a week with `tick-charts`
   on, and for those viewers it replaces the older launches at boot; they
-  stay in Release notes. Clear
+  stay in Release notes. Where `screener-all-markets` is on too, the 4.68.0
+  Screeners window takes the boot instead (`rp-screeners-launch`). Clear
   `localStorage['kiyo.tickChartsLaunch.seen.v1:<account id>']` to see it
   again. **Also new on 2026-12-16** (source only, `a3d2fa60f4`): a tick
   pane keeps `Loading candles…` until its first bars draw
@@ -987,8 +1018,11 @@ the memecoin and Pulse rows (signed-in only) and the third interval menu in
   Source only (2026-12-08): a guest's star walls, so a guest has no
   favourites to read.
 - `sym-security-info` a stock pane's legend (i) button
-  (`chart-security-info-btn`, Polygon venues only) opens the security info
-  card (`security-info-dialog`). Since `86b4f51ab7` its title is the
+  (`chart-security-info-btn`, Polygon venues, and since `e976b2f033` a bond
+  with a price while `bonds-otc` is on) opens the security info
+  card (`security-info-dialog`). A bond's card lists its name, coupon (none
+  on a bill), maturity, price basis and source (`security-info-bond-name`,
+  `-coupon`, `-matures`, `-basis`, `-source`; source only, 2026-12-22). Since `86b4f51ab7` its title is the
   company name with the ticker and exchange muted (`security-info-name`,
   `security-info-listing`), then the description, then one row per fact:
   `security-info-sector`, `-industry`, `-website-btn`, `-tick-size`,

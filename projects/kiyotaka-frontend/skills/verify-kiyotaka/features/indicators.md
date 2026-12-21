@@ -4,7 +4,9 @@ A user adds an indicator from the Indicators dialog; it mounts as an overlay wit
 an engine-drawn legend carrying a settings button, a visibility toggle, a close
 button, and a loading spinner. Overlays are either native (heatmap, volume, open
 interest) or script-backed (TypeScript Indicators; kScript rows are retired and
-leave the chart at restore). Source re-read 2026-12-21 on `bf2f6b1f7b`,
+leave the chart at restore). Source re-read 2026-12-22 on `38b24349f1`,
+not driven (Aside again reported a newer CLI): four settings cards
+changed, see `ind-settings-only-what-applies`. Source re-read 2026-12-21 on `bf2f6b1f7b`,
 not driven (Aside again reported a newer CLI): saving a Volume Footprint's
 or Aggregated Volume Footprint's settings re-derives its session for the
 chart's interval, so one added on 1h and saved on 1m still draws per-bar
@@ -608,6 +610,20 @@ indicators were not driven.
   reachable for a guest: hide Volume or VWAP with its legend eye, switch to
   a mode that gates it off, switch back, and assert the row and its eye
   are still there.
+
+- `ind-settings-only-what-applies` four settings cards list only choices
+  that do something. Aggregated CVD's `Anchor period` has one choice that
+  restarts on every bar: on 4h it reads `Continuous`, `4 hours`, `1 day`,
+  `1 week`, `1 month`, `1 year`, with no `1 hour` (`5222566c4f`). Margin
+  Rates shows a VIP level only for a selected source
+  (`indicator-margin-rates-binance-vip-level-term`,
+  `indicator-margin-rates-bybit-vip-level-term`), and hides
+  `Advanced settings` with neither (`dd5e63e520`). ETF Premium Rate has
+  `Asset` and no `Coin` dropdown (`685c5147ec`). Sector Volume's Spot reads
+  Binance, Bybit and OKX, and every row reads exactly the exchanges its
+  icons under `indicator-sector-volume-asset-type-term` show (`265fe2a164`,
+  `4ed7d2908a`). Source only (2026-12-22, `38b24349f1`). Recipe: add each
+  one, open its settings, and read the lists.
 
 ## How to get to it (user POV)
 

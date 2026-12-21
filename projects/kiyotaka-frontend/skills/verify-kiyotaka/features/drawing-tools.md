@@ -4,7 +4,10 @@ The left toolbar holds the drawing tools: trend line, Fibonacci, patterns,
 positions, brush, shapes, arrows, text, emoji and the ruler. A user picks a tool,
 clicks the chart to place it, and gets a floating toolbar for colour, width,
 lock, settings and delete. A tool search (the `;` key or the magnifier at the
-top of the toolbar) finds a tool by name. Source re-read 2026-12-21 on
+top of the toolbar) finds a tool by name. Source re-read 2026-12-22 on
+`38b24349f1`, not driven (Aside again reported a newer CLI): `Escape`
+clears a finished measure (`5eedd0c164`, engine `1329.213`,
+`dt-measure-escape`). Source re-read 2026-12-21 on
 `bf2f6b1f7b`, not driven (Aside again reported a newer CLI): engine
 `1329.212` (`8d80efd68d`) adds a `Degree` on Elliott waves
 (`dt-elliott-degree`) and a `Fill` switch on Fib Retracement and
@@ -443,6 +446,13 @@ the cancelled creation, the right-click menu and the magnet.
   (`floating-toolbar-ruler-btn`) still measures and the hidden drawings stay hidden. Guest recipe: draw one
   line, hide all drawings, measure with the Ruler, expect the measure in a
   frame and the line still absent. Source only (2026-12-16, `435636987f`).
+- `dt-measure-escape` (`5eedd0c164`, engine `1329.213`) `Escape` removes a
+  finished measure, and a measure that was pressed leaves the selection
+  with it; before, it stayed until the next press. A tool still being
+  placed is cancelled first. Guest recipe: press
+  `floating-toolbar-ruler-btn`, click two points, press Escape, and expect
+  no Ruler and an undimmed chart. Source only (2026-12-22, `38b24349f1`;
+  pin `tests/utility/chart/engine-escape-ends-measure.pin.spec.ts`).
 - `dt-hide-releases-selection` (`d1183880b5`, engine `1329.196`) Hide all
   and Lock all drop the drawings they cover from the selection, so their
   bar and handles go too, and a Forecast prints its dates in the chart's

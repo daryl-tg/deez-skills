@@ -18,6 +18,12 @@ a right click on the chart listed `chart-ctx-settings`, which opened
 `settings-panel` with `settings-target-picker-btn`,
 `settings-search-btn` and `settings-page-list`; the Watchlist and
 Indicator editor walls read `Verify your email to unlock <feature>`.
+Source re-read 2026-12-22 on `38b24349f1`, not driven (Aside again
+reported a newer CLI): the top bar has a plans door and `/pricing` shows
+the plans page (`plans-page`); Super Search adds three feeds rows (see
+`feed-catalogue` in the feed views guide) and loses the Pulse page's row
+(`8393f7bc43`); the top bar's Board button is gone, and the Board still
+opens from Super Search (`b15dc1ca37`, `ss-social`).
 Source re-read 2026-12-21 on `bf2f6b1f7b`, not driven (Aside again
 reported a newer CLI): a member's clan page is the wall first, with no
 band and no chat (`97acaaaa8a`, `ss-social` clan board); the clan trades
@@ -417,7 +423,9 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
   `fib-levels`. Source, 2026-12-07 on `a9e024b20f`; live verification
   pending.
 - `ss-social` behind the `om-social-network` flag (`e5425d5a72`; off for
-  everyone unless minted), Super Search lists the OM social network's rows:
+  everyone unless minted), Super Search lists the OM social network's rows
+  (since `b15dc1ca37` the top bar has no Board button, and the profile
+  menu has no Board row; source, 2026-12-22):
   the Board panel and page, Messages, Notifications, Saved oms, Clans
   (`8ada088371`), Articles (`3ba685cc84`), Board settings, Write an om,
   Write an article, New feed and a Board tile under the layout picker.
@@ -804,7 +812,18 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
   their bag, then the compare list and the questions to a guest; the top plan is
   named Max in customer copy (`0ebf5de381`). A member moved from annual Plus to Ultimate also
   gets a `4.57.0` notice at boot and an `Add a year` control here
-  (`ebbd08ef1d`; signed-in members only, source).
+  (`ebbd08ef1d`; signed-in members only, source). Since `ae883e3e11` the
+  same page also answers at `/pricing` (`/chart/pricing` under the base; a
+  root host keeps `/pricing` in the bar), and a guest or a free account on a
+  computer has a gem in the top bar, `nav-plans-door` (`Plans` for a guest,
+  `Upgrade` for an account). It opens `plans-menu`: `plans-menu-plus-btn`,
+  `plans-menu-ultimate-btn` (Max) with a `from $X/mo` price, and
+  `plans-menu-compare-btn`, each opening the plans page in a new tab. A free
+  account's footer chip (`footer-plan-chip-btn`) opens the same menu when
+  no offer is running. Source only (2026-12-22, `38b24349f1`;
+  `src/components/GlobalNav/NavPlansDoor.vue`); guest recipe: press
+  `nav-plans-door`, expect three rows, press Escape, then open
+  `/chart/pricing`. Do not start a checkout.
 
 The editor row is covered in [script editor](./script-editor-and-kscript.md)
 `ks-open`.

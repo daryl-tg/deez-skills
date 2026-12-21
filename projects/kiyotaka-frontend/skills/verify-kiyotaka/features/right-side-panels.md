@@ -5,6 +5,15 @@ panels to the right of the chart: Orderbook, the Tape with its docked
 Liquidations, Alerts, Objects, the ETF screener, the heatmap switch and Options,
 among others. Some open for a guest and some stop at the sign-in wall, and a
 panel can open with no data when the backend has none. Created 2026-10-27.
+Source re-read 2026-12-22 on `origin/main` `38b24349f1` (43 commits past
+`bf2f6b1f7b`), not driven (Aside again reported a newer CLI): a Screener
+table can be limited to a watchlist, searched, and acted on by row
+(`rp-screener-watchlist`, `rp-screener-row-menu`, `rp-screener-more`); the
+wrun scan gains inputs and filters (`rp-screener-wrun-scan`); the Screeners
+launch window (`rp-screeners-launch`); Futures lists outright contracts
+only and has a More button (`rp-screener-futures`); the add-alert menu
+lists refused Indicators with a reason (`rp-alerts`); the Options arrow no
+longer waits for flags (`rp-options`); the top bar has no Board door.
 Source re-read 2026-12-21 on `origin/main` `bf2f6b1f7b` (29 commits past
 `05209501ae`), not driven (Aside again reported a newer CLI): the
 `options-desk` flag graduated, so the desk and the main Options page open
@@ -375,6 +384,11 @@ panels, which a guest is not offered.
   that keep weight 500 on or off) beside a 14 px settings gear
   (`43500825ed`).
 - `rp-alerts` the Alerts panel opens, and its create menu walls a guest.
+  Since `32e80f0a78` an Indicator on the chart that cannot take an alert is
+  listed in the add menu as a disabled row with its reason
+  (`alert-add-menu-refused-<overlayId>`; the phone sheet
+  `mobile-add-alert-refused-<overlayId>-btn`), where it was left out before
+  (source only, 2026-12-22).
   Since `0dbfcddd80` and `b54ff724c6` (engine `1329.131`), signed in: the
   settings sheet adds `Ring for` (Once, 10 s, 30 s, 1 min, Until stopped),
   `Get louder` (off while Ring for is Once), `Hover pop-up`, `Add-alert
@@ -486,7 +500,9 @@ panels, which a guest is not offered.
   names its quote token (`0.0₇2991 SOL`; a USDC or USDT pool reads a bare
   dollar price), a pair under a day old shows its change since launch
   (`+1.2M%`, the whole figure on hover), and the Cryptocurrencies table
-  lists no stock tickers. Since `5f7282683d` a figure that cannot be true
+  lists no stock tickers. Since `fae20a1456` a coin's price comes from
+  its busy market, not a barely traded USD pair (source only,
+  2026-12-22). Since `5f7282683d` a figure that cannot be true
   (past its ceiling, or not a number) is `—` in the table, the heatmap
   and the CSV, and Futures drop a return of -99% or less. Source only
   (2026-12-21, `bf2f6b1f7b`); recipe: with `{"screener-all-markets":true}`, open `screener-market-dex-btn`, expect
@@ -840,9 +856,11 @@ panels, which a guest is not offered.
   page open for a signed-in session once its flag answers (`opra`,
   `options-payoff-table`) are in (`isOptionsDeskEnabled`,
   `src/utility/options/desk/options-desk-gate.util.ts`); a guest never
-  sees them. Until the map lands, or after a failed flag fetch, there is
-  no `tb-options-desk-arrow` and Super Search lists neither `Options` nor
-  `Options desk` (`src/composables/superSearch/providers/options-desk.ts`;
+  sees them. Until the map lands, or after a failed flag fetch, Super
+  Search lists neither `Options` nor `Options desk`; since `7cf8c603d2`
+  `tb-options-desk-arrow` is there for every signed-in session from the
+  first frame and its press meets the route guard (source only,
+  2026-12-22) (`src/composables/superSearch/providers/options-desk.ts`;
   the panels provider's `Options` panel row stays for a signed-in
   session). The route guard waits for the map, so `/options` opens the
   desk; only after a failed fetch do `/options` and `/options/chain` move
@@ -1032,17 +1050,65 @@ panels, which a guest is not offered.
 - `rp-tape-liq-v3` the Tape's docked Liquidations read their newest rows
   from `/v3` (`0a945b08de`); a spot market reads `No liquidation feed for
   these markets` (`tape-liquidations-unavailable`).
+- `rp-screener-watchlist` (`38b24349f1`) a table can show only the symbols
+  of one watchlist. On the page `screener-watchlist-btn` opens
+  `screener-watchlist-menu` (`All symbols`, `screener-watchlist-<listId>-btn`);
+  in the dock the limit is a row in Filters
+  (`screener-filter-watchlist-row`, on the ETF table
+  `etf-screener-filter-watchlist-row`) with a `screener-chip-watchlist`
+  chip. A guest gets `screener-watchlist-sign-in`. Stocks and ETFs also need
+  the backend to serve it, else `Limiting this table to a watchlist is not
+  available yet.` The page also gets `Search symbols`
+  (`screener-page-search-input`). `screener-all-markets` gates every market
+  but ETFs, which open for a guest with the flag off. Source only (2026-12-22, `38b24349f1`); guest
+  recipe: `/chart/screener/etfs`, press `screener-watchlist-btn`, expect the
+  sign-in line.
+- `rp-screener-row-menu` (`38b24349f1`, `screener-all-markets`, the page
+  only, not the ETF table) Cmd, Ctrl or Shift click selects rows
+  (`aria-selected`); a right click or Shift+F10 opens `screener-row-menu`:
+  Open chart, Add to watchlist and New watchlist from this symbol, with a
+  sign-in row for a guest. A column head drags to a new place, or moves with
+  Alt+Left and Alt+Right. Source only (2026-12-22, `38b24349f1`); recipe: `/chart/screener/coins`,
+  Cmd-click two rows, right-click one.
+- `rp-screener-more` (`38b24349f1`, `screener-all-markets`) the screens menu
+  (`screener-more-btn` on the page, `screener-screen-btn` in the dock) has
+  `screener-menu-undo-btn`, `screener-menu-redo-btn` and
+  `screener-menu-refresh-btn` (`Refresh now`, on wrun `Scan again`), Rename
+  and Duplicate on a saved screen, `screener-menu-copy-link-btn` (a
+  `?share=v1.` address for Stocks, Cryptocurrencies, Perps & spot and
+  Memecoins) and `screener-menu-save-list-btn` (signed in, not Futures).
+  Source only (2026-12-22, `38b24349f1`); recipe: sort a column, open More, press Undo, expect the old
+  sort.
+- `rp-screener-wrun-scan` (`38b24349f1`, `screener-all-markets` and a plan
+  that includes it, else `screener-wrun-locked`) the wrun market scans a
+  watchlist with one Indicator: `screener-wrun-inputs-btn` opens its inputs
+  (`screener-wrun-input-<name>`, `screener-wrun-inputs-apply-btn`), Filters
+  work on the scan's outputs, columns add the script's alert conditions and
+  `Bar time`, intervals reach 1w and 1M, and an Indicator that cannot scan is
+  listed disabled with its reason. Source only (2026-12-22, `38b24349f1`).
+- `rp-screeners-launch` (`2402b0f061`, release 4.68.0, behind
+  `screener-all-markets`) a computer with a signed-in account older than a
+  week gets one `Screeners are here.` window (`screeners-launch-hero`) with
+  `release-spotlight-screeners-open-btn` (the Stocks page) and
+  `release-spotlight-screeners-not-now-btn`; it takes the boot from every
+  older launch, tick charts included. Never a guest. Clear
+  `localStorage['kiyo.screenersLaunch.seen.v1:<account id>']` to see it
+  again. Source only (2026-12-22, `38b24349f1`).
 - `rp-screener-futures` (`d4c92d3cc1`, behind `screener-all-markets`)
-  `/screener/futures` lists one front-month CME contract per product
+  `/screener/futures` lists one front-month CME contract per outright
+  product (no TAS or BTIC rows since `0207881f27`)
   (Overview Last, Chg %, 1W, 1M, 3M, Expiry since `544eb39f85`; performance
   and technicals tabs; no save, CSV or heatmap; 1h by default; footer `CME
   Group`). Since `f67fcdb339` it opens on the ready-made `Popular` screen
   (42 products), beside `Gainers` and `Losers`, which carry a clearable
   `Contracts` = Popular chip (the `Contracts` filter offers Popular and
   Others); rows wear the exchange's logo and the gateway's product name
-  where it has one; `screener-more-btn` is not drawn on Futures, and an open
-  screen that is not ready-made shows its name as `screener-more-name`; a
-  view kept from before opens on Popular. After a failed load the retry
+  where it has one; a view kept from before opens on Popular. Since
+  `38b24349f1` `screener-more-btn` is drawn on Futures too (Undo, Redo,
+  Refresh now) and names an open screen that is not ready-made, and since
+  `0207881f27` a blank return cell's hover says `Blank when we hold no
+  confirmed price for this contract at the start of this window.` (source
+  only, 2026-12-22). After a failed load the retry
   waits at least 5 s (`FUTURES_RETRY_GAP_MS`, `c0ccc2a7db`), a closed
   sign-in or terms door waits nothing, and a slow head read no longer holds
   the list.
@@ -1788,9 +1854,10 @@ an open panel.
   liquidations and Hyperliquid outcomes tapes offer Retry and `Clear
   filters` (`ea50cf64d5`, `efab0b457d`). A signed-in session also gets a
   notification bell in the top bar (`notification-bell`, its popover
-  `notification-popover` with `notification-view-all-btn`; `08578e202d`)
-  and, with `om-social-network`, the Board door (`nav-board-door`;
-  `97f48efae4`); the footer Board seat is gone (`7a0abe3131`). On
+  `notification-popover` with `notification-view-all-btn`; `08578e202d`);
+  the footer Board seat is gone (`7a0abe3131`), and so is the top bar's
+  Board door since `b15dc1ca37` (source, 2026-12-22): with
+  `om-social-network` the Board opens from Super Search (`board`). On
   2026-12-06 a no-session lane had neither. Since `1937e00b59` the bell's
   popover opens only once its list code and rows are in: the bell reads
   pressed with `aria-busy` meanwhile, hover or focus prefetches the code,
