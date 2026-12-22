@@ -9,11 +9,15 @@ and the releases at `/guide/whats-new`, with the launch write-up "From watching 
 at `/guide/whats-new/from-watching-to-doing`. The guide exists only where `OM_REGISTRY_GUIDE` is on;
 elsewhere every `/guide` path answers 404 and the header has no Guide link.
 
+Driven 2026-12-22 on the tree merged as openmarket-registry `f06ed00d` (lane 18120, headless
+Chromium through `playwright-core`, because Aside reported a newer CLI): `guide-features` and
+`guide-releases` at 1440 and 390px dark and 1280px light; Copy put the command on a stubbed
+clipboard, no sideways scroll, and "On this page" marked the date in view.
 Driven 2026-12-22 on the tree merged as openmarket-registry `1b82e0f9` (Bun 1.3.14, lane 18120, HTTP
 only, because Aside reported a newer CLI, 2.26.1220.1820 over the installed 2.26.1215.1717): the
 index, `guide-features`, `guide-releases`, the moved write-up, `for-your-agent` and chapter 2, all
 200, and every link on them but one landed (`/indicators` needs the community flag, off on that
-lane). Pending: these pages in a browser (layout, light theme, phone width, the Copy buttons).
+lane). Pending: the moved write-up and `for-your-agent` in a browser.
 Re-driven 2026-12-17 on openmarket-registry `25a32e59` (the same product tree as 2026-12-16; fresh
 detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
 2.26.1215.1717 over the installed 1.26.1126.1735; lane 18172 with the 2026-12-12 scope again):
@@ -130,6 +134,9 @@ proved by the button's "Copied" and by `pbpaste` on the same machine.
   entry of `GUIDE_FEATURES` under h2 "Bring data in", "On the chart", "Act on it", "Hear about it"
   and "Share it". `#chart-events` shows `om watch events <watch> on`, "Updated <date>" linking to
   its release, an example watch and chapter 2.
+  Both this page and `guide-releases` draw each group as `section.guide-dated`, which carries the
+  `id`; its `h2` sits in a sticky left column (`.guide-dated-rail`), and above the entries at 760px
+  and below.
 - `guide-releases`: `/guide/whats-new`, h1 "What's new", one h2 per date, newest first, labelled
   with the om versions and "Registry". Each entry is an `li.guide-entry` with the release id as its
   `id`; the write-up is the entry `from-watching-to-doing` on 4 December 2026. The data is
