@@ -4,10 +4,16 @@ A visitor reads the om guide at `/guide`: an index with a hero, a cookbook of re
 want om to do?"), a "Connect om to your AI" block of copy buttons, the chapters and a glossary; one
 page per chapter with its video, its sections, its recipes and a pager to the next chapter; and a
 cookbook at `/guide/cookbook` with one page per recipe: steps to copy, screenshots of the result and
-links to real watches built the same way; and a launch write-up at `/guide/whats-new`, "From
-watching to doing". The guide exists only where `OM_REGISTRY_GUIDE` is on;
+links to real watches built the same way; a list of every feature at `/guide/watch-features`;
+and the releases at `/guide/whats-new`, with the launch write-up "From watching to doing" under it
+at `/guide/whats-new/from-watching-to-doing`. The guide exists only where `OM_REGISTRY_GUIDE` is on;
 elsewhere every `/guide` path answers 404 and the header has no Guide link.
 
+Driven 2026-12-22 on the tree merged as openmarket-registry `1b82e0f9` (Bun 1.3.14, lane 18120, HTTP
+only, because Aside reported a newer CLI, 2.26.1220.1820 over the installed 2.26.1215.1717): the
+index, `guide-features`, `guide-releases`, the moved write-up, `for-your-agent` and chapter 2, all
+200, and every link on them but one landed (`/indicators` needs the community flag, off on that
+lane). Pending: these pages in a browser (layout, light theme, phone width, the Copy buttons).
 Re-driven 2026-12-17 on openmarket-registry `25a32e59` (the same product tree as 2026-12-16; fresh
 detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
 2.26.1215.1717 over the installed 1.26.1126.1735; lane 18172 with the 2026-12-12 scope again):
@@ -88,8 +94,8 @@ proved by the button's "Copied" and by `pbpaste` on the same machine.
 - `guide-index`: `/guide` answers 200 HTML with `cache-control: no-store`, and its CSP ends
   `media-src 'self'`, after the `font-src 'self'` every page carries (the guide's Inter and
   JetBrains Mono load from `/guide/media/fonts/`; the rest of the site loads its own Inter from
-  `/static/woff2-<hash>.woff2`). Above the label and the h1 sits the link "New From watching to
-  doing" (`a.guide-new`, accessible name "From watching to doing", to `/guide/whats-new`). It shows h1
+  `/static/woff2-<hash>.woff2`). Above the label and the h1 sits the link "New What's new in
+  om <newest synced version>" (`a.guide-new`, to `/guide/whats-new`; 0.512.0 on 2026-12-22). It shows h1
   "Watches that keep going when you don't.", then three hero links (`.guide-action`) in order: "Start with chapter 1 · 1:28" (to `/guide/01-what-om-is`), "Discover the
   cookbook" (to `/guide/cookbook`, with the om mascot in a chef's hat,
   `/guide/media/icons/om-chef.svg`, as a decorative image) and the agent link (to
@@ -120,13 +126,22 @@ proved by the button's "Copied" and by `pbpaste` on the same machine.
   in the video", "Do it yourself", "Commands" in chapter 1, then "Recipes from this chapter"), and
   the navigations "Guide chapters", "On this page" and "More of the guide". Chapters 1 to 6 carry a
   `<video controls>` with a poster; `reference` and `for-your-agent` carry none.
-- `guide-post`: `/guide/whats-new` answers 200 where the guide is on (it is not a chapter slug:
+- `guide-features`: `/guide/watch-features`, h1 "What watches can do", one `li.guide-entry` per
+  entry of `GUIDE_FEATURES` under h2 "Bring data in", "On the chart", "Act on it", "Hear about it"
+  and "Share it". `#chart-events` shows `om watch events <watch> on`, "Updated <date>" linking to
+  its release, an example watch and chapter 2.
+- `guide-releases`: `/guide/whats-new`, h1 "What's new", one h2 per date, newest first, labelled
+  with the om versions and "Registry". Each entry is an `li.guide-entry` with the release id as its
+  `id`; the write-up is the entry `from-watching-to-doing` on 4 December 2026. The data is
+  `src/guide/releases.json`, written by `bun run releases:sync`.
+- `guide-post`: `/guide/whats-new/from-watching-to-doing` answers 200 where the guide is on (it is not a chapter slug:
   `guidePageOf` does not know it; `GUIDE_POST` and `renderGuidePostPage` in `src/guide/`). It
   shows "What's new · 4 December 2026", h1 "From watching to doing", a video, then h2 "Bring in any
   data", "AI that makes the call", "A record you can check", "Your AI drives om", "Share and
   install", "All of it in one watch" and "Get started" (three `<video>` in all, plus screenshots),
   the navigations "On this page" and "Guide chapters", and no pager. The sidebar lists "What's new"
-  right after "om, the guide", with `aria-current="page"` on the post. "Get started" is an ordered
+  right after "om, the guide", then "What watches can do"; "What's new"
+  has `aria-current="true"` on the post and `"page"` on the release list. "Get started" is an ordered
   list: run `om upgrade` (with a copy button), then paste the agent prompt (`agentGuidePrompt`).
   From source, the post links watches under `/@dboon333/…`, which answer 404 on a lane until
   published.
@@ -210,10 +225,11 @@ Preconditions:
   `$CR browser eval "(()=>{window.scrollTo(0,600); const s=document.querySelector('.guide-sidebar'); s.scrollTop=s.scrollHeight; const l=[...s.querySelectorAll('a')].at(-1).getBoundingClientRect(); return JSON.stringify({pad:getComputedStyle(s).paddingBottom,bottom:l.bottom,inner:innerHeight})})()"`:
   `pad` reads `120px` and `bottom` is below `inner`. Wrap the code in a function: a second bare
   `const s` on the same page fails with "Identifier 's' has already been declared".
-- **The write-up.** On `/guide`, click the link named "From watching to doing"; the URL is
-  `/guide/whats-new`. Read h1, the `main h2` texts, `document.querySelectorAll("video").length`
-  (3) and the sidebar's `a[aria-current="page"]` ("What's new"). Save the pair.
-- **Pages.** Loop the eight slugs and `whats-new` with `curl -s -o /dev/null -w '%{http_code}' $O/guide/<slug>`,
+- **The write-up.** On `/guide`, click the "New" link, then "Read the post" under 4 December 2026;
+  the URL is `/guide/whats-new/from-watching-to-doing`. Read h1, the `main h2` texts, `document.querySelectorAll("video").length`
+  (3) and the sidebar's `a[aria-current="true"]` ("What's new"). Save the pair.
+- **Pages.** Loop the eight slugs, `watch-features`, `whats-new` and
+  `whats-new/from-watching-to-doing` with `curl -s -o /dev/null -w '%{http_code}' $O/guide/<slug>`,
   then `/guide/cookbook` and `/guide/cookbook/<recipe>` for the 16 recipes (200 each), then
   `/guide/nope`, `/guide/cookbook/nope` and `/guide/cookbook/a/b` (404). Check the CSP with
   `curl -s -D - -o /dev/null $O/guide | grep -i content-security-policy` (holds `font-src 'self'`
