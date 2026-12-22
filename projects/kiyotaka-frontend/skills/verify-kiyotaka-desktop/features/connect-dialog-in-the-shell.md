@@ -35,7 +35,10 @@ wrapper; `tests/components/dialogs/HLConnectDialog.spec.ts` covers them.
   browser, then come back here".
 - `connect-pairing` the WalletConnect pairing screen with its QR, Copy, and refresh on expiry. Its wallet list
   (`HLWalletListPanel.vue`, lazy-loaded by `HLLinkPairing.vue`) was redone in `ee1fae1b4d`: a head with only `hl-wallet-list-back`, a search field on its own row
-  (`hl-wallet-list-search`, clear `hl-wallet-list-search-clear-btn`), and the first Escape clears the words, the next closes the list. Source-read 2026-11-09; live verification pending (needs a signed-in account).
+  (`hl-wallet-list-search`, clear `hl-wallet-list-search-clear-btn`), and the first Escape clears the words, the next closes the list. Since `725fcd1b35` the list keeps one 260 px box: six still rows stand in it until the first page is
+  read, a failed read's line (`hl-wallet-list-error`) sits inside it, and a later panel first draws the page an earlier
+  one read. The dialog card keeps one height (at most 540 px) on every step and scrolls its body. Source-read
+  2026-11-09 and 2026-12-23 (`be62323078`); live verification pending (needs a signed-in account).
 
 ## How to get to it (user POV)
 

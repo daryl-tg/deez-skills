@@ -98,7 +98,14 @@ by unit tests only.
   production as `0d3815e0b7`): as a guest, the top bar's plans door (`nav-plans-door`) opened its menu (`plans-menu`:
   Plus, Max, Compare plans), Compare plans landed in place on `/chart/plans`, `/chart/pricing` stayed under `/chart/`
   with both plans and their prices, and a `window.open` of `https://openmarket.xyz/pricing` and an in-window move to
-  `https://openmarket.xyz/pricing?from=nav` each logged `desktop: external` and left the window where it was; a Home page needs a signed-in account and is live verification pending.
+  `https://openmarket.xyz/pricing?from=nav` each logged `desktop: external` and left the window where it was. Since `41ad78a27b` (on production as `064aa38ce2`)
+  that door opens a dialog instead of the menu. Live 2026-12-23 on `be62323078`, as a guest on production:
+  `nav-plans-door` opened the plans dialog over the chart (Plus and Max tiles with prices, Monthly or Annual, "Get Plus",
+  Compare plans, Not now), Compare plans landed in place on `/chart/plans`, and "Get Plus" closed the dialog and raised
+  the sign-in card under "Purchases", with nothing sent to the browser. The Screener's new chart view (`72172c934b`)
+  keeps the rule: `/chart/screener/etfs/chart` stayed, showing the ETF table to a guest because the markets flag is dark,
+  `/chart/screener/stocks/chart` ended on the chart home for the same reason, and a `window.open` of
+  `https://openmarket.xyz/screener/etfs/chart` left for the browser. A Home page needs a signed-in account and is live verification pending.
 - `links-blank-tab` a `window.open('', '_blank')`, or the `about:blank` popup form, returns null: the shell denies every
   new window, and `about:blank` is not an address it hands to the browser. A web flow that opens the tab first, inside
   the click, and fills it in later must handle null or take its own path in the shell. Live 2026-12-17 on `a3d2fa60f4`
@@ -136,7 +143,7 @@ Preconditions:
   `navigationStayedOnChart`, `navigationOpenedInBrowser`, `windowOpenDocs`, `windowOpenSign`,
   `windowOpenChartInPlace`, `updateCheckSkippedUnpackaged`, `darwinStaysOpenWithNoWindow`,
   `darwinSecondInstanceReopens` and `darwinActivateReopens`. It saves `unit-02-external-link.png`.
-- **Known red since 2026-10-27 (last 2026-12-22, `38b24349f1`, 67 s at its canvas wait, `launch.mjs:102`, before the overlay step, the scratch mirror that closes the tip by `ink-tutorial-close` 15 of 15 in 74 s on its first run; 2026-12-21, `bf2f6b1f7b`, 64 s on its own at its canvas wait, `launch.mjs:102`, before the overlay step, the scratch mirror that closes the tip by `ink-tutorial-close` 15 of 15 in 66 s on its first run; 2026-12-20, `05209501ae`, 65 s on its own at its canvas wait, the scratch mirror 15 of 15 in 67 s on its fourth run, after three red runs that still clicked the retired "Got it"; 2026-12-19, `1933c0df9f`, 67 s on its own at its canvas wait, `launch.mjs:102`, before the overlay step, the looping scratch mirror 15 of 15 in 37 s on its first run; 2026-12-18, `e807755591`, 62 s on its own at its canvas wait, `launch.mjs:102`, before the overlay step, the scratch mirror 15 of 15 in 31 s on its second run; 2026-12-17, `a3d2fa60f4`, 67 s on its own at `launch.mjs:237`, the scratch mirror 15 of 15 in 40 s the same night; 2026-12-16, `435636987f`, 64 s on its own at `launch.mjs:237`; 2026-12-15, `5bb4b10984`, 76 s on its own at `launch.mjs:237`; 2026-12-14, `d6a48d4bcd`, 176 s for the call at `launch.mjs:237`, after `window`; 2026-12-13, `597a708095`, 953 s at `launch.mjs:237`, after `window`; 2026-12-12, `18619218fb`, 65 s; 2026-12-11, `61e5181b22`, 64 s; 2026-12-10, `a73b7098c5`, 63 s; the scratch mirror not repeated).** On 2026-12-20, `05209501ae`, it went red again at its canvas wait (`launch.mjs:102`, 65 s on its own), and the scratch mirror passed 15 of 15 in 67 s only on its fourth run, once it closed the tip with `ink-tutorial-close` (see Driving). The scenario clicks a "Got it" button the tip has not shown on a computer since 2026-12-17, then clicks `chart-watermark-link`.
+- **Known red since 2026-10-27 (last 2026-12-23, `be62323078`, 66 s at its canvas wait, before the overlay step, the scratch mirror 15 of 15 in 63 s on its first run; 2026-12-22, `38b24349f1`, 67 s at its canvas wait, `launch.mjs:102`, before the overlay step, the scratch mirror that closes the tip by `ink-tutorial-close` 15 of 15 in 74 s on its first run; 2026-12-21, `bf2f6b1f7b`, 64 s on its own at its canvas wait, `launch.mjs:102`, before the overlay step, the scratch mirror that closes the tip by `ink-tutorial-close` 15 of 15 in 66 s on its first run; 2026-12-20, `05209501ae`, 65 s on its own at its canvas wait, the scratch mirror 15 of 15 in 67 s on its fourth run, after three red runs that still clicked the retired "Got it"; 2026-12-19, `1933c0df9f`, 67 s on its own at its canvas wait, `launch.mjs:102`, before the overlay step, the looping scratch mirror 15 of 15 in 37 s on its first run; 2026-12-18, `e807755591`, 62 s on its own at its canvas wait, `launch.mjs:102`, before the overlay step, the scratch mirror 15 of 15 in 31 s on its second run; 2026-12-17, `a3d2fa60f4`, 67 s on its own at `launch.mjs:237`, the scratch mirror 15 of 15 in 40 s the same night; 2026-12-16, `435636987f`, 64 s on its own at `launch.mjs:237`; 2026-12-15, `5bb4b10984`, 76 s on its own at `launch.mjs:237`; 2026-12-14, `d6a48d4bcd`, 176 s for the call at `launch.mjs:237`, after `window`; 2026-12-13, `597a708095`, 953 s at `launch.mjs:237`, after `window`; 2026-12-12, `18619218fb`, 65 s; 2026-12-11, `61e5181b22`, 64 s; 2026-12-10, `a73b7098c5`, 63 s; the scratch mirror not repeated).** On 2026-12-20, `05209501ae`, it went red again at its canvas wait (`launch.mjs:102`, 65 s on its own), and the scratch mirror passed 15 of 15 in 67 s only on its fourth run, once it closed the tip with `ink-tutorial-close` (see Driving). The scenario clicks a "Got it" button the tip has not shown on a computer since 2026-12-17, then clicks `chart-watermark-link`.
   A `.dialog-overlay` (the guest signup prompt, `guest-signup-modal-close-btn`) intercepts the click and Playwright times out after 30 s at
   `launch.mjs:237` (`:234` until the leave lane's lines went in above it), so no summary prints. The throw ends the whole `run launch` call: a scenario before `links` in the same call prints no summary and one after it never runs (2026-12-14, `window links leave`), so give `links` its own call. Until the lane dismisses that dialog, report every links sub-feature as
   pending and quote the timeout. The parity sweep closes the same prompt itself.
@@ -180,12 +187,13 @@ Preconditions:
   `window.location.href = 'https://openmarket.xyz/heatmap/coins'` must each reach the recorder with a
   `desktop: external` line and leave the window under `/chart/`. Only the ETF table proves a Screener page itself
   for a guest; `/chart/screener/cex` would also end on the chart home. It passed 6 of 6 on 2026-12-19 on `1933c0df9f`
-  in 45 s, on the locked console. For the plans page, click `nav-plans-door`, wait for `plans-menu`, click
-  `plans-menu-compare-btn` and read `/chart/plans`; set the location to `https://openmarket.xyz/chart/pricing` and read
+  in 45 s, on the locked console. For the plans page, click `nav-plans-door`, wait for `plans-dialog-title`, click
+  `plans-dialog-secondary-btn` (Compare plans) and read `/chart/plans`; on a fresh launch open it again, click
+  `plans-dialog-cta-btn` and read the sign-in card (a guest only; never press it signed in, it starts a checkout); set the location to `https://openmarket.xyz/chart/pricing` and read
   that it stays; then `window.open('https://openmarket.xyz/pricing', '_blank')` and
   `window.location.href = 'https://openmarket.xyz/pricing?from=nav'` must each reach the recorder. The door shows for a
-  guest and for an account with no plan. It passed 2026-12-22 on `38b24349f1`, on the locked
-  console. It proves the shell's half only; the root form in a browser tab is the
+  guest and for an account with no plan. It passed 2026-12-22 on `38b24349f1` with the
+  older `plans-menu`, and the dialog steps passed 2026-12-23 on `be62323078`, both on the locked console. It proves the shell's half only; the root form in a browser tab is the
   web app's own check.
 - **Empty tab and fund page (no lane; a scratch script).** Launch as the scratch drive above does, on production, and
   close the guest signup prompt. Evaluate `window.open('', '_blank') === null` and

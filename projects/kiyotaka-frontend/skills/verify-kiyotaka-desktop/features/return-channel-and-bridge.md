@@ -15,7 +15,7 @@ window shows a chart page. The bridge's members are `version`, `onReturn`, `upda
 return record has a second reader on the page: a NinjaTrader link started in the app comes back as
 `openmarket://return?id=ninjatrader.<attempt>&payload=<base64url>`, and the page that waits on that attempt redeems it
 (see [sign-in](./browser-signin-and-checkout.md) `ninjatrader-link-shell`; the shell's parser and the record's shape
-did not change). Last driven 2026-11-26 by the `returns` scenario on tree `1d1a3e1410` (`origin/main`, 76 commits after `ec531568de`; `desktop/`, `src/pages/desktop/`, `src/utility/desktop/` and `desktop/tools/verify/` unchanged), on a dev lane whose v2 streaming host did not resolve (a `BTC-USD` title with no candles): 20 of 21 in 77 s, `bridgeTwoMembers` red, `bridge.keys` the same seven (`analytics`, `browserSignIn`, `holdsSession`, `onReturn`, `reports`, `updates`, `version`). The return frame shows `onReturn` over the chart with "Your network is slow" and the guest signup prompt. Before that, driven 2026-11-25 by the `returns` scenario on tree `ec531568de` (`origin/main`; `desktop/` 0.1.11 and `desktop/tools/verify/` unchanged since `5a11c4970d`), on the dev lane warmed to a priced BTC title, with the console locked: 20 of 21 in 71 s, `bridge.keys` the same seven members, `bridgeTwoMembers` the one red. Before that, driven 2026-11-24 by the `returns` scenario on tree `5a11c4970d` (`origin/main`; `desktop/` 0.1.11), on a testnet dev lane warmed to `61,329.77 ▲ BTC-USD` with 250 bars and the console locked: 20 of 21 in 70 s, `bridge.keys` the same seven members, `bridgeTwoMembers` the one red. Before that, driven 2026-11-21 by the `returns` scenario on tree `92f4a841ef` (`origin/main`; `desktop/`
+did not change). Last driven 2026-12-23 on product tree `be62323078` (`origin/main`, 81 commits after `38b24349f1`; `desktop/` unchanged), against the production chart as a guest instead of a dev lane (see Driving), on the locked console: 20 of 21 in 68 s with its pack, `bridgeTwoMembers` the one red, `bridge.keys` the same seven members, the made-up Solana handoff resolved, the off-chart return held on Google's page and delivered back on the chart, and the cold start consumed; `unit-03-return.png` shows the `onReturn` banner over candles under the guest signup prompt. It was the first run since 2026-11-26: the nights between reported it blocked on the dev lane's backend, which it does not need. Before that, driven 2026-11-26 by the `returns` scenario on tree `1d1a3e1410` (`origin/main`, 76 commits after `ec531568de`; `desktop/`, `src/pages/desktop/`, `src/utility/desktop/` and `desktop/tools/verify/` unchanged), on a dev lane whose v2 streaming host did not resolve (a `BTC-USD` title with no candles): 20 of 21 in 77 s, `bridgeTwoMembers` red, `bridge.keys` the same seven (`analytics`, `browserSignIn`, `holdsSession`, `onReturn`, `reports`, `updates`, `version`). The return frame shows `onReturn` over the chart with "Your network is slow" and the guest signup prompt. Before that, driven 2026-11-25 by the `returns` scenario on tree `ec531568de` (`origin/main`; `desktop/` 0.1.11 and `desktop/tools/verify/` unchanged since `5a11c4970d`), on the dev lane warmed to a priced BTC title, with the console locked: 20 of 21 in 71 s, `bridge.keys` the same seven members, `bridgeTwoMembers` the one red. Before that, driven 2026-11-24 by the `returns` scenario on tree `5a11c4970d` (`origin/main`; `desktop/` 0.1.11), on a testnet dev lane warmed to `61,329.77 ▲ BTC-USD` with 250 bars and the console locked: 20 of 21 in 70 s, `bridge.keys` the same seven members, `bridgeTwoMembers` the one red. Before that, driven 2026-11-21 by the `returns` scenario on tree `92f4a841ef` (`origin/main`; `desktop/`
 0.1.11), on a testnet dev lane warmed in Chromium to `58,204.20 ▼ BTC-USD` with 250 bars, with the console session
 locked: 20 of 21 in 70 s with its pack, `bridgeTwoMembers` the one red, `bridge.keys` now seven members (`analytics`,
 `browserSignIn`, `holdsSession`, `onReturn`, `reports`, `updates`, `version`), and `unit-03-return.png` showing the
@@ -89,6 +89,14 @@ Preconditions:
   `desktop/dist-app/mac-arm64/OpenMarket.app` on a fresh profile against the lane, and logs
   `desktop: loaded http://127.0.0.1:<port>/chart/`, `desktop: dropped openmarket://elsewhere`, and a
   `desktop: return <id>` line per delivery.
+- **With the dev lane's backend down, run it against production.** The scenario needs a chart that boots, not a dev
+  server: a packaged dev build takes any `OPENMARKET_DESKTOP_URL`. The wrapper always passes the lane's own URL, so call
+  the script. Copy `desktop/tools/verify/launch.mjs` to a scratch file with its imports, `ROOT` and `electron` require
+  pointed at the worktree's `desktop/` and `waitForCandles` waiting for `canvas:visible` (see the
+  [index](./README.md) canvas-wait note), then from `desktop/` run
+  `OPENMARKET_DESKTOP_URL=https://openmarket.xyz/chart/ node <copy> <dir> returns`. It packs the app, so check first that
+  `doctor --prod` lists no other copy. It runs as a guest on fresh profiles, records `shell.openExternal` instead of
+  opening it, and answers its own handoff request, so nothing is signed. Report it as a scratch copy on production.
 - **Pass.** Every check true except `bridgeTwoMembers` until the lane learns the new bridge: `packagedProfileOpenMarket`,
   `packaged`, `packagedDevLaneLoadsOverride`, `bridgeVersion`, `otherHostDropped`, `returnLine`,
   `callbackGotSentRecord`, `unsubscribedGotNothing`, `unknownIdIgnoredByChart`, `oneWindow`, `canvas`,
@@ -115,7 +123,7 @@ Preconditions:
 - The `returns` scenario closes the "Draw by holding" tip with a "Got it" button (`launch.mjs:443`) that a computer
   has not shown since 2026-12-17: the tip now closes by its X, `ink-tutorial-close`. The click's failure is swallowed, so
   a returns frame can show the tip over the chart; read the frame for it and close it with `ink-tutorial-close` in a
-  scratch drive (source-read 2026-12-20, `05209501ae`; the scenario was not driven, see the dev lane blocker).
+  scratch drive (source-read 2026-12-20, `05209501ae`; on 2026-12-23 the frame showed the guest signup prompt instead).
 - The `returns` scenario has no sign-in, checkout or NinjaTrader-link step; those links have no shell driver in the
   lane.
 - `shell-version.util.ts` no longer names a spec that keeps `MIN_DESKTOP_SHELL_VERSION` equal to

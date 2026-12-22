@@ -22,6 +22,7 @@ Since `f4bb7f889b` (after `e86b5bebe9`) every dead end of the return, checkout-r
 window with the shared state page (`src/components/common/StatePage.vue`): the mascot, an `h1`, an optional detail
 line and one pill, on the page ground with no card and `role="alert"`. Its root keeps the page's old testid and adds
 `<id>-mark`, `-title`, `-detail` and `-action`; the working states keep their card.
+On 2026-12-23, on product tree `be62323078` (`origin/main`, 81 commits after `38b24349f1`; `desktop/` unchanged), agent-browser's headless Chromium on the dev lane (Aside's daemon did not answer) read the 2026-12-18 states again, with the lane's backend host still unresolved: the return page valid, the NinjaTrader and cTrader handoff and `cancelled` states, and invalid for a non-app target and a bad attempt id; the checkout-return page paid, canceled, portal, `?kind=bogus` invalid, a paid bag with and without its id, and `?product=md-bag` canceled; the signin page landing on `/chart/auth?redirect=/desktop/signin`; and super search's one "desktop app" result over a priced chart with 250 bars. The same night the packaged shell took the `openmarket://checkout` links on production (see `checkout-shell`).
 On 2026-12-18, on tree `e807755591` (`origin/main`, 72 commits after `a3d2fa60f4`; `src/pages/desktop/` and `src/utility/desktop/` unchanged), Aside's Chromium (CLI 2.26.1215.1717) on the dev lane read the same states again, with the lane's backend host still unresolved: the return page valid, the NinjaTrader and cTrader handoff and `cancelled` states, the invalid state page for a non-app target and for a bad attempt id; the checkout-return page paid, canceled, portal, `?kind=bogus` invalid, a paid bag with and without its id, and `?product=md-bag` canceled; the signin page signed out, landing on `/chart/auth?redirect=/desktop/signin` ("Sign in or create an account"); and super search's one "desktop app" result over the dev lane's priced chart. The first cold load of the return page's valid state still showed the boot screen at 34 % after 70 s; the retry drew the card. Evidence: `nightly-20261218-desktop/aside-pages/`. No page was read on 2026-12-16 or 2026-12-17 (see Gotchas). On 2026-12-15, on tree `5bb4b10984` (`origin/main`, 39 commits after `d6a48d4bcd`; `src/pages/desktop/` and `src/utility/desktop/` unchanged), agent-browser's headless Chromium on the dev lane (Aside's daemon on the mini listened on its port and answered nothing in 30 s) read the same states: the return page valid, the NinjaTrader and cTrader handoff and `cancelled` states, the invalid state page for a non-app target and for a bad attempt id; the checkout-return page paid, canceled, portal, `?kind=bogus` invalid, and a paid bag with and without its id; the signin page signed out, landing on `/chart/auth?redirect=/desktop/signin`; and super search's one "desktop app" result, over a chart that drew no candles ("Connection lost. Reconnecting..."). The first cold load of the return page's valid state, at a load average of about 27, showed the boot failure page ("Startup is taking longer than expected", `[failed to load external] main.ts`); a retry drew the card after a 31 s boot. Evidence: `nightly-20261215-desktop/chromium-pages/`. On 2026-12-14, on tree `d6a48d4bcd` (`origin/main`, 33 commits after `597a708095`; `src/pages/desktop/` and `src/utility/desktop/` unchanged), on 2026-12-13, on tree `597a708095` (`origin/main`, 34 commits after `18619218fb`; `src/pages/desktop/` unchanged, and `49e7a4c6dd` deleting `src/icons/dynamic/StateMark.vue`, so `StatePage.vue` draws the mascot itself again with the same `-mark`, `-eyes` and `-glance` testids), on 2026-12-12, on tree `18619218fb` (77 commits after `61e5181b22`; the mascot then drawn by `StateMark.vue`), on 2026-12-11, on tree `61e5181b22` (`origin/main`, 143 commits after `a73b7098c5`; `src/pages/desktop/` and `src/utility/desktop/` unchanged), and on 2026-12-10, on tree `a73b7098c5`, Aside's Chromium on the dev lane
 read the page states below, although the lane's backend host still did not resolve and `doctor`
 failed on it. These pages call no backend: the lane's only proxy errors were the token refresh, the service notices
@@ -295,7 +296,10 @@ shell half of sign-in and checkout (the button, the waiting screen, the exchange
   `bag=bad%20id` dropped. Since `0d46716e6d` that bag page has no card: `market-data-bag-return-title`, `-desc`,
   `-chart` ("Open my chart") and `-plans` ("See my plan") sit on the page ground (live in Chromium 2026-11-25 on
   `ec531568de`; the shell loads the same page). On 2026-11-21 on `92f4a841ef`, before `07dd64063f`, the bag's link lost its id and the page
-  read "Payment cancelled". A cold start's held landing, a real Stripe session and the page's own poll are still
+  read "Payment cancelled". Live again 2026-12-23 on `be62323078`, the packaged dev build on the production chart:
+  `cancelled` and `portal` each logged `desktop: checkout <kind>` and left the window on `/chart/`, and `kind=bogus` and
+  `bag=bad%20id` each logged `desktop: dropped openmarket://checkout`; the paid kinds were not driven, so no made-up
+  session id was sent to production. A cold start's held landing, a real Stripe session and the page's own poll are still
   undriven.
 - `download-door` super search's `super-search-result-featureCommands:desktop-app-btn` "Download the OpenMarket desktop
   app" in a browser. The profile-menu row is signed-in only (a guest's profile button opens sign-in). Hidden in the shell, live on
@@ -315,7 +319,9 @@ Preconditions:
 
 - Baseline from the [index](./README.md): `lane up`, and the lane served from this checkout. The pages run in plain
   Chromium with no account and call no backend, so `doctor`'s backend line may fail without blocking them (2026-12-10).
-  On this machine the operator drives browser pages with Aside (`aside repl`); the reads below are the same.
+  On this machine the operator drives browser pages with Aside (`aside repl --incognito`); the reads below are the same.
+  Pass `--incognito` every time: `aside repl --help` in CLI 2.26.1220.1820 lists it as a flag, so do not count on it as
+  the default (read from the help on 2026-12-23, not driven).
 
 - **Return and checkout pages.** For each URL, `control-kiyotaka-desktop browser --session <s> open about:blank`, then
   `open <url>`, then wait for `#skeleton-loader` to go (re-front with `browser --session <s> tab t1` between waits), then
@@ -397,7 +403,10 @@ Preconditions:
 - When `aside repl` answers "Could not connect to Aside at http://127.0.0.1:21420" while `lsof` shows its daemon
   listening (2026-12-15: no answer to a plain `curl` in 30 s), the daemon is wedged; it is the operator's, so do not
   restart it. Read the pages with `control-kiyotaka-desktop browser` (agent-browser) and the recipe above, and say so in
-  the run notes. Under a load average near 27 the first cold load of a page can show the app's boot failure page
+  the run notes. It was wedged again on 2026-12-23 (CLI 2.26.1220.1820, the daemon listening, `curl` no answer in 5 s).
+  Four agent-browser sessions side by side then read all 17 states. Read a testid's text as
+  `(e.innerText || '')`: the state pages' mark, eyes and glance are SVG nodes with no `innerText`, and a bare `.trim()`
+  throws on every poll. Under a load average near 27 the first cold load of a page can show the app's boot failure page
   ("Startup is taking longer than expected", `[failed to load external] main.ts`) or keep `#skeleton-loader` past
   40 s; open the PNG, and read the page again before calling it a miss (the retry booted in 31 s).
 - The deployed pages are no stand-in for the dev lane. On 2026-11-20 Playwright's headless Chromium asked
