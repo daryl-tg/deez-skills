@@ -1039,6 +1039,8 @@ the memecoin rows (signed-in only) and the third interval menu in
   title, the fact rows with units and the session line, then press
   `security-info-copy-cik-btn` and expect a check and no toast.
 
+- `sym-feeds-category` (Unmerged branch `daryl/feeds-as-symbols` at `305ba2736a`, driven 2026-12-22 on a local relay with sample feeds): Feeds is its own category (`search-v2-category-feeds-btn`) on every opener that reads a feed: main chart, formula, compare and watchlist add, on desktop and mobile web. All and every market list hold no feed. Signed in, `yours-list` lists your feeds once each, private ones included; a second account sees the public ones only. Arrows move the highlight and its details; a click only shows details, Enter opens or adds.
+
 ## How to get to it (user POV)
 
 - Click the symbol button (`tb-symbol-info-btn`; it reads the current market,

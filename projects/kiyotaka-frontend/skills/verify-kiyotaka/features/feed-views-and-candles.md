@@ -20,6 +20,10 @@ A person's own relay feed draws on the chart in two ways: as the main plot, by o
 - `feed-alert` (`d501e0be2c`, signed in): Alert on the feed's page opens `feed-alert-card` with `feed-alert-condition` (`Crosses above` or `Crosses below`), `feed-alert-level` and `feed-alert-create`, then `feed-alert-set`. A paid feed without a subscription shows `feed-alert-subscribe` instead. In the Alerts panel the card names the feed, not the chart's market. Create arms a real alert, so use a test account and delete it. Source only (2026-12-22, `38b24349f1`).
 - `feed-sell` (`d501e0be2c`, signed in, a computer): the sell wizard adds a creator agreement (`sell-wizard-screen-feed-agreement`), who can read (`sell-wizard-screen-feed-readers`) and four ways to send data (`feed-doors-<code|file|webhook|sheet>`). The Seller hub adds Your feeds (`hub-feeds`, `hub-feeds-publish`) and its earnings (`seller-hub-earned`). A creator may get a `creator-feed-notice` card after the first candles (a silent feed, an ended plan, held payouts). Source only (2026-12-22, `38b24349f1`); needs a seller account, and publishing is public.
 
+- `feed-as-symbol` (Unmerged branch `daryl/feeds-as-symbols` at `305ba2736a`, driven 2026-12-22 on a local relay with sample feeds): a feed is picked like a market in formulas, compare, watchlists and alerts. `?symbol=OM:feed:<scope>/<name>[:<column>]` opens it; read the symbol only after the load ends, since the header names the feed while the old bars still draw. No surface prints `OM`; the venue line reads the publisher (`@scope`).
+- `feed-compare` (same branch): all three compare scales take a feed over a market, a market over a feed and a feed over a feed. The line starts at the feed's first reading and redraws about 1 s after a push, also when the main chart is quiet.
+- `feed-price-alert` (same branch, replaces the arm in `feed-alert`): Alt+A on a feed chart opens the price dialog named by the feed (`alert-dialog-custom-price-input`, `alert-dialog-set-btn`). The POST names `exchange: "OM"` and the lower-case symbol, with no Indicator and no BTCUSDT market. It fires once; the notice, the bell row and a press on it name and open the feed. A feed takes price alerts only.
+
 ## How to get to it (user POV)
 
 - Symbol search's Yours tab lists the viewer's own feeds and targets `feed:scope/name:column` (signed in only; see symbol search). Since `f12d6cbe15` a multi-column feed is one group row and a main chart pick offers Apply (the feed's saved layout) and Save as watch layout; since `bff3fb1f94` Apply replaces your own feeds' panes that the layout lacks; since `5655645375` a series view over several columns has one labelled legend cell per column, and a view titled as the feed is named by its columns. Source only on `1d1a3e1410` (2026-11-26), not driven: no relay rig and no signed-in owner.
@@ -95,6 +99,10 @@ For six changes in the dialog's Draw as (heatmap to meter, pie to card, card to 
 
 ## Gotchas
 
+- A hidden tab pauses the app's clock and prices. Run `browser tab t1` and print `document.visibilityState` before each reading; a frozen price there is no defect.
+- `browser mouse wheel` wedged the driver on 2026-12-22. Pan with `window.tc[0].resetRangeByTs(from, to)`.
+- Feeds need no production account: a local relay, a small stand-in for `/api/v1` and the alerts engine's own websocket (`VITE_KSCRIPT_ALERT_LIVE_FEED`) cover the signed-in paths. Set `VITE_BACKEND_DOMAIN`, not only the proxy target.
+- Specs run with `--config vitest.node.config.ts`. On Node 26 set `NODE_OPTIONS=--no-experimental-webstorage`, or specs that touch `localStorage` fail falsely. On a loaded machine the first test of a file can pass 30 s on imports; `--testTimeout=150000` tells slow from stuck.
 - Known defects, not verified-good:
   - an hourly feed at one month opens with its data off the left edge, later months empty;
   - RSI and EMA draw straight across a silence while the price line breaks;

@@ -188,6 +188,8 @@ UNVERIFIED, because this stack cannot be signed into by an agent — see Gotchas
   `Crypto change window` control moves with it. Source only (2026-12-16,
   `435636987f`).
 
+- `watchlist-feed-row` (Unmerged branch `daryl/feeds-as-symbols` at `305ba2736a`, driven 2026-12-22 on a local relay with sample feeds): a feed row shows its title, latest reading and dashes for volume and change, and follows a push within about 8 s. A feed the account cannot read shows a dash, its bare address and the reason (`watchlist-feed-access`: `private`, `removed by its owner`), never its title.
+
 ## How to get to it (user POV)
 
 - Click the watchlist icon (a list glyph) in the ticker bar — it is one of the six default pins.
