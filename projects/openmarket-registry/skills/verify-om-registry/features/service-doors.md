@@ -9,6 +9,11 @@ reports a feed's held checks, refusals, appeals and plan ends through the feed e
 hands a usage count to a service: the catalog's `downloads` is a place, and a receipt carries no
 install count.
 
+Re-driven 2026-12-23 on openmarket-registry `3c5d19fc` (fresh detached worktree, Bun 1.3.14; HTTP;
+lane 18160 with `orange:svc-orange,tharamine:svc-tharamine,kscript-backend:svc-exec` and a stub for
+tharamine's reads): proved for the first time, `tier-delete` with its refusals, the entitlement's
+`open`, and its 503 while tharamine does not answer. The 2026-12-22 scope passed again on its own
+lanes, but for the lane with a custom feed-events roster, which did not run.
 Re-driven 2026-12-22 on openmarket-registry `afd2964e` (fresh detached worktree, Bun 1.3.14; HTTP
 only, because Aside still reported a newer CLI, 2.26.1220.1820 over the installed 2.26.1215.1717;
 lane 18120 against one stub on 18122 for the relay, orange and the staff webhook): `feed-events` for
@@ -119,11 +124,15 @@ agent pin was not driven on its own.
   `{"code":"SUPPORT_LIMIT_EXCEEDED","path":"params","feature":"params","target":"executor"}` and the
   same for `"renderer"`. `GET /v1/internal/enterprise/wrun/packages/:scope/:name/:version` with
   the same headers answers one row with the same envelope.
-- `entitlement`: `GET /v1/packages/:scope/:name/:version/entitlement` is a service surface (401
-  "the entitlement surface is a service surface" with no key). With `svc-orange` and
-  `x-om-account-id` it answers `{"allow":true,"kind","visibility","yanked","sha256","wasm_sha256","execution","subjects"}`
+- `entitlement`: `GET /v1/packages/:scope/:name/:version/entitlement` is a service surface (401 "the
+  entitlement surface is a service surface" with no key). With `svc-orange` and `x-om-account-id` it
+  answers
+  `{"allow":true,"kind","visibility","open","yanked","sha256","wasm_sha256","execution","subjects"}`
   (`subjects` `["public"]` on a public row, `["owner","public"]` when its owner asks, `["owner"]`
-  for the owner of a private one), and 403 `not_entitled` for another account on a private row.
+  for the owner of a private one; `open` is `false` on a private row), and 403 `not_entitled` for
+  another account on a private row. While tharamine's `member-tokens` is down and only a clan or
+  group row could decide, it answers 503 `access_unavailable` ([Private
+  packages](./private-packages-and-sharing.md) `access-unavailable`).
 - `retract-refused`: a service key may not retract an install:
   `DELETE /v1/packages/@scope/name/<version>/install-receipt` with `x-om-service-key` answers 403
   `owner_only`, and an install receipt under a service key carries no `edge`
@@ -178,6 +187,11 @@ agent pin was not driven on its own.
   the platform's (tharamine)"); an unknown key 401 `service_key_invalid`; the `tharamine` key with
   no `x-om-account-id` 400 ("'X-OM-Account-Id' is required with a service key"); the same label
   twice 400; a reserved label 400 ("to_label: 'all' is a reserved label").
+- `tier-delete`: `POST /v1/internal/tiers/delete` with `{"owner_account_id","label"}`, the
+  `tharamine` key and `x-om-account-id` removes that group's grants from the owner's Indicators and
+  answers `{"removed":1}`, then `{"removed":0}`. No key, or the `orange` key, 403 `forbidden` ("the
+  tier delete door is the platform's (tharamine)"); an unknown key 401 `service_key_invalid`; no
+  `owner_account_id` 400.
 - `rank-doors`: driven 2026-12-20 on `f02f15fd` and again 2026-12-22 on `afd2964e` ([Catalog and
   search](./catalog-search.md) `rank-doors`). `POST /v1/internal/rank-facts` with `{"names":[…]}` (1 to
   200 `@scope/name`) answers `{"items":[{"asked","name","owner","listed","priced","buyers"?}]}`,
@@ -250,6 +264,10 @@ Preconditions:
   -H 'x-om-account-id: svc' -H 'content-type: application/json'
   -d '{"owner_account_id":"acct-dev","from_label":"vip","to_label":"gold"}'` reads
   `{"updated":1}`; second view: the Indicator's `GET …/grants` with `dev-token`.
+- **Tier delete.** Grant a group on an Indicator as in the tier rename, then `curl -sS
+  $O/v1/internal/tiers/delete -H 'x-om-service-key: svc-tharamine' -H 'x-om-account-id: svc' -H
+  'content-type: application/json' -d '{"owner_account_id":"acct-dev","label":"vip"}'` twice
+  (`{"removed":1}`, `{"removed":0}`).
 - **Feed events.** On a lane with `FEEDS_RELAY_ORIGIN` and
   `OM_REGISTRY_SERVICE_KEYS="tharamine:svc-tharamine"`, post
   `{"address":"@lab/wind","owner":"acct-other","kind":"check_held","at":"2026-12-22T01:00:00Z","detail":{"category":"licensed data","note":"probe"}}`

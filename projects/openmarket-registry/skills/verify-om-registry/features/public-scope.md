@@ -6,6 +6,13 @@ With the community on, the page is the publisher's profile, its packages grouped
 ([Community](./community.md) `profile-by-kind`). A scope that lists a feed also shows a provider block:
 how often its feeds are on time, each feed's reading, and a seal once staff verify the publisher.
 
+Re-driven 2026-12-23 on openmarket-registry `3c5d19fc` (fresh detached worktree, Bun 1.3.14; because
+Aside's daemon listened but answered nothing, the browser steps ran on `agent-browser`):
+`scope-provider` on lane 18120 at 1280 and 390 px, for the first time in a browser: the rows and
+readings lay out with no sideways scroll, but each feed's line draws as a solid black shape (see the
+README's product gaps). Lane 18168, the same feeds with the community on: `/@acme` is the profile
+with no provider block, while `/v1/scopes/acme` still carries `provider`. Not driven: the publisher
+card's seal, a contact that is an https link or plain words.
 Re-driven 2026-12-22 on openmarket-registry `afd2964e` (fresh detached worktree, Bun 1.3.14; HTTP
 only, because Aside still reported a newer CLI, 2.26.1220.1820 over the installed 2.26.1215.1717;
 lane 18120 against one stub on 18122 for the relay, orange and the staff webhook): `scope-provider`
@@ -83,7 +90,8 @@ package was last driven 2026-12-02; a scope with only an unlisted kind was drive
   Dec 2026", "Private feeds for your desk" with the contact, and "We confirmed who runs this
   account. We did not check the data." The API's `provider` carries `verified_at` (null until
   marked), `feeds`, `publishing_since`, `for_sale`, `fastest_cadence_s` and `on_time_90d`
-  (`src/feeds/provider-page.ts`, `provider-facts.ts`).
+  (`src/feeds/provider-page.ts`, `provider-facts.ts`). With the community on the page has no
+  `section.pv`: the community's profile answers `/@scope` first. The API's `provider` stays.
 - `scope-unclaimed`: the API answers 200 `{"scope":"nobody","claimed":false}` for a name nobody
   holds, while its page answers 404.
 - `scope-platform`: a platform scope (`@om-core`, claimed through the mirror door) carries

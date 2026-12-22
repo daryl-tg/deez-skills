@@ -1,12 +1,24 @@
 # Private packages and sharing
 
-An Indicator's owner can make it private and choose who gets it: grant an account by hand from
-the package page or the API, hand out an invite link that either asks for approval or lets people
-straight in, or mint an access key for a bot that manages the list. People with access read and
-install the package; everyone else gets nothing. The owner also edits the listing's name and
-description. No reader, the owner included, learns how many people saw the Indicator: the seen
-mark is kept for shipped apps and counts nothing, and the reach reads are gone.
+An Indicator's owner can make it private and choose who gets it: grant an account by hand from the
+package page or the API, hand out an invite link that either asks for approval or lets people
+straight in, or mint an access key for a bot that manages the list. An Indicator that runs hosted
+can also go to a whole clan, whose members read it while they belong. People with access read and
+install the package; everyone else gets nothing. Someone the owner removes stays out: an old invite
+link does not let them back in. The owner also edits the listing's name and description. No reader,
+the owner included, learns how many people saw the Indicator: the seen mark is kept for shipped apps
+and counts nothing, and the reach reads are gone.
 
+Re-driven 2026-12-23 on openmarket-registry `3c5d19fc` (the removal record and clan shares; fresh
+detached worktree, Bun 1.3.14; lane 18160 with SSO, share notices and one Bun stub on 18162 for
+tharamine's `member-tokens`, `clan-share` and `user-by-username` reads and its notify doors; because
+Aside's daemon listened but answered nothing, the browser steps ran on `agent-browser`): proved for
+the first time, `removed-stays-out`, `sweep`, `clan-share`, `clan-reads`, `access-unavailable` and a
+bought row's `commerce_grant`; the owner's Access panel in a browser, with a grant and a revoke
+clicked and read back by the grantee's bearer. The 2026-12-20 lanes ran again too; the old join
+recipe failed there, because a removed person can no longer join, and is corrected below. Not
+driven: the real tharamine, two replicas racing, the Mongo store, and a removal older than the
+removal records.
 Re-driven 2026-12-20 on openmarket-registry `f02f15fd` (the same tree as 2026-12-19; fresh detached
 worktree, Bun 1.3.14; the 2026-12-19 lanes and scripts again, HTTP only, because Aside still
 reported a newer CLI, 2.26.1218.1125 over the installed 2.26.1215.1717; lane 18148 for the new
@@ -110,7 +122,7 @@ another account, no bearer and a missing row. Limitations: groups, personal link
 
 - `private`: `PATCH /v1/packages/:scope/:name` with `{"visibility":"private"}`. Then an anonymous
   page answers 404, another account's bearer answers 403 on `…/summary`, search drops it, and the
-  owner still reads it.
+  owner still reads it. Its tarball is served `cache-control: private, no-store`.
 - `private-page-owner`: signed in as the owner, the page header gains "private", and an "ACCESS"
   section reads "Accounts with a grant can discover and install this private package." with a
   table of grants (Account, Rights, Expires) and a "Revoke" button each, then the textbox "Account
@@ -120,10 +132,49 @@ another account, no bearer and a missing row. Limitations: groups, personal link
 - `grants-door`: `POST …/grants` with `{"account_id":"…"}` answers `{"grant":{…,"rights":["discover","install"],"source":"invite"}}`;
   the grantee then reads the summary and the tarball (200) and sees it in
   `GET /v1/me/shared-packages`. `GET …/grants` and `GET /v1/me/package-grants` list it.
-- `access-api`: `PUT …/access/id:<account>` with `{}` answers `{"account_id","until","since","via":"invite"}`;
-  `GET …/access` answers `{"people":[…],"total",…,"by_source":{…}}`; `DELETE …/access/id:<account>`
-  answers 204 and the grantee is back to 403. On a watch pack it answers 422 `not_an_indicator`
-  ("the Access API exists for Indicators only").
+- `access-api`: `PUT …/access/id:<account>` with `{}` answers
+  `{"account_id","until","since","via":"invite"}`; `GET …/access` answers
+  `{"people":[…],"total",…,"by_source":{…}}`; `DELETE …/access/id:<account>` answers 204 and the
+  grantee is back to 403, and stays out (`removed-stays-out`). On a watch pack it answers 422
+  `not_an_indicator` ("the Access API exists for Indicators only").
+- `removed-stays-out`: on an Indicator, an owner's removal is remembered. It counts from `DELETE
+  …/access/:subject` (204), a batch `remove`, `DELETE …/grants/:id` (`{"deleted":true,"id"}`) and
+  the panel's "Revoke". The removed account's invite card then answers 200 with `"has_access":false`
+  and no `joined`, in join mode too, and a personal link's claim answers 403 `removed` ("The owner
+  removed your access. Ask them to let you back in."). A personal link they had joined with is gone
+  (404). They may still ask (`{"state":"pending"}`). What lets them back in: approving that request,
+  `PUT …/access/:subject`, a batch `add`, `POST …/grants`, the panel's "Grant access", or minting
+  their removed link's `ref` again (`removeOwnerGrant` in `src/server/routes/access-api.ts`; the
+  batch `add`, `POST …/grants` and the panel's form are from source).
+- `sweep`: `POST …/access/batch` with `{"remove":["id:<account>"],"sweep":true}` takes the access
+  away and remembers nothing, so the person may join again. A `sweep` that is not a boolean answers
+  400 ("'sweep' must be a boolean").
+- `clan-share`: `POST …/grants` with `{"subject":{"type":"clan","id":"<24 hex>"}}` answers
+  `{"grant":{…,"subject":{"type":"group","id":"clan:<id>"},"subject_label":"Night
+  Desk","rights":["discover","install"]}}`. It needs an Indicator published with
+  `"execution":"hosted"` that is private or priced, and a lane on the direct tharamine topology.
+  Refusals: 409 `clan_needs_protected` for one that runs in the browser ("… people who leave the
+  clan would keep it; publish it as Protected …"), 422 `not_invite_only` while public, 400
+  `bad_request` for a bad id, for rights other than both and for `expires_at` ("a clan's access has
+  no end date"), 404 `clan_not_found`, 403 `clan_share_refused`, 503 `clan_lookup_unavailable` with
+  the door down; a kind other than an Indicator is 422 `not_an_indicator` (from source). `PATCH` on
+  the row answers 409 `clan_grant_fixed`; `DELETE` works, and the clan can be shared with again.
+- `clan-reads`: a member reads the package, and `GET /v1/me/shared-packages` lists it with
+  `"via":"tier","tier_label":"Night Desk","clan":{"id","name"}`. Anyone else's bearer gets the 403
+  `not_entitled` with a top-level `"clans":[{"id","name"}]` (at most three, from source) and
+  `no-store`. The owner's page reads "Members of Night Desk" in the Access table, and
+  `GET /v1/me/sharing` counts `"clans":1` on the row. Someone who has just joined the clan was let in
+  after 3 seconds; someone who left was refused by `run-access` at once.
+- `access-unavailable`: when only a clan or group row could let the caller in and tharamine's
+  `member-tokens` does not answer, or answers `"clans"` other than `"ok"` with no matching token,
+  `…/run-access`, `…/entitlement` and an executor's version read answer 503 `access_unavailable`
+  ("access cannot be checked right now; retry in a moment"), `no-store`, never a refusal. The owner
+  still reads 204, and `om_registry_executor_reads_total{outcome="unavailable"}` counts the
+  executor's reads.
+- `bought-row`: a grant from a purchase is not the owner's to end. `PATCH` and `DELETE …/grants/:id`
+  answer 403 `commerce_grant` ("this access was bought: it ends with the order, …") and the panel's
+  "Revoke", still offered on that row, answers a 403 page "This access is not yours to remove".
+  `DELETE …/access/id:<buyer>` answers 204 and changes nothing: the buyer still reads.
 - `access-until`: `PUT …/access/id:<account>` with `{"until":"<ISO date or date-time with a
   zone>"}` grants until then. Live 2026-12-20 with an `until` 20 seconds ahead: the answer and the
   read carry it in `toISOString()` form (`…T21:59:15.000Z`), the read says `"state":"active"`, the
@@ -268,11 +319,28 @@ Preconditions:
 - **Access API and keys.** `PUT $P/access/id:acct-other` with `{}`, read the summary with `$X`
   (200), `DELETE` it (204), read again (403). `POST $P/access/keys` with `{"label":"bot"}`, use the
   key on `$P/access` (200) and `$P/summary` (403), delete it, use it again (401).
-- **Invite.** `GET $P/invite-link -H "$H"`, then the invite card, the request, the approval and
-  the summary in the order above. Remove the grant, `PATCH` join mode, and read the invite card as
-  `$X`: `"joined":true`. Rotate with `POST $P/invite-link` `{"rotate":true}`, remove the joined
-  grant (`DELETE $P/access/id:acct-other`), then read the old code as `$X` (404). Read before the
-  grant goes, it answers 200.
+- **Invite.** `GET $P/invite-link -H "$H"`, then the invite card, the request, the approval and the
+  summary in the order above. Take the grant away with `POST $P/access/batch`
+  `{"remove":["id:acct-other"],"sweep":true}`, `PATCH` join mode, and read the invite card as `$X`:
+  `"joined":true`. After a plain `DELETE` the card reads `"has_access":false` instead. Rotate with
+  `POST $P/invite-link` `{"rotate":true}`, remove the joined grant (`DELETE
+  $P/access/id:acct-other`), then read the old code as `$X` (404). Read before the grant goes, it
+  answers 200.
+- **Removal.** With `$X` joined, `DELETE $P/access/id:acct-other`, read the card as `$X`
+  (`"has_access":false`), mint a personal link and `POST $P/access/links/<join>/claim` as `$X` (403
+  `removed`), then `PUT $P/access/id:acct-other` with `{}`. Second view: `$P/summary` as `$X` goes
+  200, 403, 200.
+- **Clan.** Start a lane with `THARAMINE_INTERNAL_URL=<stub>`, `THARAMINE_INTERNAL_SERVICE_KEY` and
+  the SSO env. Under `/api/v2/internal/packages/read/` the stub answers `member-tokens/<account>`
+  `{"tokens":["clan:<id>"],"clans":"ok"}` and `clan-share/<id>/<account>`
+  `{"allowed":true,"clan":{"id","name","slug","members"}}` (`{"allowed":false,"clan":null}` for an
+  unknown clan). Publish `@acme/held` with `"execution":"hosted"`, make it private, and `POST
+  $O/v1/packages/acme/held/grants` with the clan subject. With no token, `…/summary` as `$X` is 403
+  naming the clan; add the token and poll for up to 4 seconds (200). Then make `member-tokens`
+  answer 500: `…/1.0.0/run-access` reads 503 as `$X` and 204 as the owner.
+- **Bought row.** Activate a purchase with the `orange` key ([Service doors](./service-doors.md)
+  `pinned-agent-grant`), then `DELETE $P/grants/<id>` with `$H` (403 `commerce_grant`); the buyer's
+  summary still reads 200.
 - **Listing.** `PATCH $P` back to `public`, then `PATCH $P/listing` with a new description. Second
   view: `GET $P/summary`, `GET /v1/search?q=vol`, and the page's text.
 - **Seen.** `curl -sSi -X POST $P/seen -H "$X"` twice and once with `$H`: each reads 200
@@ -300,6 +368,12 @@ Preconditions:
 
 ## Gotchas
 
+- Every removal in a recipe is sticky for that account on that Indicator. Before a later join or
+  claim as `$X`, `PUT` them back or remove them with `"sweep":true`, or use a fresh package.
+- A batch `add` takes objects (`{"subject":"id:x"}`) and a batch `remove` plain strings (`"id:x"`);
+  an object in `remove` answers 400 "'remove' must be an array of subjects".
+- `member-tokens` answers are cached for 60 seconds for ordinary reads (from source), but
+  `run-access` and `entitlement` read them fresh.
 - A private package answers a non-entitled bearer 403, not 404; only anonymous and page readers
   get 404.
 - The package page reads only the browser session, never a bearer, so the owner's Access panel

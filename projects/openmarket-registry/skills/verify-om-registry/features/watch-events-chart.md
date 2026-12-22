@@ -7,6 +7,12 @@ next date, the three newest events, who reads them, and `Open on charts`, which 
 with the watch's events on it. A watch with its own numbers and events gets one panel with two tabs,
 Series as before and Events. A page without the field is byte for byte what it was.
 
+Re-driven 2026-12-23 on openmarket-registry `3c5d19fc` (fresh detached worktree, Bun 1.3.14; lane
+18168 from `unit-3-lane.ts` with its sample relay; because Aside's daemon listened but answered
+nothing, the browser steps ran on `agent-browser`): the market page's Chart block with 146 events
+and its button's `feedEvents` link, no tabs there, and the Series and Events tabs by click and
+ArrowLeft. The sample's dates move with the day, so the next date now reads "around 6 Jan 2027". Not
+driven: what the 2026-12-18 pass left out.
 Re-driven 2026-12-18 on the merged tree, openmarket-registry `106a0dfb` (fresh detached worktree,
 Bun 1.3.14; Aside's REPL; lane 18142 from `unit-3-lane.ts` with its built-in sample relay): the
 market page's Chart block and the button's `href`, no tabs on the market page, no sideways scroll

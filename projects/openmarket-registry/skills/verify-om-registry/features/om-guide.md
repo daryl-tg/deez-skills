@@ -9,6 +9,12 @@ and the releases at `/guide/whats-new`, with the launch write-up "From watching 
 at `/guide/whats-new/from-watching-to-doing`. The guide exists only where `OM_REGISTRY_GUIDE` is on;
 elsewhere every `/guide` path answers 404 and the header has no Guide link.
 
+Re-driven 2026-12-23 on openmarket-registry `3c5d19fc` (the same guide as `f06ed00d`; fresh detached
+worktree, Bun 1.3.14; lane 18172; because Aside's daemon listened but answered nothing, the browser
+steps ran on `agent-browser`): the index's "New" link to the releases, "Read the post" to the moved
+write-up (three videos, "What's new" current), `for-your-agent` with its feature list at 1280 and
+390 px, chapter 2's `#events-on-the-chart`, 25 feature entries and 52 release entries over 20 dates.
+No sideways scroll.
 Driven 2026-12-22 on the tree merged as openmarket-registry `f06ed00d` (lane 18120, headless
 Chromium through `playwright-core`, because Aside reported a newer CLI): `guide-features` and
 `guide-releases` at 1440 and 390px dark and 1280px light; Copy put the command on a stubbed
@@ -17,7 +23,7 @@ Driven 2026-12-22 on the tree merged as openmarket-registry `1b82e0f9` (Bun 1.3.
 only, because Aside reported a newer CLI, 2.26.1220.1820 over the installed 2.26.1215.1717): the
 index, `guide-features`, `guide-releases`, the moved write-up, `for-your-agent` and chapter 2, all
 200, and every link on them but one landed (`/indicators` needs the community flag, off on that
-lane). Pending: the moved write-up and `for-your-agent` in a browser.
+lane).
 Re-driven 2026-12-17 on openmarket-registry `25a32e59` (the same product tree as 2026-12-16; fresh
 detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
 2.26.1215.1717 over the installed 1.26.1126.1735; lane 18172 with the 2026-12-12 scope again):
@@ -117,8 +123,9 @@ proved by the button's "Copied" and by `pbpaste` on the same machine.
   ChatGPT" and "Copy the prompt for Grok", shown as "Copy prompt" with no address beside them), h2
   "Chapters" (h3 "What om is", "Bring your own data", "Watches and AI steps", "om, Claude and your
   agents", "Share it", "Grok's computer"), h2 "Glossary" and h2 "How to use this guide". Most
-  links in "What om does, step by step" now open a recipe (`/guide/cookbook/<slug>`); a few still
-  open a chapter section.
+  links in "What om does, step by step" now open a recipe (`/guide/cookbook/<slug>`); a few open a
+  chapter section, and "Events and dates on a chart" and "Everything a watch can do" open
+  `/guide/watch-features`.
 - `guide-sidebar`: the sidebar (`.guide-sidebar`, sticky, at most the screen's height, scrolling
   on its own) ends with 120 px of space, so scrolled to its end its last link sits above the fold:
   at 1280 by 800 the last link's bottom is 747 px with the page at the top and 680 px scrolled
@@ -138,9 +145,10 @@ proved by the button's "Copied" and by `pbpaste` on the same machine.
   `id`; its `h2` sits in a sticky left column (`.guide-dated-rail`), and above the entries at 760px
   and below.
 - `guide-releases`: `/guide/whats-new`, h1 "What's new", one h2 per date, newest first, labelled
-  with the om versions and "Registry". Each entry is an `li.guide-entry` with the release id as its
-  `id`; the write-up is the entry `from-watching-to-doing` on 4 December 2026. The data is
-  `src/guide/releases.json`, written by `bun run releases:sync`.
+  with the om versions and "Registry" (4 December 2026, which holds only the write-up, has no
+  label). Each entry is an `li.guide-entry` with the release id as its `id`; the write-up is the
+  entry `from-watching-to-doing` on 4 December 2026. The data is `src/guide/releases.json`, written
+  by `bun run releases:sync`.
 - `guide-post`: `/guide/whats-new/from-watching-to-doing` answers 200 where the guide is on (it is not a chapter slug:
   `guidePageOf` does not know it; `GUIDE_POST` and `renderGuidePostPage` in `src/guide/`). It
   shows "What's new · 4 December 2026", h1 "From watching to doing", a video, then h2 "Bring in any
@@ -200,6 +208,7 @@ proved by the button's "Copied" and by `pbpaste` on the same machine.
   (a known gap: see the [README](./README.md)). A name outside the list,
   or a path with three segments after `media`, answers the JSON 404.
 - `guide-metrics`: the request series count `path="/guide"`, `"/guide/:page"`,
+  `"/guide/whats-new/:post"` (from source, `src/server/request-metrics.ts`),
   `"/guide/cookbook"`, `"/guide/cookbook/:recipe"`, `"/guide/media/:file"` and
   `"/guide/media/:folder/:file"`.
 
@@ -275,7 +284,7 @@ Preconditions:
 - **Media.** `curl -sS -D - -o /dev/null -H 'Range: bytes=0-99' $O/guide/media/om-v1-what-om-is.mp4`
   reads 206; `-H 'Range: bytes=999999999-'` reads 416.
 - **Metrics.** `curl -fsS http://127.0.0.1:<port+1>/metrics | grep -E '^http_requests_total.*path="/guide'`
-  lists the six families.
+  lists the seven families.
 
 ## Gotchas
 

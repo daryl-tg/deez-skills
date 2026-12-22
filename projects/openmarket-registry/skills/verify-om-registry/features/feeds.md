@@ -17,6 +17,12 @@ can keep a feed unlisted, and showing it to everyone waits for the relay's check
 feeds in [Admin moderation](./admin-moderation.md) `held-checks`; the relay reports holds through
 [Service doors](./service-doors.md) `feed-events`.
 
+Re-driven 2026-12-23 on openmarket-registry `3c5d19fc` (no feed change since `afd2964e`; fresh
+detached worktree, Bun 1.3.14; because Aside's daemon listened but answered nothing, the browser
+steps ran on `agent-browser`): the 2026-12-22 HTTP scope again on lanes 18120 and 18156, and for the
+first time in a browser the embed, framed four ways in a page on another port, and the feed page at
+1280 and 390 px (no sideways scroll). Limitations: only stub relays; the frame was on another port
+of the same host, not another site.
 Re-driven 2026-12-22 on openmarket-registry `afd2964e` (fresh detached worktree, Bun 1.3.14; HTTP
 only, because Aside still reported a newer CLI, 2.26.1220.1820 over the installed 2.26.1215.1717;
 lane 18120 against one stub on 18122 for the relay, orange and the staff webhook): the embed at both
@@ -150,7 +156,10 @@ one bar drew no chart on the feed page.
   a 200 is `public, max-age=60`. HEAD answers with no body. A sold feed shows the late reading, "a
   day late" and no price. A held, private, unknown or locked feed is a 404 "This feed is not
   available.", and a relay that does not answer a 503 "This feed cannot be read right now.", both
-  `no-store` (`src/feeds/embed.ts`).
+  `no-store` (`src/feeds/embed.ts`). In a 480x260 frame the title, reading, line and footer fit with
+  no scroll, a sold feed's line and "a day late" included, and an every-minute feed's frame reloaded
+  itself once inside 65 seconds. At 260 px wide the footer's two labels overlap (README product
+  gaps). A normal registry page in the same host page is blocked.
 - `feed-card`: a feed page's `og:image` names `/v1/packages/<scope>/<name>/card.jpg`, a 1200x630
   JPEG of the feed alone: "LIVE · EVERY 15 MIN", the reading and its unit, the change, the line, the
   handle and "Open the live chart". A sold feed's card says "A DAY LATE", and a free feed
@@ -204,6 +213,10 @@ Preconditions:
   `{"package","seller_account_id":"acct-dev","provider":"stripe","listing_id","status":"live","pricing":{"model":"one-time","one_time_usd":5}}`.
   Then `curl -si $O/embed/@acme/<feed>` for each, `GET $O/v1/search?kind=live-series` with
   `&rank=popular`, `&rank=new` and `&paid=1`, and the `og:image` address of `$O/@acme/<feed>`.
+- **Embed in a frame.** Serve a page from another port with `<iframe width="480" height="260"
+  src="$O/embed/@acme/<feed>">` and a `load` counter per frame, open it and save the pair.
+  `agent-browser frame` does not reach a frame of another origin: measure by opening the embed
+  itself with the viewport at the frame's size.
 - **Show gate.** With the stub's `check` at `held`, `PATCH $O/v1/packages/@acme/<unlisted>` with
   `{"visibility":"public"}` answers 409 `feed_check_held`; at `queued` a free feed answers 200.
   Second view: `…/summary` reads `"visibility":"public"`.

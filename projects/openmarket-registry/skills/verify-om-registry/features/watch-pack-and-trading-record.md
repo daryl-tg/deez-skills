@@ -14,6 +14,12 @@ its recipe only when the creator ships it. With `OM_REGISTRY_WATCH_PAGE_V2` on (
 every watch pack's page leads with a cover head and two buttons, drops its tabs and action card, and
 folds the developer's facts into Details.
 
+Re-driven 2026-12-23 on openmarket-registry `3c5d19fc` (no change to watch packs since `106a0dfb`;
+fresh detached worktree, Bun 1.3.14; because Aside's daemon listened but answered nothing, the
+browser steps ran on `agent-browser`): the 2026-12-22 HTTP lanes again, and the head measured for
+the first time on lane 18130, on four installable pages: at 1280 px `h1.wp` 26px and `p.pitch` 15px
+beside a 192 by 192 px cover, their tops level; at 390 px the cover above the title, `h1.wp` 24px,
+no sideways scroll.
 Re-driven 2026-12-19 on openmarket-registry `f02f15fd` (no change to watch packs since `106a0dfb`;
 fresh detached worktree, Bun 1.3.14; the 2026-12-18 lanes and scripts again, HTTP only, because
 Aside reported a newer CLI): the 2026-12-18 HTTP scope with the same results, and for the first

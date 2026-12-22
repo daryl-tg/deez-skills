@@ -14,6 +14,12 @@ On a registry with a feeds relay, the package queue also lists the feeds the rel
 the new sold feeds waiting for a look before sale. Staff can then freeze a feed, stop a listing's
 sales, hold a seller's payouts and mark a verified provider.
 
+Re-driven 2026-12-23 on openmarket-registry `3c5d19fc` (fresh detached worktree, Bun 1.3.14; lane
+18120; because Aside's daemon listened but answered nothing, the browser steps ran on
+`agent-browser`): the 2026-12-22 HTTP scope again, and the queue with its feed tables, a feed case
+and an account page opened in a browser at 1280 and 390 px. The queue scrolls sideways by 403 px on
+a phone when a feed listing waits (README product gaps); the case and account pages do not. No verb
+was clicked in a browser.
 Re-driven 2026-12-22 on openmarket-registry `afd2964e` (fresh detached worktree, Bun 1.3.14; HTTP
 only, because Aside still reported a newer CLI, 2.26.1220.1820 over the installed 2.26.1215.1717;
 lane 18120 with SSO, `OM_COMMERCE=1` and `acct-dev` as admin, against one stub on 18122 for the

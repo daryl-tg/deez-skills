@@ -15,6 +15,12 @@ is a Discover page of shelves, the header links Discover, Watches, Agents and In
 `/indicators` lists the Indicators, and a publisher's page is a profile grouped by kind that
 `/saved`, `/following` and `/me` share.
 
+Re-driven 2026-12-23 on openmarket-registry `3c5d19fc` (no community change since `f02f15fd`; fresh
+detached worktree, Bun 1.3.14; because Aside's daemon listened but answered nothing, the browser
+steps ran on `agent-browser`): the 2026-12-22 HTTP lanes again, and for the first time in a browser
+the home's shelf pager on lanes 18130 and 18176 (shown, disabled at each end, scrolled, hidden at
+390 px) and the figure card's value above its change. Not driven: the scrollbar's look, since that
+browser hides scrollbars, and the 620px boundary itself.
 Re-driven 2026-12-20 on openmarket-registry `f02f15fd` (the same tree as 2026-12-19; fresh detached
 worktree, Bun 1.3.14; the 2026-12-19 lanes and scripts again, HTTP only, because Aside still
 reported a newer CLI, 2.26.1218.1125 over the installed 2.26.1215.1717): the 2026-12-19 HTTP scope
@@ -615,15 +621,15 @@ Preconditions:
 - **Anonymous.** `$CR browser open $O/`; the cards name both packages. Save the pair. Click "Agents";
   the URL is `/agents`. `curl -s -o /dev/null -w '%{http_code} %{redirect_url}' $O/surprise` reads
   303 and a package URL. `GET /v1/search?q=tutor` names the agent.
-- **Shelf pager (not yet driven in a browser).** On a lane whose home has a shelf of four or more
-  watch cards (lane 18130's `watches` served seven on 2026-12-19), open `/` at 1280x1400. In
+- **Shelf pager.** On a lane whose home has a shelf of four or more watch cards (lane 18130's
+  `watches` served seven on 2026-12-19), open `/` at 1280x900. In
   `section[data-home-section="watches"]`, the button "Scroll Trending watches back" is visible and
   disabled and "… forward" is enabled; the `.hm-scroll` row's `scrollLeft` reads 0. Click forward
-  and wait about 0.5 s: `scrollLeft` is about 90% of the row's `clientWidth` and back is enabled.
-  Click forward until it is disabled, then back once. A shelf that fits (lane 18130's one-card
-  `indicators` and `agents`) keeps `[data-home-pager]` hidden, and `posts` has none. At 390 px
-  wide both buttons are hidden. Over HTTP, `curl -s $O/` shows only the served markup, with every
-  pager `hidden`.
+  and wait about 1 s: `scrollLeft` moved by about 90% of the row's `clientWidth`, settled on a card
+  (588 of 732 px at 760 wide on 2026-12-23), and back is enabled. Click forward until it is
+  disabled, then back once. A shelf that fits (lane 18130's one-card `indicators` and `agents`)
+  keeps `[data-home-pager]` hidden, and `posts` has none. At 390 px wide both buttons are hidden.
+  Over HTTP, `curl -s $O/` shows only the served markup, with every pager `hidden`.
 - **Watches.** `$CR browser open $O/watches` anonymously; save the pair. A snapshot shows the
   complementaries "Browse watches" and "Around the watches", the navigations "Sort watches" and
   "Topics", and one article per row with "Open <title>", "@scope" and "Install" (no count). Read

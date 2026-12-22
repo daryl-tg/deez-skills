@@ -7,6 +7,9 @@ Indicator's launch. The owner reads no usage number: an Indicator carries only i
 week's rank board, the same answer every reader gets. Every call is a `/v1` JSON route under
 `authenticate`, so a seed token drives all of it.
 
+Re-driven 2026-12-23 on openmarket-registry `3c5d19fc` (fresh detached worktree, Bun 1.3.14; HTTP;
+lanes 18172 and 18160): the 2026-12-22 scope again, and for the first time the `displayName` of each
+`/v1/me/packages` row, before and after a listing edit.
 Re-driven 2026-12-18 on openmarket-registry `106a0dfb` (fresh detached worktree, Bun 1.3.14; the
 2026-12-17 lanes again with `OM_REGISTRY_RANK_KEY`, HTTP, and Aside's REPL for the browser steps):
 on lane 18172, `PATCH …/boost` answering 404 `not_found` for every caller; the summary's
@@ -83,8 +86,10 @@ page](./watch-pack-and-trading-record.md) and [Community](./community.md).
 ## Sub-features
 
 - `me`: `GET /v1/me` answers `{"account_id","terms":{"required_version","accepted_version","url"}}`.
-- `me-packages`: `GET /v1/me/packages` answers `{"account_id","scopes":[{"scope","packages":[…]}],"drafts":[]}`
-  with each package's kind, visibility, latest and versions. Every row carries `"downloads":null`
+- `me-packages`: `GET /v1/me/packages` answers
+  `{"account_id","scopes":[{"scope","packages":[…]}],"drafts":[]}` with each package's kind,
+  visibility, latest, `displayName`, description and versions. `displayName` is the listing's
+  display name, else the package's name (`@acme/vol-bands`). Every row carries `"downloads":null`
   and no `install_accounts`; an Indicator row also carries `standing` (below).
 - `standing`: `GET /v1/packages/:scope/:name/summary` and the `/v1/me/packages` row of an
   Indicator carry `"standing":{"popular":{"state":…},"trending":{"state":…}}`, each `listed` or

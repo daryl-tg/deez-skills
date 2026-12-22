@@ -4,6 +4,9 @@ A publisher sends a package to the registry with `POST /v1/publish`: a manifest 
 `om-package.json` matches it, under a bearer the registry's verifier accepts. The answer names the
 package's page, and the version is then readable through the API and downloadable as a tarball.
 
+Re-driven 2026-12-23 on openmarket-registry `3c5d19fc` (fresh detached worktree, Bun 1.3.14; HTTP;
+the 2026-12-22 lanes and lane 18160): the 2026-12-22 scope again, and proved for the first time,
+`execution-fixed`.
 Re-driven 2026-12-18 on openmarket-registry `106a0dfb` (fresh detached worktree, Bun 1.3.14; the
 2026-12-17 lanes again with `OM_REGISTRY_RANK_KEY`, HTTP, and Aside's REPL for the browser steps;
 lanes 18172 and 18126): over HTTP, after `805cf4a2`, `package-summary` as the owner and as another
@@ -185,6 +188,11 @@ scope is in [Scope review](./scope-review.md).
   `{"ok":false,"error":"<code>: <message>"}` with the HTTP status (403 `terms_required` without
   the checkbox, 403 `scope_not_username` for a stale minted name). The origins are
   `OM_REGISTRY_WEB_PUBLISH_ORIGINS`, by default the chart app URL's origin.
+- `execution-fixed`: an Indicator's manifest may say `"execution":"hosted"` (the word is "Protected"
+  in messages). One that was ever public (or, from source, unlisted) while running in the browser
+  stays there: a later hosted version answers 409 `execution_immutable` with
+  `"hint":"started_in_browser"`, even once the package is private again. One published private and
+  never opened may move to hosted (200).
 
 ## How to get to it (user POV)
 
