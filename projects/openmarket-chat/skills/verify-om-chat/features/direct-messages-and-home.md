@@ -38,8 +38,8 @@ conversation, and the friends surfaces that feed it.
 - Inbox and message search openers — **mobile only**, see Gotchas.
 - Edit a group DM's name and picture, and add a mutual connection to it (`RenameGroupDmModal.tsx`, `AddGroupMemberModal.tsx`). Since `5607d23e` any member who may rename can also set or remove a group picture, which `GroupFaces` draws on the DM list row, the conversation header and the rail tile instead of the stacked member faces; with no picture, or a picture that fails to load, the stacked faces stay. Since `4b6f42b4` the dialog has three doors: the group's title in the conversation header, **Edit group settings** in the group's sidebar row menu, and **Edit group settings** in its Members panel. A 1:1 row has no such item.
 - **Typing indicator**: "ana is typing..." above a DM composer (needs an `ephemeral` stub; `dmTyping=peer` is stale).
-- **Change Name** (`NameEditModal`, `Modals.tsx:825`, mounted at `Shell.tsx:4849`): your display name everywhere, or a nickname in one server, with **Save** and **Clear nickname** (**Clear name** for the everywhere scope, `Modals.tsx:1027`).
-- **Emoji in the DM tape** (`c21a22f6`, `46a36074`, `f1b152fc`): an emoji-only DM line draws at 48 px (`.jumbo-emoji` on the body, `dm-jumbo` on the row), and emoji beside text draw at the channel's 1.375 ratio through `.msg-emoji-text` (`ChatPane.tsx:3846`, `:4399`; `styles.css:3627`). Wrapped DM lines no longer get an extra emoji margin. Driven 2026-12-02 on `/rooms/` only (`tape=dm-emoji` and `tape=emoji-text` are root-fixture seeds): `?view=dm&dm=ana&tape=dm-emoji&serverEmojis=16` gives emoji-only rows with `dm-jumbo` and a 48 px font; `tape=emoji-text` gives text rows with `msg-emoji-text` and `--letter-tile-scale` 1.375, and with the relay stub's pictures a DM emoji is 22 px with a `-2.1px` top margin at 14 px text, where the channel's is 24 px and `-2.25px` at 15 px: the same 0.15 em, no DM-only margin. See [composer-and-sending.md](composer-and-sending.md), "Emoji size".
+- **Change Name** (`NameEditModal`, `Modals.tsx:825`, mounted at `Shell.tsx:4854`): your display name everywhere, or a nickname in one server, with **Save** and **Clear nickname** (**Clear name** for the everywhere scope, `Modals.tsx:1027`).
+- **Emoji in the DM tape** (`c21a22f6`, `46a36074`, `f1b152fc`): an emoji-only DM line draws at 48 px (`.jumbo-emoji` on the body, `dm-jumbo` on the row), and emoji beside text draw at the channel's 1.375 ratio through `.msg-emoji-text` (`ChatPane.tsx:3846`, `:4399`; `styles.css:3666`). Wrapped DM lines no longer get an extra emoji margin. Driven 2026-12-02 on `/rooms/` only (`tape=dm-emoji` and `tape=emoji-text` are root-fixture seeds): `?view=dm&dm=ana&tape=dm-emoji&serverEmojis=16` gives emoji-only rows with `dm-jumbo` and a 48 px font; `tape=emoji-text` gives text rows with `msg-emoji-text` and `--letter-tile-scale` 1.375, and with the relay stub's pictures a DM emoji is 22 px with a `-2.1px` top margin at 14 px text, where the channel's is 24 px and `-2.25px` at 15 px: the same 0.15 em, no DM-only margin. See [composer-and-sending.md](composer-and-sending.md), "Emoji size".
 - **Copy Message Link** on a DM message and following a DM message link: see [message-actions.md](message-actions.md) and [channel-and-topic-navigation.md](channel-and-topic-navigation.md).
 
 ## How to get to it (user POV)
@@ -182,7 +182,7 @@ Driven 2026-11-04 at `ce14d4ba` on `/rooms/` (`gdm-01` to `gdm-05`). The `/chat/
 
 **Three doors, one dialog (since `4b6f42b4`; driven 2026-11-22 on `/rooms/`).**
 The dialog renders in one place only, `GroupSettingsHost`
-(`GroupSettingsHost.tsx`, mounted once at `Shell.tsx:4745`), and every door
+(`GroupSettingsHost.tsx`, mounted once at `Shell.tsx:4750`), and every door
 calls `openGroupSettings` (`lib/group-settings.ts:47`):
 
 - **The header title** (`ChatPane.tsx:1089-1097`), as above. It opens **Edit
@@ -222,7 +222,7 @@ three doors is reachable there.
 **Members across the phone breakpoint (added 2026-11-07).** Since `442aec46`
 the wide layout records its conversation too, so narrowing a window does not
 count as opening a new one: Members open there stays open
-(`Shell.tsx:2022-2040`). A member's menu or profile, and a confirm opened from
+(`Shell.tsx:2023-2041`). A member's menu or profile, and a confirm opened from
 the panel, return focus into Members rather than the composer (`lib/ui-focus.ts`,
 `GroupMemberList.tsx:130`). Open `?view=dm&dm=OM%20chatters&panel=members` at
 1440×900, then `agent-browser set viewport 700 900`: driven 2026-11-07 on
@@ -235,8 +235,8 @@ seeded panel never opens. That is the phone default above, not a fault.
 
 ### New DM, Create or join a server, Getting started (added 2026-10-28)
 
-- **New DM:** on `shell-fixture.html?view=home&alerts=quiet`, button **New DM** (`HomeHub.tsx:747`) opens a dialog named **New Message**. It has textbox **Search connections** and the four seeded connections ana, dax, mira and rho (`NewMessageModal.tsx:250`). Shell mounts `NewMessageModal` (`Shell.tsx:4508`); the old `NewDmModal` was deleted in `228c35f9`. The sidebar DMS header `+` (**New message**, `Sidebar.tsx:4162`) opens the same **New Message** dialog, and Escape returns focus to the `+`. It lives in the DMS group, which the sidebar shows on `?view=dm` and `?view=home`, not on `?view=room`. Driven on both hosts 2026-10-29. Starting the DM needs the daemon-pair lane.
-- **Create or join a server:** the rail button **Create or join a server** (`Shell.tsx:4181`) opens a dialog named **Create or Join a Server**, with **Create a server** and **Join with invite link** (`Modals.tsx:129-170`). **Create a server** moves to **Create your server**, with **Server name**, **Back** and **Create server**. Creating a server, and the channel, topic and doc modals, were not driven.
+- **New DM:** on `shell-fixture.html?view=home&alerts=quiet`, button **New DM** (`HomeHub.tsx:747`) opens a dialog named **New Message**. It has textbox **Search connections** and the four seeded connections ana, dax, mira and rho (`NewMessageModal.tsx:250`). Shell mounts `NewMessageModal` (`Shell.tsx:4513`); the old `NewDmModal` was deleted in `228c35f9`. The sidebar DMS header `+` (**New message**, `Sidebar.tsx:4162`) opens the same **New Message** dialog, and Escape returns focus to the `+`. It lives in the DMS group, which the sidebar shows on `?view=dm` and `?view=home`, not on `?view=room`. Driven on both hosts 2026-10-29. Starting the DM needs the daemon-pair lane.
+- **Create or join a server:** the rail button **Create or join a server** (`Shell.tsx:4185`) opens a dialog named **Create or Join a Server**, with **Create a server** and **Join with invite link** (`Modals.tsx:129-170`). **Create a server** moves to **Create your server**, with **Server name**, **Back** and **Create server**. Creating a server, and the channel, topic and doc modals, were not driven.
 - **Getting started checklist:** the checklist shows only for an enrolled account or a first-run candidate with zero spaces and zero DMs (`HomeHub.tsx:621-625`, `:284`), and the fixture always has spaces. Seed it in the browser before loading Home:
 
   ```bash
@@ -333,7 +333,7 @@ accepted** above its composer: the fixtures leave that predicate out and the
 inert stand-in answers truthy. It is a fixture artefact, not a state. The accept is the stub above, not
 the relay's; **Ignore** (`closeDm`) and **Decline** were not pressed. The report
 dialog ("Report @handle" with **Harassment**, **Spam or scam**, **Other** and
-**Also block**, `lib/session.ts:11489-11529`) is not wired by either fixture:
+**Also block**, `lib/session.ts:11495-11535`) is not wired by either fixture:
 `openDmReportDialog` falls to the inert stand-in. **Report** renders once
 `peerUserId` is set, and by source a press then opens nothing. [profiles.md](profiles.md) ("Report a
 person") points it at the product's own dialog code; driven that way
@@ -352,7 +352,7 @@ peer (`n1216-dm-request-strip`). The verbs are recorded, not run.
 the pinned **Message requests** row above the DMs. On
 `shell-fixture.html?view=dm&requests=3&alerts=quiet` the sidebar shows a
 `treeitem` named **3 message requests** (`Sidebar.tsx:4094`); clicking it
-changes nothing (`openMessageRequests`, `lib/session.ts:36015`, is unstubbed,
+changes nothing (`openMessageRequests`, `lib/session.ts:36059`, is unstubbed,
 so the click resolves to `INERT`), and the hash stays `#/dm/ana`. The
 Connections **Requests** tab's **Messages 0** tab (`FriendsPane.tsx:1171`) is
 the other door and renders **No message requests waiting.** without the seed.
@@ -397,7 +397,7 @@ agent-browser open "$(control-om-chat url 'tools/visual/shell-fixture.html?view=
 
 With the session-capture shim from [message-actions.md](message-actions.md),
 assign the prompt directly. The shape is `{spaceId, userId, username,
-initialScope}` (`lib/session.ts:5199`):
+initialScope}` (`lib/session.ts:5205`):
 
 ```bash
 agent-browser open "$(control-om-chat url 'tools/visual/shell-fixture.html?view=room&alerts=quiet')"

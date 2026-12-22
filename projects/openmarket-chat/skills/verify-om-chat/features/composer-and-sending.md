@@ -81,7 +81,7 @@ Read the gotchas for where the line now falls.
   Driven 2026-11-18 on both hosts: `=1` shows **Agents 1** (`argue`) and `@sco`
   lists nothing; `=offline` dims `argue` (and on `/rooms/` the `om` row,
   **Agents 2**), and Enter or Tab on `@arg` leaves the box reading `@arg`.
-  The message edit box offers the same list (`InlineMessageEditor.tsx:215-228`,
+  The message edit box offers the same list (`InlineMessageEditor.tsx:229-242`,
   `d08eb47d`): with `roleEdit=1&agentPicker=offline` on `/rooms/`, `@arg` in
   **Edit message** shows `argue` dimmed and Tab inserts nothing; with
   `agentPicker=1` Tab inserts `@argue `. The shared roster store
@@ -170,9 +170,9 @@ Read the gotchas for where the line now falls.
   fence, degraded cache, quota) no longer lock the box. While locked, the
   textarea is read-only and a banner reads *"This draft is open in another
   tab."* with **Type here instead** (`Composer.tsx:5462-5498`). That button
-  takes the draft over (`lib/session.ts:40961`, `takeOver`), fills the box
+  takes the draft over (`lib/session.ts:41005`, `takeOver`), fills the box
   with it, and leaves the other tab's next save refused. Only edits renew the
-  lease: re-saving identical text is skipped (`lib/session.ts:40918`). See
+  lease: re-saving identical text is skipped (`lib/session.ts:40962`). See
   "The cross-tab draft lease" below.
 - Send disabled while empty; Enter-to-send versus newline. The **Send message**
   button renders when `isMobile || showSendButton` (`Composer.tsx:7413`). The
@@ -229,9 +229,9 @@ Read the gotchas for where the line now falls.
   `composer-token` or a `[data-code-region]`.
 - The GIF picker: **Choose emoji or GIF** → **GIFs** opens dialog **Choose a GIF** with **Search KLIPY**; `?view=gif` is a standalone sizing harness (`/rooms/` only; the `/chat/` fixture has no GIF view).
 - **Invite card**, **opening-room queue**, **recovery nudge**, the printable-key focus handoff and the 30-entry slash list (each in its own section below, each with the stub it needs).
-- **A channel post over the cap is refused before it is queued** (`48046754`). The cap is 10,000 characters (`ROOM_MESSAGE_MAX_LENGTH`, `lib/dm-protocol.ts:13-16`). Every door into the room outbox runs the same check, `fitsSendCap` (`lib/session.ts:39181`): `postToRoom` (`:14391`), `postToRoomDurably` (`:14425`) and the two composer dispatchers (`:13891`, `:14243`, `:14255`). A longer post raises the toast "Too long for a message (10000 max)", paints no "sending" row and leaves the box as typed. Driven 2026-12-09 at the method level, see "Too-long and refused channel posts" below.
-- **A refused or too-long queued post stays failed and is never sent again by itself** (`2e381978`). A queued post over the cap is refused when a flush reaches it (`sendQueued`, `lib/session.ts:14669-14680`) and on **Retry** (`refireNow`, `:19480`). A server error that names a queued post marks it refused too (`:10345-10349`), except `NOT_IN_ROOM`, which is about the socket's membership (`:2105`). A refused post keeps its text across a reload, shows failed with **Retry** and **Delete**, and no reconnect flush wires it again (`refuseQueuedSend`, `:14770`). **Retry** clears the mark (`retrySend`, `:19559-19568`). Before, one 16,700-character post was re-sent on every reconnect with 70 posts stuck behind it.
-- **A socket that drops soon after reconnecting waits for the backoff** (`ff9cc630`). The first drop of a session, and a drop after the socket stayed up 30 s (`ROOM_IMMEDIATE_RECONNECT_STABLE_MS`, `lib/session.ts:1054`), redial at once; a quicker drop takes rooms-client's jittered backoff (`wireLifecycle`, `:6897-6917`). Driven 2026-12-09 at the method level.
+- **A channel post over the cap is refused before it is queued** (`48046754`). The cap is 10,000 characters (`ROOM_MESSAGE_MAX_LENGTH`, `lib/dm-protocol.ts:13-16`). Every door into the room outbox runs the same check, `fitsSendCap` (`lib/session.ts:39225`): `postToRoom` (`:14397`), `postToRoomDurably` (`:14431`) and the two composer dispatchers (`:13897`, `:14249`, `:14261`). A longer post raises the toast "Too long for a message (10000 max)", paints no "sending" row and leaves the box as typed. Driven 2026-12-09 at the method level, see "Too-long and refused channel posts" below.
+- **A refused or too-long queued post stays failed and is never sent again by itself** (`2e381978`). A queued post over the cap is refused when a flush reaches it (`sendQueued`, `lib/session.ts:14675-14686`) and on **Retry** (`refireNow`, `:19486`). A server error that names a queued post marks it refused too (`:10351-10355`), except `NOT_IN_ROOM`, which is about the socket's membership (`:2111`). A refused post keeps its text across a reload, shows failed with **Retry** and **Delete**, and no reconnect flush wires it again (`refuseQueuedSend`, `:14776`). **Retry** clears the mark (`retrySend`, `:19565-19574`). Before, one 16,700-character post was re-sent on every reconnect with 70 posts stuck behind it.
+- **A socket that drops soon after reconnecting waits for the backoff** (`ff9cc630`). The first drop of a session, and a drop after the socket stayed up 30 s (`ROOM_IMMEDIATE_RECONNECT_STABLE_MS`, `lib/session.ts:1060`), redial at once; a quicker drop takes rooms-client's jittered backoff (`wireLifecycle`, `:6903-6923`). Driven 2026-12-09 at the method level.
 - **The + menu** (**Add attachment or action**, `UploadMenu.tsx:98-228`): **Upload a File**, **Create Thread**, **Create Poll**, **Create Canvas** (only with the `canvas` product capability), **Use Apps**, **Import as library doc**, **Capture chat to doc**, and **Mark attachments as spoiler** once a file is staged. A phone adds **Insert emoji**, **Summon om**, **Sealed mode: Off** and **Approval mode: Ask**. A DM offers **Upload a File** only (`Composer.tsx:6060-6110`). Driven 2026-12-09 on both hosts, see "The + menu" below.
 - **A DM send keeps words typed while it was in flight** (`62fcc01a`). A DM
   send resolves only after its outbox commit, so words typed in that window
@@ -298,8 +298,8 @@ Read the gotchas for where the line now falls.
   message back to inline size. The class comes from `messageTextEmoji`
   (`lib/jumbo-emoji.ts:51-54`), used by the channel row (`MessageRow.tsx:2483`)
   and the DM tape (`ChatPane.tsx:3846`, `:4399`): every message body wears
-  `.msg-emoji-text` (the 1.375 ratio, `styles.css:3627`), plus `.jumbo-emoji`
-  (`:3634`) when emoji-only. So since `c21a22f6` and `46a36074` an emoji-only DM
+  `.msg-emoji-text` (the 1.375 ratio, `styles.css:3666`), plus `.jumbo-emoji`
+  (`:3673`) when emoji-only. So since `c21a22f6` and `46a36074` an emoji-only DM
   line draws at 48 px (its row gets `dm-jumbo`) and emoji beside text in a DM
   draw at the same 1.375 ratio as a channel (DM text is 14 px, channel 15 px);
   `f1b152fc` dropped the DM-only emoji margin, so wrapped DM lines overlap no
@@ -317,7 +317,7 @@ Read the gotchas for where the line now falls.
   in a message becomes a drawn `span.letter-tile` (`tileLoneLetters`,
   `lib/letter-tile.ts:79-104`; called from `Markdown.tsx`), at
   `--letter-tile-scale` 1.375 inline and 1 inside `.jumbo-emoji`
-  (`styles.css:3629`, `:3635`). A pair such as 🇺🇸 stays a native flag, and
+  (`styles.css:3668`, `:3674`). A pair such as 🇺🇸 stays a native flag, and
   code spans and blocks are skipped. The `:` autocomplete offers it too:
   `:regional_indicator_l` lists **🇱 :regional_indicator_l:** with the tile in
   `.composer-autocomplete-glyph`, and Enter inserts `🇱 `.
@@ -697,13 +697,13 @@ trims only for `everyone`, `here` and agents (`Markdown.tsx:2079-2088`).
 ### Slash commands (added 2026-10-30)
 
 Typing `/` in the composer opens the command list from `SLASH_COMMANDS`
-(`lib/slash-commands.ts:71`): 30 options on both fixtures, in a topic or not (29 before `6abe757d` added `/compact` after `/reset`; `f6a1c31b` hid `/nudge` off Projects; counted again 2026-12-17), starting
-`/dm`, `/help`, `/topic`, `/channel-invite`, `/invite`, `/join`, `/leave`,
+(`lib/slash-commands.ts:71`): 31 options on both fixtures (30 before `1d373e4a` added `/wrapped`, counted again 2026-12-23; 29 before `6abe757d` added `/compact` after `/reset`; `f6a1c31b` hid `/nudge` off Projects; counted again 2026-12-17), starting
+`/dm`, `/help`, `/topic`, `/wrapped`, `/channel-invite`, `/invite`, `/join`, `/leave`,
 `/follow`. Typing `/shr` narrows it to `/shrug` ("Appends ¯\_(ツ)_/¯ …").
 Settings → **Slash Commands** (`settings-fixture.html?host=user&page=slash-commands`)
 renders the guide page **Slash commands**. Running a command is pending: the
-real handler is `ChatSession.handleSlash` (`lib/session.ts:41195`, called at
-`:13637`, `:13855`, `:14183` and `:14250`), and the fixture's send only appends the text, so `/nick`,
+real handler is `ChatSession.handleSlash` (`lib/session.ts:41239`, called at
+`:13643`, `:13861`, `:14189` and `:14256`), and the fixture's send only appends the text, so `/nick`,
 `/status`, `/mute` and the daemon-bound verbs (`/chart`, `/capture`,
 `/summarize`, `/brief`, `/agent`, `/arm`, `/disarm`) need an
 authenticated or daemon rig. Driven 2026-10-30 on `/rooms/` (frame 51).
@@ -714,7 +714,7 @@ section.
 
 `/compact [what to keep]` (`6abe757d`) asks your om to replace the conversation
 so far with one summary. It works in your om conversation and in a private lane
-(`lib/session.ts:41222-41232`, `AgentThread.compact` in `lib/agent.ts`). Typing
+(`lib/session.ts:41268-41278`, `AgentThread.compact` in `lib/agent.ts`). Typing
 `/comp` leaves one row under **Agent Verbs**; Tab writes `/compact `. Away
 sessions hide it, like `/reset`. The command adds one plain line to the
 conversation; what was on screen stays.
@@ -785,7 +785,7 @@ Discord-style:
   text. A picked member shows as their mention pill. A command with no
   arguments is just the chip. There is no **used** lead-in, and a one-line
   command post is exactly as tall as a one-line text post
-  (`MessageRow.tsx:207`, `:2686`; `styles.css:3392-3423`). Webhook posts are
+  (`MessageRow.tsx:207`, `:2686`; `styles.css:3431-3462`). Webhook posts are
   left as they are.
 - Sealed composers and an active private lane get no app rows.
 
@@ -1033,20 +1033,20 @@ agent-browser find role button click --name "Dismiss recovery reminder"   # -> t
 ### Keyboard: a printable key and the slash list (added 2026-11-09)
 
 With nothing focused, a printable key moves focus to the composer and types
-there (`Shell.tsx:1157-1200`): from `BODY`, `press a` left the textarea focused
-with the value `a`. Typing `/` in `#ops` lists 28 commands: /dm, /help, /topic,
+there (`Shell.tsx:1158-1201`): from `BODY`, `press a` left the textarea focused
+with the value `a`. Typing `/` in `#ops` listed 28 commands on 2026-11-15 (31 now, see "Slash commands"): /dm, /help, /topic,
 /channel-invite, /invite, /join, /leave, /follow, /mute, /nick, /poll,
 /status, /chart, /me, /shrug, /spoiler, /tableflip, /unflip, /note, /template,
 /todo, /agent, /arm, /brief, /capture, /disarm, /reset and /summarize (driven
 2026-11-15 on both hosts). `/nudge` is hidden in a channel that is not on
 Projects (`Composer.tsx:1554`, `:3014`). The bare fixture's `#ops` is such a
 channel now that `f6a1c31b` reads an unstubbed Projects mode as off, so the
-29th entry is gone. `/draw` (`lib/slash-commands.ts:208`) is not listed in the
+29th entry is gone. `/draw` (`lib/slash-commands.ts:216`) is not listed in the
 fixture.
 
 **The legacy to-do grammar is text off Projects.** In a channel that is not on
 a Projects server, `/todo`, `/nudge`, `/assign` and `/unassign` post exactly as
-typed (`CHANNEL_TODO_FORMS`, `lib/session.ts:1933`, used at `:41208`). The one
+typed (`CHANNEL_TODO_FORMS`, `lib/session.ts:1939`, used at `:41252`). The one
 exception is `/todo <text> → me|here`, which still files to an Inbox. Typing `!`
 offers no verb list there either (`lib/composer-complete.ts:1671-1728`): a 1:1
 DM offers only `!nudge`, and a Projects channel offers the ticket verbs. Both
@@ -1059,7 +1059,7 @@ opens no listbox. The `→ me` capture was not driven.
 that starts with `om.chat.todos.v1.`, for every account (`:15`, `:35-46`), and
 deletes the IndexedDB database `om-chat-todo-folds` (`:14`, `:17-33`). It
 resolves even when another tab blocks the delete (`:28`). It runs on every
-`ChatSession.boot` (`lib/session.ts:6483`, not awaited), through the account
+`ChatSession.boot` (`lib/session.ts:6489`, not awaited), through the account
 scrub (`lib/account-scrub.ts:146`), and in the cloud sign-out purge
 (`apps/cloud/src/lib/user-data-purge.ts:223`). The fixtures never boot a
 session, so drive the module on a fixture page:
@@ -1082,7 +1082,7 @@ Not driven: the three callers (boot, the account scrub, the cloud purge).
 ### Esc steps back out (added 2026-11-16)
 
 With focus outside an editor, each Esc closes the topmost dismissable thing
-(`Shell.tsx:1200-1241`). The order is: the poll composer, a modal, the quick
+(`Shell.tsx:1201-1242`). The order is: the poll composer, a modal, the quick
 switcher, the topic peek, the right panel, the doc pane, an agent lane, and
 finally the topic view, which steps out to its channel. A plain channel keeps
 Esc inert. The settings shells handle their own Esc. Blur first with
@@ -1490,7 +1490,7 @@ needed (the fixtures echo sends):
 ### Long drafts scroll in a wrapper (changed 2026-11-26)
 
 Since `4bef5710` the textarea no longer scrolls itself.
-- `div.composer-field-scroll` (`Composer.tsx:6549`, `styles.css:6876`) wraps the
+- `div.composer-field-scroll` (`Composer.tsx:6549`, `styles.css:6915`) wraps the
   textarea and its `.composer-backdrop` in one grid cell. It is capped at
   `max-height: 320px` (295 px on a phone) and owns the scrollbar.
 - `applyComposerAutogrow` (`Composer.tsx:1039`) sets the textarea to its full
@@ -1554,7 +1554,7 @@ URL again instead of reloading (see the README); driven that way on 2026-12-20.
 
 **Potentially dangerous download.** Before a risky file or link downloads, an
 alert dialog asks first (`DangerousDownloadDialog.tsx`, mounted at
-`Shell.tsx:4835`). Seed the request the session would set:
+`Shell.tsx:4840`). Seed the request the session would set:
 
 ```bash
 agent-browser eval '(()=>{const o=window.__om;window.__dl=[];o.closeDangerousDownload=()=>{o.dangerousDownload=null;o.closeConfirm()};o.dangerousDownload={kind:"link",name:"setup.exe",domain:"files.example.com",url:"https://files.example.com/setup.exe",onProceed:()=>window.__dl.push("proceed")};o.closeConfirm();return 1})()'

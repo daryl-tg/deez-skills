@@ -3,7 +3,7 @@
 The sign-in card a person sees when OM Chat has no session: the password form
 (ZKP only since `00128c25`) and the device-code door. It is `Login` in
 `packages/chat-ui/src/components/Login.tsx:68`, shared by both hosts. The
-device-code door is `DeviceCodeDoor` in the same file (`:300-471`). Each host
+device-code door is `DeviceCodeDoor` in the same file (`:303-474`). Each host
 supplies its own `device-auth` and `voucher` modules through
 `@openmarket/chat-host`: `/rooms/` calls `{auth}/api/v2/device-auth/code` and
 `/token` (`src/lib/device-auth.ts:37`, `:56`), and `/chat/` calls
@@ -40,7 +40,7 @@ supplies its own `device-auth` and `voucher` modules through
   run om login approve and enter the code, or open the authorize page on a
   signed-in browser." with a link **the authorize page** to the grant's
   `verificationUriComplete`, and "Waiting for approval...". The door polls
-  `/token` every `max(2, interval)` seconds (`Login.tsx:336-373`).
+  `/token` every `max(2, interval)` seconds (`Login.tsx:339-376`).
 - **Device code, approved:** "Approved! Connecting..." while the approved API
   key is exchanged for a chat voucher and a session connects.
 - **Device code, expired:** "That code expired." with **Get a new code**, which

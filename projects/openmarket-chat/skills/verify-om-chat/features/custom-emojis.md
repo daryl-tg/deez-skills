@@ -109,7 +109,7 @@ behind a flag. Drawing them in messages and reactions was never gated.
   "and N others" (`[data-reaction-more]`, `ReactionRow.tsx:938-948`; only when
   the count is above the four preview names), carries the same heading. A
   Unicode chip's card keeps its one-line "👍 N reactions" heading. A server emoji draws bigger in a chip, at `--reaction-picture`
-  (`max(20px, 1.15em)`; 16 px on your own chip; `styles.css:5362`, `:19285`,
+  (`max(20px, 1.15em)`; 16 px on your own chip; `styles.css:5401`, `:19324`,
   `f72bacbc`). Custom
   reactions play no scene (`lib/reaction-scenes.ts:286-287`).
 - **Picker** (`EmojiPicker.tsx`, `CustomEmojiSections.tsx`). Each server with
@@ -135,7 +135,7 @@ behind a flag. Drawing them in messages and reactions was never gated.
   from the box puts `:name:` in `text/plain` and the links in
   `application/x-openmarket-draft`; pasting that payload binds the emojis again
   (`lib/custom-emoji/copy.ts`, `lib/composer-clipboard.ts:10`; `d957b125`). The
-  edit box uses the same candidates and drawing (`InlineMessageEditor.tsx:830`).
+  edit box uses the same candidates and drawing (`InlineMessageEditor.tsx:843`).
   In a long edit the `:` list opens beside the caret's line, not off the box's
   edge (`bf35e635`; [message-editing.md](message-editing.md), "The completion
   list beside the caret").

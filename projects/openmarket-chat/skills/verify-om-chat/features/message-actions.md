@@ -92,9 +92,9 @@ covered in the README inventory and [polls-and-reactions.md](polls-and-reactions
   (`ScanState.tsx:31`, `MediaGallery.tsx:1328`): `ScanPendingCard` returns
   `null`, so the row keeps its text and shows no placeholder and no Retry.
 - **@role pill → role popover** (`MessageRow.tsx:2498-2512`, `RolePopover.tsx`,
-  `Shell.tsx:4722`): clicking a role mention opens **<Role> role members**
+  `Shell.tsx:4727`): clicking a role mention opens **<Role> role members**
   with "<Role> — <n>" and one row per known holder.
-- **Actions reach a topic's older messages** (`57781089`). Edit, a checklist tick, delete, pin, link-preview removal and quote read the row from the channel window or, for a topic row the window no longer holds, from the topic's lane, and an optimistic change or its rollback lands on that copy (`lib/topic-lane.ts:97`, `:118`; `lib/session.ts:31213`, `:31248`, `:31286`, `:32952`). The two helpers and the edit path were driven at the method level on 2026-12-09 ([message-editing.md](message-editing.md), "Editing a topic's older message"); delete, pin and link previews on a lane row are source and unit tests only.
+- **Actions reach a topic's older messages** (`57781089`). Edit, a checklist tick, delete, pin, link-preview removal and quote read the row from the channel window or, for a topic row the window no longer holds, from the topic's lane, and an optimistic change or its rollback lands on that copy (`lib/topic-lane.ts:97`, `:118`; `lib/session.ts:31257`, `:31292`, `:31330`, `:32996`). The two helpers and the edit path were driven at the method level on 2026-12-09 ([message-editing.md](message-editing.md), "Editing a topic's older message"); delete, pin and link previews on a lane row are source and unit tests only.
 
 ## How to get to it (user POV)
 
@@ -519,7 +519,7 @@ focus "Ping the desk", press Enter, press Enter -> true, then false; focus stays
 ```
 
 **Space** ticks the box too, but then focus moves to the composer: Shell's
-just-start-typing handler (`Shell.tsx:1162-1196`) hands any one-character key
+just-start-typing handler (`Shell.tsx:1163-1197`) hands any one-character key
 pressed outside an editable field to the composer. Enter keeps focus because
 it is not one character. That is a product gap, reported 2026-11-24. Driven
 2026-11-24 at `9c697d6e` on `/rooms/`. Not driven: the DM tick (the fixture's

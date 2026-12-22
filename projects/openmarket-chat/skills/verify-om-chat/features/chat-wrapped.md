@@ -1,0 +1,120 @@
+# Chat Wrapped
+
+A year-in-review story of your own 2026 in chat (`1d373e4a`, `f9e3f232`). It is
+seasonal: every door shows only on the viewer's local dates 22 December 2026 to
+15 January 2027, and nothing opens it by itself.
+
+## Sub-features
+
+- **Three doors**, all gated by `wrappedSeasonOpen`
+  (`packages/chat-ui/src/lib/wrapped/wrapped-season.ts`):
+  - a banner, **Your 2026 Chat Wrapped is here**, with **Watch it** and a close
+    named **Dismiss Chat Wrapped** (`components/wrapped/ChatWrappedBanner.tsx`)
+  - a **Your 2026 Chat Wrapped** card on Settings → **My Account**, which closes
+    Settings first (`settings/UserSettings.tsx:696`)
+  - `/wrapped` (`lib/session.ts:41263`), which out of season only toasts "Chat
+    Wrapped is only around over the new year."
+- **The banner shows once per account on a device.** Dismissing it, or watching
+  from any door, writes `om.chat.wrapped2026.banner.<userId>` = `1`.
+- **The story**: up to nine cards in this order: `intro`, `messages`, `rooms`,
+  `people`, `reactions`, `rhythm`, `streak`, `topics`, `summary`. A card with no
+  numbers behind it is skipped, and a year with no messages plays `intro` alone.
+- **Moving through it**: the card's edges (**Previous card** / **Next card**),
+  the arrow keys, Space and Enter. Each card moves on by itself after 7 s.
+  Stepping past the last card closes the story, and so does Escape. The first
+  and last cards hold: back from `intro` stays, and `summary` never times out.
+- **Pausing**: holding the card shows **Paused** and stops the clock. The
+  `messages` card also stops it until you press **Reveal**. Under reduced motion
+  there is no clock, and the edges and keys still step.
+- **Every card answers a touch**: guess your message count, press a podium step,
+  poke a DM bubble, throw emoji back, scrub the clock, peek a day, deal the topic
+  fan. `summary` has **Download PNG**.
+- **One read per page.** `GET /users/wrapped/2026?tz=<zone>` is held after it
+  succeeds. A failed or unusable answer is not held, so the next open asks again.
+
+## How to get to it (user POV)
+
+During the season, press **Watch it** on the banner, or open Settings → **My
+Account** and press **Watch it**, or type `/wrapped`.
+
+## Driving it with control-om-chat
+
+`tools/visual/chat-wrapped-fixture.html` opens the story at once over fake
+numbers (`/rooms/` only; `?year=empty` is the quiet year). It sets
+`window.__openWrapped()` to reopen and `window.__wrappedReads` to count reads.
+
+```bash
+agent-browser open "$(control-om-chat url 'tools/visual/chat-wrapped-fixture.html')"
+agent-browser eval '(()=>document.querySelector("[data-card]").dataset.card)()'     # intro
+agent-browser press ArrowRight                                                      # messages
+agent-browser focus '[data-chat-wrapped-guess]' && agent-browser press ArrowRight   # 2,500 -> 2,525, same card
+agent-browser click '[data-chat-wrapped-reveal]'
+#   [data-chat-wrapped-stat] .cw-count aria-label "1,801"; "1,234 in channels · 567 in DMs"
+```
+
+**Do several steps inside one `eval`.** The 7 s clock outruns separate commands
+on a busy machine, and a recipe that assumes the card it left then fails. Step
+with `window.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowRight"}))`
+until `[data-card]` names the card you want, then read it in the same call.
+
+Handles and readings on that fixture (2026-12-23):
+
+| Card | Do | Reads |
+|---|---|---|
+| `messages` | wait 9 s before **Reveal** | same card, `.cw-fill-bar` at `scaleX(0)` |
+| `messages` | pointer over `[data-day='2026-01-05']` | `[data-chat-wrapped-peek]` "Jan 5 · 9 messages" |
+| `rooms` | click `[data-chat-wrapped-step="1"]` | "612 msgs" flies up |
+| `people` | click `[data-chat-wrapped-person="1"]` | "tap" becomes "210 msgs" |
+| `reactions` | `pointerdown` on `[data-chat-wrapped-popzone]` | "+10 popped by you just now" |
+| `rhythm` | pointer at the right edge of `[data-chat-wrapped-clock]` | **9 PM** becomes **6 AM**, "20 msgs" |
+| `streak` | read | Jan 7 – Jan 14, eight `.is-lit` cells |
+| `topics` | click `[data-chat-wrapped-fan]` | the first card's `--r` goes `-24deg` → `-40deg` |
+| `summary` | click `[data-chat-wrapped-download]` | an `image/png` blob saved as `openmarket-chat-wrapped-2026.png` |
+
+A `pointerdown` on `[data-card]` held for 500 ms turns the brand line to
+**Paused** and freezes the bar; the next card came 7.1 s after the release.
+
+**The doors, on either host.** Stub the read before the fixture loads, and give
+the session a `socialConfig`, which the shell fixtures leave out:
+
+```js
+// init script: answer /users/wrapped/2026, pass everything else through
+// (kept at run-artifacts/vomc-tools/init/wrapped-stub.js; ?wr=fail|absent|empty)
+__om.socialConfig = () => ({ apiUrl: location.origin + "/fake-api", apiKey: "x" });
+```
+
+On `shell-fixture.html?view=room&alerts=quiet` the banner is up. **Watch it**
+opens `intro`, makes one request with the browser's zone
+(`?tz=Asia%2FKuala_Lumpur`), and writes the key. After Escape and after a fresh
+open the banner stays gone. `ChatSession.prototype.handleSlash.call(__om,
+"/wrapped")` reopens the story with no second read.
+`?view=settings&settingsPage=account` has the card
+(`[data-settings-chat-wrapped-open]`).
+
+**Out of season**, shift `Date` in an init script (`init/fake-now.js`,
+`?now=2027-01-20T12:00:00`): no banner, no card, and `/wrapped` toasts. The
+window itself, read from the module at local noon: 21 Dec closed, 22 Dec open,
+15 Jan open, 16 Jan closed, and closed again in December 2027.
+
+## Gotchas
+
+- **The banner now sits over every in-season shell route.** It does not time
+  out, and it can take a click meant for what is under it. Unless the banner is
+  your subject, start with an init script that sets
+  `localStorage["om.chat.wrapped2026.banner.u1"] = "1"` (`init/wrapped-banner-off.js`).
+- **Product gap (reported 2026-12-23): the banner covers the composer until it
+  is dismissed.** At 390 px a hit test on the message box, **Add attachment or
+  action** and **Send message** all lands on the banner; at 1440 px it covers
+  **Add attachment or action**, **Choose emoji or GIF**, **Toggle sealed mode**
+  and **Toggle om approval mode**. Same on both hosts; every control is
+  reachable again after **Dismiss Chat Wrapped**.
+- **`/wrapped` stays in the `/` list all year.** Only the handler is seasonal.
+- **Failure copy**: "Your Chat Wrapped could not load: …" for a refused read, and
+  "Your Chat Wrapped is not available." for an answer that is not a 2026 one. On
+  either, any stepping key closes the story.
+- The numbers here come from a stub. They prove what the story draws and asks
+  for, not the store's counts.
+
+### Verification record
+
+**Last verified:** 2026-12-23 (nightly maintenance). **Product commit:** `24f28b9b` (GitLab origin/main; rooms-client 0.127.0). **Scope:** New guide. The nine cards and their touches, the clock, the hold, the guess gate, reduced motion, the quiet year, the PNG download and the held read on `/rooms/` (`n1223-wrapped-story`, `-clock-and-hold`, `-reduced-motion`, `-quiet-year`). The banner, the Settings card, `/wrapped`, the failed and unusable answers, the retired key and the out-of-season state on both hosts (`n1223-wrapped-doors`, `-banner-dismiss`, `-failed`, `-absent`, `-settings-door`, `n1223-season-over`, `n1223-season-edges`, `n1223-wrapped-banner-hit-*`). Driven on agent-browser (`run-artifacts/vomc-tools/run.py`, run-owned lanes) because the Aside CLI could not reach its local daemon. **Limitations:** a stubbed answer, not the store's counts. The full card walk ran on `/rooms/` only, because `/chat/` has no Wrapped fixture; there the story was opened to its first card. The painted PNG's contents were not inspected. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261223/r1/`.

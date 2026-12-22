@@ -63,18 +63,21 @@ who reacted.
   `span.letter-tile[data-letter=L][role=img]` named **regional indicator L**,
   blue (`rgb(59, 136, 195)`, `--letter-tile-bg`), with the real 🇱 kept as its
   text so copy still yields the character (`lib/letter-tile.ts:39-51`,
-  `styles.css:9691-9712`). It renders in the picker cell, the reaction chip
+  `styles.css:9730-9751`). It renders in the picker cell, the reaction chip
   (`.chip-glyph`), the reactors header, the `:` autocomplete row and message
   text (see [composer-and-sending.md](composer-and-sending.md)).
 - **Reaction scenes** (`afabb11c`). When a visible chip's count rises, a scene
   plays over the viewport. Hand-built emoji (hearts, 🎉, 🔥, ⚡, 👀, the GOAT,
   the signature and shipped ones) keep their own scenes. Every other emoji now
   plays one of six family scenes: rise, burst, pulse, fall, shake or shimmer.
+  From 1 to 26 December, while **Holiday decorations** is on, the Christmas names
+  (🎄 🎅 🎁 ❄️ ⛄ 🔔 🦌 and kin) play their own **christmas** scene instead
+  (`b1e23c73`, `lib/reaction-scene-themes.ts`; see "The Christmas scene" below).
   Since `de32f43d` a one-piece mark plays a one-piece scene: ❓ has its own
   hand-built **question** scene (1,500 ms, `lib/reaction-scenes.ts:81`), ❔ and
   🤨 alias to it (`:163-164`), and the two-piece ⁉️ keeps **double take**
   (`:77`). Its layer is `.reaction-scene--question`, with no `--family-` part.
-  😠 😡 🤬 now play **fall**, not shake (`lib/reaction-scene-themes.ts:62`).
+  😠 😡 🤬 now play **fall**, not shake (`lib/reaction-scene-themes.ts:63`).
   The family is picked by keyword rules over the emoji table
   (`lib/reaction-scene-themes.ts`, overrides in `THEME_OVERRIDES`). Faces and
   hands without a clear theme pulse. The layer is
@@ -90,7 +93,7 @@ who reacted.
 - Reactions under to-do update events (`d919f889`) exist in source and unit
   tests (`packages/chat-ui/test/todo/event-reaction*.test.tsx`), but no fixture
   seeds a to-do event. Live verification pending.
-- A vote on a poll in a topic's older message reads and patches the row its lane holds, not only the channel window's (`57781089`; `lib/session.ts:31578`, `:31585`, `:31898`). Source and unit tests only; the shared helpers were driven on 2026-12-09 ([message-editing.md](message-editing.md), "Editing a topic's older message").
+- A vote on a poll in a topic's older message reads and patches the row its lane holds, not only the channel window's (`57781089`; `lib/session.ts:31622`, `:31629`, `:31942`). Source and unit tests only; the shared helpers were driven on 2026-12-09 ([message-editing.md](message-editing.md), "Editing a topic's older message").
 
 ## How to get to it (user POV)
 
@@ -169,6 +172,22 @@ fall 1178 / shake 1229 / pulse 1062 with this exact recipe. Check
 `document.visibilityState` (or count rAF ticks) before reading an empty
 result as a product fault, and give motion proofs their own freshly opened
 session.
+
+### The Christmas scene (added 2026-12-23)
+
+The scene keys on `data-festive` on the root, which the galleries do not set.
+Turn it on, then mount a row of your own as above, on `/rooms/`:
+
+```js
+(await __imp("lib/festive-season.ts")).applyHolidayDecorations(true, undefined, false);
+fx.mountReactionSceneIntegrationFixture(["🎄", "🔔", "🛎️"]);  // then fx.riseNow("🎄")
+```
+
+With the observer above: 🎄 and 🔔 play `reaction-scene--christmas` (about
+1.9 s, 26 `.reaction-scene-xmas-flake`), while 🛎️, a desk bell, keeps
+`family-burst`. After `applyHolidayDecorations(false)` the same row reads 🎄
+shimmer and 🔔 burst. Read on both hosts with `themedReactionScene(e).label`: 🎄 🎅
+🎁 ❄️ ⛄ 🔔 🦌 are `christmas`; 🥶 falls and 🇨🇽 pulses, in season or out.
 
 ### Poll controls and a reply to a poll (added 2026-12-16)
 

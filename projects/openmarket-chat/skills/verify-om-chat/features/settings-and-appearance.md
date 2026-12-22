@@ -19,7 +19,7 @@ interaction end to end.
 
   **Eighteen is fixture truth, not app truth.** The Agents group gains an
   **OM Settings** row (id `om`) only when the caller supplies `omPage`.
-  `Shell.tsx:4615` always does, so the **running app shows nineteen**;
+  `Shell.tsx:4620` always does, so the **running app shows nineteen**;
   `settings-fixture.tsx` does not, so this lane shows eighteen. Both were
   counted on 2026-11-22: 18 buttons in `nav` **Settings navigation** on
   `settings-fixture.html?host=user&page=account`, and 19 in the dialog opened
@@ -50,7 +50,7 @@ interaction end to end.
 - The settings nav has no build or version footer since `55a41da9`.
 - High-contrast mode and its interaction with every palette. The system
   contrast preset follows `prefers-contrast: more` independently of the
-  explicit high-contrast switch (`packages/chat-ui/src/components/settings/appearance.ts`, `prefers-contrast: more` at `:311`).
+  explicit high-contrast switch (`packages/chat-ui/src/components/settings/appearance.ts`, `prefers-contrast: more` at `:313`).
 - Server settings: Overview, Roles, Members, Moderation, Invites, Emojis,
   Integrations, Work Ledger, Projects, Library, Recovery, Import Vault, Danger.
   **Emojis** (`4b6a4124`) shows with `manage-server`, or since `b34c9e8e` with
@@ -106,7 +106,7 @@ interaction end to end.
   Integrations event-subscription rows follow the same rule
   (`IntegrationsPage.tsx`).
 - Keyboard Shortcuts carries an **Editing** group with one switch, **Vim mode**
-  (`UserSettings.tsx:1129`, `878049d8`/`b1ed7135`). It is off by default and
+  (`UserSettings.tsx:1182`, `878049d8`/`b1ed7135`). It is off by default and
   stored as `localStorage["om.chat.vimMode"]` (`"true"`/`"false"`). It is synced and
   scoped per account (`lib/prefs.ts`) and turns on Vim keys in the message box
   ([composer-and-sending.md](composer-and-sending.md)) and the doc editor
@@ -323,7 +323,7 @@ page's nav button. `?settingsPage=<id>` lands on a page directly
 Reload between pages that crash (see Gotchas).
 
 The user nav lists 19 entries in the shell (driven 2026-11-15 on both hosts;
-`USER_NAV`, `UserSettings.tsx:122-203`): My Account, Profiles, Privacy, Sealed
+`USER_NAV`, `UserSettings.tsx:139-220`): My Account, Profiles, Privacy, Sealed
 Messages, Appearance, Notifications, Audio, Keyboard Shortcuts,
 Accessibility, Doc Editing, Recovered Drafts, Agent Settings, OM Settings, How
 Agents Work, How the Library Works, How Apps Work, Slash Commands, Moderating
@@ -496,8 +496,10 @@ driven 2026-12-17 on both hosts (`n1217-ring-refused`).
 - **Appearance** (`settings-fixture.html?host=user&page=appearance`) carries
   three switches above the radiogroups: **Show link previews** (on by default;
   clicking it writes `localStorage["om.chat.linkPreviews"]="false"`, clicking
-  again `"true"`; `UserSettings.tsx:1690`, `lib/prefs.ts`), **Underline links**
-  and **High contrast mode**. The radiogroups read **Theme** (Dark theme /
+  again `"true"`; `UserSettings.tsx:1990`, `lib/prefs.ts`), **Underline links**
+  and **High contrast mode**. Since `c808d7ec` there is a fourth, **Show
+  wearables**, and from 1 to 26 December two more, **Holiday decorations** and
+  **Let it snow** (see "Avatar wearables, holiday decorations and snow"). The radiogroups read **Theme** (Dark theme /
   Light theme / Sync with OS theme), **Palette** (five), **Chat layout**
   (Bubbles / Streamlined / Custom; the fixture starts on Custom), **Server
   channel layout** and **Direct message layout** (Bubbles / Streamlined) and
@@ -506,7 +508,7 @@ driven 2026-12-17 on both hosts (`n1217-ring-refused`).
 - **Profiles** (`?page=profiles`): heading **Profiles**, the display-name field
   (`justintg`), a custom-status field (`long $BTC`) with **Clear custom status
   after**, **Tell people who you are**, **Change avatar**, and the presence
-  choices **Online** / **Idle** / **Do not disturb** (`UserSettings.tsx:1081-1083`).
+  choices **Online** / **Idle** / **Do not disturb** (`UserSettings.tsx:1134-1136`).
   The presence radios have no accessible name, and clicking **Idle** changed
   nothing in the fixture (no setter is stubbed). The hint under the avatar
   reads "Click the avatar to change it, then drag to choose which part shows.
@@ -516,7 +518,7 @@ driven 2026-12-17 on both hosts (`n1217-ring-refused`).
   ("Whole picture shown" for a square picture), **Cancel** and **Save**.
   **Cancel** closes it and uploads nothing (driven 2026-11-06 on both hosts).
 - **No To-dos page.** `83b02ee4` removed it with `om.chat.todoVisibility`. An
-  unknown id falls back to My Account (`UserSettings.tsx:252-261` keeps only
+  unknown id falls back to My Account (`UserSettings.tsx:269-278` keeps only
   ids in `USER_NAV`), so `settings-fixture.html?host=user&page=todos` opens
   **My Account** with no radiogroup (driven 2026-11-15 on both hosts).
 - **Privacy**: `settings-fixture.html?host=user&page=privacy` renders a blank
@@ -524,7 +526,7 @@ driven 2026-12-17 on both hosts (`n1217-ring-refused`).
   `shell-fixture.html?view=settings&settingsPage=privacy&alerts=quiet`, which
   shows heading **Privacy** and the switch **Private account**. The
   who-can-message choices Everyone / People you follow / No one
-  (`UserSettings.tsx:831-845`) are a select, not radios.
+  (`UserSettings.tsx:884-898`) are a select, not radios.
 
 Driven 2026-10-31 on `/rooms/` (18135) at `936f5b64`.
 
@@ -532,6 +534,62 @@ Driven 2026-10-31 on `/rooms/` (18135) at `936f5b64`.
 `n1217-layout-tape`).** The open channel repaints at once: **Bubbles** turns its
 message rows into bubbles and **Streamlined** turns them back. Under **Custom**
 the server layout moves a channel and the direct-message layout does not.
+
+### Avatar wearables, holiday decorations and snow (added 2026-12-23)
+
+Settings → **Appearance** has two newer groups (`b1e23c73`, `0c371d86`, `c808d7ec`).
+
+**Wearable** is there all year (`settings/UserSettings.tsx:1529`,
+`lib/wearables.ts`). Its two button groups are **Wearable** (None, Cool shades,
+Crown, Headphones, Beanie, Halo, Cat ears, Wizard hat, Top hat) and **Seasonal
+wearable** (Santa hat, Reindeer antlers, Elf hat, Snow beanie, Party hat).
+
+- A press marks the tile at once, disables all 14 while it saves, and calls
+  `updateWearable(slug)`. A refused save puts the old pick back.
+- The save is `POST /users/profile {"wearable":"crown"}` (`lib/session.ts:23637`).
+  A refusal toasts "Wearable not saved: …" and changes no face.
+- Every face wears its profile's pick as `[data-avatar-face][data-wearable]`, and
+  CSS draws it. **None** (`none`) is a pick of its own: from 1 to 26 December a
+  face that never picked wears the Santa hat. Any pick replaces it, **None**
+  included.
+- **Show wearables** is the viewer's own switch (`om.chat.showWearables`). Off
+  sets `data-wearables-off` on the root and clears every face except the
+  picker's own tiles, which stay dressed on purpose.
+- The pick is kept on disk with the name and avatar (`66ad22f7`,
+  `lib/resolved-identity-cache.ts`), so a reload can paint it before the refetch.
+  A value that is not a short slug is stored as no pick.
+
+**Season** is there only from 1 to 26 December, by the viewer's local date
+(`lib/festive-season.ts`): **Holiday decorations** and **Let it snow**.
+
+- **Holiday decorations** puts a hat on the rail's om mark and the sign-in
+  mascot (the mascot's is from source, not driven), and turns on the Christmas reaction scene
+  ([polls-and-reactions.md](polls-and-reactions.md)). It does not control the
+  hats on faces; those follow **Show wearables**.
+- **Let it snow** draws 32 flakes over the app, 16 at 390 px. The layer takes no
+  pointer events. Reduced motion hides it.
+- Turning **Holiday decorations** off locks **Let it snow**, which then reads off
+  but keeps its own choice for later.
+
+**The fixtures paint none of this until you ask**, because they never call
+`initChatAppearance()`. From a shell page with the mount helper:
+
+```js
+document.documentElement.classList.remove("reduced-motion");       // both fixtures force it
+(await __imp("components/settings/appearance.ts")).initChatAppearance();
+// root: data-festive, data-festive-snow, data-wearables-season
+// .festive-snow: 32 <i>, display block, pointer-events none, z-index 69
+// faces: getComputedStyle(face, "::after").backgroundImage starts with url(
+```
+
+Find the switches by name: `[role=switch][aria-label="Let it snow"]`. Find a tile
+by its `.wearable-tile-name` text; the button's accessible name also carries the
+face's initial, so an exact match on "Crown" misses. Stub the save with
+`__om.updateWearable = async (id) => …`. To dress other people, assign
+`__om.profileFor` to return `{…, wearable: "crown"}` and repaint: `crown` draws,
+`none` is bare, and no pick wears Santa. For a date outside the season use the
+`Date` shift in [chat-wrapped.md](chat-wrapped.md): on 27 December the **Season**
+group is gone and **Wearable** stays.
 
 ### Notification volume (added 2026-10-30)
 
@@ -604,12 +662,12 @@ gap. Read the manifest by its own URL, not through the dev page's link.
 ### Motion and feedback sounds (added 2026-11-02)
 
 `settings-fixture.html?host=user&page=accessibility` has a **Motion and
-feedback** card (`settings/UserSettings.tsx:1909-1934`) with four switches:
+feedback** card (`settings/UserSettings.tsx:2077-2102`) with four switches:
 **Enable reduced motion**, **Resolve sound**, **GOAT ceremony sound** and
 **GOAT bleat**. On a fresh lane the three sound switches read
 `aria-checked="true"` and reduced motion reads `false`. `find role switch click
 --name "Resolve sound"` turns it off and writes `om.chat.resolveSound=false`
-to `localStorage` (`lib/prefs.ts:539`); assert the key, not only the switch.
+to `localStorage` (`lib/prefs.ts:554`); assert the key, not only the switch.
 **GOAT ceremony sound** and **GOAT bleat** write `om.chat.goatSoundEnabled`
 and `om.chat.goatBleatEnabled` the same way (`lib/goat-ceremony.ts:9-10`).
 Switching them shows the save receipt **Saved · just now**
@@ -645,7 +703,7 @@ matches “zzqqx”.** with curly quotes (`settings/SettingsShell.tsx:283`).
 The **Discard unsaved changes?** alertdialog (`SettingsShell.tsx:435`) is
 reached on `page=profiles` (plural; `page=profile` has no editable input).
 Type into the textbox **Display name** (`#om-display-name`,
-`settings/UserSettings.tsx:947`); a **Reset** button appears. Press Escape:
+`settings/UserSettings.tsx:1000`); a **Reset** button appears. Press Escape:
 the alertdialog reads "Your unsaved changes will be lost." with **Keep
 editing** and **Discard changes**. **Keep editing** closes it and keeps the
 typed value (2026-11-08, both hosts). Choosing another page in the nav asks the
@@ -663,7 +721,7 @@ agent-browser find role button click --name "Keep editing"
 
 User path: **Settings** → **Appearance** → **CHAT BACKGROUND** (a `region`
 with `data-settings-group="chat-background"`, between Accent and Advanced;
-`ChatBackgroundSettings.tsx`, mounted at `UserSettings.tsx:1425`). Click
+`ChatBackgroundSettings.tsx`, mounted at `UserSettings.tsx:1518`). Click
 **Upload picture**, pick a PNG, JPEG or WebP, then choose **Chat only** or
 **Whole window** and set **Dim**. **Remove** clears it.
 
@@ -736,7 +794,7 @@ The **LIVE PREVIEW** (`[aria-label="Message appearance preview"]`, tablist
 Agent (with the **AGENT** chip) and You on the **Server** tab, and **Avery
 Lane** with "The new layout is ready on example.com" and an **Example Domain**
 card on **Direct message**. It never reads "Jiin", "# design" or
-`openmarket.xyz` (`UserSettings.tsx:1466`).
+`openmarket.xyz` (`UserSettings.tsx:1634`).
 
 ### Server mutes and the Mute Members grant (added 2026-11-09)
 
@@ -798,7 +856,7 @@ timed mutes** and **Channel bans** with no console error (driven 2026-11-10).
 
 Since `f0c5d67a` the page is built from sections that follow
 `fetchSecretsStatus()` (`settings/SecretsPage.tsx`; nav entry
-`UserSettings.tsx:136`). The data comes from a module adapter, not the session:
+`UserSettings.tsx:153`). The data comes from a module adapter, not the session:
 `src/lib/secrets.ts` fetches `daemonUrl("/secrets/<path>")` and unwraps
 `{ok:true,data}`, and any network failure becomes "unavailable"
 (`src/lib/secrets.ts:108-151`). The cloud adapter `apps/cloud/src/lib/secrets.ts`
@@ -1201,7 +1259,7 @@ the accepted path. The real accept needs auth and a relay.
   `dataset.accent` is always undefined and an assertion on it always fails.
 - Changing the theme mid-run changes every later screenshot. Capture the frames
   that need dark **before** you flip, or reopen with `?theme=` and start clean.
-- **Two Appearance extras exist only in the shell.** `Shell.tsx:4613` passes
+- **Two Appearance extras exist only in the shell.** `Shell.tsx:4618` passes
   `appearanceExtras` only when `session.mode === "home"`, and today that is the
   **"Open World chat"** group with a **"Chat pane font size"** range, 12–24px
   (`WorldChatPreferences.tsx`, `#world-chat-font-size`). `settings-fixture.tsx`
