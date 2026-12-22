@@ -1,5 +1,7 @@
 # Source resolution: one resolver for any source
 
+*Re-driven in part 2026-12-23 (nightly), `client-name` only (#3046), tree `442ad7834` (origin/main, v0.512.0+internal), guest lane on 18120 through `bootstrap.internal.ts` with `OM_FEED_ALLOW_LOOPBACK=1` and a header-logging stub. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261223/r1/` (`logs/stub2.log`, `cli/60-*` to `cli/63-*`)*
+
 *Re-driven 2026-12-21 (nightly), tree `ae426e9ff` (origin/main, v0.511.0+internal), lane on 18120 through `bootstrap.internal.ts` with `OM_FEED_ALLOW_LOOPBACK=1` and an `openai-compatible` model variable on the lane and the CLI. One scratch `Bun.serve` on 18121 was both the origin (`/news`, `/feeds/news.xml`, a mode file for the wall) and a fake chat-completions server. Driven end to end with no drift: `url-default`, `url-dry-run` (the feed form, and for the first time the page form with a model: `mode`, `cost`, `cadence`), a `--diff-only` page watch, the wall (`GET /news challenge`), `resolve` and `resolve-json`, `apply`, both `refusals` and `pages.renderer`. Not driven: the site-rule, directory, API and connector rungs, the Chrome render rung. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261221/r1/` (`cli/01-*` to `cli/14-*`, `stub.log`, `stub.ts`; text only, no gallery).*
 
 *Re-driven 2026-12-01 (nightly), tree `0cdd5aa108` (origin/main, v0.501.0+internal), guest lane on 18150 through `bootstrap.internal.ts` with `OM_FEED_ALLOW_LOOPBACK=1` on the lane and the CLI, the helper's origin stub on 18151. First live proof of `om watch <url> --dry-run` (`url-dry-run`): the feed form in JSON and text, nothing saved, and the page form's `llm_not_configured`. Not re-driven: `url-default`, `resolve`, the renderer and the fake-model recipes. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261201/r1/` (`cli/dry*.txt`, `cli/wl0.txt`, `cli/wl1.txt`).*
@@ -26,6 +28,11 @@ When a person pastes an address, om takes the best read it can prove: a feed, a 
 - `renderer-setting` — `pages.renderer` (`auto` or `off`, default `auto`) decides whether a script-built page renders in this machine's Chrome; `OM_PAGES_RENDERER` overrides it. `auto` does nothing without a local Chrome or Chromium.
 - `reach` — `watch_source_resolve` is a tier 1 read on the agent, MCP and CLI catalogues. A hosted assistant gets the terminal command, not a card. It is one of the 497 tools on the full stdio face.
 
+- `client-name` (#3046, live 2026-12-23): the names om sends to outside sites carry no company name, address or URL.
+  - A feed poll, page watch or `om research page` sends a browser name first and, on a plain 403, `om/<version>`. The name a host accepted is remembered and sent first next time. Live on `om research page` (both names, 4 ms apart) and then a feed on the same host (`om/0.512.0` at once).
+  - An X source sends `om event-watch` (live, see [x-handle-watches.md](x-handle-watches.md)). SEC hosts get `om/<version> feed-watch`, link resolution `om/<version> link-resolve` and the GDELT backfill `om-backfill` (source: no loopback door).
+  - A read sec.gov refuses is never handed to another reader or to om's browser (source). One real `om research page` of a sec.gov page answered normally on 2026-12-23.
+
 ## How to get to it (user POV)
 
 - Paste an address: `om watch <url>`, or ask om chat to watch a page.
@@ -43,6 +50,12 @@ Needs a lane, a loopback stub and a model variable for the page source (a page w
 6. `control-om om -- watch resolve <w> <src>`, then the same with `--format json` (`resolve`, `resolve-json`).
 7. Flip the stub back, run the printed `om watch edit …` and read `source moved:`. `watch show <w> --format json` keeps the source id with `adapter: "feed"`.
 8. `control-om om -- watch resolve <feed watch> <its src>` exits 2 with `watch_source_not_resolvable`.
+
+### The names om sends (added 2026-12-23)
+
+1. Run a loopback stub that logs each request's `User-Agent` and answers `403`, with no `cf-mitigated` header, to any name starting `Mozilla/`.
+2. `OM_PAGE_READ_ALLOW_ORIGIN=http://127.0.0.1:<port> control-om om -- research page http://127.0.0.1:<port>/doc --format json`: the log shows the browser name, then `om/<version>`. Without the variable the call exits 2 `page_read_blocked`.
+3. `watch create "x" --source feed:http://127.0.0.1:<port>/news.xml` on the same host: the log shows `om/<version>` only. Use a fresh home to see both names again.
 
 ## Gotchas
 

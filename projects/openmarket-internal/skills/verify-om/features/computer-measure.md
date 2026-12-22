@@ -1,5 +1,7 @@
 # Measuring the daemon's browser
 
+*Re-driven 2026-12-23 (nightly), tree `442ad7834` (origin/main, v0.512.0+internal). First live run of the stress harness on om's own driver (#2923, #2954), on a `chromium:<path>` engine with no install and no terminal: 12 tasks, 3 windows, 3 workers, all seven rules `pass`, exit 0, 9 waited, waits p50 8060 ms, max 13098 ms, `Errors: none`; `check` on the saved records passed too, and no browser was left. `om computer stats` then listed `act:click`, `act:done`, `act:fill`, `open` and `read:text` at 12 each, and `--since 1h`, `7d` and `9y` answered. Not re-driven: `--kill`, `--stall`, the benchmark, `compare`, the eval area. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261223/r1/` (`cli/s0-*` to `cli/s4-*`, `cli/a7-*` to `cli/b2-*`)*
+
 *Source note 2026-12-08 (nightly), tree `84fca79052` (origin/main): since #2954 the browser is whatever `computer.engine` names, and only the `om` engine needs `om computer setup`. A `chromium:<path>` engine took the test Chrome for Testing on a guest lane with no install and no tmux (live, see [daemon-computer.md](daemon-computer.md)), so these instruments may now run without a human terminal; that was not tried, and every instrument stays live verification pending.*
 
 *Source note 2026-12-05 (nightly), tree `33df98e9cb` (origin/main): since #2923 (`aa889e3a16`) om drives its own pinned Chromium over DevTools and agent-browser is gone, so the agent-browser process and `~/.agent-browser/namespaces/` checks below describe the old driver. `computer-stress.ts` and `computer-bench.ts` still ship; `om computer stats` was not re-run. Every instrument is live verification pending on the new driver: it needs om's Chromium, which `om computer setup` installs only from a human terminal.*
@@ -16,7 +18,7 @@ Four instruments over the browser in [daemon-computer.md](daemon-computer.md): a
 
 ## Sub-features
 
-- `om computer stats [--since 1h|24h|7d]` prints one row per step kind with count, errors, median, 95th percentile and driver calls, then a `Queue` row and an `Errors` row.
+- `om computer stats [--since 1h|24h|7d]` (any other value exits 1 `--since is 1h, 24h or 7d.`) prints one row per step kind with count, errors, median, 95th percentile and driver calls, then a `Queue` row and an `Errors` row.
 - A step's time is its own time. The wait for a window is in the `Queue` row only.
 - A 95th percentile prints only from 20 steps of a kind. Below that the cell is `-`.
 - `computer-stress.ts` judges seven rules and exits 1 on any broken one: `work_done`, `no_overlap`, `own_token`, `fifo`, `wait_bound`, `one_run_per_task`, `clean_after`.
@@ -39,6 +41,7 @@ Four instruments over the browser in [daemon-computer.md](daemon-computer.md): a
 
 - No lane is needed. Every surface is the CLI or the tool handlers called in process, on a scratch home the script makes.
 - Stress: `bun packages/cli/scripts/computer-stress.ts --tasks 12 --windows 3 --workers 3 --port 18151 --records <file>`. Add `--kill 1 --stall 1` for the hard case; the stalled task takes 90 seconds to lapse.
+- **The harness needs a browser, and a fresh scratch home has none** (`computer_chrome_missing`, `work_done FAIL`). Give it one without a terminal (live 2026-12-23): make a new folder, `touch <dir>/.om-computer-scratch`, run `OM_HOME=<dir> OM_BIND=127.0.0.1:<free agent port> bun packages/cli/src/bootstrap.internal.ts computer engine set "chromium:<a Chrome for Testing binary>" --format text`, then pass `--home <dir>`. Use a new folder for each run: a task id left by an earlier failed run in the same home is judged again and fails `work_done`.
 - Benchmark: `bun packages/cli/scripts/computer-bench.ts bench --port 18152 --json > run.json`. It takes about 5 minutes and drives the load average past 25 on 10 cores, so run nothing else that is timed beside it.
 - Compare: pass at least two baseline files before the one judged.
 - Stats on a real record: pass `--home <dir>` to the stress script to keep its home, then `OM_HOME=<dir> bun packages/cli/src/bootstrap.ts computer stats`.
@@ -61,7 +64,7 @@ Four instruments over the browser in [daemon-computer.md](daemon-computer.md): a
 - `compare` is a reading aid, not a gate. Three runs of unchanged code differed on 12 to 20 of 59 metrics with one baseline and 5 to 8 with two pooled (measured 2026-11-11 on a machine other sessions were using).
 - Tasks a minute at 2 windows cluster near 44, 50 and 59 inside one run. The cause is not known.
 - A benchmark started right after another one starts under load and reads slower. Wait for the 1-minute load to fall under half the cores.
-- While the loopback switch is on, the driver's abort routes for `127.*` are off for the session, since its routes cannot exempt one port. Navigation is still held to the one port.
+- The loopback switch admits the listed `127.0.0.1` ports and nothing else on this machine (source, `runner/computer/browser/network.ts`).
 - The queue serves waiters in the order their place in line was written. A call that has not yet written its place can be passed.
 - The stress script refuses `--home` on the default home or on a folder holding an `om.sqlite` it did not create.
 - Four processes creating a fresh home at the same moment still fail opens with `no such table: main.channels`. The scripts open the scratch home once before starting workers, so they do not hit it.
