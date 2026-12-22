@@ -381,7 +381,8 @@ Preconditions:
   `activity-bar-view-kscript-btn`, `script-explorer-show-kscripts-btn` and
   `useKscriptView.ts` are deleted; `legacyNoticePort` (`Port to Indicator`) is
   an orphaned string, and `Port with Kata` survives only in the Indicators
-  dialog's detail panel and the seller hub's kScript notice. A kScript document
+  dialog's detail panel and the kScript notice on the Marketplace's Sell
+  tab. A kScript document
   now opens nowhere: `openScriptInEditor.ts` (`refuseKscriptSource`),
   `IndicatorDialogV2.vue` (`onOpenInEditor` and an initial script id on
   mount) and `editor-shell.ts` `openScript` (`noteKscriptRetired()`) each

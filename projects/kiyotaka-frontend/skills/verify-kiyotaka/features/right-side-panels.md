@@ -5,6 +5,12 @@ panels to the right of the chart: Orderbook, the Tape with its docked
 Liquidations, Alerts, Objects, the ETF screener, the heatmap switch and Options,
 among others. Some open for a guest and some stop at the sign-in wall, and a
 panel can open with no data when the backend has none. Created 2026-10-27.
+Driven 2026-12-23 on `be62323078`, lane `18150`, a no-session lane
+driven with agent-browser (Aside would not connect), backend
+unreachable: the Screener page with `{"screener-all-markets":true}` and
+its new Chart view (`rp-screener-chart`), the Stats panel, Orderbook,
+Tape, Alerts, Objects and Journal, and the frames of World, ETFs,
+Calendar, Breadth and Positioning.
 Source re-read 2026-12-22 on `origin/main` `38b24349f1` (43 commits past
 `bf2f6b1f7b`), not driven (Aside again reported a newer CLI): a Screener
 table can be limited to a watchlist, searched, and acted on by row
@@ -394,8 +400,8 @@ panels, which a guest is not offered.
   `Get louder` (off while Ring for is Once), `Hover pop-up`, `Add-alert
   button` and line `Thickness` (1 to 3 px), all kept on this device
   (`localStorage['alert-preferences:v1']`); its sound field opens the
-  shared sound picker. The chart's right-click menu gains an `Alert lines`
-  submenu (Line, Tag, Hidden, and `Alert lines settings`). A fired alert's
+  shared sound picker. The chart menu's `Alert lines`
+  submenu is gone since `ea00ce5ff0`. A fired alert's
   toast keeps ringing with a Stop button
   (`notification-alert-stop-ringing-btn`), and an alert may carry its own
   sound on this device (`alert-own-sound-field`). All source; a guest gets
@@ -1160,6 +1166,22 @@ panels, which a guest is not offered.
   `{"screener-all-markets":true}`, open `/chart/screener/wrun`, expect
   `screener-wrun-locked` and the lock on the market switch's wrun door,
   press `screener-wrun-upgrade-btn` and expect the sign-in card.
+- `rp-screener-chart` (`72172c934b`, behind `screener-all-markets`) the
+  Screener page has a third view, Chart (`screener-view-chart-btn`, address
+  `/screener/<market>/chart`, Super Search `Chart: <market>`): the screen's
+  results as cards (`screener-cards`, `screener-card-<id>`) with the last
+  price, the sorted figure and a 1 day line, under a sort band
+  (`screener-cards-sort-btn`, `screener-cards-sort-<field>-btn`). The
+  docked panel never draws cards. Driven 2026-12-23: `/screener/coins/chart` drew
+  cards, a sort by `Chg 24h` reordered them, and the table took the same
+  order.
+- **The Screener with the backend down, driven 2026-12-23.** Coins, cex and dex
+  loaded 100 rows each; stocks and ETFs showed the load failure; futures
+  read `Sign in to see CME prices`; wrun read `Available on Plus`. More's
+  Undo put the sort back, the watchlist menu read `Sign in to use your
+  watchlists.`, a row's menu offered `Open chart` with two rows selected,
+  and `HYPE` on cex listed Hyperliquid's perp and spot. Not driven: Copy
+  link, Redo, Refresh and the column drag.
 - `rp-screener-page-rows` (`544eb39f85`, `88cc15695f`, `c7ee3fb6a5`) on
   the Screener page (not the dock) a row is one 40 px line: a 24 px seat,
   the ticker in a plate with the name beside it (a long name is cut
@@ -1183,6 +1205,17 @@ panels, which a guest is not offered.
   expect ticker and name on one line with the figures beside the name;
   open a screener menu, remove a filter chip, press Escape and expect the
   menu closed.
+- **The market pages with the backend down, driven 2026-12-23.** On a dev lane
+  open them under `/chart/` (`/chart/breadth` with
+  `{"market-breadth":true}`, `/chart/positioning` with
+  `{"positioning":true}`): each drew its page with `Couldn't load` and
+  Retry. `/calendar` read `Couldn’t load this week` with Retry, `/etfs`
+  its failure with Retry, and `/world` its failure with Forex rows loaded.
+  `/chart/options` sent a signed-out visitor to
+  `/chart/auth?redirect=/options`.
+- `rp-stats-tabs` (`ea00ce5ff0`) Market, Volume and Liquidity stats are one
+  panel, `stats-panel`, with tabs `stats-panel-tab-market-btn`, `-volume-btn`
+  and `-liquidity-btn`. Driven 2026-12-23: all three tabs opened with no wall.
 - `rp-breadth` (`f1aa7c7d8e`, `989bb98e74`, dark behind `market-breadth`)
   `/breadth` is a US-stock breadth page: a hero percent
   (`breadth-hero-figure`, `breadth-hero-label` such as `of US stocks

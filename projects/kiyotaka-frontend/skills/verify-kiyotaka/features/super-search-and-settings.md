@@ -6,7 +6,13 @@ formulas and more, and a row runs its action. The Settings pages dialog holds
 keyboard shortcuts, performance, language and release notes, and a guest can
 open all four.
 Every guest-walled control raises the same sign-in dialog, and this entry is
-where that shared wall is described. Created 2026-10-27; last DRIVEN on
+where that shared wall is described.
+Driven 2026-12-23 on `be62323078`, lane `18150`, a no-session lane
+driven with agent-browser (Aside would not connect), backend
+unreachable: the palette's Screener, date range, PM Signal and Stats
+rows, a theme change and back, the chart's right-click menu, the
+shortcuts page, and `/chart/pricing`.
+Created 2026-10-27; last DRIVEN on
 2026-12-18 against product tree `e807755591` (`origin/main`, 72 commits
 past `a3d2fa60f4`), lane `18140`, a no-session lane through Aside's REPL
 with the backend unreachable: `global-nav-search-btn` (`Search or ask
@@ -691,8 +697,8 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
   the override at 390x844 expects `social-home-sign-in`.
 - `ss-alert-look` signed in, the Alert lines rows `Line`, `Tag` and
   `Hidden` (`alerts:look:*`) set how alert lines draw, the same choice as
-  the chart menu's Alert lines submenu (`0dbfcddd80`; source, a guest gets
-  none).
+  the Alerts settings (`0dbfcddd80`; source, a guest gets none). The
+  chart menu's Alert lines submenu is gone since `ea00ce5ff0`.
 - `ss-ask-commands` a query lists app commands as palette rows (hide candles,
   swap candle colours, and the rest) and a click runs them.
 - `guest-wall` a walled control raises the sign-in dialog and names its feature.
@@ -816,14 +822,18 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
   same page also answers at `/pricing` (`/chart/pricing` under the base; a
   root host keeps `/pricing` in the bar), and a guest or a free account on a
   computer has a gem in the top bar, `nav-plans-door` (`Plans` for a guest,
-  `Upgrade` for an account). It opens `plans-menu`: `plans-menu-plus-btn`,
-  `plans-menu-ultimate-btn` (Max) with a `from $X/mo` price, and
-  `plans-menu-compare-btn`, each opening the plans page in a new tab. A free
-  account's footer chip (`footer-plan-chip-btn`) opens the same menu when
-  no offer is running. Source only (2026-12-22, `38b24349f1`;
-  `src/components/GlobalNav/NavPlansDoor.vue`); guest recipe: press
-  `nav-plans-door`, expect three rows, press Escape, then open
-  `/chart/pricing`. Do not start a checkout.
+  `Upgrade` for an account). Since `41ad78a27b` it opens a dialog on the
+  chart, not a menu (`src/components/dialogs/PlansDialog.vue`): a picture,
+  the plans (`plans-dialog-plan-*`), Monthly or Annual
+  (`plans-dialog-billing-monthly`, `-annual`), `plans-dialog-cta-btn`
+  (`Get Plus`), `Compare plans` and `Not now`. A free account's footer
+  chip (`footer-plan-chip-btn`) opens the same dialog. Driven 2026-12-23:
+  `/chart/pricing` landed on `/pricing` with `$35`, `$348 a year`, `Get
+  Plus` and the CME and US stocks add-ons. **The door needs a guest token
+  or a known free account:** a no-session lane drew no `nav-plans-door`
+  and its Free chip opened nothing, so the dialog is source only. Guest
+  recipe: press `nav-plans-door`, switch the billing, press `Not now`. Do
+  not start a checkout.
 
 The editor row is covered in [script editor](./script-editor-and-kscript.md)
 `ks-open`.
@@ -1156,9 +1166,8 @@ DS="document.querySelector('#tc-container-0').__vueParentComponent.setupState"
   **Driven 2026-11-21 on `92f4a841ef` (a guest JWT):** 82
   `release-notes-version-<ver>-btn` rows, `4.53.0` (`Latest`, `Spotlight`,
   `The US tape.`, `November 5, 2026`) first, then `4.49.0`, `4.48.0` and
-  `4.45.0`, down to `1.1.0`; no `4.57.0` row and no `4.58.0` row (`Black
-  Friday.`, dated 2026-11-24, for signed-in Free and Plus accounts with
-  the flag `black-friday-2026` on, `3686b10ead`, source). The palette row
+  `4.45.0`, down to `1.1.0`; no `4.57.0` row and no `4.58.0` row (the
+  Black Friday release, removed by `41ad78a27b`). The palette row
   is `super-search-result-settings:tab:notes-btn`. The nav reads Keyboard
   Shortcuts, Performance, Preferences and Release Notes for a guest.
   **Driven 2026-11-20 on `7c937b0a1f` (no session):** 84 versions, led by
@@ -1243,7 +1252,7 @@ DS="document.querySelector('#tc-container-0').__vueParentComponent.setupState"
   | `alert-add-menu-price-btn` | `alert` |
   | `Alt+W` with the chart focused (2026-10-28) | `watchlist` |
   | `tb-panels-row-replay` (2026-10-28) | `chart-actions` |
-  | `tb-panels-row-scanner` (2026-10-28) | `terminal` |
+  | `tb-panels-row-scanner` (2026-10-28; the row shows only when pinned since `ea00ce5ff0`) | `terminal` |
   | `tb-panels-row-footprint` (2026-10-28) | `volume-footprint` |
   | `tb-panels-row-chat` (2026-10-28) | `community-chat` |
   | a package link, `?indicator=` or `?wrunRef=` (2026-10-28) | `indicators` |
@@ -1649,8 +1658,7 @@ DS="document.querySelector('#tc-container-0').__vueParentComponent.setupState"
   too) and `Enter` opened `/chart/plans` in a new browser tab: close it
   with `browser tab close t2` and return with `browser tab t1`. Not
   driven: a Max card and a Max holder's look (`ad5a38e0d5`), the bag's
-  sheet and checkout (`market-data-bag-sheet`, signed-in), the Black
-  Friday page and doors (`21e174ae02`, `black-friday-2026`, dark), and
+  sheet and checkout (`market-data-bag-sheet`, signed-in), and
   the moved member's flipping card (`2a9b9d4e9c`).
   **Re-driven 2026-11-24 on `8cd7ad448e` (a guest JWT).** The section
   `console-subscription-exchange-data` (`Live exchange data`, the same
@@ -2024,3 +2032,15 @@ DS="document.querySelector('#tc-container-0').__vueParentComponent.setupState"
   `language-option-*` rows and the 8 `preferences-theme-*` tiles. The Release
   Notes nav is `settings-pages-nav-notes-btn` (a `-release-notes-` guess
   finds nothing).
+
+**Palette rows and the chart menu, driven 2026-12-23 on `be62323078` (no session).**
+Typing found `screener:market:coins`, `screener:heatmap:coins` and
+`screener:chart:coins` (`Chart: <market>`, `72172c934b`; Screener rows
+need `screener-all-markets`), `dateRanges:dateRange:<id>`,
+`pmSignal:door` and `panels:VolumeStats`; no `black-friday` row is left. A
+right click on the plot listed the price card, copy price, add alert,
+paste, add to watchlist, reset view, grid, settings, report a problem and
+remove indicators. Send it as `pointerdown` and `contextmenu` events on the
+canvas: a raw `mouse down right` opened the axis menus but not this one.
+`chart-ctx-add-alert-on` (an alert on an indicator) was absent with only
+VWAP on the chart.

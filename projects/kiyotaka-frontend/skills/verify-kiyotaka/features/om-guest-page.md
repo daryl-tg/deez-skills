@@ -10,7 +10,12 @@ instead. Created 2026-12-06 and driven that day on `f3e42e8cc2`
 (`origin/main`), lane `18124`, a no-session lane through Aside's REPL, with
 the backend proxy unreachable: the not-available state and the failed state
 were driven; a real public post was not, because the lane's API answered
-`502`. Re-driven 2026-12-18 on `e807755591` (`origin/main`, 72 commits
+`502`.
+Re-driven 2026-12-23 on `be62323078`, lane `18150`, a no-session lane
+driven with agent-browser (Aside would not connect), backend
+unreachable: `/home/post/nope` read as not available, and `/clan/nope`
+read `The clan did not load` with `Try again`.
+Re-driven 2026-12-18 on `e807755591` (`origin/main`, 72 commits
 past `a3d2fa60f4`), lane `18140`, a no-session lane through Aside's REPL
 with the backend unreachable: `/home/post/not-a-real-id` at the host root
 read `This post is not available`, `Sign in to see it if it was shared
@@ -57,7 +62,7 @@ not driven.
   (`social-clan-invitation`, with its own bar: `social-clan-invitation-brand`
   and `social-clan-invitation-bar-sign-in`; `clan-guest-page` is absent).
   Its card (`social-clan-invitation-card`) opens on a kick line (`An
-  invitation`, `A private invitation` or `A personal invitation`,
+  invitation` or `A personal invitation`,
   `social-clan-invitation-kick`), the sender (`-from`), `How you get in`
   (`-how`), the seats (`-seats`), `Inside` (`-inside`), one seat button
   (`social-clan-invitation-go`) and `Not now`
@@ -76,8 +81,9 @@ not driven.
   (`clan-guest-failed`, `clan-guest-retry-btn`); with an invitation key
   the failure is the invitation's own (`social-clan-invitation-retry`) and
   `clan-guest-failed` is absent. `Loading the clan` shows only after a
-  short delay. A clan the server calls not public sends the visitor to
-  `/`. The invite key `i` is redacted from
+  short delay. Since `74a36594e2` an invite-only clan shows its poster
+  with `Invite only` (`social-clans-page-invite-only`, source); only an
+  unknown clan, or one with the switch off, sends the visitor to `/`. The invite key `i` is redacted from
   analytics. Since `8db1e6c56e` drops are gone: an old link's
   `?drop=<word>` is removed from the address before the read, and `Have a
   code?` (`clan-guest-code-field`), `Take a seat` and `<name> has no

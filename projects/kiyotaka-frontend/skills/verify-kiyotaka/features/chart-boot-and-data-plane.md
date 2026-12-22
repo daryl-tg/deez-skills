@@ -3,6 +3,13 @@
 Opening `/chart/` mounts the chart engine, starts the Web Worker that owns every
 websocket, and draws candles for the last-used symbol. Every other proof in this
 map depends on this one working, so verify it first and never assume it.
+Driven 2026-12-23 on `be62323078` (81 commits past `38b24349f1`, engine
+`1329.215`), lane `18150`, a no-session lane driven with agent-browser
+(Aside would not connect), backend unreachable: a cold boot drew 250
+bars in 46 s, warm ones in 3 to 5 s. Seen: the date ranges and dial
+(`boot-date-ranges`), the kept bar seats (`boot-bar-seats`), a wheel
+over a control (`boot-wheel-card`), both axis menus
+(`boot-axis-menu-held`), and `/chart/pulse` landing on `/chart/`.
 Source re-read on 2026-12-22 against `origin/main` `38b24349f1` (43
 commits past `bf2f6b1f7b`), not driven: Aside again reported a newer CLI.
 On that tree the engine pin is `1329.213` (`5eedd0c164`, see
@@ -418,8 +425,10 @@ s). NOT driven: the process-suspend lane and a real machine sleep.
   lands, if that takes under 5 s. The seats are kept in
   `localStorage['kiyo.barSeats.v1']`. **Wait until no
   `[data-bar-seat-held]` is left before reading a bar button's state.**
-  Source only (2026-12-22, `38b24349f1`;
-  `src/utility/boot/bar-seat.util.ts`); guest recipe: load, reload at the
+  Partly driven 2026-12-23: the key held `nav-products`, `ticker-price`,
+  `footer-bar`, `footer-chat` and `footer-date-ranges`, and no held seat
+  was left after a reload; first-frame positions were not compared
+  (`src/utility/boot/bar-seat.util.ts`). Guest recipe: load, reload at the
   same width, and compare the x of `nav-products-door` and
   `footer-date-range-btn` in the first frame and after the candles.
 - `boot-pushed-items` (`2288584ac9`) an item an agent or `om` pushes (a
@@ -561,6 +570,15 @@ s). NOT driven: the process-suspend lane and a real machine sleep.
   press. Source only (2026-12-22, `38b24349f1`); guest recipe: AAPL on a
   weekend, press `1M`, `1Y`, then `1M`, and expect the last candle at the
   right margin with no slide.
+  **Since `7290859ff1` a range draws at most 450 candles**
+  (`DATE_RANGE_MAX_CANDLES`), so it takes the first coarser interval
+  that fits instead of the preferred one above. Driven 2026-12-23 on
+  COINBASE BTC-USD: `1D` landed on 5m, `1M` on 4h, `1Y` on 1d,
+  `aria-pressed` followed each press, and the dial listed nine ranges
+  with stars and `Go to date`. By source only: the next market or
+  interval switch gives the earlier zoom back, `1D` on extended hours is
+  at most one trading day (`7d5205f8d6`), and a range pressed on its own
+  interval paints from the saved candles (`463292dc73`).
 - `boot-wrapped` (`a83c4345a8`, dark behind `charts-wrapped`, never a
   guest) Charts Wrapped 2026: a signed-in account whose year report exists
   gets a banner over the chart (`wrapped-banner`, `Your 2026 Wrapped is
@@ -707,8 +725,7 @@ s). NOT driven: the process-suspend lane and a real machine sleep.
   rest and holds its endless CSS animations, and any click, key or pointer
   input ends it; agent runs, collab and voice control hold it awake
   (`336a641123`). The same commit stills decoration for good: the footer
-  Streams bars, the Black Friday mascot, the
-  live-mark dots of Events, Earnings, Objects Sources, the tape pace and the
+  Streams bars, the live-mark dots of Events, Earnings, Objects Sources, the tape pace and the
   Strategy Tester end point, and the ticker bar's price and day change
   now write in place with no roll (the phone layout still rolls); the
   watchlist price flash ends in one step (source for those).
@@ -1240,6 +1257,13 @@ damaged slot, and a `main-heal-commit` with `reason: interior-change`.
   keeps its loops.
 
 - **`boot-wheel-card` (`08f4371f40`; driven 2026-12-04 on `395a5ed78f`).**
+  **Replaced by `71aea2b1df`, driven 2026-12-23:** a wheel over any
+  control on the plot zooms the chart; only a box that scrolls, or one
+  marked `data-wheel-zoom-bridge="keep"`, holds it
+  (`src/utility/chart/wheel-plot-chrome.util.ts`). The `="cell"` mark
+  and `forwardsWheel: false` are gone. Six synthetic wheels (`deltaY:
+  -240`) on `chart-nav-zoom-in` zoomed the chart. The 2026-12-04 drive,
+  on the old marks:
   Every card registered through `useChartCellCard` carries
   `data-wheel-zoom-bridge="cell"`; on a guest's boot that was `.tc-watermark`
   and `.chart-pane-action-bar`. Three synthetic `WheelEvent`s
@@ -1264,6 +1288,11 @@ damaged slot, and a `main-heal-commit` with `reason: interior-change`.
   1h no time-axis row is held (`time-axis-ctx-session-breaks`, `-bands`,
   `-shading` all enabled); the held `labels-symbol-prev-close` and session
   rows need a `1d` or longer chart, not driven.
+  **Since `ea00ce5ff0`, driven 2026-12-23:** the session rows sit under a hover
+  row `time-axis-ctx-sessions` (`Sessions`), and `price-axis-ctx-labels`
+  reads `Labels and lines`, one submenu with two titled parts
+  (`price-axis-ctx-labels-title`, `price-axis-ctx-lines-title`); the
+  separate `price-axis-ctx-lines` row and the 12-hour row are gone.
 - **`boot-footer-session` across a detour (driven 2026-12-05 on
   `5e29a3a700`).** On the guest AAPL row (`symbol-row-POLYGON|AAPL/USD-btn`),
   `footer-session-toggle-btn` read `RTH` / `regular`; picking
@@ -1624,8 +1653,8 @@ damaged slot, and a `main-heal-commit` with `reason: interior-change`.
   900 90 --cropOffset 0 1350`), and read `document.visibilityState` first:
   a tab that drifted hidden stalls the live bar and the tag stays away for
   a minute or more. A weekly bar no longer reads `0d 00h` in its last hour,
-  and the Black Friday, market events and maintenance countdowns round up
-  the same way (source).
+  and the market events countdown rounds up the same way (source; the
+  maintenance countdown is gone since `ea00ce5ff0`).
   The older claim here, that a delayed feed holds it off, is stale. Only a
   calendar interval (`1M`, `3M`, `6M`, `1Y`) still holds it off
   (`shownCandleCountdown` in `src/utility/chart/candle-countdown.util.ts`).
@@ -1749,7 +1778,11 @@ damaged slot, and a `main-heal-commit` with `reason: interior-change`.
   not driven until 2026-12-06: they need a socket that stays silent, not
   `set offline`.
   **Live 2026-12-06 on `f3e42e8cc2` (a no-session lane whose live feed
-  never ticked):** a poll every 3 s from `openTab` read nothing at 0 s; at
+  never ticked):**
+  (Read on `be62323078`: the grey banner no longer draws for a lost
+  network, only the strip does; the banner is left for a terminal error
+  or `Can't reach OpenMarket's servers right now. Retrying
+  automatically…`, source.) A poll every 3 s from `openTab` read nothing at 0 s; at
   12 s `grayscale-notification-banner` (`Connection lost. Reconnecting… the
   chart will catch up automatically.`, then `Version: 1.77.695 · Workspace
   ID: guest-workspace · Feed: ap-sin4, ap-sin4(book)` and `Copy`) with the
@@ -1904,3 +1937,13 @@ damaged slot, and a `main-heal-commit` with `reason: interior-change`.
   `om-social-network` (source). Either
   `open` reloads the tab, so dismiss the overlays and re-front it before the
   next chart drive.
+- **A no-session lane's price can stand still under a healthy connection
+  card (seen 2026-12-23, unsettled).** COINBASE BTC-USD held `45,474.85` for
+  about nine minutes on a visible tab while `footer-connection-btn` read
+  `Connected` and `Orders and prices arrive on time.` and no strip showed;
+  an interval switch brought fresh bars. BINANCE BTCUSDT's Tape printed
+  each second on the same lane, so use it for live proofs. Repeat with a
+  guest token before calling it a product fault.
+- **A no-session lane does not keep its interval over a reload** (driven
+  2026-12-23: `1m` and `100R` both came back as `1h`), so what a range or tick
+  chart restores (`bfc95dcc6f`, `97c8e3e70c`) needs a signed-in session.

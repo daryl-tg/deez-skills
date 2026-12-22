@@ -4,6 +4,11 @@ The ticker bar is the chart's primary control strip: the symbol picker, a varian
 chip, quick-interval buttons, the interval chevron, the chart-type picker, and the
 layout picker. Changing any of them re-drives the whole data plane, so each proof
 must show the chart actually reloaded — not just that a menu opened.
+Driven 2026-12-23 on `be62323078`, lane `18150`, a no-session lane
+driven with agent-browser (Aside would not connect), backend
+unreachable: an interval switch, Heikin Ashi, an `ETHUSDT` search, the
+multi-chart wall, the 14-row Panels menu, and a `100R` and a `1000T`
+chart (`int-range-charts`).
 Source re-read 2026-12-22 on `origin/main` `38b24349f1` (43 commits past
 `bf2f6b1f7b`), not driven (Aside again reported a newer CLI): a bond chart
 switches between Yield and Price, search rows show a bond's price, and
@@ -449,7 +454,14 @@ the memecoin rows (signed-in only) and the third interval menu in
 - `sym-bond-price` (`8c87591f85`, `c99bdf29cf`, `d8a111cb15`, behind
   `bonds-otc`, signed in, only yields with a reference bond) a bond chart
   gets `tb-bond-value-switch` with `tb-bond-value-yield-btn` (the default)
-  and `tb-bond-value-price-btn`. Price redraws the candles per 100 of face
+  and `tb-bond-value-price-btn`.
+  Since `1923d28fa3`, `414ef29f5b` and `e7c8e1ec87` the switch also
+  shows on a bond whose own price the server stores and on 78 yields a
+  government publishes once a day; those draw as a line or area, name no
+  bond and carry no benchmark marks. Greece and Thailand have prices
+  (`74706be544`). An alert is refused in Price. Source only
+  (2026-12-23): with the `bonds-otc` override this lane's `US10Y` search
+  still listed no bond row. Price redraws the candles per 100 of face
   value with two decimals and names the bond in the legend (`5.000% Nov
   2036`); it is saved with the chart, undoes, and Reset style returns to
   Yield. In Price, marks on the time axis show where the benchmark bond
@@ -669,6 +681,10 @@ the memecoin rows (signed-in only) and the third interval menu in
   `src/utility/chart/range-chart.util.ts`,
   `packages/wrun-chart-host/src/utility/chart/range-bars.leaf.ts`; product
   docs `docs/features/chart/range-charts.md` and `tick-charts.md`).
+  **Driven 2026-12-23 on `be62323078`** with
+  `{"range-charts":true,"tick-charts":true}`: the dial showed the `R`
+  and `T` rows, `100R` drew 3,025 bars and `1000T` drew 1,901. A reload
+  came back on `1h`: a no-session lane keeps no interval.
 - `tb-type-symbol` a bare `T` over the chart opens the symbol dialog with
   `T` typed; the trade rail's key moved to `Alt+Shift+T` (`ef98d427d4`).
 - `tb-plot` the chart-type picker changes plot type.
@@ -1425,14 +1441,17 @@ Preconditions:
   `tb-panels-trigger-btn`, and the menu held `tb-panels-menu` plus 18 rows:
   `replay, heatmap, watchlist, scanner, etfScreener, news, chat, orderbook, tape,
   footprint, tradeAndLiquidations, alerts, objects, journal, editor,
-  marketStatsPanel, volumeStats, liquidityStats`, alongside
-  `tb-panels-customize-btn`. No `tb-panels-reason-*` rendered. (The 2026-10-23
+  marketStatsPanel, volumeStats, liquidityStats`, alongside `tb-panels-customize-btn` (gone since `ea00ce5ff0`). No `tb-panels-reason-*` rendered. (The 2026-10-23
   pass listed `hlView` and `calls` rows; they were absent this time.)
   **Driven 2026-11-02 on `a4488341f6`: 17 rows**, the same list without
   `tradeAndLiquidations` (`replay, heatmap, watchlist, scanner, etfScreener,
   news, chat, orderbook, tape, footprint, alerts, objects, journal, editor,
   marketStatsPanel, volumeStats, liquidityStats`), each row with a
   `tb-panels-pin-<id>-btn` beside it.
+  **Driven 2026-12-23 on `be62323078`: 14 rows** (`replay, heatmap, watchlist,
+  etfScreener, news, chat, orderbook, tape, footprint, alerts, objects,
+  journal, editor, marketStatsPanel`). Scanner, options, volumeStats and
+  liquidityStats show only when pinned (`ea00ce5ff0`).
   `goLive` was absent, as it is for any guest. Note the menu lists PINNED entries
   too — it is the full catalog, not only what was folded — so a row's presence
   says nothing about whether that panel is also in the bar.
@@ -1821,7 +1840,8 @@ Preconditions:
   `document.querySelector('#app').__vue_app__.config.globalProperties.$pinia._s.get('undoRedo')`
   (fields `undoStack`, `redoStack`, `hasUndo`, `canUndo`,
   `isUndoingOrRedoing`). `footer-undo-redo` holds `footer-undo-btn` and
-  `footer-redo-btn`; `Footer.vue` mounts them with no guest gate. Each button's
+  `footer-redo-btn`; `Footer.vue` mounts them with no guest gate, and since
+  `ea00ce5ff0` Redo shows only when there is a step to redo (source). Each button's
   `aria-label` names its step (`Undo <step>`), or reads a bare `Undo` / `Redo`
   while the history is empty or the step namer is still loading; a button that
   cannot act carries `aria-disabled="true"` and stays in the DOM. Keys:

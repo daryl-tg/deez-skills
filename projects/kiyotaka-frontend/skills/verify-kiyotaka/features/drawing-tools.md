@@ -4,7 +4,13 @@ The left toolbar holds the drawing tools: trend line, Fibonacci, patterns,
 positions, brush, shapes, arrows, text, emoji and the ruler. A user picks a tool,
 clicks the chart to place it, and gets a floating toolbar for colour, width,
 lock, settings and delete. A tool search (the `;` key or the magnifier at the
-top of the toolbar) finds a tool by name. Source re-read 2026-12-22 on
+top of the toolbar) finds a tool by name.
+Driven 2026-12-23 on `be62323078` (engine `1329.215`), lane `18150`, a
+no-session lane driven with agent-browser (Aside would not connect),
+backend unreachable: the rail's new order, the Drawing options menu, a
+trend line, Hide and its undo, a measure and `Escape`, a fib's `Fill`,
+and an Elliott wave's `Degree`.
+Source re-read 2026-12-22 on
 `38b24349f1`, not driven (Aside again reported a newer CLI): `Escape`
 clears a finished measure (`5eedd0c164`, engine `1329.213`,
 `dt-measure-escape`). Source re-read 2026-12-21 on
@@ -287,13 +293,12 @@ the cancelled creation, the right-click menu and the magnet.
   `Labels` while Labels is on: `Grand Supercycle`, `Supercycle`, `Cycle`,
   `Primary` (the default), `Intermediate`, `Minor`, `Minute`, `Minuette`
   and `Subminuette`. It changes only the label notation, and `Reset` puts
-  it back (`8d80efd68d`, engine `1329.212`; source only, 2026-12-21).
-  Recipe: place an Elliott Impulse Wave, open its settings, pick `Minor`
+  it back (`8d80efd68d`, engine `1329.212`). Driven 2026-12-23:
+  the `Minor` pick changed the labels on the chart. Recipe: place an Elliott Impulse Wave, open its settings, pick `Minor`
   and expect the labels to change notation.
 - `dt-fib-fill` Fib Retracement and Trend-Based Fib Extension show a
   `Fill` switch above `Opacity`: off removes the shaded bands, keeps the
-  lines and labels, and hides `Opacity` (`8d80efd68d`; source only,
-  2026-12-21).
+  lines and labels, and hides `Opacity` (`8d80efd68d`). Driven 2026-12-23.
 - `dt-place` a tool places a drawing on the chart.
 - `dt-toolbar` the floating toolbar appears for the selected drawing.
 - `dt-delete` the selected drawing is removed.
@@ -450,9 +455,10 @@ the cancelled creation, the right-click menu and the magnet.
   finished measure, and a measure that was pressed leaves the selection
   with it; before, it stayed until the next press. A tool still being
   placed is cancelled first. Guest recipe: press
-  `floating-toolbar-ruler-btn`, click two points, press Escape, and expect
-  no Ruler and an undimmed chart. Source only (2026-12-22, `38b24349f1`;
-  pin `tests/utility/chart/engine-escape-ends-measure.pin.spec.ts`).
+  `toolbar-item-ruler-icon-btn` on the docked rail
+  (`floating-toolbar-ruler-btn` exists only on the floating toolbar),
+  click two points, press Escape, and expect no Ruler and an undimmed
+  chart. Driven 2026-12-23 on `be62323078` (pin `tests/utility/chart/engine-escape-ends-measure.pin.spec.ts`).
 - `dt-hide-releases-selection` (`d1183880b5`, engine `1329.196`) Hide all
   and Lock all drop the drawings they cover from the selection, so their
   bar and handles go too, and a Forecast prints its dates in the chart's
@@ -508,6 +514,24 @@ the top overlay cleared.
   `arrowmarker:tool`, `text:tool`, `emoji:tool`, `ruler`, `magnet`,
   `drawing-mode`, `ink-gesture`, `toolbar-after-drawing`, `lock`,
   `show/hide`, `delete`, `favorite-drawing-tools`.
+  **Since `ea00ce5ff0`, driven 2026-12-23,** the order is `tool-search`,
+  `default`, `trendline:tool`, `fibonacciretracement:tool`,
+  `xabcdpattern:tool`, `longposition:tool`, `brush:tool`,
+  `rectangle:tool`, `arrowmarker:tool`, `text:tool`, `ruler`, `magnet`,
+  `drawing-mode`, `lock`, `show/hide`, `drawing-options`, `delete`;
+  `favorite-drawing-tools` shows only with a favourite. Emoji is the last
+  row of the Text group (`dropdown-item-emoji:tool`).
+  `toolbar-item-drawing-options-icon-btn` opens the menu that took the
+  other two: `Draw by holding`
+  (`dropdown-item-drawing-option-ink-gesture`), `Toolbar after drawing`
+  (`dropdown-item-drawing-option-toolbar-after-drawing`) and, by source,
+  the sync scopes (`dropdown-item-drawings-sync-<scope>`).
+- **A group's flyout, driven 2026-12-23.** Move the mouse to the centre of
+  `toolbar-item-<group>:tool`, then press its `-submenu-arrow`, which
+  shows on hover. Trend lines listed 12 rows, patterns 14 (the Elliott
+  waves among them), text 11. Info Line, Trend Angle and the Schiff,
+  Modified Schiff and Inside pitchforks left the flyouts; the tool search
+  still arms them (source).
 - **`dt-place`.** `find testid "toolbar-item-trendline:tool-icon-btn" click`,
   then `browser mouse move 400 400`, `mouse down`, `mouse up`, then the same at
   `800 300`. Quote the testid: it contains a colon.
@@ -517,7 +541,14 @@ the top overlay cleared.
   text colour, width, line style, lock, settings, more and delete
   (`toolbar-item-delete-icon-btn`). The chart shows the line, an `+ Add Text`
   label and a dimensions tag (`78 x 0.092 (+0.15%)` on the driven run).
-- **The floating toolbar's handles, driven 2026-10-29.** It is
+- **The floating toolbar's handles, driven 2026-10-29.**
+  **Changed by `ea00ce5ff0`, driven 2026-12-23:** each colour is one
+  swatch, `tqb-swatch-<field>-btn`, that opens `.cpk-popover`; the `-0`,
+  `-1`, `-2` and `-custom` swatches named below are gone, and
+  `tqb-lock-btn` leads the More menu for every drawing.
+  `tqb-templates-btn` is on the bar (`5da94e0c0f`), except for a Long or
+  Short Position, which keeps it in More. The rest is the 2026-10-29
+  drive. It is
   `.tool-quick-bar` and every control has a `tqb-` testid:
   `tqb-swatch-color-{0,1,2,custom}-btn` (line colour, with
   `tqb-swatch-glyph-color`), `tqb-swatch-fontColor-{0,1,2,custom}-btn` (text
@@ -525,8 +556,9 @@ the top overlay cleared.
   (since `20b0fce8b3`, only on a drawing with settings), `tqb-settings-btn`,
   `tqb-more-btn` and `tqb-remove-btn`. `toolbar-item-delete-icon-btn` is the
   LEFT toolbar's trash, not this bar's.
-- **`dt-colour`, driven 2026-10-29.** `find testid tqb-swatch-color-custom-btn
-  click` opens `.cpk-popover` with a hex field `.cpk-hex` (it read `4DA3FF`).
+- **`dt-colour`, driven 2026-10-29.** (Read `tqb-swatch-color-btn` for
+  both swatch names here since `ea00ce5ff0`; the colour change was not
+  re-driven.) `find testid tqb-swatch-color-custom-btn click` opened `.cpk-popover` with a hex field `.cpk-hex` (it read `4DA3FF`).
   Select its text, `type ".cpk-hex" "FF00AA"`, and do NOT press Enter. Click
   outside (the empty ticker-bar strip at `640 62`): the popover closed and
   `tqb-swatch-color-0-btn` became `rgb(255, 0, 170)` with class `--on`, and the
@@ -585,10 +617,10 @@ the top overlay cleared.
   (`Hide`): it hides the drawing and the rest of its selection in one undo
   step, and is absent on a drawing already hidden and during the Replay
   start pick. No toolbar shows over a hidden drawing; showing it again
-  while it is still selected brings the toolbar back. Source only
-  (2026-12-21); recipe: place a trend line, `tqb-more-btn`, then
-  `tqb-menu-hide`; expect the drawing and `tqb-more-btn` gone, and Ctrl+Z
-  to bring the drawing back.
+  while it is still selected brings the toolbar back (source). Driven
+  2026-12-23: place a trend line, `tqb-more-btn`, then `tqb-menu-hide`: the
+  drawing and `tqb-more-btn` went, and undo brought the drawing back. On
+  macOS undo is `Meta+z`; `Control+z` did nothing.
 - **`dt-templates`: the bar's templates list (driven 2026-11-04).** `find
   testid tqb-templates-btn click` sets its `aria-expanded` to `true` and opens
   `.settings-templates-menu--bar`, whose rows are the settings card's own:
@@ -831,7 +863,8 @@ the top overlay cleared.
   `7c937b0a1f`).** Place a Fibonacci Retracement
   (`toolbar-item-fibonacciretracement:tool-icon-btn`, two clicks). Its bar
   read `tqb-levels-ink` holding `levels-ink-swatch-text` (Auto,
-  `aria-pressed` `true`), `-up`, `-down` and `-add`, then `tqb-lock-btn`,
+  `aria-pressed` `true`), `-up`, `-down` and `-add`, then `tqb-lock-btn`
+  (in the More menu since `ea00ce5ff0`),
   `tqb-templates-btn`, `tqb-settings-btn`, `tqb-more-btn` and
   `tqb-remove-btn`: no `tqb-swatch-*` rows. The drawing's
   `settings.levelsInk` read `text`. `levels-ink-swatch-up` set it to `up`
@@ -965,7 +998,8 @@ the top overlay cleared.
   touch (it was 8 or 24 px), strong snaps to the nearest level of the bar at
   any distance, and the levels follow the plot type (H, L and C on HLC
   Area, the close on a line type). Draw by holding
-  (`toolbar-item-ink-gesture`) now uses the same magnet (`b98d359e53`,
+  (a row of the Drawing options menu since `ea00ce5ff0`,
+  `dropdown-item-drawing-option-ink-gesture`) now uses the same magnet (`b98d359e53`,
   `src/utility/chart/ink-magnet.util.ts`); its stroke magnet still reaches
   9 px. A guest recipe: magnet on and weak, click 40 px from a candle's high
   and read the point's price (it equals the high), then 60 px (it stays
@@ -1090,6 +1124,8 @@ the top overlay cleared.
   expect `Remove 1 Tool` with `1 locked tool stays`: live verification
   pending.
 - **`dt-picker-settle` (driven 2026-11-19 on `413f86e5af`; `91f480aa42`).**
+  (Since `ea00ce5ff0` Emoji has no rail button: open the Text group and
+  press `dropdown-item-emoji:tool`; not re-driven.)
   `find testid "toolbar-item-emoji:tool-icon-btn" click` opened the glyph
   picker (`glyph-picker-cell-*` cells) and lit the button
   (`tool-item__image--selected`). `Escape` closed the picker, unlit the Emoji
@@ -1234,7 +1270,8 @@ the top overlay cleared.
   or shown times read the chosen zone's offset at that instant
   (`2cad385819`).
 - **The settings card is not the colour popover.** `tqb-settings-btn` opens
-  the settings window (`tool-settings-window`) on desktop; `tqb-swatch-color-custom-btn` opens `.cpk-popover`.
+  the settings window (`tool-settings-window`) on desktop;
+  `tqb-swatch-color-btn` opens `.cpk-popover`.
   Close the card with `Escape` before reading swatches, or the popover probe
   reads the card.
 

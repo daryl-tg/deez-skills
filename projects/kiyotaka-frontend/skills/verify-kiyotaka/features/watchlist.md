@@ -175,7 +175,10 @@ UNVERIFIED, because this stack cannot be signed into by an agent — see Gotchas
   `watchlist-settings-crypto-change-control`, `Rolling 24h` or `UTC day`),
   the chart Display settings carry the same row (`Rolling 24h counts from
   the price 24 hours ago, UTC day from 00:00 UTC.`), and Super Search
-  lists `Crypto change from 00:00 UTC`. Under UTC day the ticker bar's
+  lists `Crypto change from 00:00 UTC`.
+  Since `a1d387518e` the same choice drives the Screener's crypto tables
+  and heatmap and the Markets pages (the column reads `Chg %` with
+  `Since 00:00 UTC`; source, 2026-12-23). Under UTC day the ticker bar's
   change pill reads `Change since 00:00 UTC` on hover. Since `e9e99d1e1e`
   the step keys walk the list in the order it was last shown, even with
   the panel closed. Source only (2026-12-11, `61e5181b22`;

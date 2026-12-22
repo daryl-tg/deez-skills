@@ -4,7 +4,18 @@ A user adds an indicator from the Indicators dialog; it mounts as an overlay wit
 an engine-drawn legend carrying a settings button, a visibility toggle, a close
 button, and a loading spinner. Overlays are either native (heatmap, volume, open
 interest) or script-backed (TypeScript Indicators; kScript rows are retired and
-leave the chart at restore). Source re-read 2026-12-22 on `38b24349f1`,
+leave the chart at restore).
+Driven 2026-12-23 on `be62323078`, lane `18150`, a no-session lane
+driven with agent-browser (Aside would not connect), backend
+unreachable: the dialog's landing (`See all 173`, `Retry`) and a `vwap`
+search (Official 3, Community 49). **Since `ea00ce5ff0` there is no
+`Plot settings` tab:** its rows are a group on `Style`
+(`overlay-settings-plot-group`, source), so read `Style` where a recipe
+below says `Plot settings`. Source, same tree: Big Trades keeps the
+orders around the chart's start and counts none twice (`f5c148f2c0`,
+`e7ca7d7b27`), and a saved TPO, COT or fund series paints on a return to
+an interval (`845ddc45ed`).
+Source re-read 2026-12-22 on `38b24349f1`,
 not driven (Aside again reported a newer CLI): four settings cards
 changed, see `ind-settings-only-what-applies`. Source re-read 2026-12-21 on `bf2f6b1f7b`,
 not driven (Aside again reported a newer CLI): saving a Volume Footprint's
@@ -1100,7 +1111,8 @@ Preconditions:
 - **`ind-legend-show` (driven 2026-11-30 on `51a3af0e08`, BINANCE.F
   BTCUSDT 1h, a no-session lane).** `eval
   "window.tc[0].metadata.find(m=>m.settings?.ovType==='VWAP').legends.settingsBtn.click()"`,
-  then the `Plot settings` tab. The tab's content sits in the DOM while
+  then the `Plot settings` tab (a group on `Style` since `ea00ce5ff0`,
+  not re-driven). The tab's content sits in the DOM while
   another tab shows, so a click by testid lands under the nav bar
   (`covered by <header.global-nav...>`): take the tab's ref from `snapshot
   -i -c` (`tab "Plot settings"`) and click it, then the switch's ref.
