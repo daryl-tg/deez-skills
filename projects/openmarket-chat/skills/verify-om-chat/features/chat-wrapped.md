@@ -89,7 +89,8 @@ opens `intro`, makes one request with the browser's zone
 open the banner stays gone. `ChatSession.prototype.handleSlash.call(__om,
 "/wrapped")` reopens the story with no second read.
 `?view=settings&settingsPage=account` has the card
-(`[data-settings-chat-wrapped-open]`).
+(`[data-settings-chat-wrapped-open]`). `/chat/` has no Wrapped fixture, so walk the
+cards from this door there; every reading in the table is the same.
 
 **Out of season**, shift `Date` in an init script (`init/fake-now.js`,
 `?now=2027-01-20T12:00:00`): no banner, no card, and `/wrapped` toasts. The
@@ -107,7 +108,8 @@ window itself, read from the module at local noon: 21 Dec closed, 22 Dec open,
   action** and **Send message** all lands on the banner; at 1440 px it covers
   **Add attachment or action**, **Choose emoji or GIF**, **Toggle sealed mode**
   and **Toggle om approval mode**. Same on both hosts; every control is
-  reachable again after **Dismiss Chat Wrapped**.
+  reachable again after **Dismiss Chat Wrapped**. On a direct-message request at
+  1440 px it also takes the press meant for **Accept** and **Report** (`/rooms/`).
 - **`/wrapped` stays in the `/` list all year.** Only the handler is seasonal.
 - **Failure copy**: "Your Chat Wrapped could not load: …" for a refused read, and
   "Your Chat Wrapped is not available." for an answer that is not a 2026 one. On
@@ -117,4 +119,4 @@ window itself, read from the module at local noon: 21 Dec closed, 22 Dec open,
 
 ### Verification record
 
-**Last verified:** 2026-12-23 (nightly maintenance). **Product commit:** `24f28b9b` (GitLab origin/main; rooms-client 0.127.0). **Scope:** New guide. The nine cards and their touches, the clock, the hold, the guess gate, reduced motion, the quiet year, the PNG download and the held read on `/rooms/` (`n1223-wrapped-story`, `-clock-and-hold`, `-reduced-motion`, `-quiet-year`). The banner, the Settings card, `/wrapped`, the failed and unusable answers, the retired key and the out-of-season state on both hosts (`n1223-wrapped-doors`, `-banner-dismiss`, `-failed`, `-absent`, `-settings-door`, `n1223-season-over`, `n1223-season-edges`, `n1223-wrapped-banner-hit-*`). Driven on agent-browser (`run-artifacts/vomc-tools/run.py`, run-owned lanes) because the Aside CLI could not reach its local daemon. **Limitations:** a stubbed answer, not the store's counts. The full card walk ran on `/rooms/` only, because `/chat/` has no Wrapped fixture; there the story was opened to its first card. The painted PNG's contents were not inspected. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261223/r1/`.
+**Last verified:** 2026-12-23 (nightly maintenance). **Product commit:** `24f28b9b` (GitLab origin/main; rooms-client 0.127.0). **Scope:** New guide. The nine cards and their touches, the clock, the hold, the guess gate, reduced motion, the quiet year, the PNG download and the held read on `/rooms/` (`n1223-wrapped-story`, `-clock-and-hold`, `-reduced-motion`, `-quiet-year`). The nine cards, their touches, the guess gate, the PNG and the held read again on `/chat/` (`n1223-wrapped-story-chat`). The banner, the Settings card, `/wrapped`, the failed and unusable answers, the retired key and the out-of-season state on both hosts (`n1223-wrapped-doors`, `-banner-dismiss`, `-failed`, `-absent`, `-settings-door`, `n1223-season-over`, `n1223-season-edges`, `n1223-wrapped-banner-hit-*`). Driven on agent-browser (`run-artifacts/vomc-tools/run.py`, run-owned lanes) because the Aside CLI could not reach its local daemon. **Limitations:** a stubbed answer, not the store's counts. The hold, reduced motion and the quiet year ran on `/rooms/` only. The painted PNG's contents were not inspected. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261223/r1/`.
