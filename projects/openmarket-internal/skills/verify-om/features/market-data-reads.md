@@ -1,5 +1,7 @@
 # Market data reads
 
+*Re-driven in part 2026-12-24 (nightly), tree `a7b07b678` (origin/main, v0.513.0+internal), guest lane on 18120 through `bootstrap.internal.ts` (PR #24's wrapper, a decoy `HOME`). `cfd-display-only` only (#3071), first drive, on the CLI and MCP stdio; and `markets` with `--raw-symbol`, which filters nothing (known gap). Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261224/r1/` (not published to 8098) (`cli/60-*` to `cli/65-*`, `cli/a1-*`, `cli/a4-*`, `cli/a5-*`).*
+
 *Re-driven in part 2026-12-23 (nightly), `live-subscribe` only (#3051), tree `442ad7834` (origin/main, v0.512.0+internal), guest lane on 18120 through `bootstrap.internal.ts`. The dial, the refusals and the argument checks are live; no price frame was received. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261223/r1/` (`cli/10-*`, `cli/64-*` to `cli/71-hosts.txt`)*
 
 *Re-driven 2026-12-22 (nightly), tree `84ba691c6` (origin/main, v0.512.0+internal), guest lane on 18120 through `bootstrap.internal.ts` (PR #24's wrapper, a decoy `HOME`). The core reads with no drift: `enum`, `coins`, `exchanges`, `points`, `resolve`, `metric list|get|series|screen`, `markets` with the HIP-3 name search, and `--until` (epoch seconds refused, 1 day back answered, 7 days back `tier_forbidden`). `tenors` still answers `server_error` 500. Not re-driven: the transport settings, options, venue reads. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261222/r1/` (`cli/10-*` to `cli/22-*`).*
@@ -99,6 +101,7 @@ lane's machine-minted key is enough for them.
   - The default region is `ap-sin0` (#3051); `eu-de5` is the other named one, and `ap-sin3` and `eu-de3` are still accepted. On 2026-12-23 `ap-sin3` had no DNS record, so it ends `websocket dial failed`; `eu-de3` and `eu-de5` shared one address.
   - **A guest gets no frames.** `ap-sin0`, `eu-de5` and `eu-de3` accept the socket and then close it: `websocket closed: code=1006 reason=Connection ended`, exit 2 (`subscribe_failed` in JSON). Whether the guest key is the cause is not established. Frames are live verification pending: they need a signed-in key.
   - A missing part exits 2 `invalid_args`, `--type, --exchange, and --symbol must be set together`. An unknown region prints a stack trace (known gap).
+- `cfd-display-only` (#3071, live 2026-12-24): prices from the broker venue `CFD_OTC` (and `CFD_OTC_<n>`, any case) can be charted, not read. `om points --type TRADE_SIDE_AGNOSTIC_AGG --exchange CFD_OTC --raw-symbol EURUSD --interval HOUR --lookback 4h` and `om markets --exchange CFD_OTC` exit 2 `license_display_only`, `CFD_OTC data is licensed for chart display only; om cannot read it as data.` `om backtest spec --wrun-strategy @person1/none --asset CFD_OTC:EURUSD` exits 2 with `research and backtests cannot read it`. Over MCP `backtest_spec` gives the same code, while `points` and `markets` refuse the venue earlier as `not a valid exchange_id`.
 
 ## How to get to it (user POV)
 

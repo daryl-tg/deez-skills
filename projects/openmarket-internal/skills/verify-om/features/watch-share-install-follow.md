@@ -1,5 +1,7 @@
 # Publish a watch, then install or follow it from another daemon
 
+*Re-driven in part 2026-12-24 (nightly), tree `a7b07b678` (origin/main, v0.513.0+internal), guest lane on 18120 through `bootstrap.internal.ts` (PR #24's wrapper, a decoy `HOME`). The script refusal only: `watch fork` and `install` of a local pack exit 2 `install_script_condition`. No drift. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261224/r1/` (not published to 8098) (`cli/j0-*`, `cli/j1-*`).*
+
 *Verified: 2026-12-09, om `bec52bac16` (origin/main, v0.510.0, public edition lanes), relay `e9f3566`, registry `1e43a6fc`. Driven on the loopback rig from `shared-watch-series.md` (scripts copied to dev-notes `watch-install-follow-gaps/run-artifacts/rig`, `rig.env` names the trees), publisher person1 on 18124 and follower person2 on 18125, made-up accounts, nothing off loopback. No collab, no chart, no model, no channel. Evidence: dev-notes `watch-install-follow-gaps/run-artifacts/ev/`; findings in `watch-install-follow-gaps/findings.md`.*
 
 *Re-driven 2026-12-11 (nightly), the fork refusal only, om `db6b2c691d` (origin/main, v0.511.0+internal), guest lane on 18160 through `bootstrap.internal.ts`, a local pack directory, no registry or relay. The update and folder-share fixes were not re-driven (they need the rig).*

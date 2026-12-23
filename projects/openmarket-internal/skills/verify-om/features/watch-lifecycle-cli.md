@@ -1,5 +1,7 @@
 # Watch lifecycle from the CLI
 
+*Re-driven in part 2026-12-24 (nightly), tree `a7b07b678` (origin/main, v0.513.0+internal), guest lane on 18120 through `bootstrap.internal.ts` (PR #24's wrapper, a decoy `HOME`). `query-replay` and `query-backfill` only (#3049, #3076), first drive, over MCP stdio and the CLI with a stand-in for Synoptic on 18122; and `fork-script-refusal`, no drift. Not driven: `backtest_run`, `backtest_sweep` and `backtest news` with a query (the last needs an account), the 30-day end and the 20-query limit. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261224/r1/` (not published to 8098) (`cli/21-*` to `cli/24-*`, `cli/51-*` to `cli/53-*`, `cli/94-*`, `cli/a0-*`, `cli/a1-*`, `cli/i0-*`, `cli/i4-*`, `cli/j0-*`, `cli/j1-*`).*
+
 *Re-driven in part 2026-12-23 (nightly), `replay-limit` and the vendor-down half of `backfill-action`, tree `442ad7834` (origin/main, v0.512.0+internal), guest lane on 18120 through `bootstrap.internal.ts`. First live proof of #3050 and #3030 on `research study`, `backtest spec` and `backtest sweep`. Source only: `backtest run`'s own `replay_limit` and `truncated_at` (its ai step needs a model that answers a verdict) and the 500-row read of `backtest news` (needs an account). Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261223/r1/` (`cli/22-*` to `cli/54-*`, `cli/80-*` to `cli/91-*`)*
 
 *Re-driven in part 2026-12-22 (nightly), tree `84ba691c6` (origin/main, v0.512.0+internal), guest lane on 18120 through `bootstrap.internal.ts` (PR #24's wrapper, a decoy `HOME`): `create-starts-steps` and `rotate-stops-steps` only, on ten inbound watches with one `ai` step each. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261222/r1/` (`cli/f2-isolate.txt`, `cli/f3-edit-race.txt`, `cli/f5-create-text.txt`).*
@@ -187,6 +189,8 @@ whole lifecycle is provable on a guest lane.
   - A cut read adds the warning `limit_truncated` with `matched`, `kept`, `dropped` and `truncated_at`: `5 events matched; newest 2 kept, 3 older row(s) dropped; kept rows start at <ISO> — raise --limit or narrow --since/--until.` The text form prints the same line.
   - A call over the ceiling, `all` included, exits 2 `replay_limit_over_ceiling`: `limit 4 is over this host's replay ceiling of 3 rows.` A default or a setting above the ceiling is cut to it instead, with `source: "ceiling"`.
   - Bad values exit 2: `research.replay_limit must be a positive integer or all.`, `research.replay_ceiling must be a positive integer.`, and `Invalid --limit 'abc': must be a finite number.`
+- `query-replay` (#3049, #3076, live 2026-12-24): `research_study` with `query` replays only the rows that match, on their source times. The answer carries `query_route`: `local_match` (om matched stored text itself, any feed, no key), `vendor_search` or `both`. Whole words count: `tariffs` skips a row saying `tariff`; `"on china" -steel` works; no match answers no rows and no `query_route`. The CLI's `om research study` has no `--query`; `om backtest news` has one.
+- `query-backfill` (#3049, #3076, live 2026-12-24): `om watch backfill --watch <w> --query <text>` asks Synoptic and records the query on each row it matched. MCP's `watch_backfill` adds `keep_linking: true` (30 days, 20 a watch; no CLI flag): a matching row stored later was linked, one that did not match was not. An `estimate` with a query answers `coverage.query_route`. Refused: `keep_linking` with no query, and an inbound watch (`watch_backfill_unsupported`), whose rows a replay can still match.
 
 ## How to get to it (user POV)
 
@@ -351,6 +355,14 @@ No model and no account are needed; the spec and the sweep use the guest data ke
 3. `research study --watch hist-probe --asset BINANCE_FUTURES:BTCUSDT --horizon 1h --pre 1h --time-basis source_event_time --since <ISO> --limit 2 --format json`. Assert `matched: 6`, `used: 2` and `truncated_at`. Imported rows need `--time-basis source_event_time`; without `--locate-only`, `--pre` is required.
 4. Write `cand.json`: `{"strategy":{"slug":"cap","sizer":{"config":{"mode":"single_sided","side":"long"},"scale":"fixed","capital":{"source":"fixed","amount":10000}},"exit":{}},"fixed_view":{"direction":1,"conviction":1}}`. Run `backtest spec --candidate-file cand.json --watch hist-probe --asset BINANCE_FUTURES:BTCUSDT --hold 2h --interval HOUR --time-basis source_event_time --limit 2 --format json`, and `backtest sweep` with the same flags plus `--sweep-file` holding `{"variants":[{},{"hold":"4h"}]}`.
 5. Do the ceiling last: `config set research.replay_ceiling 3`, then repeat with `--limit 4` and `--limit all`. No verb clears the setting afterwards (known gap), so use a lane you will delete.
+
+### Replay and backfill by query (added 2026-12-24)
+
+1. No key: over MCP stdio, `watch_create {"label":"qlocal","source":{"kind":"inbound","user_goal":"tariff news","classifier":{"mode":"accept_all"}}}`. Push `Tariffs on China rise`, `A tariff on steel` and `Rate decision tomorrow` with `event push qlocal --text … --occurred-at <ISO>`.
+2. `research_study {"watch":"qlocal","query":"tariffs","locate_only":true}`: one row, `query_route: "local_match"`. Rows pushed with no `--occurred-at` are left out.
+3. With a stand-in: answer `GET /v1/streams/s1/posts` and `/posts/search` with `{"posts":[{"id":"p1","streamId":"s1","text":"…","createdAt":"<ISO>","metadata":{"sourceTimestamp":"<ISO>"}}]}`. Set `OM_SYNOPTIC_API_KEY=stub` and `OM_SYNOPTIC_REST_BASE_URL=http://127.0.0.1:<stub>` on `up` **and** on each CLI and MCP call; without the first, the backfill exits 2 `missing_credentials`.
+4. `watch create synprobe --stream-ref '{"adapter":"synoptic","channel":"posts","extra":{"stream_id":"s1"}}' --goal tariffs`, `watch edit synprobe --classifier-mode accept_all`, `watch backfill --watch synprobe --query tariffs --format json`: `appended_count: 2`.
+5. `watch_backfill {"watch":"synprobe","query":"tariffs","keep_linking":true}`. Add one matching and one other post to the stand-in, run `watch_backfill {"watch":"synprobe"}`, then the study again: the matching post is in, the other is not.
 
 ### Backtest an Indicator strategy package (added 2026-11-16)
 

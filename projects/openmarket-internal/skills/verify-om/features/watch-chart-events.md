@@ -1,5 +1,7 @@
 # A watch's data and events on its chart
 
+*Re-driven 2026-12-24 (nightly), tree `a7b07b678` (origin/main, v0.513.0+internal), guest lane on 18120 through `bootstrap.internal.ts` (PR #24's wrapper, a decoy `HOME`). The guest half of `data-cli` and `events-cli` on merged main. `data` read, off, on; `Events: on, waits for you to sign in`; a price watch reads `Data: off` until `on`, then `Chart: not added, no chart sign-in (om login)`. **Drift fixed:** the bad-value words. Not driven: anything sent to a chart. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261224/r1/` (not published to 8098) (`cli/71-*` to `cli/79-*`, `cli/j2-*` to `cli/j8-*`).*
+
 *Verified: 2026-12-23, branch `daryl/chart-toggle-on-off` before it merged as `9f96029d9` (#3067). Sandboxed lane on 18150 through `bootstrap.ts`, a made-up account, one stand-in on 18151 for the model, the chart service and the relay. Driven: `data-cli` (a queued reading dropped at off, one pushed while off never queued, one after on queued, the same chart back), `events-create-card` with both keys and an edit that keeps them, `events-page` with both rows. Not driven: the real chart service, event marks drawn on a market watch's chart (the stand-in refused the intent). Evidence: `http://127.0.0.1:8098/chart-toggle-on-off/r2/`, rig in `~/dev-notes-artifacts/chart-toggle-on-off/run-artifacts/`.*
 
 *Re-driven 2026-12-22 (nightly), tree `84ba691c6` (origin/main, v0.512.0+internal), the first drive of #3042 on a running daemon. Lane on 18130 through `bootstrap.internal.ts`, seeded with an account key and no username, relay, search and auth stand-ins on 18131, a scripted model on 18121. Driven: `events-dates` over four looks (a weekly series, a moved holiday week, an uncited date, stored dates kept, the `kept none` log line), `events-waits` for a missing username and its release, `events-show`. Not driven: a real provider's search, the share, the card, the page. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261222/r1/` (`cli/h0*` to `cli/h14-*`, `standin.jsonl`).*
@@ -60,7 +62,8 @@
 - **A refused sign-in is not tried again for an hour**, and `events <watch> on` does not shorten it. `off`, then `on`, tries at once (seen 2026-12-17).
 - `Events: on, 150 …` counts majors and dates together.
 - `on` answers `none on its chart yet` at once; read again after a few seconds.
-- `events maybe` is `events are on or off, not 'maybe'`, exit 2. A watch name must be exact.
+- `events maybe` is `events: on or off, not 'maybe'`, and `data maybe` is `data: on or off, not 'maybe'`; both exit 2 (live 2026-12-24). A watch name must be exact.
+- A watch with no numbers reads `Data: none, this watch has no numbers`, and `on` or `off` there is `no_chart_data`. Pushing a series to a watch whose data is off is `chart_data_off` (source 2026-12-24).
 - `Dates: your model cannot search the web` is what a self-hosted model reads with no search endpoint of its own.
 - A home opened by an unfinished build keeps that build's table: `CREATE TABLE IF NOT EXISTS` adds no missing column.
 - The 2026-12-16 rig against the real relay code is in `~/Documents/dev-notes/chart-watch-events/run-artifacts/rig/`.
