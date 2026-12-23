@@ -225,6 +225,11 @@ authenticated coverage obligations.
 Guests can open the drawer read-only, but creating a new script requires an
 account and raises the sign-in wall. Do not describe the guest Run button as a
 silent no-op without first identifying the current tab and source-delivery state.
+- `ks-draft-hidden` (`acc2cee0da`) an unsaved script hidden with its eye or
+  its pane stays hidden through a symbol switch, a reload and a return to
+  the layout; Run shows it again. Source only (2026-12-24,
+  `src/utility/chart/draft-overlay-hide.leaf.ts`); it needs a signed-in
+  session.
 
 ## How to get to it (user POV)
 

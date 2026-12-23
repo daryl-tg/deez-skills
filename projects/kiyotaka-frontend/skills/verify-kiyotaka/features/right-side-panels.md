@@ -5,6 +5,11 @@ panels to the right of the chart: Orderbook, the Tape with its docked
 Liquidations, Alerts, Objects, the ETF screener, the heatmap switch and Options,
 among others. Some open for a guest and some stop at the sign-in wall, and a
 panel can open with no data when the backend has none. Created 2026-10-27.
+Source re-read 2026-12-24 on `origin/main` `f8c62fa04d` (82 commits past
+`be62323078`), not driven (Aside reported a newer CLI again): every
+panel head has one close X; Objects glyphs take their object's colour
+(`rp-objects`); `Add alert on` lists every indicator (`rp-add-alert-on`);
+order tickets drop kept exits on a reducing order (`rp-ticket-exits`).
 Driven 2026-12-23 on `be62323078`, lane `18150`, a no-session lane
 driven with agent-browser (Aside would not connect), backend
 unreachable: the Screener page with `{"screener-all-markets":true}` and
@@ -495,6 +500,30 @@ panels, which a guest is not offered.
   `src/utility/objects/object-tree.util.ts`): draw, save a view, delete
   the drawing, pick the view and reload, then pick it on another market
   and expect no copy.
+  Since `a49b9d54eb` a visible drawing's or indicator's glyph takes that
+  object's own colour, in the list and the detail rail; hidden objects,
+  heatmaps and sources stay grey. Since `dd9d4762f8` rows glide only during
+  a drag; a chart switch swaps the list at once. Source only (2026-12-24).
+  Guest recipe: draw a line, colour it, open Objects, then hide the line.
+- `rp-close-x` (`f5e36a8626`) every dock panel head ends in the same 16 px
+  close X: `panel-header-close-btn`, `objects-close-btn`,
+  `watchlist-pane-close-btn`, `journal-close-btn`, `topic-feed-close-btn`.
+  Source only (2026-12-24, `src/components/panels/PanelCloseButton.vue`).
+- `rp-add-alert-on` (`d46c7a509c`) the price pane's right-click menu row
+  `Add alert on` (`chart-ctx-add-alert-on`) opens a list of `Price`
+  (`chart-ctx-add-alert-on-price`) and every indicator on the chart, the
+  ones in lower panes too (`chart-ctx-onchart-alert-<id>`). One that takes
+  no alert is greyed (`aria-disabled`) with the reason in its `title`. The
+  row is still absent when nothing on the chart can alert. Source only
+  (2026-12-24, `src/components/chart/ChartContextMenu.vue`). Guest recipe:
+  add EMA and RSI beside VWAP, open the submenu, and expect VWAP greyed.
+- `rp-ticket-exits` (`7f13ca7494`, `4a73ee1809`; a connected trading
+  account) an order that only reduces a position goes out without the stop
+  and target kept from the last trade, and the ticket says so; exits typed
+  for this order still go, except on CME brokers. While positions are still
+  loading the button reads `Loading positions…`, and an order from the
+  chart's right-click menu opens the ticket and sends nothing. Source only
+  (2026-12-24, `src/components/hyperliquid/trade/HLTradeTicketPanel.vue`).
 - `rp-etf` the ETF screener opens with its column sets. Since `961829dda2`
   and `2a86fdf129` it is the Screener, one panel for every market (stocks,
   ETFs, crypto coins, CEX pairs, DEX pairs and wrun, plus heatmaps of
@@ -1145,6 +1174,9 @@ panels, which a guest is not offered.
   from `screener-locked-door-btn`; open `/chart/screener/coins`, press
   `screener-view-heatmap-btn`, expect `/heatmap/coins`, and read
   `location.pathname` for the root form.
+  Since `bb0ecf20b9` the futures cards and the Watchlist's Trend column draw
+  their 1 day line on an account with real-time CME data too; before, the
+  line was missing there (source, 2026-12-24).
 - `rp-screener-wrun-plus` (`1a3ea7849d`, behind `screener-all-markets`)
   the Screener's wrun table (one of your indicators run across a list) is
   a plan row: Free 0 symbols per run, Plus 20, Max 50
@@ -1861,7 +1893,9 @@ an open panel.
   height `18px` and font weight `500`, the active one with
   `segmented-control__button--active`; the
   `ob-sidebar-toggle-settings-btn` svg `14px` square. `segmented-delta-btn`
-  moved the active class and the white thumb to Delta. On a Polymarket
+  moved the active class and the thumb to Delta (white then; since
+  `281c88f7a3` the switch takes the shared segment tones, so the thumb is
+  grey in a dark theme; source). On a Polymarket
   market the same panel shows the Yes book in cents with `MID`.
 - **`rp-tape-liq-v3` (driven 2026-12-02 on `2c7f921bfc`, a no-session
   lane).** Chart BINANCE.F BTCUSDT (symbol dialog: fill `BTCUSDT`, click

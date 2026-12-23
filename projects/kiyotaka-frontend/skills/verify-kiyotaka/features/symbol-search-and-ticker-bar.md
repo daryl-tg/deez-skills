@@ -4,6 +4,11 @@ The ticker bar is the chart's primary control strip: the symbol picker, a varian
 chip, quick-interval buttons, the interval chevron, the chart-type picker, and the
 layout picker. Changing any of them re-drives the whole data plane, so each proof
 must show the chart actually reloaded — not just that a menu opened.
+Source re-read 2026-12-24 on `origin/main` `f8c62fa04d` (82 commits past
+`be62323078`), not driven (Aside reported a newer CLI again): bond
+prices past a bond's last vouched day (`sym-bond-price`), range and tick
+chart loading (`int-range-charts`), and 24 hour volume on back-adjusted
+and on-chain markets (`tb-volume-24h`).
 Driven 2026-12-23 on `be62323078`, lane `18150`, a no-session lane
 driven with agent-browser (Aside would not connect), backend
 unreachable: an interval switch, Heikin Ashi, an `ETHUSDT` search, the
@@ -474,6 +479,17 @@ the memecoin rows (signed-in only) and the third interval menu in
   `src/components/TickerBar/TBBondValueSwitch.vue`); recipe: on a lane whose
   flags fetch answers, open `US10Y` on ICE, press Price, expect values near
   100, undo, expect the yield.
+  Since `daaa018fb6` the bonds behind each yield come from a published file,
+  so they can change with no release. Past the last day the file vouches
+  for, Price draws no new candles and the legend and search show no bond
+  or price. Since `ad0ae52725` a bond with ICE's own price shows it from
+  the first load (source, 2026-12-24).
+- `tb-volume-24h` (`7d97a00f15`, `07e301bff7`) `24H VOLUME` stays on a CME
+  chart with `B-ADJ` on, where it used to disappear. An on-chain pool priced
+  in another token (BONK/JUP, for one) shows its 24 hour volume as
+  unavailable. Source only (2026-12-24,
+  `src/composables/markets/useMarketStatsData.ts`,
+  `src/services/market-metrics.service.ts`).
 - `tb-price-precision` the header price, its popover and the tab title print
   at the chart's Value Precision (Integer or Manual N) on every symbol,
   crypto indices such as BTC.D included (`8683fb99d7`, `8733808579`).
@@ -685,6 +701,10 @@ the memecoin rows (signed-in only) and the third interval menu in
   `{"range-charts":true,"tick-charts":true}`: the dial showed the `R`
   and `T` rows, `100R` drew 3,025 bars and `1000T` drew 1,901. A reload
   came back on `1h`: a no-session lane keeps no interval.
+  Since `9844abefc1` a range or tick chart with a saved footprint opens at
+  its own candle width after a reload, and since `c787c867cb` a range size
+  picked on a tick chart (`100T`, then `100R`) loads its older history.
+  Source only (2026-12-24).
 - `tb-type-symbol` a bare `T` over the chart opens the symbol dialog with
   `T` typed; the trade rail's key moved to `Alt+Shift+T` (`ef98d427d4`).
 - `tb-plot` the chart-type picker changes plot type.

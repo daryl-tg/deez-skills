@@ -5,6 +5,11 @@ positions, brush, shapes, arrows, text, emoji and the ruler. A user picks a tool
 clicks the chart to place it, and gets a floating toolbar for colour, width,
 lock, settings and delete. A tool search (the `;` key or the magnifier at the
 top of the toolbar) finds a tool by name.
+Source re-read 2026-12-24 on `origin/main` `f8c62fa04d` (82 commits past
+`be62323078`), not driven (Aside reported a newer CLI again): Lock is
+back on the drawing bar and the line colour is three recent swatches and a
+`+` again (`c2e2c7c31c`, `1ae1718c63`, `dt-toolbar`); the engine pin is
+`1329.219`.
 Driven 2026-12-23 on `be62323078` (engine `1329.215`), lane `18150`, a
 no-session lane driven with agent-browser (Aside would not connect),
 backend unreachable: the rail's new order, the Drawing options menu, a
@@ -338,12 +343,15 @@ the cancelled creation, the right-click menu and the magnet.
   its more menu and its right-click menu: it becomes the opposite position
   under a new id, target and stop mirrored, and stays selected; with linked
   alerts a confirm asks first (`0fef576951`).
-- `dt-alert` a flat drawing offers an alert from its bell and its right-click
-  menu; a sloped one does not while the one-click flag is dark.
+- `dt-alert` a flat drawing offers an alert from the bar's alert button and
+  its right-click menu (an alarm clock since `173ed52be2`; recipes below that
+  say bell mean the same `tqb-alert-btn`); a sloped one does not while the one-click flag is dark.
 - `dt-parallel-levels` a Parallel Line's settings card lists its levels.
 - `dt-frvp` a Fixed Range Volume Profile's settings offer cluster, ladder and
   no-row display modes, Imbalance, Value Text, a range candle, a box border and
-  background, and range stats.
+  background, and range stats. Since `649d781015` a box whose left part has
+  no volume data says `Volume by price starts <date>` (source, 2026-12-24;
+  recipe: a long daily box on a CME future).
 - `dt-multi` with several drawings selected, the right-click menu, the
   floating toolbar and the gear act on all of them (source only).
 - `dt-chart-menu` a right-click on the plot opens the chart menu, led by a card
@@ -538,26 +546,31 @@ the top overlay cleared.
 - **`dt-toolbar`.** (A Fibonacci, Gann or pitchfork drawing shows one
   `tqb-levels-ink` row instead of swatches since `8ebbd28367`; see
   `dt-levels-ink`.) After placement the floating toolbar shows colour swatches,
-  text colour, width, line style, lock, settings, more and delete
-  (`toolbar-item-delete-icon-btn`). The chart shows the line, an `+ Add Text`
+  text colour, width, line style, lock, templates, settings, more and delete
+  (`tqb-remove-btn`; `toolbar-item-delete-icon-btn` is the left rail's). The chart shows the line, an `+ Add Text`
   label and a dimensions tag (`78 x 0.092 (+0.15%)` on the driven run).
 - **The floating toolbar's handles, driven 2026-10-29.**
-  **Changed by `ea00ce5ff0`, driven 2026-12-23:** each colour is one
-  swatch, `tqb-swatch-<field>-btn`, that opens `.cpk-popover`; the `-0`,
-  `-1`, `-2` and `-custom` swatches named below are gone, and
-  `tqb-lock-btn` leads the More menu for every drawing.
+  **Changed again by `1ae1718c63` and `c2e2c7c31c` (source, 2026-12-24):**
+  the line's own colour is three recent swatches and a `+` once more
+  (`tqb-swatch-color-{0,1,2}-btn`, `tqb-swatch-color-custom-btn`; a filled
+  figure uses `borderColor` in place of `color`), and `tqb-lock-btn` is on
+  the bar just before `tqb-templates-btn` for every drawing except a Long
+  or Short Position, which keeps both in More. Every other colour (text,
+  fill) is still one swatch, `tqb-swatch-<field>-btn`, that opens
+  `.cpk-popover`. In between, from `ea00ce5ff0` to this change (driven
+  2026-12-23), the line had one swatch too and Lock led the More menu.
   `tqb-templates-btn` is on the bar (`5da94e0c0f`), except for a Long or
   Short Position, which keeps it in More. The rest is the 2026-10-29
   drive. It is
   `.tool-quick-bar` and every control has a `tqb-` testid:
   `tqb-swatch-color-{0,1,2,custom}-btn` (line colour, with
   `tqb-swatch-glyph-color`), `tqb-swatch-fontColor-{0,1,2,custom}-btn` (text
-  colour), `tqb-cycle-lineStyle-btn`, `tqb-lock-btn`, `tqb-templates-btn`
+  colour; one `tqb-swatch-fontColor-btn` since `ea00ce5ff0`), `tqb-cycle-lineStyle-btn`, `tqb-lock-btn`, `tqb-templates-btn`
   (since `20b0fce8b3`, only on a drawing with settings), `tqb-settings-btn`,
   `tqb-more-btn` and `tqb-remove-btn`. `toolbar-item-delete-icon-btn` is the
   LEFT toolbar's trash, not this bar's.
-- **`dt-colour`, driven 2026-10-29.** (Read `tqb-swatch-color-btn` for
-  both swatch names here since `ea00ce5ff0`; the colour change was not
+- **`dt-colour`, driven 2026-10-29.** (These names were gone from
+  `ea00ce5ff0` to `1ae1718c63` and are right again by source; not
   re-driven.) `find testid tqb-swatch-color-custom-btn click` opened `.cpk-popover` with a hex field `.cpk-hex` (it read `4DA3FF`).
   Select its text, `type ".cpk-hex" "FF00AA"`, and do NOT press Enter. Click
   outside (the empty ticker-bar strip at `640 62`): the popover closed and
@@ -864,7 +877,7 @@ the top overlay cleared.
   (`toolbar-item-fibonacciretracement:tool-icon-btn`, two clicks). Its bar
   read `tqb-levels-ink` holding `levels-ink-swatch-text` (Auto,
   `aria-pressed` `true`), `-up`, `-down` and `-add`, then `tqb-lock-btn`
-  (in the More menu since `ea00ce5ff0`),
+  (on the bar again since `c2e2c7c31c`),
   `tqb-templates-btn`, `tqb-settings-btn`, `tqb-more-btn` and
   `tqb-remove-btn`: no `tqb-swatch-*` rows. The drawing's
   `settings.levelsInk` read `text`. `levels-ink-swatch-up` set it to `up`
@@ -1031,7 +1044,9 @@ the top overlay cleared.
   order with the take profit, stop loss and size from Risk, and never sends
   (source, `ToolQuickBarOrderButton.vue`, `position-order.util.ts`). A
   position placed in the past drew `SL hit` with a dashed line to the bar that
-  ended its trade (`ed86a661c9`).
+  ended its trade (`ed86a661c9`). Since `ff5f22a505` (engine `1329.218`) a
+  stop drawn beside the trade no longer reads hit from a price before the
+  entry (from the commit text, 2026-12-24; the engine was not read).
   **A box price never traded reads `No entry` (`c8f7198d15`; driven
   2026-11-20 on `7c937b0a1f`, COINBASE BTC-USD 1h).** A Long Position
   clicked at `1200 200`, above price with its box running past the newest
@@ -1271,7 +1286,7 @@ the top overlay cleared.
   (`2cad385819`).
 - **The settings card is not the colour popover.** `tqb-settings-btn` opens
   the settings window (`tool-settings-window`) on desktop;
-  `tqb-swatch-color-btn` opens `.cpk-popover`.
+  `tqb-swatch-color-custom-btn` opens `.cpk-popover` (since `1ae1718c63`).
   Close the card with `Escape` before reading swatches, or the popover probe
   reads the card.
 

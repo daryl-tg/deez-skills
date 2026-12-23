@@ -7,6 +7,13 @@ keyboard shortcuts, performance, language and release notes, and a guest can
 open all four.
 Every guest-walled control raises the same sign-in dialog, and this entry is
 where that shared wall is described.
+Source re-read 2026-12-24 on `origin/main` `f8c62fa04d` (82 commits past
+`be62323078`), not driven (Aside reported a newer CLI again): the
+plans page sells CME data as two halves with a Plus price (`plans-page`);
+a clan opens in its Lobby with rooms on the left (`ss-social`); the Board
+says post where it said om; `Post to Discord` and `/connect/discord` are
+new (`share-discord`, `connect-discord`); a guest on a profile link gets
+the sign-in card (`guest-profile-link`); undo takes a theme change back.
 Driven 2026-12-23 on `be62323078`, lane `18150`, a no-session lane
 driven with agent-browser (Aside would not connect), backend
 unreachable: the palette's Screener, date range, PM Signal and Stats
@@ -31,8 +38,9 @@ the plans page (`plans-page`); Super Search adds three feeds rows (see
 (`8393f7bc43`); the top bar's Board button is gone, and the Board still
 opens from Super Search (`b15dc1ca37`, `ss-social`).
 Source re-read 2026-12-21 on `bf2f6b1f7b`, not driven (Aside again
-reported a newer CLI): a member's clan page is the wall first, with no
-band and no chat (`97acaaaa8a`, `ss-social` clan board); the clan trades
+reported a newer CLI): a member's clan page was the wall first, with no
+band and no chat (`97acaaaa8a`; replaced by the Lobby and rooms in
+`b3419a5439`, `ss-social` clan board); the clan trades
 sheet adds a Lighter door and keeps a disconnected broker's shared row
 (`0cb1d866a5`, `d05498c61e`); an article's cards draw in one frame and
 are chosen inside the block menu (`a1b305f9da`, `124e2c98c0`); a post
@@ -346,6 +354,9 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
   `Open`).
 - `ss-theme` a `dark` or `light` query toggles the theme, and a theme name
   (`volt`, `percept`, ...) applies that colour theme.
+  Since `0c20cd35e1` Cmd+Z takes a theme change back (the undo step reads
+  `Change theme`; source, 2026-12-24). Guest recipe: pick a theme, press
+  Cmd+Z with the chart focused, expect the old theme.
 - `ss-formula` a ratio query such as `SPY / GLD` plots a formula chart.
   Since `6c72ba88c1` a chain of three to five symbols (`SPY / GLD / TLT`,
   `BTC + ETH + SOL`) plots too, and a sixth keeps its row greyed with the
@@ -432,8 +443,10 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
   everyone unless minted), Super Search lists the OM social network's rows
   (since `b15dc1ca37` the top bar has no Board button, and the profile
   menu has no Board row; source, 2026-12-22):
-  the Board panel and page, Messages, Notifications, Saved oms, Clans
-  (`8ada088371`), Articles (`3ba685cc84`), Board settings, Write an om,
+  the Board panel and page, Messages, Notifications, Saved posts (`Saved
+  oms` before `c2b34df209`), Clans
+  (`8ada088371`), Articles (`3ba685cc84`), Board settings, Write a post (was
+  `Write an om`),
   Write an article, New feed and a Board tile under the layout picker.
   `My vibes` is gone since `ffc0e633ed`. Board settings is a dialog of
   grouped rows with folded push notification groups (`eae248b745`). Since
@@ -588,12 +601,16 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
     look with four rows, Home, Notifications, Clans and Saved
     (`social-page-place-<id>` with `-count`; a guest gets Home only), no
     Chat, Lists or Articles row and no group labels, then the Post pill
-    (`social-page-post`), joined clans (`social-page-clans`,
+    (`social-page-post`, `New post`), joined clans (`social-page-clans`,
     `social-page-clan-<clanId>`, `social-page-clans-more`), and a foot of
     `social-page-place-settings` and `social-page-place-chart`;
     `social-page-logo` is a Home door and the account card is
-    `social-page-account` with `-banner`, `-headline`, `-location` and
-    `-clan`. Log out left the menu. The 2026-11-26 left-rail reading
+    `social-page-account` with `-banner`, `-headline` and `-location`. Since
+    `6bb340fe0d` your main clan has its own row just above `Clans`
+    (`social-page-main-clan`, `-count`), one press from any Board page; the
+    old clan line on the account card (`-clan`) is gone, and the joined
+    clans list holds only the others (source, 2026-12-24). Log out left the
+    menu. The 2026-11-26 left-rail reading
     below is history.
   - Settings (`b040142ad4`, `6fba52a537`): `/chart/home/settings` is one
     list of the seven pages (`board-settings-page`,
@@ -636,22 +653,53 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
     holds (the way X's does); a column shorter than the window stays at
     the top. Source only (2026-12-20, `05209501ae`). Since `9443dbd9a9` a
     clan board gave its chat more width than the wall; since
-    `97acaaaa8a` the board has no chat. It is three parts: the clan's
-    card on the left (`social-clans-head` with `You: <role>`,
-    `-head-members`, `-head-invite`, `-head-more`, which holds Who can
-    post) over Made by, the wall in the centre (`social-clan-wall-tabs`:
-    `Wall`, `Your threads` for members with an `<n> new` pill, `Media`;
-    `social-clan-wall-replies` with `Mark read` above it), and Trades,
-    `Calls` (`social-clans-board-calls`) and the `Public Lobby` door
-    (`social-clans-board-lobby-door`, which opens the Lobby in the centre)
-    on the right. A post opens in place with `?post=<omId>` and `Back to
-    the wall`. Clan chat stays in the docked clan. A post on the wall and
-    in the feed has one shape, a 40 px face in its own column and the
-    role beside the time (`Owner · now`, `0cbfac37fe`). Source only
-    (2026-12-21); recipe: signed in, a clan member, `om-social-network`
-    on, 1,100 px or wider, open `/clan/<slug>`, expect
-    `social-clans-head` and `social-clan-wall-tabs`, press
-    `social-clan-wall-tab-threads`, then the Lobby door.
+    `97acaaaa8a` the board has no chat beside the wall. **Since `b3419a5439` a clan is a set of
+    rooms, and a plain `/clan/<slug>` visit opens the Lobby** (the Wall when
+    the clan offers no Lobby). The left column is the clan's card
+    (`social-clans-head`, `-head-members`, and `social-clans-head-more`,
+    whose menu `social-clans-head-menu` holds Invite, Clan settings, Look,
+    Who can post, Copy link and Leave) over a list of places
+    (`SocialClanNav.vue`): `Rooms` with Lobby and Clan chat, `Clan` with
+    Wall, Calls, Trades, Library, Members and Media, and `Personal` with
+    Your threads and Bookmarks. Each is
+    `clan-nav-<lobby|chat|wall|calls|trades|library|members|media|threads|saved>`,
+    and `?tab=<id>` opens one from the address. The two rooms are
+    `social-clans-board-lobby` and `social-clans-board-chat`; Trades
+    (`clan-trades-page`) and the Library open in the centre, search
+    (`clan-search-input`) sits on the right and folds into the head on a
+    narrow window, and a phone shows `clan-mobile-<wall|lobby|chat|calls|library>`
+    and `clan-mobile-more`. The old wall tabs and the `Public Lobby` door are
+    gone. A post opens in place with `?post=<omId>`. A post on the wall and
+    in the feed has one shape, a 40 px face in its own column and the role
+    beside the time (`Owner · now`, `0cbfac37fe`); a clan post with a reason
+    or a repost has one line over the name, not two (`4fff8e714f`). Source
+    only (2026-12-24, `f8c62fa04d`); recipe: signed in, a clan member,
+    `om-social-network` on, 1,440 px wide, open `/clan/<slug>`, expect
+    `social-clans-head` and `social-clans-board-lobby`, press
+    `clan-nav-wall`, then `clan-nav-library`.
+  - Clans from outside and in the share sheet (source, 2026-12-24): a
+    signed-in visitor sees one head over the public Lobby
+    (`social-clans-page-lobby-head`, `Anyone can write here`, then the way
+    in), and after leaving a clan its Lobby says `You left <name>. You are
+    now a guest in its public Lobby.` (`6303f000a9`). The share sheet adds
+    an indicator, layout or watchlist to a clan's Library (`clan-page-add`,
+    `795485cb74`). An `admin` account that is not the owner gets `Remove
+    clan` in the clan's menu, with a confirm (`social-clans-head-remove`,
+    `social-clans-page-remove`, `5975771915`). Never press it to verify.
+  - Posts and articles (source, 2026-12-24, all signed in): the Board says
+    post, repost and quote where it said om (`c2b34df209`). The reply box is
+    one field with a `+` menu (`social-composer-add`), and replies sort from
+    one menu (`social-thread-sort`: Top, Newest, Helped first;
+    `70046ff3f7`). A call posted past its target reads `Void: the price was
+    already past the target when posted` (`02c3d0680b`). An article's
+    actions follow its words in a foot that stays at the window's bottom
+    (`article-reader-foot`), then the writer and the next part
+    (`article-next-part`; `aab6b3b01b`), and a draft whose save fails keeps
+    `Saved on this device` with Copy (`article-desk-copy`, `fd614a2ad5`).
+    Cmd or Ctrl on any row or name of a Home page opens it in a new tab, a
+    chart press included (`/?press=<key>`, taken out of the address on
+    arrival), and Back closes an open list or sheet first and returns to the
+    same scroll place (`b035b71a12`).
   - Phone (`2845fa90bf`, `095fd30c97`, `8e01371a30`, `b1c39b747d`): with
     the flag on, the bottom bar's Chat slot is `Board`
     (`mobile-nav-btn-Board`, unread `mobile-nav-btn-badge`; a signed-in
@@ -702,6 +750,32 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
 - `ss-ask-commands` a query lists app commands as palette rows (hide candles,
   swap candle colours, and the rest) and a click runs them.
 - `guest-wall` a walled control raises the sign-in dialog and names its feature.
+- `guest-profile-link` (`30c3cc0638`) signed out, `/user/<name>` opens the
+  chart at `/?redirect=/user/<name>`; after the first candles the sign-in
+  card for `Author profile` opens. Signing in goes on to the profile, and
+  closing the card takes `redirect` out of the address. Only profile links
+  do this. Source only (2026-12-24, `src/utility/auth/guest-return.util.ts`).
+  Signed-out recipe: open `/chart/user/nope`, wait for candles, expect the
+  card, press `Escape`, and read `location.search`.
+- `share-discord` (`754f2671d2`, dark behind `post-to-discord`; absent and
+  guest read off) on a saved chart you own, `Post to Discord` posts it to a
+  Discord channel. Its doors: the share dialog's row
+  (`post-to-discord-row`), the screenshot dialog
+  (`screenshot-post-discord-btn`), the layout settings menu
+  (`workspace-settings-menu-post-discord`), the active tab's menu and Super
+  Search (`post-to-discord`). Source only (2026-12-24,
+  `src/components/dialogs/share/PostToDiscord.vue`). A real post reaches
+  other people: verify only up to the channel picker.
+- `connect-discord` (`754f2671d2`, no flag on the page) `/connect/discord`
+  is where the Discord bot's Connect button lands. Signed out it goes to
+  the sign-in and back. Signed in it names the account
+  (`connect-discord-account`), warns `Only continue if you just pressed
+  Connect in Discord yourself.` (`connect-discord-warning`) and offers
+  Continue (`connect-discord-continue`) and Cancel; a linked account sees
+  its names, and a failure says why (`connect-discord-reason`,
+  `connect-discord-retry`). `/desktop/sign/discord` redirects to it. Source
+  only (2026-12-24, `src/pages/connect/discord.page.vue`). Signed-out
+  recipe: open `/chart/connect/discord` and expect the sign-in page.
 - `auth-return` a sign-in return flag in the address (`?oauth=true`,
   `?twofa=true`) is spent from the address on arrival; `?twofa=true` opens the
   authenticator-code step.
@@ -827,7 +901,23 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
   the plans (`plans-dialog-plan-*`), Monthly or Annual
   (`plans-dialog-billing-monthly`, `-annual`), `plans-dialog-cta-btn`
   (`Get Plus`), `Compare plans` and `Not now`. A free account's footer
-  chip (`footer-plan-chip-btn`) opens the same dialog. Driven 2026-12-23:
+  chip (`footer-plan-chip-btn`) opens the same dialog. Since `bd0771b1a2`
+  and `9e5c411ff7` CME data is one wide card
+  (`console-subscription-cme-addon-card`) with two halves, `Top of book` and
+  `Full depth` (`-cme-addon-tier-l1`, `-tier-depth`), each with its price
+  (`-price`, `-price-depth`) and button (`-cta-btn`, `-cta-depth-btn`).
+  Where the server sells a lower price with Plus, a switch
+  (`-plus-switch`: `-with-plus-btn`, `-without-plus-btn`) strikes the full
+  price and shows the percentage off, the plan columns gain a CME line, and
+  the questions start with `How much is CME live data?`, so there are six
+  and the numbers in older `-faq-q-<n>-btn` recipes move by one. The
+  product's docs give $7 and $45 a month with a plan, $15 and $60 without.
+  In Settings, a CME subscriber whose price depends on Plus reads the price
+  without it (`subscriptions-cme-renewal-hint`). Source only (2026-12-24,
+  `src/pages/console/components/plans/CmeDataBlock.vue`); guest recipe:
+  `/chart/pricing`, and where the switch shows, press `-without-plus-btn`
+  and expect both prices to rise.
+  Driven 2026-12-23:
   `/chart/pricing` landed on `/pricing` with `$35`, `$348 a year`, `Get
   Plus` and the CME and US stocks add-ons. **The door needs a guest token
   or a known free account:** a no-session lane drew no `nav-plans-door`

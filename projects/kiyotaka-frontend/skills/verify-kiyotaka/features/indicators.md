@@ -5,6 +5,12 @@ an engine-drawn legend carrying a settings button, a visibility toggle, a close
 button, and a loading spinner. Overlays are either native (heatmap, volume, open
 interest) or script-backed (TypeScript Indicators; kScript rows are retired and
 leave the chart at restore).
+Source re-read 2026-12-24 on `origin/main` `f8c62fa04d` (82 commits past
+`be62323078`), not driven (Aside reported a newer CLI again): alerts
+draw an alarm clock everywhere (`173ed52be2`); an indicator on screen
+waits at most 5 s for its hidden history before it runs again
+(`ind-history-wait`); a layout kept private can be published with an
+indicator only some people can use (`ind-private-layout`).
 Driven 2026-12-23 on `be62323078`, lane `18150`, a no-session lane
 driven with agent-browser (Aside would not connect), backend
 unreachable: the dialog's landing (`See all 173`, `Retry`) and a `vwap`
@@ -635,6 +641,15 @@ indicators were not driven.
   icons under `indicator-sector-volume-asset-type-term` show (`265fe2a164`,
   `4ed7d2908a`). Source only (2026-12-22, `38b24349f1`). Recipe: add each
   one, open its settings, and read the lists.
+- `ind-history-wait` (`f8c62fa04d`) a TypeScript Indicator already drawn
+  waits at most 5 s for the candles before the view, then runs again, so
+  its live line does not freeze behind a slow history read. A long average
+  can shift slightly when that history lands. Source only (2026-12-24); no
+  simple hand check, it needs a slow history read.
+- `ind-private-layout` (`b234bd4594`) signed in, a layout published as
+  Private may hold an indicator only some people can use; a retired kScript
+  row still blocks it. Switching that layout to Public checks it first.
+  Source only (2026-12-24, `src/components/dialogs/LayoutPublishDialog.vue`).
 
 ## How to get to it (user POV)
 
@@ -841,7 +856,8 @@ Preconditions:
   `Escape` left no `indicator-menu` in the DOM. The same fix covers the
   merged-pane menu, the signal dropdown and the pane options door
   (source).
-  Not driven: the armed alert bell on the row, the Guide and Code rows of a
+  Not driven: the armed alert mark on the row (an alarm clock since
+  `173ed52be2`), the Guide and Code rows of a
   script-backed row, and the menu's alert row (`indicator-menu-alert`).
 - **`ind-number-field` (`76c1ff02fe`; driven 2026-11-20).** Open VWAP's
   settings from the row's gear. The fields are `.scrub-number` wrappers

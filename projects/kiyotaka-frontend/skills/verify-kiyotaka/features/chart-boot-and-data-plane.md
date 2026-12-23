@@ -3,6 +3,13 @@
 Opening `/chart/` mounts the chart engine, starts the Web Worker that owns every
 websocket, and draws candles for the last-used symbol. Every other proof in this
 map depends on this one working, so verify it first and never assume it.
+Source re-read 2026-12-24 on `origin/main` `f8c62fa04d` (82 commits past
+`be62323078`), not driven (Aside reported a newer CLI again): the
+`Guest mode` button now shows on every signed-out lane
+(`boot-guest-mode-btn`); a CME daily candle closes on settlement and the
+footer has a `SET` button (`boot-settlement-close`); a number on its way
+in the top bar is a soft bar (`boot-stat-wait`); a closed swap names its
+reopening (`boot-swap-reopen`); the engine pin is `1329.219`.
 Driven 2026-12-23 on `be62323078` (81 commits past `38b24349f1`, engine
 `1329.215`), lane `18150`, a no-session lane driven with agent-browser
 (Aside would not connect), backend unreachable: a cold boot drew 250
@@ -508,11 +515,61 @@ s). NOT driven: the process-suspend lane and a real machine sleep.
   Source only (2026-12-15, `5bb4b10984`). Recipe: guest on AAPL 4h Price
   only with ETH, read the first bar's open time in New York (04:00, 08:00,
   …), then flip RTH and compare the first and last visible bar times.
+- `boot-settlement-close` (`21ad123169`, no flag) on a CME Group chart at
+  1D and longer, a finished candle closes on the exchange's official
+  settlement price by default. The footer's `SET`
+  (`footer-settlement-close-toggle-btn`, `aria-pressed`) switches to the
+  last trade and back; it is absent below 1D and on other venues. The same
+  choice is `Settlement as close` in Chart settings
+  (`chart-data-settings-settlement-close-toggle`) and in Super Search
+  (`settlement`, `daily close`). It is saved with the chart's style and
+  undoes. In replay a press toasts `The daily close can’t be changed during
+  replay. Exit replay first.` Source only (2026-12-24;
+  `src/components/footer/FooterChartSessionFace.vue`,
+  `packages/wrun-chart-host/src/utility/chart/settlement-close.leaf.ts`).
+  Recipe: `ES1!` at 1D, read a finished candle's close, press `SET`, expect
+  the close to change; switch to 1h, expect no `SET`.
+- `boot-footer-open-space` (`0eb6a77d3a`) while the footer's row fits, the
+  chart's own words (`B-ADJ`, then `RTH` or `ETH`, then `SET`) stand first in
+  the right group, in the bar's open space, so a market change moves no
+  other button; when the row has to scroll they return to the right of the
+  clock. Source only (2026-12-24, `src/components/footer/Footer.vue`).
+  Guest recipe: AAPL, then BTC-USD, and expect the clock and the buttons
+  after it to stay put.
+- `boot-stat-wait` (`e52405104f`, `8ce66b4624`) the top bar starts from the
+  last price and change the device saw for that market, dimmed at once. A
+  number never seen there is a soft bar in its own space
+  (`tb-ms-wait-price`; the volume cell is `tb-ms-volume`), then the number,
+  or `—` after about 10 s. Source only (2026-12-24,
+  `src/components/TickerBar/TBMarketStats.vue`). Guest recipe: visit two
+  markets, go back to the first, and expect its old price dimmed, not `—`.
+- `boot-swap-reopen` (`0027e1963e`) a closed Variational swap's `Closed`
+  note also says `Reopens <time>` from the venue's own trading sessions; a
+  reopening the app can only estimate is not named. Source only
+  (2026-12-24, `src/utility/chart/market-status.util.ts`). Recipe: a swap
+  on a stock index or gold while its market is shut.
+- `boot-zoom-kept` (`31e93367c6`, `d55e0775cc`) a chart keeps its number of
+  candles on screen while history is still loading, and through a coin
+  change followed at once by an interval change. Source only (2026-12-24).
+  Guest recipe: zoom, pick another coin, change the interval before the
+  first candles land, and compare the `metadata[0].viewport` span.
+- `boot-line-cursor-dot` (`9404c0acf7`) on a line plot, Chart settings'
+  Appearance page has `Dot follows crosshair` under the line width
+  (`chart-style-line-cursor-dot`, on by default); off, no dot follows the
+  pointer. Super Search finds it as `dot follows mouse`. Source only
+  (2026-12-24, `src/components/dialogs/MainChartSettingsComponent.vue`).
+  Guest recipe: chart type Line, move the pointer, switch it off, and take
+  a frame of each.
 - `boot-axis-menu-held` a row the price or time axis menu greys out shows
   no check mark, whatever its saved setting (`76e87ad4f6`).
 - `boot-guest-mode-btn` a guest-token session shows `Guest mode` as plain
   text at the top right (no pill, border or user icon); a press opens
-  sign-in (`784f86a727`). A no-session lane shows no such button.
+  sign-in (`784f86a727`). Since `31d378fdfb` it shows whenever no account is
+  signed in, a no-session lane and a lane with its backend down included
+  (`!isSignedInSession()`; source, 2026-12-24). Before that commit a
+  no-session lane showed no such button, so its absence in an older entry
+  tells you the lane had no guest token; its presence no longer tells you
+  which kind of lane you are on.
 - `boot-notices` an admin's service notice shows as a banner over the chart,
   closes into a top-bar pill that opens the status list, and says when it is
   back to normal.
@@ -836,7 +893,10 @@ Preconditions:
 - **Confirm the live edge.** Run
   `./control-kiyotaka browser eval "(()=>document.body.innerText.slice(0,300).replace(/\s+/g,' '))()"`.
   It carries the symbol, price, `24H VOLUME`, `OPEN INTEREST`, and
-  `FUNDING / COUNTDOWN`. `—` in those slots means the **v2 gateway lane** did not
+  `FUNDING / COUNTDOWN`. Since `e52405104f` a
+  number on its way is a soft bar first (`tb-ms-wait-price`; see
+  `boot-stat-wait`), so wait about 10 s before you read a slot. A `—` that
+  stays in those slots means the **v2 gateway lane** did not
   answer, not that `/api` is down: all three ride `V2Service.fetchData` through the
   worker, the same transport as candles. Proven here — a stack whose `/api` calls
   were 500-ing still filled `$8.12B` / `$8.24B` / `+0.0043%`.
@@ -1306,8 +1366,11 @@ damaged slot, and a `main-heal-commit` with `reason: interior-change`.
 - **`boot-guest-mode-btn` (`784f86a727`; source, not driven).**
   `profile-guest-mode-btn` (class `guest-mode-btn`, was `guest-pill`) shows
   `Guest mode` (`globalNav.guestMode`; it was `Guest Mode`), 12 px, weight
-  500, no border and no icon. It renders only on a guest-token session: on
-  2026-12-05 a no-session lane had no such testid. Older entries above
+  500, no border and no icon. Since `31d378fdfb` it renders on any session
+  with no signed-in account; before, only on a guest-token session (on
+  2026-12-05 a no-session lane had no such testid). Recipe: open the lane
+  with no session, expect `profile-guest-mode-btn`, press it, expect the
+  sign-in dialog. Older entries above
   quote the old `Guest Mode` casing as it read then.
 
 ## Gotchas

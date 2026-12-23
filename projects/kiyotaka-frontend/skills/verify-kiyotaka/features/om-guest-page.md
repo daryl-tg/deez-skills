@@ -95,6 +95,16 @@ not driven.
   show `clan-guest-failed`, and the same slug with `?via=@x&i=abc` should
   show `social-clan-invitation-loading`, then `social-clan-invitation-retry`.
 
+- `omg-clan-beta` (`a99bd5d126`) a signed-in person whose account has no
+  clan access sees the clan's guest page with `Clans are in beta and not
+  open to your account yet. Keep this link for when they are.` in place of
+  a button, only once the flag read has answered. Source only (2026-12-24,
+  `src/pages/ClanGuestPage.vue`).
+- `omg-clan-case` (`36e2e3222d`) a clan address typed in capitals goes to
+  the lower-case one (`/clan/NOPE` to `/clan/nope`). Source only
+  (2026-12-24, `src/router/clan-guest-routes.ts`). Signed-out recipe: open
+  `/clan/NOPE` and read `location.pathname`.
+
 ## How to get to it (user POV)
 
 - Open a shared post link, `/home/post/<id>`, or a card link,
