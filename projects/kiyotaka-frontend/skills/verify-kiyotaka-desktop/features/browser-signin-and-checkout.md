@@ -299,8 +299,27 @@ shell half of sign-in and checkout (the button, the waiting screen, the exchange
   read "Payment cancelled". Live again 2026-12-23 on `be62323078`, the packaged dev build on the production chart:
   `cancelled` and `portal` each logged `desktop: checkout <kind>` and left the window on `/chart/`, and `kind=bogus` and
   `bag=bad%20id` each logged `desktop: dropped openmarket://checkout`; the paid kinds were not driven, so no made-up
-  session id was sent to production. A cold start's held landing, a real Stripe session and the page's own poll are still
+  session id was sent to production. The same four links gave the same four answers 2026-12-24 on `f8c62fa04d`. A cold start's held landing, a real Stripe session and the page's own poll are still
   undriven.
+- `discord-connect-shell` Connect Discord in the shell (`754f2671d2`; on `main`, not on `origin/production` on
+  2026-12-24): Settings, the share dialog's Post to Discord row and the ask-to-join card all run `startDiscordLink`
+  (`src/utility/discord/discord-link-start.util.ts`). In the shell it opens `/chart/desktop/sign/discord` in the system
+  browser and toasts "Connect Discord in your browser, then come back here."; it starts no link in the window, because
+  Discord can finish one only in the browser that started it. For 30 minutes each return to the window reads the
+  account once, until the link shows and the toast "Discord connected" says so. A deployed chart older than that commit
+  sends the page itself to Discord, which the shell hands to the browser, so a link started there cannot finish. The
+  shell's half, that the address leaves the window, is live 2026-12-24 on `f8c62fa04d` (see
+  [links](./links-menu-and-channel.md) `links-window-open`). The press, the toast and the re-read are live verification
+  pending: they need a signed-in account.
+- `discord-connect-page` `/desktop/sign/discord` redirects to `/connect/discord?from=desktop`
+  (`src/pages/connect/discord.page.vue`, route `ConnectDiscord`). Signed out it goes to
+  `/auth?redirect=/connect/discord?from=desktop`. Signed in it reads "Connect Discord", "Signed in as <username>"
+  (`connect-discord-account`), what the bot can and can never do, "Only continue if you just pressed Connect in the
+  OpenMarket app, and this is the account you use there. ..." and "Continue to Discord". Its card's testid names the
+  state: `connect-discord-confirm`, `-leaving`, `-linked`, `-already`, `-cancelled`, `-taken`, `-otherBrowser`,
+  `-wrongHost`, `-failed` or `-accountUnread`. With `from=desktop` the last line is "You can close this tab and go back
+  to the OpenMarket app." A failure (`?error=discord_link_failed&reason=cancelled`) shows signed in or not, so a guest
+  can read that state. Live verification pending: source-read 2026-12-24 on `f8c62fa04d`; no browser page was read that night.
 - `download-door` super search's `super-search-result-featureCommands:desktop-app-btn` "Download the OpenMarket desktop
   app" in a browser. The profile-menu row is signed-in only (a guest's profile button opens sign-in). Hidden in the shell, live on
   2026-11-09 (`27fb2d4621`, scratch Playwright drive of the unpackaged shell on the dev lane): super search for "desktop app" read "No results found" with no `desktop-app` row, and the

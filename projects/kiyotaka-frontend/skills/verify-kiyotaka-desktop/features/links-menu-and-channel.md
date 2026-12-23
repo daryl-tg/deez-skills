@@ -65,7 +65,19 @@ by unit tests only.
 ## Sub-features
 
 - `links-external` a link or navigation off the allowlist opens in the system browser and the window stays put.
-- `links-window-open` a `window.open` of a `/chart/` page navigates in place; any other URL leaves the window.
+- `links-window-open` a `window.open` of a `/chart/` page navigates in place; any other URL leaves the window. The sign
+  page's rule is a prefix, so every address under `/chart/desktop/sign` leaves too: Connect Discord uses
+  `/chart/desktop/sign/discord` for that (`754f2671d2`). Live 2026-12-24 on `f8c62fa04d` (scratch drive on production): a
+  `window.open` and an in-page navigation to it each logged `desktop: external` and left the window on `/chart/`, while
+  `/chart/connect/discord` stayed in the window.
+- `links-refused-blank` **a refused in-page navigation blanks the page for four seconds (product gap).** When the page
+  itself goes to an address the shell sends out (`location.href`, `location.assign`, a same-tab anchor), the web app's
+  unload veil (`index.html`, `kiyotaka-unloading` on `<html>`, set on `beforeunload`) covers the page in its plain
+  background, and since the page never leaves, only the veil's 4 s timer takes it off. A `window.open` raises no veil.
+  Live 2026-12-24 on `f8c62fa04d` (scratch drive on production): 4003 ms for `location.href` and 4003 ms for an anchor, none for
+  `window.open`; the chart was back after it. Who does it without asking for the shell, source-read: the Sharing window's
+  Connect Discord (`useVendorConnection.ts`, `FirstRunPage.vue`), the marketplace's redirect checkout
+  (`EmbeddedCheckoutDialog.vue`), and Connect Discord in Settings on a chart older than `754f2671d2`.
 - `links-signin-routes` the auth-v2 sign-in routes stay in the window; Google and X sign-in started by the page leave
   for the browser (see [browser sign-in](./browser-signin-and-checkout.md)).
 - `menu-items` the menus, their ids (`app`, `edit`, `view`, `window`) and the macOS close-then-activate lifecycle.
@@ -143,7 +155,7 @@ Preconditions:
   `navigationStayedOnChart`, `navigationOpenedInBrowser`, `windowOpenDocs`, `windowOpenSign`,
   `windowOpenChartInPlace`, `updateCheckSkippedUnpackaged`, `darwinStaysOpenWithNoWindow`,
   `darwinSecondInstanceReopens` and `darwinActivateReopens`. It saves `unit-02-external-link.png`.
-- **Known red since 2026-10-27 (last 2026-12-23, `be62323078`, 66 s at its canvas wait, before the overlay step, the scratch mirror 15 of 15 in 63 s on its first run; 2026-12-22, `38b24349f1`, 67 s at its canvas wait, `launch.mjs:102`, before the overlay step, the scratch mirror that closes the tip by `ink-tutorial-close` 15 of 15 in 74 s on its first run; 2026-12-21, `bf2f6b1f7b`, 64 s on its own at its canvas wait, `launch.mjs:102`, before the overlay step, the scratch mirror that closes the tip by `ink-tutorial-close` 15 of 15 in 66 s on its first run; 2026-12-20, `05209501ae`, 65 s on its own at its canvas wait, the scratch mirror 15 of 15 in 67 s on its fourth run, after three red runs that still clicked the retired "Got it"; 2026-12-19, `1933c0df9f`, 67 s on its own at its canvas wait, `launch.mjs:102`, before the overlay step, the looping scratch mirror 15 of 15 in 37 s on its first run; 2026-12-18, `e807755591`, 62 s on its own at its canvas wait, `launch.mjs:102`, before the overlay step, the scratch mirror 15 of 15 in 31 s on its second run; 2026-12-17, `a3d2fa60f4`, 67 s on its own at `launch.mjs:237`, the scratch mirror 15 of 15 in 40 s the same night; 2026-12-16, `435636987f`, 64 s on its own at `launch.mjs:237`; 2026-12-15, `5bb4b10984`, 76 s on its own at `launch.mjs:237`; 2026-12-14, `d6a48d4bcd`, 176 s for the call at `launch.mjs:237`, after `window`; 2026-12-13, `597a708095`, 953 s at `launch.mjs:237`, after `window`; 2026-12-12, `18619218fb`, 65 s; 2026-12-11, `61e5181b22`, 64 s; 2026-12-10, `a73b7098c5`, 63 s; the scratch mirror not repeated).** On 2026-12-20, `05209501ae`, it went red again at its canvas wait (`launch.mjs:102`, 65 s on its own), and the scratch mirror passed 15 of 15 in 67 s only on its fourth run, once it closed the tip with `ink-tutorial-close` (see Driving). The scenario clicks a "Got it" button the tip has not shown on a computer since 2026-12-17, then clicks `chart-watermark-link`.
+- **Known red since 2026-10-27 (last 2026-12-24, `f8c62fa04d`, 67 s at its canvas wait, `launch.mjs:102`, before the overlay step, the scratch mirror 15 of 15 in 63 s on its first run; 2026-12-23, `be62323078`, 66 s at its canvas wait, before the overlay step, the scratch mirror 15 of 15 in 63 s on its first run; 2026-12-22, `38b24349f1`, 67 s at its canvas wait, `launch.mjs:102`, before the overlay step, the scratch mirror that closes the tip by `ink-tutorial-close` 15 of 15 in 74 s on its first run; 2026-12-21, `bf2f6b1f7b`, 64 s on its own at its canvas wait, `launch.mjs:102`, before the overlay step, the scratch mirror that closes the tip by `ink-tutorial-close` 15 of 15 in 66 s on its first run; 2026-12-20, `05209501ae`, 65 s on its own at its canvas wait, the scratch mirror 15 of 15 in 67 s on its fourth run, after three red runs that still clicked the retired "Got it"; 2026-12-19, `1933c0df9f`, 67 s on its own at its canvas wait, `launch.mjs:102`, before the overlay step, the looping scratch mirror 15 of 15 in 37 s on its first run; 2026-12-18, `e807755591`, 62 s on its own at its canvas wait, `launch.mjs:102`, before the overlay step, the scratch mirror 15 of 15 in 31 s on its second run; 2026-12-17, `a3d2fa60f4`, 67 s on its own at `launch.mjs:237`, the scratch mirror 15 of 15 in 40 s the same night; 2026-12-16, `435636987f`, 64 s on its own at `launch.mjs:237`; 2026-12-15, `5bb4b10984`, 76 s on its own at `launch.mjs:237`; 2026-12-14, `d6a48d4bcd`, 176 s for the call at `launch.mjs:237`, after `window`; 2026-12-13, `597a708095`, 953 s at `launch.mjs:237`, after `window`; 2026-12-12, `18619218fb`, 65 s; 2026-12-11, `61e5181b22`, 64 s; 2026-12-10, `a73b7098c5`, 63 s; the scratch mirror not repeated).** On 2026-12-20, `05209501ae`, it went red again at its canvas wait (`launch.mjs:102`, 65 s on its own), and the scratch mirror passed 15 of 15 in 67 s only on its fourth run, once it closed the tip with `ink-tutorial-close` (see Driving). The scenario clicks a "Got it" button the tip has not shown on a computer since 2026-12-17, then clicks `chart-watermark-link`.
   A `.dialog-overlay` (the guest signup prompt, `guest-signup-modal-close-btn`) intercepts the click and Playwright times out after 30 s at
   `launch.mjs:237` (`:234` until the leave lane's lines went in above it), so no summary prints. The throw ends the whole `run launch` call: a scenario before `links` in the same call prints no summary and one after it never runs (2026-12-14, `window links leave`), so give `links` its own call. Until the lane dismisses that dialog, report every links sub-feature as
   pending and quote the timeout. The parity sweep closes the same prompt itself.
@@ -193,8 +205,16 @@ Preconditions:
   that it stays; then `window.open('https://openmarket.xyz/pricing', '_blank')` and
   `window.location.href = 'https://openmarket.xyz/pricing?from=nav'` must each reach the recorder. The door shows for a
   guest and for an account with no plan. It passed 2026-12-22 on `38b24349f1` with the
-  older `plans-menu`, and the dialog steps passed 2026-12-23 on `be62323078`, both on the locked console. It proves the shell's half only; the root form in a browser tab is the
+  older `plans-menu`, and the dialog steps passed 2026-12-23 on `be62323078` and 2026-12-24 on `f8c62fa04d`, all on the locked
+  console. Close both guest overlays inside the same loop that presses the door: on 2026-12-24 a script that gave up
+  after 10 quiet seconds met the signup prompt late, and one that closed only the prompt met the drawing tip after it. It proves the shell's half only; the root form in a browser tab is the
   web app's own check.
+- **Refused navigation and the Discord door (no lane; a scratch script).** Launch as the scratch drive above does, on
+  production, and wait for a priced title. Watch the `kiyotaka-unloading` class on `<html>` with a `MutationObserver`.
+  `window.open('/chart/desktop/sign/discord', '_blank', 'noopener,noreferrer')` must reach the `openExternal` recorder
+  with no class change; `window.location.href = '/chart/desktop/sign/discord'` must reach it too, and the class comes on
+  and goes off about 4 s later. Take a frame only after that: one taken inside the 4 s is a plain white or black page.
+  Both halves passed 2026-12-24 on `f8c62fa04d`.
 - **Empty tab and fund page (no lane; a scratch script).** Launch as the scratch drive above does, on production, and
   close the guest signup prompt. Evaluate `window.open('', '_blank') === null` and
   `window.open('about:blank', '_blank', 'popup,width=520,height=760') === null`: both must be true, with nothing in the
