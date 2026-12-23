@@ -1094,12 +1094,46 @@ buttons: Refresh map, Open Desk plan, Open Rotate the relay keys
 redraws both rows.
 
 Driven 2026-12-09 at `57781089` on `/rooms/` (`n1209-server-vault-unavailable`,
-`n1209-server-vault-map`). Not driven: `/chat/`, **Open <title>**, the task
-status select and **Save status**, **Review sections**, the loaded **Vault
-settings** and **Server catalog** panels, **Chat guidance**, paging, and a
-real daemon. The fixture turns on the map and the catalog only
-(`mapSupported`, `catalogSupported`); task status, sections and chat guidance
-need their own flags.
+`n1209-server-vault-map`).
+
+**The rest of the panel (added 2026-12-24).** That fixture turns on the map and
+the catalog only, so mount the section with every flag instead. On a shell page
+with `init/mount-helper.js` and `init/roster-vault-loaded.js`, call
+`await __openVault()`, then select `r_ops` in `#vomc-mount select`. The real
+vault client runs over a stub; `__take()` returns the calls since the last read.
+Blocks: `n1224-vault-*` in `run-artifacts/vomc-tools/steps-n1224c.txt`. The
+mount is unstyled there; read text, not looks.
+
+```text
+Vault map       Open Desk plan → onOpenDoc("doc-plan-1"); a failure reads
+                "This vault document could not be opened. Try again."
+                Load more pages → the count goes from "3 … in these pages." to "7 … awaiting review."
+                Status for Rotate the relay keys = Resolved, Save status → "Status saved."
+Review sections Mark verified → "Verification saved."; Clear verification → "Verification cleared."
+                a section no agent wrote has no buttons
+Chat guidance   Use server guidance in chat, Save preference → "Saved preference"
+Vault settings  Place notes, Save sources automatically…, Selected librarian, Save vault settings
+                → "Vault settings saved."
+                Review vault/wiki/plan.md → before, after, sources; Accept change → "Change accepted."
+Server catalog  Review publication → Accept publication → "Publication accepted."
+                Review revocation, a reason, Revoke publication → "Publication revoked."
+```
+
+**Product gap (reported 2026-12-24): on `/chat/`, saving vault settings,
+deciding a proposed change and changing the catalog send no revision, and the
+daemon requires one.** The client puts the revision in an `If-Match` header.
+`apps/cloud/src/lib/roster-desk.ts` (`answer`) forwards only the query, body,
+`accept` and the idempotency key. Read live at the relay hand-off
+(`n1224-vault-hosted-revision`): `roster.vault.config.set` and
+`roster.vault.proposal.decide` carry `accept`, `body`, `name` and `query`, and no
+revision. By source, the daemon answers 400 "If-Match header is required."
+(openmarket-internal `a7b07b678`, `packages/roster/src/http/roster-api.ts:1098`,
+`:1174`; `roster-catalog-api.ts:383`). Deciding an agent update uses the same
+header (`roster-api.ts:5586`), by source only. The refusal itself was not seen,
+because no real daemon was driven. `/rooms/` sends the header.
+
+Not driven: **Reject change**, installing from the catalog (the stub refuses its
+plan), and a real daemon.
 
 ### Pin a feature from the rail catalog (added 2026-12-19)
 

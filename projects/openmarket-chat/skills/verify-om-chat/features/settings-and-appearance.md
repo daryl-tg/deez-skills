@@ -548,8 +548,10 @@ wearable** (Santa hat, Reindeer antlers, Elf hat, Snow beanie, Party hat).
   `updateWearable(slug)`. A refused save puts the old pick back.
 - The save is `POST /users/profile {"wearable":"crown"}` (`lib/session.ts:23637`).
   A refusal toasts "Wearable not saved: …" and changes no face.
-- Every face wears its profile's pick as `[data-avatar-face][data-wearable]`, and
-  CSS draws it. **None** (`none`) is a pick of its own: from 1 to 26 December a
+- Every face carries its profile's pick as `[data-avatar-face][data-wearable]`,
+  and CSS draws it. In an overlapping stack or a group collage only the first
+  face is dressed (`lib/wearables.css:89-99`; read on `/rooms/`, 2026-12-24).
+  **None** (`none`) is a pick of its own: from 1 to 26 December a
   face that never picked wears the Santa hat. Any pick replaces it, **None**
   included.
 - **Show wearables** is the viewer's own switch (`om.chat.showWearables`). Off
@@ -590,6 +592,17 @@ face's initial, so an exact match on "Crown" misses. Stub the save with
 `none` is bare, and no pick wears Santa. For a date outside the season use the
 `Date` shift in [chat-wrapped.md](chat-wrapped.md): on 27 December the **Season**
 group is gone and **Wearable** stays.
+
+Added 2026-12-24, both hosts:
+
+- **First and last days** (`n1224-festive-edges`): 30 November and 27 December
+  have no decorations and no **Season** group; 1 and 26 December have both. By
+  source, a tab left open over midnight does not change by itself.
+- **The snow pauses in a hidden tab** (`n1224-snow-hidden-pause`):
+  `.festive-snow` gains `data-paused` and the flakes stop, then run again.
+- **A pick from disk** (`n1224-wearable-from-disk`): a crown written by the real
+  cache survives a page load, and the real restore paints it. The fixture never
+  boots a session, so the restore was called by hand.
 
 ### Notification volume (added 2026-10-30)
 

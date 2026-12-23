@@ -212,8 +212,13 @@ commitEdit("new text", {room:"ops",seq:50}) with a send that throws
 Driven 2026-12-09 at `57781089` on both hosts (`n1209-held-row-module`,
 `n1209-topic-older-edit`, `n1209-topic-older-save` and their `-chat` twins).
 The save ran through `commitEdit`'s tick form, which skips the typed-mention
-rewrite and `cancelEdit`. Not driven: the editor's own save on a lane row,
-delete, pin, link-preview removal and a poll vote on a lane row (the same two
+rewrite and `cancelEdit`.
+
+The editor itself on such a row (2026-12-24, both hosts,
+`n1224-topic-lane-row-edit`): with the real methods grafted onto the topic view,
+a row held only by the lane is painted, Up in the empty composer opens its
+editor, and Enter paints the new text and sends one `EDIT` with that seq. Not
+driven: delete, pin, link-preview removal and a poll vote on a lane row (the same two
 helpers; unit-tested in `packages/chat-ui/test/ui/optimistic-message-verbs.test.ts`),
 and anything on the wire.
 

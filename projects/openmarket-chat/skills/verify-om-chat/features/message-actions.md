@@ -554,6 +554,19 @@ no `om://` link and a known member reads by name ("ping Zed Whole and …"); the
 sender's own comment keeps its link; with no fallback only the comment is sent.
 The dialog's send is still inert in the fixture.
 
+### Delete a message and the files it links (added 2026-12-24)
+
+When a message links library docs that you may manage, **Delete Message** asks
+which to remove (`MessageRow.tsx:469-523`): **Delete message only**, or **Delete
+message and remove linked file “plans/basis.md” from Library**. The second also
+archives each linked doc.
+
+`n1224-delete-linked-file`, both hosts, with the shim: seed `library.lookup`,
+`spaceIdOfRoom` and `canManageDoc`, append an own row whose text is
+`see om://doc/<24-hex id>`, right-click it and press **Delete Message**. The
+first choice calls `deleteEntry`; the second calls `deleteEntry`, then
+`archiveDoc`. Recorded stubs; the store was not reached.
+
 ### Names in agent text (added 2026-12-18)
 
 `AgentMarkdown` (`components/agent-md-components.tsx`) mounted on both hosts

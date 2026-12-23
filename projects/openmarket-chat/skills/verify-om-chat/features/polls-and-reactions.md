@@ -186,7 +186,8 @@ fx.mountReactionSceneIntegrationFixture(["🎄", "🔔", "🛎️"]);  // then f
 With the observer above: 🎄 and 🔔 play `reaction-scene--christmas` (about
 1.9 s, 26 `.reaction-scene-xmas-flake`), while 🛎️, a desk bell, keeps
 `family-burst`. After `applyHolidayDecorations(false)` the same row reads 🎄
-shimmer and 🔔 burst. 🎄 plays the same scene on `/chat/`. Read on both hosts with `themedReactionScene(e).label`: 🎄 🎅
+shimmer and 🔔 burst. 🎄 and 🔔 play the same scene on `/chat/`, and 🛎️ keeps its
+burst there (`n1224-christmas-second-chat`, 2026-12-24). Read on both hosts with `themedReactionScene(e).label`: 🎄 🎅
 🎁 ❄️ ⛄ 🔔 🦌 are `christmas`; 🥶 falls and 🇨🇽 pulses, in season or out.
 
 ### Poll controls and a reply to a poll (added 2026-12-16)

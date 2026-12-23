@@ -97,6 +97,20 @@ cards from this door there; every reading in the table is the same.
 window itself, read from the module at local noon: 21 Dec closed, 22 Dec open,
 15 Jan open, 16 Jan closed, and closed again in December 2027.
 
+**The PNG** is 1080 × 1350, `openmarket-chat-wrapped-2026.png`. Its painted
+contents match the summary card: messages, top channel, reactions received,
+longest streak, busiest hour and topics started. Wrap `URL.createObjectURL`
+before pressing **Download PNG** to keep the blob, and draw it in an `<img>`
+(`n1224-wrapped-png`, both hosts).
+
+**On `/chat/`** both fixtures' `reduced-motion` class freezes the story clock.
+Remove it from `<html>` before you open the story, or a "the card stayed" reading
+cannot fail (`n1224-wrapped-hold-reduced-chat`, `-quiet-chat`).
+
+**The first and last days**, read on the page on both hosts
+(`n1224-wrapped-edges`): 21 December has no banner; 22 December and 15 January
+have the banner and the Settings card; 16 January has no banner.
+
 ## Gotchas
 
 - **The banner now sits over every in-season shell route.** It does not time

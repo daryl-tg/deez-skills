@@ -1645,10 +1645,24 @@ a quick drop, then a reconnect that lasts 31 s    1
 ```
 
 Driven 2026-12-09 at `57781089` on `/rooms/` and `/chat/`; every row above was
-read on both. Not driven: the composer keeping its text after a refusal (the
-fixture's dispatchers are stubs), the failed row's **Retry** and **Delete**
-buttons on a refused post, the reload, the real redial timing, and whether the
-relay refuses the frame or closes the socket (the commit says this is unknown).
+read on both.
+
+On the page itself (2026-12-24, both hosts):
+
+- **A 10,001-character draft and Enter** open "Message is too long … Send the
+  full text as message.txt instead?" with **Keep editing** and **Send as file**.
+  Nothing is sent and the text stays (`n1224-long-offer`). The composer catches
+  the length first, so the toast above belongs to the session's own check.
+- **A refused post** reads "Failed to send | Retry | Delete". **Retry** sends one
+  `POST` and the row goes back to sending; **Delete** empties the outbox and
+  removes the row (`n1224-failed-row-composer`, real session methods grafted onto
+  the fixture).
+- **The redial delay** (`n1224-real-redial-delay`, the real `RoomWsClient` over a
+  fake socket, base 4 s): the first drop redials at once; a second drop after
+  0.3 s waited 2.9 s and 4.1 s in two runs.
+
+Not driven: the outbox after a reload, and whether the relay refuses the frame
+or closes the socket (the commit says this is unknown).
 
 ### The + menu (added 2026-12-09)
 
