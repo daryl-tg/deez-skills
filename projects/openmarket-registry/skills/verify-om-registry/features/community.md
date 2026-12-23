@@ -15,6 +15,17 @@ is a Discover page of shelves, the header links Discover, Watches, Agents and In
 `/indicators` lists the Indicators, and a publisher's page is a profile grouped by kind that
 `/saved`, `/following` and `/me` share.
 
+Re-driven 2026-12-24 on openmarket-registry `3c5d19fc` (the same tree as 2026-12-23; fresh detached
+worktree, Bun 1.3.14; because Aside could not connect to its browser, the browser steps ran on
+`agent-browser`; new lane 18104 with the people stand-in, a follows grant, commerce, the guide and
+search v2): proved for the first time, the 21st pin, moving a pin, the Pinned shelf's fold,
+Customize by arrow and by drag, `/discover/reset`, the `pinned` and `profile` beacon sources, the
+home's `followed` shelf, the 620 px boundary of the drawer and the pager, the comment preview, Quote
+and Share, the 16-megapixel limit, the relay's follow refusals and the notice with Undo, "Purchases
+and selling" in the account menu, and an ontology-pack and an empty profile. It corrected one claim:
+bare `/` carries neither the Pinned shelf nor Customize; the catalog at `/?catalog=1` does. Not
+driven: the `books` shelf, the header pill's slide and the blur, a judge verdict, a prerender's
+beacon.
 Re-driven 2026-12-23 on openmarket-registry `3c5d19fc` (no community change since `f02f15fd`; fresh
 detached worktree, Bun 1.3.14; because Aside's daemon listened but answered nothing, the browser
 steps ran on `agent-browser`): the 2026-12-22 HTTP lanes again, and for the first time in a browser
@@ -239,31 +250,31 @@ arrow buttons and the narrow-screen rails were not driven; search v2 and the sea
   light"; a click sets `data-theme="light"` on the root and renames it "Theme: light. Switch to
   dark". Signed out the header ends with "Sign in" (`a.btn.btn-small` to `/login`).
 - `account-menu`: signed in, the `details` "Open account menu" holds the name with "@scope · View
-  profile" (to `/@scope`, or `/me` for an account with no scope, which reads the name alone:
-  "victor View profile"), Saved (`/saved`) and Following
-  (`/following`) with their counts as `<em>` above zero, "Your watches" (`/me#my-watches`), "Your
-  agents" (`/me#my-agents`), the Theme choice (`data-theme-choice` auto, light, dark), "Purchases
-  and selling" (`/me#selling`, only with `OM_COMMERCE=1`), "Account" (`/me#account`) and "Sign
-  out".
+  profile" (to `/@scope`, or `/me` for an account with no scope, which reads the name alone: "victor
+  View profile"), Saved (`/saved`) and Following (`/following`) with their counts as `<em>` above
+  zero, "Your watches" (`/me#my-watches`), "Your agents" (`/me#my-agents`), the Theme choice
+  (`data-theme-choice` auto, light, dark), "Purchases and selling" (`/me#selling`, only with
+  `OM_COMMERCE=1`), "Account" (`/me#account`) and "Sign out". "Purchases and selling" was opened
+  live 2026-12-24 and lands on that section. "Guide" is a header link, never a menu item.
 - `discover-home`: bare `/` (no query but `home`, and no `om_shelf=indicators` cookie) is the
   Discover home: `main.dh`, h1 "Discover" (signed in, "Welcome back, <username>"), the lede
   "Watches, agents and indicators people are opening this week", then shelves
   `section[data-home-section]` in the order `watches`, `indicators`, `followed` (signed in, only
   when a followed author has work), `books`, `series`, `agents`, `posts`, each card
   `[data-home-item="@scope/name"]` and each shelf linking out (Indicators to `/indicators`). An
-  empty shelf is left out. Since `f02f15fd` (!365) every shelf but `posts` carries a pager after
-  its "See all" link in `.dh-head`: `span.dh-pager[data-home-pager]`, served `hidden`, holding two
+  empty shelf is left out. Since `f02f15fd` (!365) every shelf but `posts` carries a pager after its
+  "See all" link in `.dh-head`: `span.dh-pager[data-home-pager]`, served `hidden`, holding two
   `button.dh-page` named "Scroll <shelf title> back" and "Scroll <shelf title> forward" ("Scroll
   Trending watches back", "Scroll Live series forward", "Scroll Agents back"). From source
   (`HOME_SHELF_SCRIPT` in `src/community/discover/home-shelf-script.ts`), the page script shows the
   pager only while the row overflows, disables back at the start and forward at the end, and one
   click scrolls the row by 90% of its width (`scrollBy`, smooth unless `prefers-reduced-motion:
-  reduce`); under 620px the stylesheet hides the pager and the row is swiped. Since `9caf4abd`
-  (!364) a figure card (the `books` and `series` tiles, and the watches shelf's figure) puts the
-  change under the value: `span.hm-tile-fig` is a grid holding `b.hm-tile-v` ("59 %") and then
-  `span.hm-chg[data-tone]` ("+1 %"), and the sparkline sits at the card's foot. The shelf rows
-  (`.hm-scroll`) get a 10px pill scrollbar whose thumb darkens on hover or focus, and Firefox's
-  `scrollbar-width: thin`. The home has no "Surprise me". Any other query (`/?catalog=1`,
+  reduce`); at 620px and under the stylesheet hides the pager (shown at 621) and the row is swiped.
+  Since `9caf4abd` (!364) a figure card (the `books` and `series` tiles, and the watches shelf's
+  figure) puts the change under the value: `span.hm-tile-fig` is a grid holding `b.hm-tile-v` ("59
+  %") and then `span.hm-chg[data-tone]` ("+1 %"), and the sparkline sits at the card's foot. The
+  shelf rows (`.hm-scroll`) get a 10px pill scrollbar whose thumb darkens on hover or focus, and
+  Firefox's `scrollbar-width: thin`. The home has no "Surprise me". Any other query (`/?catalog=1`,
   `/?q=vol`, a filter or a page) and the cookie `om_shelf=indicators` keep the catalog
   (`data-catalog-root`): h1 "Discover", "Surprise me", the "Shelf" navigation (All, Watches,
   Indicators), the "Sort packages" navigation (Latest, Popular) and a card per package (title,
@@ -273,7 +284,11 @@ arrow buttons and the narrow-screen rails were not driven; search v2 and the sea
   `shufflePlaces` in `src/community/discover/index.ts` over `shuffled` in
   `src/server/rank-order.ts`), and the home's watch and Indicator shelves use the same shuffle; no
   install or engagement count orders them. The home's copy still speaks of use: the lede and the
-  shelf "Trending watches — Most opened, saved and installed this week" (product gap, live).
+  shelf "Trending watches — Most opened, saved and installed this week" (product gap, live). The
+  `followed` shelf is titled "New from people you follow", links "Following →" to `/following` and
+  sits after `watches` and `indicators`. "See all" goes to `/watches` for the watches and series
+  shelves, `/indicators` and `/agents`. In the catalog's Shelf navigation, All is
+  `/?catalog=1&shelf=all`, Watches `/watches` and Indicators `/?catalog=1&shelf=indicators`.
 - `indicators-directory`: `/indicators` (needs `REGISTRY_WRUN_KINDS=on` as well as the community;
   otherwise 404) shows h1 "Indicators", "Studies you add to an OpenMarket chart. Each row shows
   what it draws.", the "Pane" chips (All, "Price overlays", "Lower pane", each with its count; the
@@ -289,7 +304,9 @@ arrow buttons and the narrow-screen rails were not driven; search v2 and the sea
   watch-pack, agent-plugin, wrun-indicator, then the rest; each shows six and "Show all N"
   (`a.pf-kind-all`) when it has more, and agents and Indicators are `ol.lr-list` rows.
   `?kind=<kind>` shows that kind in full with its chip current; an unknown kind reads as All.
-  `/saved`, `/following` and `/me` carry the same shell with their own tab current.
+  `/saved`, `/following` and `/me` carry the same shell with their own tab current. An ontology-pack
+  shows as `section[data-kind="ontology-pack"]`, but only to an internal session: with nothing else
+  in the scope, anyone else reads "No public packages yet.".
 - `card-menu`: every card, catalog row, agents card, Watches post, Saved card, package-page trail
   card and author-page card carries a ⋯ menu (`cardActionsMenu` in `src/community/card-menu.ts`), a
   `<details>` whose summary is labelled "More actions for <title>". Open, it holds the buttons "Pin
@@ -303,32 +320,39 @@ arrow buttons and the narrow-screen rails were not driven; search v2 and the sea
   top.","shelf_card":{"kind":"watch-pack","html":…}}}`, newest pin first; `unpin-package` answers
   `"pinned":false` and "Unpinned.". A form post answers 303 to `<next>?notice=pinned`. An unknown
   package answers 404 `not_found` ("That package is not here."), and no session 401
-  `sign_in_required`. From source, a 21st pin answers 400 "You can pin up to 20 packages. Unpin one
-  first.".
-- `pinned-shelf`: signed in, `/`, `/agents`, `/watches` and `/saved` show the region "Pinned": a
-  disclosure whose summary reads "Pinned" and the count, over the pins of that page's kinds (every
-  kind on `/` and `/saved`, watch packs on `/watches`, agents on `/agents`), each a link with its
-  scope, kind and at most one fact: a book's return or "last post …", else none ("Pinned 1
-  @rival/w1 @rival Watch"; `shelfFactOf` in `src/community/pinned-shelf.ts` writes no install
-  count). On `/watches` it sits in the left rail. With no pins nothing shows (`pinnedShelf` writes
-  only a template); the first pin made from the menu stamps the shelf in without a reload, and it
-  stays after a reload. Signed out there is no shelf.
+  `sign_in_required`. The 21st pin answers 400 "You can pin up to 20 packages. Unpin one first.".
+  Pinning a package that is already pinned stays 200 at the limit. `action=pin-package-up` and
+  `pin-package-down` move a pin and, unlike a pin, need the `revision`; a stale one answers 409
+  "Your catalog settings changed in another tab. Reload and retry your change.". No page draws a
+  control for that move.
+- `pinned-shelf`: signed in, the catalog (`/?catalog=1`), `/agents`, `/watches` and `/saved` show
+  the region "Pinned": a disclosure whose summary reads "Pinned" and the count, over the pins of
+  that page's kinds (every kind on the catalog and `/saved`, watch packs on `/watches`, agents on
+  `/agents`), each a link with its scope, kind and at most one fact: a book's return or "last post
+  …", else none ("Pinned 1 @rival/w1 @rival Watch"; `shelfFactOf` in `src/community/pinned-shelf.ts`
+  writes no install count). On `/watches` it sits in the left rail. With no pins nothing shows
+  (`pinnedShelf` writes only a template); the first pin made from the menu stamps the shelf in
+  without a reload, and it stays after a reload. Signed out there is no shelf. Bare `/`, the
+  Discover home, has no shelf, no Customize link and no card menus, and `/@scope` has card menus but
+  no shelf (live 2026-12-24). A click on the summary folds the shelf, and it stays folded after a
+  reload (`localStorage` `om-cm-pinned-closed:<page>` is `1`).
 - `customize`: signed in, the same four pages show the link "Customize this page"
   (`#cm-customize-<page>`; on `/watches` an icon link in the header), which opens the dialog
   "Customize this page": "Drag a section, or use the arrows. Switch a section off to hide it.", one
   row per section with a switch named by the section and the arrow buttons "Move <Section> up" and
   "Move <Section> down" (disabled at the ends), then "Reset" and "Done". The main list's switch is
   disabled. The sections are, on `/watches`, Pinned, Watches, Popular this week and Authors to
-  follow (a stored `movers` reads as `popular`; `src/community/page-sections.ts`); the "Popular
-  this week" switch is still offered although nothing draws that box any more (product gap,
-  live). On `/agents` they are Pinned, From OpenMarket and Community; on `/saved` Pinned and Saved
-  packages; on `/` Pinned and Packages. Switching "Authors to follow" off and pressing Done drops
-  that box, and it stays gone after a reload; switching it on brings it back. The form is
+  follow (a stored `movers` reads as `popular`; `src/community/page-sections.ts`); the "Popular this
+  week" switch is still offered although nothing draws that box any more (product gap, live). On
+  `/agents` they are Pinned, From OpenMarket and Community; on `/saved` Pinned and Saved packages;
+  on the catalog (`/?catalog=1`) Pinned and Packages. Switching "Authors to follow" off and pressing
+  Done drops that box, and it stays gone after a reload; switching it on brings it back. The form is
   `action=page-sections` with `page`, the `revision`, `section` repeated in order and `shown` for
-  each visible section; the JSON answer carries
-  `"pages":{"watches":{"order":[…],"hidden":[…]}}` inside `state.preferences`, and the same
-  revision again answers 409 `unavailable`. The Customize form keeps the switch "Authors to follow"
-  either way, so the box itself is `section[data-cm-section="authors"]`.
+  each visible section; the JSON answer carries `"pages":{"watches":{"order":[…],"hidden":[…]}}`
+  inside `state.preferences`, and the same revision again answers 409 `unavailable`. The Customize
+  form keeps the switch "Authors to follow" either way, so the box itself is
+  `section[data-cm-section="authors"]`. "Move Authors to follow up" and dragging a row both reorder
+  the list.
 - `watches-page`: `/watches` (anyone; 404 while watch packs are off) has three columns. The left
   complementary "Browse watches" holds the navigation "Browse" ("For you", "Following", "Saved N")
   and the navigation "Topics": up to eight keywords that two or more watches carry, each a link with
@@ -370,10 +394,12 @@ arrow buttons and the narrow-screen rails were not driven; search v2 and the sea
   JSON post; a bad `csrf` answers 403 `form_not_verified`. It writes a `view` row, a `click` row too
   when `via` is `watches`, `popular`, `pinned` or `profile`, or a `link` row when `ext=1`, one row
   per person, watch and kind a UTC day, never for the owner. Every `/watches` row link carries
-  `?via=watches` (and "+ N more"), a Pinned shelf card `?via=pinned` and an author's works
-  `?via=profile`; `popular` stays a valid source for old links from the retired box. In Aside,
-  signed in, a click on the row link `/@rival/w1?via=watches` landed on `/@rival/w1` with no `via`
-  and moved the metrics from view 3, click 1 to view 4, click 2.
+  `?via=watches` (and "+ N more"), a Pinned shelf card `?via=pinned` and an author's works in
+  `/@scope?view=pane` `?via=profile` (the profile's own cards carry no `via`); `popular` stays a
+  valid source for old links from the retired box. In Aside, signed in, a click on the row link
+  `/@rival/w1?via=watches` landed on `/@rival/w1` with no `via` and moved the metrics from view 3,
+  click 1 to view 4, click 2. An unknown `via` writes only the view. The counters rise a moment
+  after the 204.
 - `engagement`: no list and no page reads the rows; they feed only the engagement report
   (`scripts/engagement-report.ts`). A Save writes a `save` row and an install receipt an
   `install` row (the receipt's `edge`, [Watch pack page](./watch-pack-and-trading-record.md)
@@ -439,24 +465,26 @@ arrow buttons and the narrow-screen rails were not driven; search v2 and the sea
   but the row stays in the stream until a reload; after the reload it is gone for that reader
   (product gap, live 2026-12-18; on 2026-12-07 the row left at once).
 - `follow`: with `OM_REGISTRY_PEOPLE_URL` set, a package page's Author box ("Author", the picture,
-  "@rival", "bobby · 42 followers") and the author page carry a Follow form
-  (`form.cm-follow`) posting to `/people/follow`, `/people/unfollow` or `/people/cancel-request`.
-  The button is named "Follow @<username>" (the person's username, not the scope); after a follow
-  it is "Unfollow @bobby". Following an author whose policy is manual sends a request: the button
-  is "Cancel your follow request to @mandy" and reads "Cancel request"; cancelling puts "Follow
-  @mandy" back. With script the control swaps in place; a form post answers 303 to `next` with
-  `?notice=followed|requested|unfollowed|request-cancelled` (and an Undo after an unfollow). From
-  source, `Accept: application/json` answers `{"ok":true,"state":{"account","username","state"}}`,
-  and a relay 5xx answers 503 "The people graph did not answer.". Since `34ba4c34` the person's
-  own graph calls carry the session's follows grant, not a key the browser holds
-  ([Sign-in](./sign-in-and-account.md) `follows-grant`): the relay sees `Authorization: Bearer
-  <the grant's access token>` on `POST /chat/follows/<username>`, the deletes, the relationship
-  and following reads and the viewer's own profile read. When the relay answers 401 the registry
-  renews the token once and repeats the call. A renewal the auth service refuses ends the
-  session (303 to `<next>?notice=session-ended`, "Your sign-in ended. Sign in again."); one that
-  gets no answer shows the 503 page "The sign-in service did not answer. Try again in a moment.".
-  From source, a session with no grant reads "Follows are not available for this sign-in. Sign
-  out and sign in again to follow people here.".
+  "@rival", "bobby · 42 followers") and the author page carry a Follow form (`form.cm-follow`)
+  posting to `/people/follow`, `/people/unfollow` or `/people/cancel-request`. The button is named
+  "Follow @<username>" (the person's username, not the scope); after a follow it is "Unfollow
+  @bobby". Following an author whose policy is manual sends a request: the button is "Cancel your
+  follow request to @mandy" and reads "Cancel request"; cancelling puts "Follow @mandy" back. With
+  script the control swaps in place; a form post answers 303 to `next` with
+  `?notice=followed|requested|unfollowed|request-cancelled` (and an Undo form after an unfollow,
+  from `&undo=<id>`). `Accept: application/json` answers
+  `{"ok":true,"state":{"account","username","state"}}`, and, from source, a relay 5xx answers 503
+  "The people graph did not answer.". Since `34ba4c34` the person's own graph calls carry the
+  session's follows grant, not a key the browser holds ([Sign-in](./sign-in-and-account.md)
+  `follows-grant`): the relay sees `Authorization: Bearer <the grant's access token>` on `POST
+  /chat/follows/<username>`, the deletes, the relationship and following reads and the viewer's own
+  profile read. When the relay answers 401 the registry renews the token once and repeats the call.
+  A renewal the auth service refuses ends the session (303 to `<next>?notice=session-ended`, "Your
+  sign-in ended. Sign in again."); one that gets no answer shows the 503 page "The sign-in service
+  did not answer. Try again in a moment.". From source, a session with no grant reads "Follows are
+  not available for this sign-in. Sign out and sign in again to follow people here.". The relay's
+  refusals come back as code `unavailable` with its own word: 403 `FOLLOW_BLOCKED`, 429
+  `FOLLOW_RATE_LIMITED` with `retry_after`, 400 `FOLLOW_CEILING`.
 - `follow-link-out`: with no `OM_REGISTRY_PEOPLE_URL` (the boot log reads "no people URL: Follow
   links out") and `OM_REGISTRY_CHART_APP_URL` set, a signed-in viewer sees the Author box's and
   the author page's Follow as an icon link with no visible text:
@@ -496,9 +524,22 @@ arrow buttons and the narrow-screen rails were not driven; search v2 and the sea
   "Paid", Saved views, Start page, Display options, "Save current view", "Reset" and the button
   "Show N packages", whose count follows the checked boxes ("Show 15 packages", with Agent checked
   "Show 5 packages"). While it is open the page's root has `overflow: hidden`. "Show N packages"
-  closes it, puts back the root's overflow and lands on `/?catalog=1&kind=<kind>` with "Showing N
-  of N packages" and only that kind's cards; with "Free" picked too the URL adds `&price=free`.
-  `/?catalog=1&price=paid` on a lane with no priced rows reads "NO PACKAGES FOUND".
+  closes it, puts back the root's overflow and lands on `/?catalog=1&kind=<kind>` with "Showing N of
+  N packages" and only that kind's cards; with "Free" picked too the URL adds `&price=free`.
+  `/?catalog=1&price=paid` on a lane with no priced rows reads "NO PACKAGES FOUND". The panel is 374
+  px wide in a 390 px window, 380 at 620 and 420 from 621; Escape closes it; the results are one
+  column up to 620 px and two from 621.
+- `discover-reset`: `POST /discover/reset` with `csrf` clears what the person hid or tuned: JSON 200
+  `{"ok":true,"state":{"cleared":N,"toast":"The mix is back to the defaults."}}`, a form post 303 to
+  `/?notice=reset`. A bad `csrf` answers 403 `form_not_verified`, no session 401 `sign_in_required`,
+  and a `GET` 404.
+- `search-judge`: a staging-only check of search results (`src/search/judge.ts`).
+  `OM_REGISTRY_SEARCH_JUDGE=1` needs `TYPESAFE_API_KEY` and `OM_REGISTRY_SEARCH_JUDGE_ACCOUNTS`,
+  refuses `NODE_ENV=production`, and logs "search check lane ENABLED (OM_REGISTRY_SEARCH_JUDGE=1,
+  staging only) for 1 account(s)". `/discover/judge` answers 403 "This check is not available to
+  this account." to anyone not on the list, and 400 to a listed account whose search has one word. A
+  real verdict calls a fixed external URL: live verification pending. `/discover/miss` answers 204
+  with or without a search; no route reads that log.
 - `agents-public`: an agent-plugin is listed, searchable and readable at its URL by anyone; the
   internal-only gate in [Package details](./package-details.md) applies only while the community is
   off.
@@ -512,14 +553,16 @@ arrow buttons and the narrow-screen rails were not driven; search v2 and the sea
 - `surprise`: `/surprise` answers 303 to a package page with `?found=fresh` (to `/` when nothing
   is listed).
 - `discussion`: a package page shows h2 "Comments N" (`h2#the-conversation`) and the sort select
-  "Sort comments" (Best, New, Top), with no intro line or footnote under them. Signed in, the
-  avatar sits beside a one-line textbox "Write a comment" ("Add a comment…") that opens into the
-  box with formatting buttons and "Comment" on click; signed out, the same line is read-only and
-  ends in the link "Sign in to comment". The form posts `multipart/form-data` to
-  `/@scope/name/discussion` with `csrf`, `next`, `parent`, `client_id`, `body` and `action=post`,
-  and answers 303 to `?sort=new&notice=comment-posted#comment-<id>`. A posted comment shows on
-  the anonymous page. Its author sees Reply, Quote, Share, Edit and Delete; others see "Upvote
-  comment by @…", "Downvote comment by @…", Reply, Quote, Share and "Report comment by @…".
+  "Sort comments" (Best, New, Top), with no intro line or footnote under them. Signed in, the avatar
+  sits beside a one-line textbox "Write a comment" ("Add a comment…") that opens into the box with
+  formatting buttons and "Comment" on click; signed out, the same line is read-only and ends in the
+  link "Sign in to comment". The form posts `multipart/form-data` to `/@scope/name/discussion` with
+  `csrf`, `next`, `parent`, `client_id`, `body` and `action=post`, and answers 303 to
+  `?sort=new&notice=comment-posted#comment-<id>`. A posted comment shows on the anonymous page. Its
+  author sees Reply, Quote, Share, Edit and Delete; others see "Upvote comment by @…", "Downvote
+  comment by @…", Reply, Quote, Share and "Report comment by @…". The composer's "Preview comment"
+  shows a PREVIEW box: `action=preview` with `Accept: application/json` answers `state.preview` as
+  escaped HTML and posts nothing, and an empty one 400 "Write something before posting.".
 - `comment-actions`: a reply posts the same form with `parent=<comment id>`. `POST
   /@scope/name/discussion/<id>/vote` with `dir=1` or `-1` answers 303, or with `Accept:
   application/json` `{"ok":true,"state":{"score":3,"mine":1}}`; a comment starts at 1, its author's
@@ -527,19 +570,23 @@ arrow buttons and the narrow-screen rails were not driven; search v2 and the sea
   comment "edited"; `…/<id>/delete` lands on `?notice=comment-deleted#discussion`, and a comment
   with replies reads "Deleted by the author." above them. A vote on your own comment (403 "You
   cannot vote on your own comment.") and an edit of someone else's (403 "Only the person who wrote
-  it can do that.") are refused.
-- `comment-images`: with `OM_REGISTRY_COMMENT_IMAGE_DIR` set (default `./data/comment-images`;
-  from source, S3 when `S3_BUCKET` is set), the comment form is `multipart/form-data` with a file
-  input `name="image"` (`image/png`, `image/jpeg`, `image/webp`). A fifth image in one comment is
-  refused with "Up to 4 images per comment." (400), a file over 5 MB with "Choose an image up to
-  5 MB." (413), another type with "Choose a PNG, JPEG or WebP image up to 5 MB." (415), and a post
-  that would pass 30 images in 24 hours with "You can upload 30 images a day. Try again later."
-  (429). Those statuses and the code `bad_request` come with `accept: application/json`; the plain
-  form answers 200 with the sentence in the composer. A posted image is re-encoded to webp and shown in the comment as
-  `/@scope/name/discussion/images/<22-character id>`, which answers 200 `image/webp` with an
-  `ETag` and `content-security-policy: default-src 'none'; sandbox`, to anyone who may read the
-  package; an unknown id answers 404. The file lands as `<id>.webp` in the directory
-  (`src/community/threads/attachments.ts`, `serveImage`).
+  it can do that.") are refused. Quote opens "Reply to @…" with the comment as `> …` lines; without
+  script, `?reply=<id>&quote=1` prefills the same. Share copies `…?comment=<id>#comment-<id>`
+  ("Direct comment link copied."), and that link opens on the comment.
+- `comment-images`: with `OM_REGISTRY_COMMENT_IMAGE_DIR` set (default `./data/comment-images`; from
+  source, S3 when `S3_BUCKET` is set), the comment form is `multipart/form-data` with a file input
+  `name="image"` (`image/png`, `image/jpeg`, `image/webp`). A fifth image in one comment is refused
+  with "Up to 4 images per comment." (400), a file over 5 MB with "Choose an image up to 5 MB."
+  (413), another type, a picture over 16 megapixels (4097 by 4096) or one with an edge over 8192 px
+  with "Choose a PNG, JPEG or WebP image up to 5 MB." (415), and a post that would pass 30 images in
+  24 hours with "You can upload 30 images a day. Try again later." (429). Those statuses and the
+  code `bad_request` come with `accept: application/json`; the plain form answers 200 with the
+  sentence in the composer. A posted image is re-encoded to webp and shown in the comment as
+  `/@scope/name/discussion/images/<22-character id>`, which answers 200 `image/webp` with an `ETag`
+  and `content-security-policy: default-src 'none'; sandbox`, to anyone who may read the package; an
+  unknown id answers 404. The file lands as `<id>.webp` in the directory
+  (`src/community/threads/attachments.ts`, `serveImage`). A 4096 by 4096 PNG is accepted and served
+  as a webp of 1600 by 1600.
 - `reviews`: `?tab=reviews` shows "What users say" and "Be the first to share what worked.". The
   "Write a review" form (combobox "Version", radios "1 star" to "5 stars", "Your experience in one
   line", "What worked? What could be better?", "Post review") appears only for an account with

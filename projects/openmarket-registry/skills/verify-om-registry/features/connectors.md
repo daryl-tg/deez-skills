@@ -5,6 +5,10 @@ Each sync grants access to the members who hold a mapped role and have linked th
 account, and takes it away when they lose the role or the server is disconnected. Whop connects
 through a company API key instead. On a lane, fixture files stand in for both vendors.
 
+Re-driven 2026-12-24 on openmarket-registry `3c5d19fc` (the same tree as 2026-12-23; fresh detached
+worktree, Bun 1.3.14; HTTP; lane 18180 as C with the fixtures, and 18192 for the Whop boots): proved
+for the first time, `sources-by-connection`. The Whop boot check's three answers and both sign-in
+failures passed again. Not driven: Whop company keys, members and webhooks.
 Re-driven 2026-12-17 on openmarket-registry `25a32e59` (the same product tree as 2026-12-16; fresh
 detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI,
 2.26.1215.1717 over the installed 1.26.1126.1735; lane 18180 with the 2026-12-11 scope again): for
@@ -83,6 +87,12 @@ were not driven.
   `"members":{"holders":1,"linked":1}`, `GET /v1/packages/:scope/:name/sources` counts
   `"discord":1`, and `GET …/access`
   lists the person with `"via":"discord"` and `"removable":false`.
+- `sources-by-connection`: `PUT /v1/packages/:scope/:name/sources/:connectionId` with
+  `{"refs":["<role>"]}` sets which roles or plans of one connection open the package, from the
+  package's side; after the sync the linked holder may run it and `…/sources` counts one. `DELETE
+  …/sources` detaches them all (204, and 204 again), and the holder reads 403. Another account
+  answers 403, an unknown connection 404 `unknown_connection`, and missing refs, an unknown role or
+  more than 250 refs 400.
 - `disconnect`: `DELETE /v1/me/connections/:id` answers 204; the member's access ends (403) and the
   list is empty.
 - `whop-start`: `POST /v1/me/connections/whop/start` answers 400 `whop_uses_company_key` ("Whop

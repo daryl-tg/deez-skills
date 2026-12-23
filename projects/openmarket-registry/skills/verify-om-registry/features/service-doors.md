@@ -9,6 +9,10 @@ reports a feed's held checks, refusals, appeals and plan ends through the feed e
 hands a usage count to a service: the catalog's `downloads` is a place, and a receipt carries no
 install count.
 
+Re-driven 2026-12-24 on openmarket-registry `3c5d19fc` (the same tree as 2026-12-23; fresh detached
+worktree, Bun 1.3.14; HTTP; lanes 18160 and 18100): proved for the first time, `sale-status`; what
+each status does to a reader is in [Private packages](./private-packages-and-sharing.md)
+`sale-access`.
 Re-driven 2026-12-23 on openmarket-registry `3c5d19fc` (fresh detached worktree, Bun 1.3.14; HTTP;
 lane 18160 with `orange:svc-orange,tharamine:svc-tharamine,kscript-backend:svc-exec` and a stub for
 tharamine's reads): proved for the first time, `tier-delete` with its refusals, the entitlement's
@@ -143,6 +147,8 @@ agent pin was not driven on its own.
 - `commerce-terms`: `GET /v1/commerce/terms/:account` with the commerce key answers
   `{"required_version","accepted_version","url"}`; without a key, 401 ("the terms door is a service
   surface").
+- `sale-status`: the package sale door takes the status `pending`, `live`, `paused` or `retired`;
+  any other word (`ended`) answers 422 (`src/server/routes/package-sale-door.ts`).
 - `door-admission`: `POST /v1/internal/stats/packages` and `/v1/internal/paint-verdicts` answer 401
   with no key, 403 with another roster's key, and a validation error naming the missing fields
   with their own key and `x-om-account-id`. `POST /v1/internal/mirror/publish` answers 503 with no

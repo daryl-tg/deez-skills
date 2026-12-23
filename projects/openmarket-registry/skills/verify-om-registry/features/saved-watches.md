@@ -5,6 +5,9 @@ up. Each saved watch is a versioned record: a create, then updates that name the
 change, then a delete that leaves a tombstone. Each account also has one stable salt that its om
 clients share. Both are the account's own: no other account can read them.
 
+Re-driven 2026-12-24 on openmarket-registry `3c5d19fc` (the same tree as 2026-12-23; fresh detached
+worktree, Bun 1.3.14; HTTP; lane 18172): proved for the first time `next_since`, with 501 saved
+watches.
 Re-driven 2026-12-20 on openmarket-registry `f02f15fd` (the same tree as 2026-12-19; fresh detached
 worktree, Bun 1.3.14; the 2026-12-19 lanes and scripts again, HTTP only, because Aside still
 reported a newer CLI, 2.26.1218.1125 over the installed 2.26.1215.1717; lane 18148 for the new
@@ -80,8 +83,9 @@ the 413 size limits and the list's `since` paging were not driven.
   key gets 403 `owner_only` for the same request, and no bearer on a seed-token lane 503
   `verifier_not_configured`.
 - `since-paging`: `GET /v1/saved-watches?since=1` lists only the records changed after revision 1; a
-  `since` that is not a whole number (`abc`, `-1`) answers 400 `invalid_since`. From source,
-  `next_since` appears past 500 records.
+  `since` that is not a whole number (`abc`, `-1`) answers 400 `invalid_since`. A page holds 500
+  records: with 501, the first answers `next_since` 500, and `?since=500` answers the last one with
+  no `next_since`.
 - `runs-on`: `PUT /v1/saved-watches/:id/runs-on` with `{"device_id":"<12 hex>","running":true}`
   answers `{"runs_on":["<device>"],"generation":0}`, and `false` takes it off. A device the account
   has not enrolled answers 404 `device_not_found`, a malformed id 422 `saved_watch_runs_on_invalid`.

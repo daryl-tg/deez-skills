@@ -6,6 +6,11 @@ reach what they own: their watches and agents, the cover editor for a package's 
 listing editors. Signing out ends the browser session and shows a signed-out page. SSO is the only
 way in: the key door at `/login` was deleted in `34ba4c34`, and a box without SSO has no sign-in.
 
+Re-driven 2026-12-24 on openmarket-registry `3c5d19fc` (the same tree as 2026-12-23; fresh detached
+worktree, Bun 1.3.14; because Aside could not connect to its browser, the browser steps ran on
+`agent-browser`; lane 18104): the follows grant's renewal, outage and end of session again, and for
+the first time the session-ended notice as a rendered page. Not driven: the revoke sweep's retry and
+a session minted before the grant was switched on.
 Re-driven 2026-12-18 on openmarket-registry `106a0dfb` (fresh detached worktree, Bun 1.3.14; the
 2026-12-17 lanes again with `OM_REGISTRY_RANK_KEY`, HTTP, and Aside's REPL for the browser steps;
 lanes 18172, 18176 and 18180): proved in a browser for the first time (Aside), the cover editor's
@@ -130,18 +135,17 @@ pressed; the "My watches" Visibility and Sort comboboxes were left at their defa
   without it answers the 503 refusal page and sets no session. The registry sends the access token
   as the bearer on the person's own people-graph calls ([Community](./community.md) `follow`),
   renews it with `POST <auth URL>/api/v2/chat-voucher/follows/renew` (`{"refreshToken"}`,
-  `X-Service-Token`) when the graph answers 401, and revokes it with `…/follows/revoke` on
-  sign-out. A renewal the auth service refuses (401) ends the session: 303 to
-  `<next>?notice=session-ended`, the session cookie cleared, and the page reads "Your sign-in
-  ended. Sign in again.". A renewal that gets no answer shows a 503 page, "Temporarily
-  unavailable", "The sign-in service did not answer. Try again in a moment.", and keeps the
-  session. The boot log reads `follows grant ENABLED (each SSO session holds a follow-only token,
-  renewed at <auth URL> as the SSO service identity, sealed under kid <id>.<hash>)` and `grant
-  revoke sweep on (every <OM_REGISTRY_GRANT_REVOKE_SWEEP_MS, default 60000>ms: follows grants
-  whose revoke did not go through)`. The grant refuses to boot beside web tokens:
-  `OM_REGISTRY_SSO_FOLLOWS_GRANT=1 refuses OM_REGISTRY_WEB_TOKENS=on: a web token is a bearer the
-  browser holds, and the grant registry keeps every credential server-side`
-  (`src/follows-grant.ts`).
+  `X-Service-Token`) when the graph answers 401, and revokes it with `…/follows/revoke` on sign-out
+  (a second or two after the answer). A renewal the auth service refuses (401) ends the session: 303
+  to `<next>?notice=session-ended`, the session cookie cleared, and the page reads "Your sign-in
+  ended. Sign in again.". A renewal that gets no answer shows a 503 page, "Temporarily unavailable",
+  "The sign-in service did not answer. Try again in a moment.", and keeps the session. The boot log
+  reads `follows grant ENABLED (each SSO session holds a follow-only token, renewed at <auth URL> as
+  the SSO service identity, sealed under kid <id>.<hash>)` and `grant revoke sweep on (every
+  <OM_REGISTRY_GRANT_REVOKE_SWEEP_MS, default 60000>ms: follows grants whose revoke did not go
+  through)`. The grant refuses to boot beside web tokens: `OM_REGISTRY_SSO_FOLLOWS_GRANT=1 refuses
+  OM_REGISTRY_WEB_TOKENS=on: a web token is a bearer the browser holds, and the grant registry keeps
+  every credential server-side` (`src/follows-grant.ts`).
 - `account-page`: `/me` is the profile shell with the tab Manage current: `h1.pf-name` with the
   username (or the account id when the session has none), the handle, "N packages" with no
   install count (`factsHtml` in `src/community/people/profile-shell.ts`, from source), "Share

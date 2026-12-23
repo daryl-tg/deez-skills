@@ -9,6 +9,9 @@ link does not let them back in. The owner also edits the listing's name and desc
 the owner included, learns how many people saw the Indicator: the seen mark is kept for shipped apps
 and counts nothing, and the reach reads are gone.
 
+Re-driven 2026-12-24 on openmarket-registry `3c5d19fc` (the same tree as 2026-12-23; fresh detached
+worktree, Bun 1.3.14; HTTP; lane 18160): proved for the first time, a clan on a priced Indicator,
+five clans on one, `sale-access`, and an executor's tarball read while tharamine does not answer.
 Re-driven 2026-12-23 on openmarket-registry `3c5d19fc` (the removal record and clan shares; fresh
 detached worktree, Bun 1.3.14; lane 18160 with SSO, share notices and one Bun stub on 18162 for
 tharamine's `member-tokens`, `clan-share` and `user-by-username` reads and its notify doors; because
@@ -161,16 +164,18 @@ another account, no bearer and a missing row. Limitations: groups, personal link
   the row answers 409 `clan_grant_fixed`; `DELETE` works, and the clan can be shared with again.
 - `clan-reads`: a member reads the package, and `GET /v1/me/shared-packages` lists it with
   `"via":"tier","tier_label":"Night Desk","clan":{"id","name"}`. Anyone else's bearer gets the 403
-  `not_entitled` with a top-level `"clans":[{"id","name"}]` (at most three, from source) and
-  `no-store`. The owner's page reads "Members of Night Desk" in the Access table, and
-  `GET /v1/me/sharing` counts `"clans":1` on the row. Someone who has just joined the clan was let in
-  after 3 seconds; someone who left was refused by `run-access` at once.
+  `not_entitled` with a top-level `"clans":[{"id","name"}]` (at most three, the newest first) and
+  `no-store`. The owner's page reads "Members of Night Desk" in the Access table, and `GET
+  /v1/me/sharing` counts `"clans":1` on the row. Someone who has just joined the clan was let in
+  after 3 seconds; someone who left was refused by `run-access` at once. On a priced public
+  Indicator a member reads 204 too, but a stranger's answer is the 402 `payment_required`, which
+  names no clan.
 - `access-unavailable`: when only a clan or group row could let the caller in and tharamine's
   `member-tokens` does not answer, or answers `"clans"` other than `"ok"` with no matching token,
-  `…/run-access`, `…/entitlement` and an executor's version read answer 503 `access_unavailable`
-  ("access cannot be checked right now; retry in a moment"), `no-store`, never a refusal. The owner
-  still reads 204, and `om_registry_executor_reads_total{outcome="unavailable"}` counts the
-  executor's reads.
+  `…/run-access`, `…/entitlement` and an executor's version and tarball reads answer 503
+  `access_unavailable` ("access cannot be checked right now; retry in a moment"), `no-store`, never
+  a refusal. The owner still reads 204, and
+  `om_registry_executor_reads_total{outcome="unavailable"}` counts the executor's reads.
 - `bought-row`: a grant from a purchase is not the owner's to end. `PATCH` and `DELETE …/grants/:id`
   answer 403 `commerce_grant` ("this access was bought: it ends with the order, …") and the panel's
   "Revoke", still offered on that row, answers a 403 page "This access is not yours to remove".
@@ -227,6 +232,11 @@ another account, no bearer and a missing row. Limitations: groups, personal link
   `{"error":{"code":"not_entitled",…},"verdict":"not_entitled"}` to another account; an unknown
   package answers 404 with `"verdict":"not_found"`. With only seed tokens, no bearer on a private
   row answers 503 `verifier_not_configured` (source: 401).
+- `sale-access`: with a live sale on a hosted Indicator, an account that has not bought it answers
+  402 `payment_required` on `…/run-access`, `…/entitlement` and an executor's tarball read, and 403
+  `hosted_only` on the plain tarball; the owner and a buyer with an activated grant read 204.
+  Deleting it answers 409 `sale_backed`. A `paused` sale still answers 402 and leaves search while
+  the page stays up with its price; a `retired` one lets anyone run it.
 - `groups`: an owner's groups under the owner's bearer. `POST /v1/groups` with `{"label":"vip"}`
   answers `{"group":{…}}`; the same label again 409 `group_exists`, and `all` 400 `bad_request`
   ("'all' is a reserved label"; from source `u`, `retail`, `members`, `events` and a label with

@@ -9,6 +9,10 @@ disclosure, with no tabs. An agent-plugin is hidden from the public while the co
 No page shows a usage number to anyone: there is no Installs fact, and the summary sends
 `"downloads":null`.
 
+Re-driven 2026-12-24 on openmarket-registry `3c5d19fc` (the same tree as 2026-12-23; fresh detached
+worktree, Bun 1.3.14; HTTP; lane 18172): proved for the first time the owner-only Subscribers row,
+on a priced watch pack. A priced Indicator's page has none, even for its owner. Not driven: managed
+variants.
 Re-driven 2026-12-18 on openmarket-registry `106a0dfb` (fresh detached worktree, Bun 1.3.14; the
 2026-12-17 lanes again with `OM_REGISTRY_RANK_KEY`, HTTP, and Aside's REPL for the browser steps):
 on lane 18176 (community on), three package pages read by an anonymous visitor, another account and
@@ -93,10 +97,11 @@ record](./watch-pack-and-trading-record.md); feeds have [Feeds](./feeds.md).
   "Readme", "N Version(s)" and "Contents"; Versions shows a VERSION, PUBLISHED, NOTE table. A
   package with no README reads "No README in this version."
 - `package-side`: the kinds `package-header` covers have "Free", the "Open in OpenMarket" button,
-  `om install @scope/name` with a "Copy" button, and Details rows Version, Versions, Last
-  published, Type and Package. There is no Installs row for any viewer. From source, a priced
-  package swaps Versions for Subscribers, and only its owner sees that row (`subscribersFacts` in
-  `src/pages.ts`, fed only when `isOwner` in `src/server.ts`).
+  `om install @scope/name` with a "Copy" button, and Details rows Version, Versions, Last published,
+  Type and Package. There is no Installs row for any viewer. A priced watch pack swaps Versions for
+  "Subscribers N" for its owner; another account and a visitor get no such row, and a priced
+  Indicator's page never draws it (`subscribersFacts` in `src/pages.ts`, fed only when `isOwner` in
+  `src/server.ts`).
 - `package-author`: the Author card links to `/@scope` with no install count. With the community
   on it is the Author box ("@acme devowner"); from source, the plain card reads "@scope" and
   "N package(s)" (`authorBlock` in `src/pages.ts`).

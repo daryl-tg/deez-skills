@@ -17,6 +17,10 @@ can keep a feed unlisted, and showing it to everyone waits for the relay's check
 feeds in [Admin moderation](./admin-moderation.md) `held-checks`; the relay reports holds through
 [Service doors](./service-doors.md) `feed-events`.
 
+Re-driven 2026-12-24 on openmarket-registry `3c5d19fc` (the same tree as 2026-12-23; fresh detached
+worktree, Bun 1.3.14; because Aside could not connect to its browser, the browser steps ran on
+`agent-browser`; lane 18120): proved for the first time, a dormant feed, an empty one and one whose
+head says nothing.
 Re-driven 2026-12-23 on openmarket-registry `3c5d19fc` (no feed change since `afd2964e`; fresh
 detached worktree, Bun 1.3.14; because Aside's daemon listened but answered nothing, the browser
 steps ran on `agent-browser`): the 2026-12-22 HTTP scope again on lanes 18120 and 18156, and for the
@@ -99,9 +103,10 @@ one bar drew no chart on the feed page.
   422 `display_name_reserved`.
 - `feed-state`: the FEED table's State row reads `checked 2 hours ago · data as of 29 Nov · source
   lagging` from the head's `received_at`, `last_ts` and `clock_state`; `provider_silent` reads
-  `checked 20 days ago · … · provider silent` (`feedTrustWords` in `src/pages.ts`). From source,
-  a head without `clock_state` prints its `state`, a dormant feed prints `dormant`, a feed with no
-  reading `no readings yet`, and an unread head `state unknown`.
+  `checked 20 days ago · … · provider silent` (`feedTrustWords` in `src/pages.ts`). A feed whose
+  newest reading is 91 days old ends in `dormant`, on its page and in a row; one with no reading
+  reads `no readings yet · offline`, and a head with every field null `state unknown`. From source,
+  a head without `clock_state` prints its `state`.
 - `feed-provider`: with a `provider` record in the head, "Provider" reads `28 check-ins in the last
   30 weeks · 2 late · longest silence 9 days` and "Text changes" `station: 2 changes`
   (`providerRecordRows`). The wire names are `appends`, `late_appends`, `longest_silence_s`,

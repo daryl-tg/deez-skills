@@ -7,6 +7,11 @@ account is not let in at all unless the registry allows guest publishing. A four
 internal-only mode, hides the public face: the site reads "Coming soon" and search is empty, while
 exact-name reads and publishing stay open.
 
+Re-driven 2026-12-24 on openmarket-registry `3c5d19fc` (the same tree as 2026-12-23; fresh detached
+worktree, Bun 1.3.14; HTTP; lane 18102 with internal-only mode and SSO, lane 18100 with the write
+fence): proved for the first time, an internal session's view of internal-only mode and
+`kscript-fence`. It corrected where a session's `internal` comes from. Not driven: a bearer whose
+platform profile is internal.
 Re-driven 2026-12-20 on openmarket-registry `f02f15fd` (fresh detached worktree, Bun 1.3.14; HTTP
 only, because Aside still reported a newer CLI, 2.26.1218.1125 over the installed
 2.26.1215.1717): proved for the first time `OM_BLOCKED_REGIONS` set by hand (lane 18148 with
@@ -87,18 +92,23 @@ terms gate's checkbox on the browser forms, `OM_BLOCKED_REGIONS` set by hand, an
   home page answer 200 from `US-TX`.
 - `internal-only`: with `OM_REGISTRY_INTERNAL_ONLY=on` the boot log reads `registry: internal-only
   mode ON (OM_REGISTRY_INTERNAL_ONLY=on)` and the lane boots without `OM_REGISTRY_RANK_KEY` (each
-  boot draws its own, so orders change per boot). Live 2026-12-20 for a seed-token caller: the
-  home answers 200 "The OpenMarket registry Coming soon."; a package page and a scope page 404;
+  boot draws its own, so orders change per boot). Live 2026-12-20 for a seed-token caller: the home
+  answers 200 "The OpenMarket registry Coming soon."; a package page and a scope page 404;
   `/watches`, `/agents`, `/indicators`, `/discover`, `/buy`, `/store` and `/seller` 404;
   `/v1/search` 200 with no rows; while a publish (200), the exact-name read
-  `/v1/packages/acme/io-probe` (200), its tarball (200) and `/v1/health` (200) stay open. From
-  source only an internal viewer (a web session or bearer whose platform profile says `internal:
-  true`, `src/internal-only.ts`) sees the site, and sign-in, `/me` and `/sell` stay open. The
-  switch is a strict word: `on`, `off` or unset; anything else stops the boot.
+  `/v1/packages/acme/io-probe` (200), its tarball (200) and `/v1/health` (200) stay open. A web
+  session is internal when orange's SSO exchange answered `"internal":true`: it sees the catalog,
+  scope and package pages and search as usual, while an ordinary session reads "Coming soon" and
+  404s like a visitor (live 2026-12-24). From source, a bearer is internal when its platform profile
+  says so (`OM_REGISTRY_PLATFORM_API_URL`; `src/internal-only.ts`), and sign-in, `/me` and `/sell`
+  stay open. The switch is a strict word: `on`, `off` or unset; anything else stops the boot.
 - `guest-tier`: while `OM_REGISTRY_ALLOW_GUEST_PUBLISH` is not `1`, a seed token with
   `"tier":"guest"` answers 401 `unauthorized` ("a valid bearer token is required") on every route
   that needs a bearer, `GET /v1/me` as well as a publish: the verifier drops it (`src/auth.ts`).
   With the switch at `1` both answer 200.
+- `kscript-fence`: `REGISTRY_KSCRIPT_WRITE_FENCE=on` prints a boot line and refuses a publish of
+  kind `kscript` with 409 `kscript_write_fenced`. The kind `kscript-indicator` answers 410
+  `kind_retired` with or without the fence (`src/write-fence.ts`).
 
 ## How to get to it (user POV)
 

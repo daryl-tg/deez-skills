@@ -14,6 +14,12 @@ its recipe only when the creator ships it. With `OM_REGISTRY_WATCH_PAGE_V2` on (
 every watch pack's page leads with a cover head and two buttons, drops its tabs and action card, and
 folds the developer's facts into Details.
 
+Re-driven 2026-12-24 on openmarket-registry `3c5d19fc` (the same tree as 2026-12-23; fresh detached
+worktree, Bun 1.3.14; because Aside could not connect to its browser, the browser steps ran on
+`agent-browser`): proved for the first time, the installable page at 390 px, the blanks with scripts
+off, a favicon that does not load, and the Series block of a feed with one reading (lane 18098
+against a relay stub on 18108). `end-pill` below is not on `main`: nothing in `src/` at `3c5d19fc`
+reads `ends_on`, so this pass did not drive it.
 Re-driven 2026-12-23 on openmarket-registry `3c5d19fc` (no change to watch packs since `106a0dfb`;
 fresh detached worktree, Bun 1.3.14; because Aside's daemon listened but answered nothing, the
 browser steps ran on `agent-browser`): the 2026-12-22 HTTP lanes again, and the head measured for
@@ -243,16 +249,17 @@ current kind yet." was not reachable (see Gotchas).
   (`COMBO_SCRIPT` in `src/ui/controls.ts`) puts a flat button over it, named by the blank and its
   answer ("Place Singapore"). A click opens the listbox "Place" under the button (11 options) with
   focus in the box "Search place…". The search folds case and accents ("kua" leaves only Kuala
-  Lumpur, "sao" only São Paulo) and reads "No matches" when nothing fits ("zzzq"). Enter picks.
-  With the v2 page on, the answer goes into the head's copy line (`.wp-copy[data-blank-base]`) as
-  the answer's slug, `om install @acme/haze --set place=kuala-lumpur`, and the blanks table adds
-  "Yours: Kuala Lumpur". A short list (Detail, two answers) opens with no search box and focus on
-  the chosen answer ("Brief"); ArrowDown and Enter add `--set detail=full`. Escape closes and
-  returns focus to the button; Tab closes; typing on the focused button ("tok") opens the search
-  holding those letters. With no room below (a 520 px tall viewport) the list opens above the
-  button. From source: the search box comes with eight or more answers, Home and End move too,
-  with the v2 page off the answer goes into the rail's command, and without the script the native
-  select stays.
+  Lumpur, "sao" only São Paulo) and reads "No matches" when nothing fits ("zzzq"). Enter picks. With
+  the v2 page on, the answer goes into the head's copy line (`.wp-copy[data-blank-base]`) as the
+  answer's slug, `om install @acme/haze --set place=kuala-lumpur`, and the blanks table adds "Yours:
+  Kuala Lumpur". A short list (Detail, two answers) opens with no search box and focus on the chosen
+  answer ("Brief"); ArrowDown and Enter add `--set detail=full`. Escape closes and returns focus to
+  the button; Tab closes; typing on the focused button ("tok") opens the search holding those
+  letters. With no room below (a 520 px tall viewport) the list opens above the button. From source:
+  the search box comes with eight or more answers, Home and End move too, and with the v2 page off
+  the answer goes into the rail's command. With scripts off the native selects stay (Place with 11
+  options, Detail with 2) under the plain line `om install @acme/haze`, with no copy button or
+  reset. At 390 px the list opens inside the window, and an answer shows "Reset".
 - `when-then`: `section#when-then` (`src/pages.ts` `whenThenSection`) opens with a heading and one
   sentence. A watch with steps reads "This watch works in 2 steps" and "It listens to 1 source,
   runs 1 AI step, then keeps a paper book." (a real-money step: "then trades real money."); a
@@ -266,13 +273,13 @@ current kind yet." was not reachable (see Gotchas).
   sell, none". The section ends "Installs disarmed. Arm it when you are ready:" and `om watch arm
   <watch> <step>`. From source, a composite with no recipe reads "The author's sources have
   something new.".
-- `source-logos`: every source mark is `img.lg` with an empty `alt`, 20 px in the stack and 16 px
-  in a row (`src/ui/site-logos.ts`). A venue or a host the registry bundles a logo for (Binance,
-  reuters.com) names `/static/png-<hash>.png`, which answers 200 `image/png` with an immutable
-  cache and an ETag. Any other host names
-  `https://www.google.com/s2/favicons?domain=<host>&sz=40` (`sz=32` in a row), and every page's
-  `img-src` allows `https://www.google.com` and `https://*.gstatic.com`. A source with no site (a
-  timer) draws a letter instead ("T").
+- `source-logos`: every source mark is `img.lg` with an empty `alt`, 20 px in the stack and 16 px in
+  a row (`src/ui/site-logos.ts`). A venue or a host the registry bundles a logo for (Binance,
+  reuters.com) names `/static/png-<hash>.png`, which answers 200 `image/png` with an immutable cache
+  and an ETag. Any other host names `https://www.google.com/s2/favicons?domain=<host>&sz=40`
+  (`sz=32` in a row), and every page's `img-src` allows `https://www.google.com` and
+  `https://*.gstatic.com`. A source with no site (a timer) draws a letter instead ("T"). When a
+  favicon does not load, the 20 or 16 px slot stays empty, with no letter in its place.
 - `record-empty`: a trading pack with no record shows h2 "Trading record" (sentence case in the
   served CSS since `f87db906`; a browser read "TRADING RECORD" before), the badge, "Reported by
   the creator's om" and "No record received yet."
@@ -446,8 +453,8 @@ current kind yet." was not reachable (see Gotchas).
   "Series" and one `div.wp-series-panel`, with the v2 page on or off: the series title with its
   interval ("Odds 1m"), the trust line ("checked 2 minutes ago · data as of 15 Dec 20:58 UTC ·
   live"), the chart, the facts (`table.feed-facts`: "Read by anyone", "Range 40 to 59 %", "Cadence
-  every 1 m", Values) and last the full-width "Open on charts". From source, one reading draws as a
-  point with its value and date. The trust words for a lagging source are proved in
+  every 1 m", Values) and last the full-width "Open on charts". One reading draws as a dot with its
+  value and time ("40 %") and no Range row. The trust words for a lagging source are proved in
   [Feeds](./feeds.md).
 - Polymarket records, share links and a paid follower's page: live verification pending.
 

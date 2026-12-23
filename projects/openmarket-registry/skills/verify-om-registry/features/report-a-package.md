@@ -6,6 +6,9 @@ for review. Clients send the same report as JSON, and each reporter gets a small
 per minute. On a registry with a feeds relay, a creator feed that has no package can be reported too,
 and a rights owner can leave an email and is owed an answer in two working days.
 
+Re-driven 2026-12-24 on openmarket-registry `3c5d19fc` (the same tree as 2026-12-23; fresh detached
+worktree, Bun 1.3.14; HTTP; lane 18180 as C3): proved for the first time, a web token as a feed's
+reporter.
 Re-driven 2026-12-22 on openmarket-registry `afd2964e` (fresh detached worktree, Bun 1.3.14; HTTP
 only, because Aside still reported a newer CLI, 2.26.1220.1820 over the installed 2.26.1215.1717;
 lane 18120 against one stub on 18122 for the relay, orange and the staff webhook): `POST
@@ -97,7 +100,8 @@ proved in [Admin moderation](./admin-moderation.md).
   from one reporter 429. A feed that has a package is filed as that package's report. Every report
   on a feed also asks the relay to check its numbers (`PUT /api/v2/feed-moderation/…` with
   `{"via":"report","at","reported":true}`). Without `FEEDS_RELAY_ORIGIN` the door is 404
-  (`feedReportJson` in `src/server/routes/reports.ts`).
+  (`feedReportJson` in `src/server/routes/reports.ts`). A web token files one like any bearer (201,
+  a repeat 200, a feed that does not exist 404).
 - `rights-owner`: `"rights_owner":true` needs `contact_email`; a missing address, or one with `?`,
   `&` or `%`, is 400. The stored row gets `answer_by`, two working days on. The package's
   JSON door takes the same two fields.

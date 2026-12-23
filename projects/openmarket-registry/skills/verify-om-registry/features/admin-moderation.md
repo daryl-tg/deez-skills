@@ -14,6 +14,11 @@ On a registry with a feeds relay, the package queue also lists the feeds the rel
 the new sold feeds waiting for a look before sale. Staff can then freeze a feed, stop a listing's
 sales, hold a seller's payouts and mark a verified provider.
 
+Re-driven 2026-12-24 on openmarket-registry `3c5d19fc` (the same tree as 2026-12-23; fresh detached
+worktree, Bun 1.3.14; because Aside could not connect to its browser, the browser steps ran on
+`agent-browser`): proved for the first time, `report-close` over HTTP (lane 18172), "Approve" on a
+held feed clicked in a browser (lane 18120), and a refund replay with orders left over. Limitations:
+only stubs for the relay and orange; the keyboard path.
 Re-driven 2026-12-23 on openmarket-registry `3c5d19fc` (fresh detached worktree, Bun 1.3.14; lane
 18120; because Aside's daemon listened but answered nothing, the browser steps ran on
 `agent-browser`): the 2026-12-22 HTTP scope again, and the queue with its feed tables, a feed case
@@ -178,7 +183,8 @@ review](./scope-review.md).
   (`action=check_approve`) tells the relay `check.state` `passed` and the row leaves; Refuse
   (`check_refuse`) needs the sentence the creator reads, else 400, sends `refused` with it and mails
   the creator. Empty, it reads "No feed is held by the checks." The model's note and the appeal
-  print escaped.
+  print escaped. Pressed with no note, Approve leaves the queue for a "Note required" page at
+  `/admin/moderate`; with one it lands on `?done=check_approve`.
 - `look-before-sale`: "A look before sale N" lists the listings orange holds for staff, feed bundles
   included. "Allow sale" (`sale_allow`) reads the feed's check first, or each component's for a
   bundle: not passed is 409. "Refuse" (`sale_refuse`) needs a sentence and mails the seller. With
@@ -202,13 +208,21 @@ review](./scope-review.md).
   orange to stop and refund a sold one (`listings/<listing>/suspension`, `"refundUnused":true`) and
   mails the creator, each its own history row: "orange: suspended, 1 subscription canceled, 2
   refunds ($7.00), 2 failed", "orange: refund failed for order ord_9 (…)", "feed: suspended",
-  "notice: sent suspended". Unsuspend sends `active` and `lifted` with no refund and no mail.
+  "notice: sent suspended". Unsuspend sends `active` and `lifted` with no refund and no mail. When
+  orange answers with orders remaining, the registry asks again with the same `at` and adds the
+  counts ("2 refunds ($6.00)"); it stops after 20 calls and the row says "1 order not reached;
+  re-run the action".
 - `the-record`: `/admin/audit` shows h1 "The record" and a WHEN (UTC), WHO, ACTION, TARGET, NOTE
   table.
 - `admin-json`: `GET /v1/admin/reports?status=new|closed` with an admin bearer answers
   `{"reports":[…]}`, each report with its stored `category` when it has one; another account
   answers 403 `forbidden` ("report triage is registry-admin or
   moderation only").
+- `report-close`: `POST /v1/admin/reports/:report/close` with an admin bearer closes one report and
+  answers `{"id","status":"closed","closed":1}`; a repeat answers `"closed":0`, an unknown id 404,
+  another account 403, and no bearer on a seed-token lane 503. The report then reads
+  `"outcome":"dismiss"`, `"closed_note":"closed via API"`, `closed_by` and `closed_at` under
+  `?status=closed`.
 - `community-queue`: `/admin/community` shows h1 "Community queue", "open N", "closed N",
   "package queue" and "the record", and a CONTENT, ACCOUNT, REPORTS, REPORTED, STATE table with
   "Reason to remove", "Remove" and "Dismiss" per row. Dismiss lands on `?status=open&done=dismiss`
