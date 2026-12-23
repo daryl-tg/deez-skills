@@ -70,7 +70,9 @@ cannot be carried out. Sharing is a package import; the import is the fence.
 
 ## Gates
 
-Both, from the workspace root, whenever shared code changed:
+These are whole-repo gates. Run them only when the operator asks, per
+**principle-scope-checks-to-the-change**, one at a time from the workspace
+root. When shared code changed, ask for both:
 
 ```bash
 bun install --frozen-lockfile     # root bun.lock covers both hosts; never pnpm

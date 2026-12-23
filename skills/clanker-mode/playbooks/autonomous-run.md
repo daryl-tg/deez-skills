@@ -7,7 +7,8 @@ instead. This is one predicate, driven.
 
 1. **State the predicate before the first iteration.** Tests green, the repro
    fixed, the diff at zero, the metric past its target. Checkable by a command,
-   not by opinion.
+   not by opinion. State the time budget beside it, the operator's when they
+   gave one, otherwise your own estimate, and say it before you start.
 2. **Pick the wake mechanism.** An event worth watching, a run finishing or a
    ref advancing, gets watched with a long fallback heartbeat behind it. Nothing
    to watch gets a fixed interval sized to when the answer could have changed.
@@ -33,9 +34,11 @@ instead. This is one predicate, driven.
    Compaction is a continuation, not a pause.
 6. **Deliver nothing mid-run.** No push, no review request.
    Those need the operator, who is asleep.
-7. **Stop when the predicate is met.** A plateau is not a stop. Pivot the
-   approach and push past it. Surface a real dead end rather than spinning, and
-   never relax the predicate to declare victory.
+7. **Stop when the predicate is met, or when the time budget is spent.** At the
+   budget, report the state against the predicate and the best next step. A
+   plateau inside the budget is not a stop. Pivot the approach and push past
+   it. Surface a real dead end rather than spinning, and never relax the
+   predicate to declare victory.
 
-**Reply:** the predicate, iterations run, what landed, what was discarded, the
-trail path, and the predicate's final state.
+**Reply:** the predicate, time used against the budget, iterations run, what
+landed, what was discarded, the trail path, and the predicate's final state.

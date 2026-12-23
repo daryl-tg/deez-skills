@@ -56,8 +56,8 @@ unread.
   every import returning `undefined` is not a check. Code you write or edit →
   **principle-code-speaks-for-itself**.
 - Any typecheck, test run, lint, or build →
-  **principle-scope-checks-to-the-change**. Whole-repo gates run only when the
-  operator asks.
+  **principle-scope-checks-to-the-change**, once per change. Whole-repo gates
+  run only when the operator asks.
 - A claim that something works → **principle-prove-on-the-real-surface**.
   Inconclusive is not a pass.
 - Measuring, or reporting or acting on a measured number →
@@ -213,9 +213,9 @@ absolute path and the principles by name.
 **Own every delegate's work.** Review the diff yourself and write your own
 summary. Inspect the artifact, never the self-report.
 
-**Match effort to the job.** More reasoning effort for the hardest or subtlest
-work, less for routine mechanical work. Verifier and code-reviewer effort never
-drops, because a cheap review passes what it missed.
+**Effort is set in the role's frontmatter,** medium to build and high to review.
+Leave it there. Verifier and code-reviewer effort never drops, because a cheap
+review passes what it missed.
 
 **Read-only roles still hold Bash.** Note `git status` before dispatching an
 explore, verifier, or code-reviewer delegate and compare it after. A change is
@@ -266,7 +266,7 @@ before any task-specific todos. A step you skip stays in the list with
 
 No playbook fits → **figure-it-out**, which designs one with a falsifiable
 definition of done, independently verifiable units run as experiments, and a
-decision trail. Bias toward more rigor.
+decision trail. Match the rigor to how hard the work is to undo.
 
 ## Writing the reply
 

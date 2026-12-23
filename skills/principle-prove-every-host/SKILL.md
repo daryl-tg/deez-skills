@@ -22,8 +22,9 @@ a shared component breaks differently in each.
 - **Name the hosts before you edit.** A change under a shared package touches
   all of them. A change under one host's own source touches only that one. Say
   which, in the plan, before the first edit.
-- **Run every affected host's gate.** Both gates green, or the work is not
-  done. A green gate in one host is not a claim about the other.
+- **Check every affected host**, scoped per
+  **principle-scope-checks-to-the-change**. Green in both, or the work is not
+  done. Green in one host is not a claim about the other.
 - **Capture evidence per host, on that host's own surface.** Different URL,
   different session, different screenshot. A `/rooms` capture is not evidence
   for `/chat/`, and neither is "it is the same component".
@@ -39,7 +40,8 @@ not that the shared code compiles against both tsconfigs.
 
 `openmarket-chat` is one workspace with two hosts. `packages/chat-ui` holds the
 UI; the repo root hosts `/rooms` (desktop and daemon), `apps/cloud` hosts
-`/chat/`. Editing `packages/chat-ui` changes both.
+`/chat/`. Editing `packages/chat-ui` changes both. The whole-repo gates below run
+only when the operator asks. Until then, name them as owed.
 
 ```bash
 # rooms / desktop gate

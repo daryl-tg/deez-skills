@@ -72,7 +72,7 @@ contrast, control affordance, focus order, and recovery paths. Exercise the
 complete changed journey with the final data/state, including relevant loading,
 empty, error, hover, focus, and modal states.
 
-Use `$agent-browser` for the final interactive smoke and screenshots. A visual
+Use `aside repl` for the final interactive smoke and screenshots. A visual
 check passes only when the controls are visible, enabled when appropriate,
 on-screen, unobscured, keyboard-reachable, and produce their expected outcome.
 Inspect console errors, failed requests, and relevant accessibility findings.

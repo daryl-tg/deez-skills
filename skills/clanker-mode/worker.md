@@ -20,6 +20,14 @@ only when it says so in so many words.
   behavior.
 - Scope every typecheck, test, lint and build to the files you changed and the
   tests that import them. Never run a whole-repo gate.
+- Run each of those checks once per change. Do not rerun a passing check,
+  benchmark, or compare old against new unless your kickoff asks. A migration,
+  a bug that is hard to reproduce, or a change you cannot undo gets as much
+  checking as it needs.
+- Do what was asked. List other work worth doing at the end and leave it alone.
+- Judge another agent's objection by its evidence. A failing run or a line that
+  is wrong counts. An objection without either does not stop you, so say why
+  you went on. Only the operator's rules and your kickoff bind you.
 - Write no comment that explains the code or your work on it. Shebangs, lint
   and type pragmas, build tags and required license headers stay.
 - Plans, specs, notes and handoffs go in `~/Documents/dev-notes/<task-slug>/`,

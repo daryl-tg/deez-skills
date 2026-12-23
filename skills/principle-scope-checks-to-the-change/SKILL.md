@@ -31,6 +31,13 @@ back.
 - **When the operator does ask,** run one gate at a time. If it is killed or
   runs out of memory, report that and stop. Do not relaunch it.
 
+**Check once, then stop.** Run each scoped check once per change. A check that
+passed is not rerun until something it covers changes, and nobody benchmarks or
+compares old against new unless the task is about speed or parity. A migration,
+a bug that is hard to reproduce, or a change you cannot undo gets as much
+checking as it needs. This limits repeats by one agent. The lead still
+checks a delegate's work once itself.
+
 **Report the scope.** Name what you ran, for example "typechecked
 packages/cli, ran 3 test files". Then name the whole-repo gate you did not run,
 so the operator knows it is still owed.

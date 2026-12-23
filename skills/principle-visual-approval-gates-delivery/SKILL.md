@@ -17,6 +17,10 @@ judgement the operator makes by looking.
 
 - Capture the pair: an accessibility snapshot and a screenshot. The snapshot is
   diffable and survives a restyle; the screenshot is what a person reads.
+- Before publishing new visual work, give the captures to one fresh subagent
+  that did not build it. Ask what a picky expert would call unfinished. Fix the
+  worst of it. Two rounds at most, and none for a small fix. Say in the reply
+  what is still weak.
 - Publish a revision through the device-owned renderer at
   `/<run-id>/<revision>/`. Never author a revision `index.html` by hand.
 - Hand back the review URL and stop. Silence is not approval, and a passing

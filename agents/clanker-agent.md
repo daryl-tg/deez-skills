@@ -1,6 +1,7 @@
 ---
 name: clanker-agent
 description: "A delegate working in clanker-mode style, not the runner of clanker-mode itself. Reads the clanker-mode skill in full before any work, including its Principles index. Substituting a general-purpose agent skips that read and drifts."
+model: opus
 ---
 
 # Clanker agent

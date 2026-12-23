@@ -361,15 +361,13 @@ Two adjustments on top of the ladder:
 plan's premise still holds, writes no code, and the phase stops red with that entry in the
 findings log.
 
-Each agent is a fresh session: the run's `/caveman:caveman` does not carry into it, so
-every agent prompt opens with the compression rules inline. Five lines cost less than
-depending on a plugin loading in print mode:
+Each agent is a fresh session, so every agent prompt opens with its output rules
+inline:
 
 ```
-Style: terse. Drop articles, filler, hedging. Fragments fine. No preamble, no
-narration, no restating the task, no summary paragraph. Reproduce EXACTLY, never
-paraphrased or shortened: error strings, selectors, file paths, numbers, units,
-code. Output the contract block and nothing else.
+Output the contract block and nothing else. Write short plain sentences. Do not
+restate the task or add a summary. Reproduce exactly, never paraphrased or
+shortened: error strings, selectors, file paths, numbers, units, code.
 ```
 
 An agent that also writes three paragraphs explaining what it did costs more than the work

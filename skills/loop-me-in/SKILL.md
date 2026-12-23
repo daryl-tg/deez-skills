@@ -285,18 +285,9 @@ Below 40 words there was nothing worth interrupting for; over 100 nobody reads i
 
 ## Token discipline
 
-An unattended run pays for every word it generates, and most of them are scaffolding nobody reads. The brief's first instruction is `/caveman:caveman full`, which compresses the run's own reasoning and internal writing for the rest of the session.
+An unattended run pays for every word it generates. Cut what nobody reads, never the grammar of what stays. Reasoning, phase notes and agent replies are short plain sentences. Do not turn on a compression mode or ask an agent to drop articles: the result is harder for the next agent, and for Ryan, to read.
 
-| Compressed | Left as normal prose |
-|---|---|
-| The run's reasoning, phase notes, todos, tool-call descriptions | The completion post — Ryan reads it |
-| Sweep, fix and diagnose prompts sent to the headless agents | The findings log — Ryan reads it the next morning |
-| Messages between the run and its agents | Commit messages, MR descriptions, code, comments |
-| Verdict prose in the sweep output contract | Security warnings, and any irreversible-action confirmation |
-
-The plugin's own boundary rule already exempts everything persisted outside chat, so turning it on does not corrupt the post or the log. Say which side of the line each artifact is on anyway; a run that compresses the one message Ryan reads has saved tokens by making the output useless.
-
-**Each headless agent is a fresh session.** The run's `/caveman` does not carry into it, so every agent prompt opens with the compression rules inline: five lines that do not depend on a plugin loading in print mode. Exact strings survive compression: error text, selectors, file paths, numbers, units, and code are reproduced verbatim, never paraphrased shorter.
+**Each headless agent is a fresh session.** Every agent prompt states its own output contract inline: return the contract block and nothing else. Error text, selectors, file paths, numbers, units, and code are reproduced verbatim, never paraphrased shorter.
 
 **Model, effort and permission mode are set per call, never inherited.** A `claude -p` call takes `model`, `effortLevel` and `permissions.defaultMode` from `~/.claude/settings.json` unless it overrides them. An agent that inherits a high effort level spends it on a sweep whose entire job is to click four things and report what it saw, and under an inherited `auto` mode a classifier decides what it may run, not the brief. Every call passes `--model`, `--effort` and `--permission-mode`. The brief carries an `effort_for` helper keyed on role and attempt: mechanical work opens low, each failed attempt moves one rung up, and behavioural acceptance rows or wide-blast-radius fixes start one rung higher. Values and the helper itself: `references/verify-loop.md`, section 4.
 
@@ -310,8 +301,6 @@ Write these sections, in this order. Each is a slot to fill, not a suggestion.
 # <Name> — runnable brief
 Paste line: /loop <one sentence naming the work>
 (no interval — self-paced. Runs locally: keep the machine awake.)
-First action: /caveman:caveman full — internal work only. The completion post,
-the findings log, and commit messages stay normal prose.
 
 ## Requirements — CURRENT, EXPECTED, and the oracle
 One row per requirement, none of it paraphrased: `CURRENT` (probe command and

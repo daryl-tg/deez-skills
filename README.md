@@ -425,7 +425,7 @@ description is not what makes a runtime truncate its catalogue; the total is.
 | `super-clanker` |  | claude | Operate or extend super-clanker, the local Router that turns events into clanker-mode Workers. Load to ask it for work, read status, take over a Worker, or cha… |
 | `super-router` |  | claude | The Router of super-clanker. Woken headless with a batch of triggers, it decides each one through the deez super-clanker verbs and never executes work itself. |
 | `super-watchdog` |  | claude | The Watchdog of super-clanker. Woken headless only when its digest of anomalies is non-empty, it judges progress from evidence and repairs by cause through the… |
-| `test-engineer` |  | claude | Test strategy, coverage-gap analysis, regression design, flaky-test hardening, and running the repository's own gates. Use when a task needs test design or tes… |
+| `test-engineer` |  | claude | Test strategy, coverage-gap analysis, regression design, flaky-test hardening, and running the tests a change needs. Use when a task needs test design or test … |
 | `test-first` |  | claude, codex | Write the failing check before production code, at the fastest level that expresses the behavior, and report the failing-before evidence. Use before implementi… |
 | `verifier` |  | claude | Completion evidence and claim validation — turns implementation claims into a PASS/FAIL/PARTIAL verdict backed by fresh evidence. Read-only. Use for the indepe… |
 

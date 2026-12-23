@@ -7,8 +7,7 @@ disable-model-invocation: true
 # Figure it out
 
 When the task matches no playbook, design one. The deliverable before any code
-is the workflow itself. Bias toward more rigor, because building the wrong thing
-costs far more than care.
+is the workflow itself. Match the rigor to how hard the work is to undo.
 
 Do not reinvent a playbook you have. A focused single-unit task routes to Bug
 fix, Feature, or Refactoring. A large or cross-cutting version of one, or work
@@ -22,8 +21,8 @@ Do not start until you can state:
   **principle-prove-on-the-real-surface**.
 - **Scope, quantified.** Rough units and effort, plus the blockers grounding
   surfaced. Raise them before spending hours, not after.
-- **The rigor level, biased high.** One-way doors get more. Rigor means gates
-  and artifacts, not trying harder.
+- **The rigor level.** One-way doors get more gates and artifacts. Work you can
+  undo gets one check per unit.
 
 Present the framing before committing to a long run. Reversible work proceeds,
 but a multi-hour run earns one checkpoint.
