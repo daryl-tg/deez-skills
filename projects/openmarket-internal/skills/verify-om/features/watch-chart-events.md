@@ -1,4 +1,6 @@
-# A watch's events on its chart
+# A watch's data and events on its chart
+
+*Verified: 2026-12-23, branch `daryl/chart-toggle-on-off` before it merged as `9f96029d9` (#3067). Sandboxed lane on 18150 through `bootstrap.ts`, a made-up account, one stand-in on 18151 for the model, the chart service and the relay. Driven: `data-cli` (a queued reading dropped at off, one pushed while off never queued, one after on queued, the same chart back), `events-create-card` with both keys and an edit that keeps them, `events-page` with both rows. Not driven: the real chart service, event marks drawn on a market watch's chart (the stand-in refused the intent). Evidence: `http://127.0.0.1:8098/chart-toggle-on-off/r2/`, rig in `~/dev-notes-artifacts/chart-toggle-on-off/run-artifacts/`.*
 
 *Re-driven 2026-12-22 (nightly), tree `84ba691c6` (origin/main, v0.512.0+internal), the first drive of #3042 on a running daemon. Lane on 18130 through `bootstrap.internal.ts`, seeded with an account key and no username, relay, search and auth stand-ins on 18131, a scripted model on 18121. Driven: `events-dates` over four looks (a weekly series, a moved holiday week, an uncited date, stored dates kept, the `kept none` log line), `events-waits` for a missing username and its release, `events-show`. Not driven: a real provider's search, the share, the card, the page. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261222/r1/` (`cli/h0*` to `cli/h14-*`, `standin.jsonl`).*
 
@@ -14,10 +16,11 @@
 
 ## Sub-features
 
+- `data-cli`: `om watch data <watch> [on|off]` (#3067). `Data: on` or `Data: off`, and after `on` one `Chart:` row. Off stops om sending the watch's numbers and drops the queued ones; the chart, the feed and the events stay, and readings taken while off are never sent later. The switch is a row in `watch_chart_data`; a watch with no row reads as what it does today. `om event push` still accepts and journals a reading while off.
 - `events-cli`: `om watch events <watch> [on|off]`. With no word it reads. Typing `on` is the yes. The text is a few rows: `Events: off`, `Events: on, none on its chart yet`, `Events: on, 150 on its chart` or `Events: on, <why it waits>`; then `Next: <title>, Jan 28` (the day in the machine's zone), `Dates: <why none show>` and, after `on`, one `Chart:` row: `Chart: add it to any chart from Yours` for a watch with no market, `Chart: <url>` when om made or kept a chart for the watch's market, `Chart: not added, <why>` when it could not (seen 2026-12-18: `Chart: not added, the chart service did not answer`). JSON adds `sent`, `upcoming {title, at}`, `waits`, `dates` and `chart {status}`.
 - `events-waits`: why a watch that is on has nothing on its chart. Live: `OpenMarket's servers did not answer`, `OpenMarket did not accept your sign-in`, `waits for OpenMarket's servers to update`. `waits for your account to have a username` (live 2026-12-22; it clears by itself, see `key-username` in [feed-heartbeat-and-chart-reconnect.md](feed-heartbeat-and-chart-reconnect.md)). In source: not signed in, the feed limit, 50 automatic feeds, a deleted feed.
-- `events-create-card`: the creation card carries an `EVENTS` block (`off`, three lines on what is kept where) and a key `c` `chart its events`, which flips to `leave its events off the chart`. `y` creates with the choice shown. Only a watch that draws a number gets the block: a market rule, or an inbound source with `readings`.
-- `events-page`: `Events on chart` on the watch page in `/watches`. The first turn-on asks `Chart its events?` (`Shows`, `Kept on`, `Uses`, `Asks: once for this watch`); after that it flips with no card. Every watch of your own has the switch, also one with no number: its feed then holds events only.
+- `events-create-card`: since #3067 the creation card carries a `DATA` block (`on`) and an `EVENTS` block (`off`), and two keys: `c` `chart the data (on)` and `v` `chart its events (off)`. Each flips its own word and block. An edit keeps both. `y` creates with the choices shown. Only a watch that draws a number gets them: a market rule, or an inbound source with `readings`.
+- `events-page`: `Chart the data (on|off)` and `Chart its events (on|off)` on the watch page in `/watches` (one row, `Events on chart`, before #3067). Data flips with no card. The first turn-on of events asks `Chart its events?` (`Shows`, `Kept on`, `Uses`, `Asks: once for this watch`); after that it flips with no card. Every watch of your own has the events switch; the data switch needs numbers.
 - `events-lane`: the daemon's `event-track` loop sends majors up to 100 a request, newest 2,000 kept, resumes where it stopped, withdraws an event tuned out, and clears the hosted copy on `off`. Removing the watch deletes its feed.
 - `events-dates`: the `event-dates` loop looks up dates once a week with the home's own model and web search, up to a year ahead. Since #3042 it asks for up to 20 and keeps the next 4 of each repeating event, nearest first, plus up to 3 single dates, 10 new ones a look at most. A day that follows from the rule on the event's own page counts. The model lists the weeks a holiday moves (`series[].exceptions`, `usual` and `instead`) and code moves the date. Dates found on an earlier look stay, and a weekly date is not taken for its neighbour having moved. A date counts only when its page is one the search returned. Since #3009 a new date must name a later day, or a time later today that is still ahead: a bare today (placed at noon UTC) and a time already past are dropped, and the model is told that what already happened is news. A date found on an earlier look keeps its mark when its own day arrives. A single dropped date is not logged; a look that kept none says `[event-dates] <watch>: kept none of the N dates answered`. Read the dates in `calendar_occurrences` (`provider='watch-dates'`, `scheduled_at_ms`), joined to `calendar_events` for the title.
 - `events-mcp`: `watch_chart_events` reads and switches a watch the person already approved. A first `on` over MCP is refused `events_not_approved` whatever `yes` says, and names `om watch events <watch> on`.
@@ -30,8 +33,8 @@
 
 ## How to get to it (user POV)
 
-- Terminal: `om watch events <watch> on`.
-- In `om chat`: `/watches`, open a watch, `Events on chart`. Or press `c` on the card that creates a watch.
+- Terminal: `om watch events <watch> on`, `om watch data <watch> on`.
+- In `om chat`: `/watches`, open a watch, `Chart the data` or `Chart its events`. Or press `c` (data) or `v` (events) on the card that creates a watch.
 - Share it: `om watch share <watch>`. The card's `Chart:` row says the market and its events go with it.
 
 ## Driving it with control-om
@@ -51,6 +54,9 @@
 
 ## Gotchas
 
+- **A watch page with no updates opens with the settings focused.** Tab then leaves them, and the `▍` marker is gone. Press Tab again and go down to the row (seen 2026-12-23).
+- The scripted model keeps opening cards after a create. Restart `om chat` before driving the page, or keys such as the `c` in `/watches` land on a card.
+- `om event push` needs `--text` beside `--values`. The outbox is `feed_push_outbox` in `<OM_HOME>/accounts/<account>/om.sqlite`.
 - **A refused sign-in is not tried again for an hour**, and `events <watch> on` does not shorten it. `off`, then `on`, tries at once (seen 2026-12-17).
 - `Events: on, 150 …` counts majors and dates together.
 - `on` answers `none on its chart yet` at once; read again after a few seconds.
