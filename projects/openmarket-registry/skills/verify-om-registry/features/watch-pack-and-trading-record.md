@@ -173,6 +173,19 @@ current kind yet." was not reachable (see Gotchas).
 
 ## Sub-features
 
+- `end-pill` (feature run 2026-12-23, MR branch `daryl/watch-ended-labels` on a lane with local
+  contracts 5.91.0, unmerged; driven with a real om share from om PR #3066): a watch whose recipe
+  carries `ends_on` wears "Ends Dec 31" before the date, "Closing" while its trading record's
+  `lifecycle.state` is closing, and "Ended Dec 22" after (the UTC day, or the record's word). It
+  shows beside the title, in the record panel's pills and on the scope rows (driven); Discover,
+  catalog and /watches cards carry it from source (not driven: the community switch was off). The
+  record's `lifecycle.ends_on` wins over the published date. A watch with no trading steps still
+  draws it as a pill (`TITLE_PILL_STYLE`). Evidence: `http://127.0.0.1:8098/watch-sunset/r1/`
+  (`03-registry-closing.png`, `05-registry-ended.png`, `06-registry-scope-row.png`,
+  `08-registry-ends.png`). Lane env that let a real om share land: `WATCH_PACK_KINDS_ENABLED=on`,
+  `ALERT_TOPICS_URL=http://127.0.0.1:9`, `ALERT_TOPICS_SERVICE_KEY=<any>`,
+  `OM_REGISTRY_ALERT_SHARE_ORIGIN=https://registry-lane.invalid`, `OM_REGISTRY_RANK_KEY`, and a
+  static token the om lane sends as `OM_API_KEY`.
 - `watch-page` (with `OM_REGISTRY_WATCH_PAGE_V2` off; on, see `installable-page` and
   `follow-only-page`): breadcrumb "@scope / name", the pack name, its account badge ("Paper
   trading"; a real-money step reads its venue, "Hyperliquid"), radios "Overview", "N Version(s)" and
