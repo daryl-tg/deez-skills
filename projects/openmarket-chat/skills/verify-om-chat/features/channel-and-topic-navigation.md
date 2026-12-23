@@ -868,8 +868,8 @@ agent-browser eval '(()=>{document.querySelector("[data-revisit-toggle]").click(
 - "flagged now ago" is product copy, not a fixture artefact. `relativeAge`
   returns `now` under a minute (`lib/time.ts:73-81`), and the label appends
   " ago" (`SidebarRevisitList.tsx:95`). See the README's product gaps.
-- The 50-flag cap toast ("You can flag up to 50 channels and topics…",
-  `revisit.ts:206-212`) and opening a flagged row from the list were not driven.
+- The 50-flag cap toast and opening a flagged row are in "Open a flagged row and
+  the 50-flag cap" below.
 
 ### The Projects button (added 2026-11-06)
 
@@ -1761,11 +1761,12 @@ after the stub deleted the handoff; that was not traced.
 ### Open a flagged row and the 50-flag cap (added 2026-12-18)
 
 Both hosts (`n1218b-revisit-open-and-cap`). Flag through `toggleRevisit` from
-`lib/revisit.ts` and stub `__om.knownRoomLabel`, `__om.topicName` and
-`__om.openRoom`. The list shows **#ops** (2h) and **#signals** (now); a flagged
-topic whose channel has a loaded topic list without that topic is dropped
-(`SidebarRevisitList.tsx:38`), which is why the fixture's CPI flag did not
-show. Pressing a row calls `openRoom("ops")`. After 50 flags, **Mark to
+`lib/revisit.ts` and stub `__om.knownRoomLabel`, `__om.topicName`,
+`__om.openRoom` and `__om.topics.topicRow`. The list reads "Open #ops, flagged
+2h ago", "Open CPI print in #ops, flagged 2m ago" and "Open #signals, flagged
+now ago". Without the `topicRow` stub the topic is missing: a flagged topic that
+its channel's loaded topic list does not hold is dropped
+(`SidebarRevisitList.tsx:38`), and the fixture's `topics` has no `topicRow`. Pressing a row calls `openRoom("ops")`. After 50 flags, **Mark to
 revisit** on another channel toasts "You can flag up to 50 channels and topics.
 Clear one with Done revisiting first." as a warning; `toggleRevisit` returned
 47 `marked` and 13 `full` for 60 tries on top of three flags.
@@ -1978,7 +1979,9 @@ returns the birth row's name ("Born outside the list"); a list row's name wins
 
 ### Verification record
 
-**Last verified:** 2026-12-23 (nightly maintenance). **Product commit:** `24f28b9b` (GitLab origin/main; rooms-client 0.127.0; 11 commits past `6abe757d`). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 to 18193, `/chat/` 18194 and 18195, openscape 18196, run-owned lanes), because the Aside CLI could not reach its local daemon: 786 block runs, every block of this guide included. Against 2026-12-21 and 2026-12-22 no step failed for a product reason; blocks whose readings differed under load, or that the Chat Wrapped banner covered, matched when re-run alone without the banner, or differed only in random ids, sampled exit frames and timings. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261223/r1/`.
+**Last verified:** 2026-12-24 (nightly maintenance). **Product commit:** `3e0ac28e` (GitLab origin/main; rooms-client 0.127.0; one Helm commit past `24f28b9b`). **Scope:** New on both hosts: a flagged topic's own row in the Revisit list (`n1218b-revisit-open-and-cap`, repaired). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195, run-owned lanes), because the Aside CLI could not connect to its local daemon: 835 block runs, every block of this guide included. Against 2026-12-23 no step failed; the nine readings that differed are random stand-in values, sampled panel-exit frames and other timings. Two blocks that first misread while three streams ran together matched when re-run alone. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261224/r1/`.
+
+**Previous record:** 2026-12-23 (nightly maintenance). **Product commit:** `24f28b9b` (GitLab origin/main; rooms-client 0.127.0; 11 commits past `6abe757d`). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 to 18193, `/chat/` 18194 and 18195, openscape 18196, run-owned lanes), because the Aside CLI could not reach its local daemon: 786 block runs, every block of this guide included. Against 2026-12-21 and 2026-12-22 no step failed for a product reason; blocks whose readings differed under load, or that the Chat Wrapped banner covered, matched when re-run alone without the banner, or differed only in random ids, sampled exit frames and timings. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261223/r1/`.
 
 **Previous record:** 2026-12-22 (nightly maintenance). **Product commit:** `edff4e7e` (GitLab origin/main; rooms-client 0.127.0; three commits past `6abe757d`). **Scope:** New on both hosts: the right-slot swap between a panel, a docked note and the topic peek, the plain close and open beside it, and the edge sheet at 900x800 (`n1222-slot-*`), with the same probe run on `6abe757d` for contrast; driven on agent-browser (`run-artifacts/vomc-tools/run.py`, run-owned lanes 18187 and 18188) because `aside guide` reported a newer CLI, which only the operator updates. **Limitations:** the note and peek doors run through a wrapper that adds the session's own slot claim, because the fixtures leave it out. The first-peek gap was not measured on a built bundle. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261222/r1/`.
 
