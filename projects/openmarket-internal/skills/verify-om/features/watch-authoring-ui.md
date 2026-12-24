@@ -1,5 +1,7 @@
 # Watch authoring and management in the dashboard
 
+*Re-driven 2026-12-25 (nightly), tree `05f508633` (origin/main, v0.513.0+internal), guest lane on 18120, a real `build:dashboard` bundle, agent-browser because Aside was not running. `/alerts?create=1` and its eight kinds; the RSS create through to `/alerts/nightly-feed-1225`, then a CLI resume and the stub's `GET /feeds/news.xml`; the three History filters; the batch actions, for the first time; a socket watch's `Edit source`; the TUI `/watches` form. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261225/r1/` (`01-create.png` to `12-receipts.png`, `ui-*.txt`, `tui/`).*
+
 *Re-driven 2026-12-13 (nightly), tree `2586b9c4fb` (origin/main, v0.511.0+internal), guest lane on 18160 through `bootstrap.internal.ts` (PR #24's wrapper), a real `build:dashboard` bundle (701,140 bytes) built before boot, driven through Aside's REPL at 1400x900. `/alerts?create=1` opened `Create a watch` with the eight kinds (prefix match). A paused inbound watch (`/alerts/wa-b`) showed `Resume` and `Edit watch` in its header, the `Watch sections` buttons `Setup`, `History`, `Delivery`, `Settings`, and the `Setup guidance` card `Start when you are ready` with **`Review and resume`**. A timer watch made with `watch create tick-probe --every daily` showed a new card, `Give this schedule something to do` with `Add a step` and `Add a data source`; its source row reads `Schedule · Starts steps waiting Every day at 00:00 · <zone>` with **`Edit schedule`** (dialog `Edit schedule`: `Name`, `Repeat`, `Time`, `Timezone`, `Use this source as`, `Save changes`), and `Add source or schedule` opens `Add a source or schedule` (`Add to tick-probe.`) with the same eight kinds. Not re-driven: the RSS create through to the stub, batch actions, the History filters. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261213/r1/` (`ui/03-wa-b-paused.png`, `ui/04-create-dialog.png`, `ui/07-timer-edit-schedule.png`).*
 
 *Re-checked 2026-11-22 (nightly), tree `01482928a5` (origin/main, v0.496.0+internal), guest lane on 18188 through `bootstrap.internal.ts`. `/alerts?create=1` opened the `Create a watch` dialog with eight kinds: Website, RSS or Atom feed, X account, Search, AI research, Market data, Another watch, Schedule only. Nothing was created. Not re-driven: every form, the editor, Fetch now. (Frame 03; `cli/52-*`.) Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261122/r1/`*
@@ -120,12 +122,23 @@ Preconditions:
   `/alerts/ui-authored-feed`.
 - **Batch actions** live on the list: selecting rows via the per-row checkboxes
   enables controls named `Pause selected watches`, `Resume selected watches`,
-  `Mute notifications`, `Unmute notifications` and `Remove selected watches`.
-  Not exercised here — a remove is
-  destructive and the lane's watches were still under test.
+  `Mute notifications`, `Unmute notifications` and `Remove selected watches`
+  (driven 2026-12-25).
+  - Mute opens `dialog "Mute selected watches"` (`Collection continues while
+    notifications are muted.`) with `Confirm`, and clears the selection after.
+  - Remove opens `dialog "Remove watches"` with one line per watch, `Remove:
+    <label> (<slug>); 90 stored events, 0 summaries, 0 room shares`. Its button
+    is **`Remove listed watches`**, not `Confirm`. Use throwaway watches.
+- **The TUI form.** In `om chat`, `/watches`, then `n`, opens a ten-row source
+  list. For a timer: Enter, `↓` Enter for `a time of day`, `↓` to `next` Enter,
+  `s`, Enter to take the name. It ends `Saved: timer / Paused. Nothing runs until
+  you say yes.`, and `s` there leaves it paused.
 
 ## Gotchas
 
+- **Neither form has a WebSocket kind.** Create one from a terminal or `om chat`
+  ([WebSockets](./websocket-watches.md)). Its `Edit source` dialog holds only
+  Name, Source goal and Use this source as, with no address.
 - **It lands paused.** A driver who creates a watch and waits for a fire will
   wait forever. Resume it first.
 - The UI shows the LABEL (`UI authored feed`), the CLI shows the slug
@@ -142,7 +155,8 @@ Preconditions:
   `spec.sources.some(s => s.kind === "listener")` (`pages/watch-detail.tsx`), so
   it renders only for a watch with a feed/listener source. An inbound-only watch
   has no manual-fetch action at all. Driven both ways — present on a feed watch,
-  absent on an inbound one. Do not assert it unconditionally.
+  absent on an inbound one. Do not assert it unconditionally. A socket watch
+  shows it too, and there it always fails (README known gaps).
 - **The UI and the CLI are one code path, not two.** Every
   `POST /rpc/v1/watch/<verb>` route dispatches through the same
   `actions/watch/*` registry objects the CLI and MCP use

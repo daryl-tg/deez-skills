@@ -1,5 +1,7 @@
 # Live order safety and om trading
 
+*Re-driven in part 2026-12-25 (nightly) on merged main, tree `05f508633` (origin/main, v0.513.0+internal), guest lane on 18120, no venue contacted. `trading status` (`Trading: on`, `Position: none open`, `Order: none resting`), `trading stop` (`Trading is stopped.` / `Resume: om trading resume`), the `Trading: stopped since …` row on `om status`, `trading resume` refused off a terminal (exit 2 `Resuming needs a person at a terminal.`) and accepted at one after `Watches and manual orders can open positions again.`, and `trading close` refused off a terminal without `--yes` (exit 2). No drift. Not re-driven: orders, the order card, the daemon sweep. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261225/r1/` (`cli/`, `tui/`).*
+
 *Verified: 2026-12-24 on branch `daryl/live-order-safety` (tree `81c0e73f6` over main `3c6a53392`, v0.513.0+internal), source CLI and source daemon on 18122, a stateful fake Hyperliquid on 18121, `om chat` on a scripted model on 18124. Merged as #3089 (`07e1bc183`). Driven again the same day on the installed binary built from main `9dbd14414d` (0.513.0+internal): every sub-feature below except the daily limit on a modify, plus the chat order and close cards and the daemon sweep, which settled the lost order in 5 minutes without sending it again. No real venue was contacted. Evidence: `http://127.0.0.1:8098/live-order-safety/r1/`*
 
 A yes on a live order covers exactly what is sent, and one command stops

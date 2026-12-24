@@ -1,5 +1,7 @@
 # Daemon lifecycle and health
 
+*Driven 2026-12-25 (nightly), `slow_sql` callers only (#3070, new), tree `05f508633` (origin/main, v0.513.0+internal), lane on 18123 with a dummy data key and `OM_DB_SLOW_MS=1`. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261225/r1/` (`logs/`, `cli/`).*
+
 *Re-driven 2026-12-15 (nightly), tree `97744ed86` (origin/main, v0.511.0+internal), one bare lane on 18140 through `bootstrap.internal.ts` (PR #24's wrapper from a scratch copy, pinned Bun 1.4.3, dummy data key, dead service URLs), the stand-in model on 18143 for the daemon and `OM_SLEEP_CLOCK_FILE` set on `up`. Only the new `machine-sleep` sub-feature (#2998) was driven: raising the clock file from 0 to 600000 logged `[liveness] asleep <from> to <to>` within one beat, sent one `Your machine was asleep for 10 min` notice to the webhook channel, and the next `/chat/turn` carried `Machine was asleep 19:12–19:22 UTC (10 min)` in its turn context once. Not driven: a real macOS sleep, the TUI chat's line, late rows in that window. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261215/r1/` (`cli/21-lane-log.txt`, `http/49-history.txt`).*
 
 *Re-driven 2026-12-13 (nightly), tree `2586b9c4fb` (origin/main, v0.511.0+internal), guest lane on 18160 through `bootstrap.internal.ts` (PR #24's wrapper). `control-om doctor` (`lane RUNNING, ours`, `health ok (version 0.511.0, auth guest)`), `/healthz` (`edition internal`, `auth guest`, `last_error` null, `exits_unmanaged` `[]`, `om_home` under `accounts/guest`, `memory`, `slow_sql`, `roster` present), `/healthz?lite=1` (`pid`, `version`, `edition`, `started_at`, `stalls`), `om status` (text and JSON: `Data feed:  transport auto (HTTP on an API key, the v3 socket on a sign-in; default)`, no v2 row; a broken inbound watch reads `Broken: wa-a · steps judging paused · no model to run the AI filter on → om init`), `om doctor --format json` twice (`ok:true`; the first run's `contracts` and `stream` rows warned `the registry did not answer /v1/health` on a cold lane, the second read `ok`), `service status --format json`, `logs --limit 5`, the wrapper refusing `service install` (exit 1), and the profiler RPC (`stacks` 409 `not_started`, `start` twice 200 with the same `started_at` and `already:false`, a bad action 400 `bad_request`). Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261213/r1/` (`cli/dl*`, `http/healthz*.json`, `http/profile.txt`).*
@@ -73,6 +75,10 @@ reports what it is doing. A user starts it (`om run` in the foreground, or
   `heap_used_mb`, `heap_total_mb`), `slow_sql` (the newest 10 statements over
   `OM_DB_SLOW_MS`, default 100; `0` turns timing off) and `roster`
   (`{capabilities}`, or `null` when the roster is not wired).
+  Since #3070 each `slow_sql` entry has `callers`, the names of the code that
+  ran it, and the log line reads `[db] slow statement 1 ms: WatchRepairStore <
+  createWatchRepairer: CREATE TABLE…`, with `during <loop>:` when a daemon loop
+  was running (live 2026-12-25).
 - `profile` — `POST /rpc/v1/system/profile` arms an on-demand sampling profiler
   (`{"action":"start"}`) and reads it back (`{"action":"stacks"}`). There is no
   CLI verb.
@@ -144,6 +150,7 @@ Preconditions:
   in the next `/chat/turn`'s `sent` context (`GET /chat/history?kind=global`).
   The first reading only sets the baseline, so the file must exist before `up`.
 - **Footprint line in the log.** (PR #2231, on main since `3498391e7`.) Within 60 s of `up`, `grep '\[footprint\]' .control-om/lane-<port>.log` shows one line; a second lands 5 min later. On 2026-10-30 a source lane on 18103 logged `rss 447 MB heap_used 137 MB heap_total 178 MB pressure normal` at +30 s, then at +5 min and +10 min, and `sysctl -n kern.memorystatus_vm_pressure_level` read 1 at the time, which is `normal`. A source lane writes this to the lane log, not to `runner.log`; a daemon under launchd writes it to `runner.log`.
+- **Slow statements.** Boot with `--env OM_DB_SLOW_MS=1` so ordinary statements count as slow. `grep 'slow statement' .control-om/lane-<port>.log` names the callers, and `/healthz` carries them in `slow_sql[].callers`.
 - **Footprint and the profiler.** `curl -fsS "$(control-om url /healthz)" | jq
   '{memory, slow_sql, roster}'` shows three integer MiB values, `slow_sql: []`
   on a quiet lane, and `roster.capabilities`. Then POST JSON to
