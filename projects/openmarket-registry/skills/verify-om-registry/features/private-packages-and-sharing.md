@@ -9,6 +9,9 @@ link does not let them back in. The owner also edits the listing's name and desc
 the owner included, learns how many people saw the Indicator: the seen mark is kept for shipped apps
 and counts nothing, and the reach reads are gone.
 
+Re-driven 2026-12-25 on openmarket-registry `364d63cd` (14 commits since `3c5d19fc`; fresh detached
+worktree, Bun 1.3.14; HTTP; lane 18160 again and the 18172 lane): proved for the first time,
+removing a member from a group.
 Re-driven 2026-12-24 on openmarket-registry `3c5d19fc` (the same tree as 2026-12-23; fresh detached
 worktree, Bun 1.3.14; HTTP; lane 18160): proved for the first time, a clan on a priced Indicator,
 five clans on one, `sale-access`, and an executor's tarball read while tharamine does not answer.
@@ -239,17 +242,20 @@ another account, no bearer and a missing row. Limitations: groups, personal link
   the page stays up with its price; a `retired` one lets anyone run it.
 - `groups`: an owner's groups under the owner's bearer. `POST /v1/groups` with `{"label":"vip"}`
   answers `{"group":{…}}`; the same label again 409 `group_exists`, and `all` 400 `bad_request`
-  ("'all' is a reserved label"; from source `u`, `retail`, `members`, `events` and a label with
-  `:` or `/` are refused too).
-  `POST /v1/groups/vip/members` with `{"account_id"}` answers `{"member":{…,"status":"active"}}`,
-  an unknown group 404 `group_not_found`. `GET /v1/groups` lists `member_count`, `expiring_count`
-  and `expired_count`; `GET /v1/groups/events` lists the writes (`"action":"member-add"`). A grant
-  on a watch pack may name a group (`{"subject":{"type":"group","label":"vip"},"rights":[…]}`,
-  stored as `u:<owner>:vip`); a missing group answers 404 `group_not_found`. With
-  `OM_REGISTRY_MANAGE_BACKEND=tharamine` these doors answer retired instead (from source).
+  ("'all' is a reserved label"; from source `u`, `retail`, `members`, `events` and a label with `:`
+  or `/` are refused too). `POST /v1/groups/vip/members` with `{"account_id"}` answers
+  `{"member":{…,"status":"active"}}`, an unknown group 404 `group_not_found`. `DELETE
+  /v1/groups/vip/members/<account>` ends what the group let that account read at once (200, then
+  403), answers 404 `member_not_found` the second time, and lists as `member-remove` in the events.
+  `GET /v1/groups` lists `member_count`, `expiring_count` and `expired_count`; `GET
+  /v1/groups/events` lists the writes (`"action":"member-add"`). A grant on a watch pack may name a
+  group (`{"subject":{"type":"group","label":"vip"},"rights":[…]}`, stored as `u:<owner>:vip`); a
+  missing group answers 404 `group_not_found`. With `OM_REGISTRY_MANAGE_BACKEND=tharamine` these
+  doors answer retired instead (from source).
 - `group-reads-and-edits`: `GET /v1/groups/vip/members` answers `{"members":[{"account_id",
-  "granted_at","status":"active"}]}`, `GET /v1/groups/vip/packages` `{"packages":[{"package",
-  "grant_id","rights","source"}],"next_cursor":null}`, and `GET /v1/groups/members?q=acct-oth`
+  "granted_at","status":"active"}]}`, `GET /v1/groups/vip/packages`
+  `{"packages":[{"package","grant_id","rights","source"}],"next_cursor":null}` (a titled package's
+  row adds `display_name`), and `GET /v1/groups/members?q=acct-oth`
   `{"members":[{"account_id","memberships":[{"label",…}]}]}`; an unknown group's members 404
   `group_not_found`. `PATCH /v1/groups/vip` with `{"new_label":"vip2"}` answers
   `{"renamed":true,"label":"vip2","members":1,"grants":1}` and the members follow; onto an existing

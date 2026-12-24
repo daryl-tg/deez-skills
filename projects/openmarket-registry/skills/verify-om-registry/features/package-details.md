@@ -9,6 +9,10 @@ disclosure, with no tabs. An agent-plugin is hidden from the public while the co
 No page shows a usage number to anyone: there is no Installs fact, and the summary sends
 `"downloads":null`.
 
+Re-driven 2026-12-25 on openmarket-registry `364d63cd` (14 commits since `3c5d19fc`; fresh detached
+worktree, Bun 1.3.14; HTTP and `agent-browser`, because Aside could not connect to its browser;
+lanes 18194 and 18192): proved for the first time, `package-title`, `capitals`, and an internal-only
+agent opened by a bearer whose platform role is internal. Not driven: managed variants.
 Re-driven 2026-12-24 on openmarket-registry `3c5d19fc` (the same tree as 2026-12-23; fresh detached
 worktree, Bun 1.3.14; HTTP; lane 18172): proved for the first time the owner-only Subscribers row,
 on a priced watch pack. A priced Indicator's page has none, even for its owner. Not driven: managed
@@ -105,6 +109,15 @@ record](./watch-pack-and-trading-record.md); feeds have [Feeds](./feeds.md).
 - `package-author`: the Author card links to `/@scope` with no install count. With the community
   on it is the Author box ("@acme devowner"); from source, the plain card reads "@scope" and
   "N package(s)" (`authorBlock` in `src/pages.ts`).
+- `package-title`: since `23b3abcc` the home, the scope page, search, `/indicators`, `/watches` and
+  the author page show a package's title: the listing's display name, else the manifest's
+  `display_name`, else (a feed) its `title`. With none of these a list shows the address
+  (`@acme/bare-axis`), while that Indicator's own page heads with its sheet's name ("Volatility
+  bands") (`src/package-title.ts`).
+- `capitals`: a page address typed in capitals answers 308 to its small-letter spelling and keeps
+  the query: `/@Acme/Tide-Lines?x=1&y=B` goes to `/@acme/tide-lines?x=1&y=B`, on GET and HEAD. Only
+  the scope and name change (`/@ACME/tide-lines/Report` keeps `Report`). A POST is not redirected,
+  and `/v1/packages/Acme/…` and `/embed/@Acme/…` answer 404.
 - `indicator-page`: an Indicator's page has h1 `h1.wp` with its display name (not `@scope/name`),
   the line `p.pk-draws` ("Draws over price · 2 lines, 2 settings", or "Draws in a lower pane · …"),
   "Open on chart" (an `a.pk-btn` to the chart app when `OM_REGISTRY_CHART_APP_URL` is set, else a
@@ -146,10 +159,12 @@ record](./watch-pack-and-trading-record.md); feeds have [Feeds](./feeds.md).
   rendered the page; before that it answers 404. A feed's card is its own ([Feeds](./feeds.md)
   `feed-card`).
 - `internal-only`: with `OM_REGISTRY_COMMUNITY` off, an agent-plugin's page, report page, `/v1`
-  reads and tarball answer an anonymous caller the same 404 as an unknown package; the scope
-  owner's bearer reads the package, its summary and its tarball with 200. The page itself reads
-  only the browser session: 404 to a bearer and to another signed-in account, 200 to the owner's
-  SSO session.
+  reads and tarball answer an anonymous caller the same 404 as an unknown package; the scope owner's
+  bearer reads the package, its summary and its tarball with 200. The page itself reads only the
+  browser session: 404 to a bearer and to another signed-in account, 200 to the owner's SSO session.
+  With `OM_REGISTRY_PLATFORM_API_URL` set, a bearer whose `/users/me` role is internal (`admin`,
+  `frontend_dev` or `QA`; `INTERNAL_ROLES` in `src/username.ts`) reads another account's agent with
+  200, where an ordinary bearer gets 404 (`QA` driven).
 - `internal-only-off`: with `OM_REGISTRY_COMMUNITY=1` an agent-plugin is an ordinary listed
   package: its page answers 200 to anyone and search names it ([Community](./community.md)).
 - `private-variant`: a private package's page answers 404 to anonymous visitors; its owner, signed

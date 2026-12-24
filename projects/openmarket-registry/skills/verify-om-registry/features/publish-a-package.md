@@ -4,6 +4,11 @@ A publisher sends a package to the registry with `POST /v1/publish`: a manifest 
 `om-package.json` matches it, under a bearer the registry's verifier accepts. The answer names the
 package's page, and the version is then readable through the API and downloadable as a tarball.
 
+Re-driven 2026-12-25 on openmarket-registry `364d63cd` (14 commits since `3c5d19fc`; fresh detached
+worktree, Bun 1.3.14; HTTP; the 18172 lane again, lane 18194 against a tharamine stub and lane 18192
+with `OM_REGISTRY_PLATFORM_API_URL`): proved for the first time, `scope-move`, the `listed` flag,
+and a key whose username the platform cannot give. It corrected `wrun-caps`: the Enterprise catalog
+now takes 1,024 settings.
 Re-driven 2026-12-23 on openmarket-registry `3c5d19fc` (fresh detached worktree, Bun 1.3.14; HTTP;
 the 2026-12-22 lanes and lane 18160): the 2026-12-22 scope again, and proved for the first time,
 `execution-fixed`.
@@ -115,10 +120,9 @@ scope is in [Scope review](./scope-review.md).
   `wrun/metadata.json: strategy.max_drawdown_percent: max_drawdown_percent must be a number literal >= 0 and <= 100`,
   or `strategy: unknown strategy field 'calc_on_every_tick'; the strategy fields are …`.
   `abi_version: "wrun-8"` answers `abi_version must be one of wrun-1, wrun-2, wrun-3, wrun-4, wrun-5, wrun-6, wrun-7`.
-- `wrun-caps`: 128 inputs publish and 129 answer 422 `wrun/metadata.json: inputs cap is 128`;
-  1,024 settings publish (stored whole) and 1,025 answer `params cap is 1024`. A sheet past 256
-  settings publishes but reads `unsupported` on the Enterprise catalog
-  ([Service doors](./service-doors.md) `catalog-support`).
+- `wrun-caps`: 128 inputs publish and 129 answer 422 `wrun/metadata.json: inputs cap is 128`; 1,024
+  settings publish (stored whole) and 1,025 answer `params cap is 1024`. Since `f4fa01dd` the
+  Enterprise catalog takes all 1,024 ([Service doors](./service-doors.md) `catalog-support`).
 - `agent-engine`: engine packages need `OM_REGISTRY_ENGINE_BUNDLE=on` (a strict word: `on`, `off`
   or unset; any other value stops the boot). With it off, any manifest with an `engine` block
   answers 422 `engine_bundle_disabled` ("this registry does not take engine packages
@@ -149,16 +153,21 @@ scope is in [Scope review](./scope-review.md).
   `tarball_url`, `sha256` and the version list, with no `install_accounts`.
 - `package-summary`: `GET …/summary` adds keywords, first and latest publish times,
   `"downloads":null`, artwork and the version list, but not visibility (read that from
-  `/v1/me/packages`). Since `805cf4a2` no summary carries a usage number, the owner's included:
-  no `install_accounts`, no `boost`. An Indicator's summary also carries `standing`,
-  `{"popular":{"state":"not_listed"},"trending":{"state":"not_listed"}}` until a rank board lists
-  it, the same for the owner and another account. `POST /v1/packages/metadata` with
-  `{"targets":[{"package","version"}]}` answers `{"results":[…],"errors":[]}` with the same
-  summary, also with no `install_accounts`.
+  `/v1/me/packages`). `listed` is `true` for a package on the lists and `false` for one that is
+  unlisted or private, to a reader who may open it; a refused reader's error has no `listed`, and
+  the metadata batch carries it too. `display_name` is the listing's name, else the manifest's
+  title, and a feed's summary has none. Since `805cf4a2` no summary carries a usage number, the
+  owner's included: no `install_accounts`, no `boost`. An Indicator's summary also carries
+  `standing`, `{"popular":{"state":"not_listed"},"trending":{"state":"not_listed"}}` until a rank
+  board lists it, the same for the owner and another account. `POST /v1/packages/metadata` with
+  `{"targets":[{"package","version"}]}` answers `{"results":[…],"errors":[]}` with the same summary,
+  also with no `install_accounts`.
 - `version-read`: `GET …/:version` returns the manifest, tarball, sha and yank fields;
   `GET …/:version/source` answers 404 `source_not_available` for a version with no inline source.
 - `alias-read`: `GET /v1/aliases/:alias` answers 404 for a name no migration minted.
-- `tarball-download`: `GET /tarballs/:scope/:name/:version.tgz` returns the tarball as published.
+- `tarball-download`: `GET /tarballs/:scope/:name/:version.tgz` returns the tarball as published. It
+  answers 404 when the version has no row, even if the file exists, and when the file is missing or
+  the path has no `.tgz`.
 
 - `priced-publish`: a manifest with `pricing` (`{"model":"one-time","one_time_usd":5}` or
   `{"model":"subscription","monthly_usd":9}`) publishes a priced watch pack with 200 on a lane with
@@ -179,6 +188,14 @@ scope is in [Scope review](./scope-review.md).
   even while the door is down. Without `THARAMINE_INTERNAL_URL` and
   `THARAMINE_INTERNAL_SERVICE_KEY` there is no door and the minted name stands. A seed-token key
   carries no session username, so this check does not apply to it.
+- `scope-move`: when an account's username changed and its web token names the new one, its next
+  publish into the new name moves the whole scope there and answers 201 (any other publish answers
+  200). If tharamine does not move the chart links the publish answers 503 `relink_unavailable` and
+  the packages stay at the old name; the next publish finishes the move. A scope with a live sale is
+  refused 409 `sale_backed_scope`; only the commerce service moves it ([Service
+  doors](./service-doors.md) `scope-rename`). With `OM_REGISTRY_PLATFORM_API_URL` set, a key whose
+  username the platform cannot give answers 503 `username_unavailable`, and a scope that is not its
+  username 403 `scope_not_username`.
 - `web-publish-handoff`: with `OM_REGISTRY_WEB_PUBLISH=on` (a strict word: `on`, `off` or unset;
   `1` stops the boot) and SSO, `GET /publish/handoff?origin=<chart origin>` shows a signed-in
   person h1 "Publish an Indicator" ("Open this page from the chart app's Publish button.") with a

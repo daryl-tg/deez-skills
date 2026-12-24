@@ -15,6 +15,10 @@ is a Discover page of shelves, the header links Discover, Watches, Agents and In
 `/indicators` lists the Indicators, and a publisher's page is a profile grouped by kind that
 `/saved`, `/following` and `/me` share.
 
+Re-driven 2026-12-25 on openmarket-registry `364d63cd` (14 commits since `3c5d19fc`; fresh detached
+worktree, Bun 1.3.14; because Aside could not connect to its browser, the browser steps ran on
+`agent-browser`; every community lane again, and lane 18192): proved for the first time, package
+titles on the community's lists and the boot's refusal of a bad picture origin.
 Re-driven 2026-12-24 on openmarket-registry `3c5d19fc` (the same tree as 2026-12-23; fresh detached
 worktree, Bun 1.3.14; because Aside could not connect to its browser, the browser steps ran on
 `agent-browser`; new lane 18104 with the people stand-in, a follows grant, commerce, the guide and
@@ -504,18 +508,21 @@ arrow buttons and the narrow-screen rails were not driven; search v2 and the sea
 - `creator-pictures`: a person's OM Chat picture shows in the header's account menu
   (`img.cm-avatar`), the Author box, the author page, the `/watches` rows and "Authors to follow"
   (`ws-ava`), comments (`th-avatar`), reviews (`rv-avatar`), agent cards and an agent's publisher
-  line (`ag-who`) and the agent listing editor. The pictures come from the relay's
-  `POST /chat/rooms/profiles/bulk` with `OM_REGISTRY_PEOPLE_KEY`, which since `34ba4c34` does
-  nothing else; a signed-in viewer's own picture is also read with their follows grant (`GET
-  /chat/rooms/profiles/<id>`). From source, a bulk read the relay refuses with 401 answers 502
-  "The people graph refused the registry's own key.". With no people key, on the direct tharamine
-  topology (`THARAMINE_INTERNAL_URL`
-  and `THARAMINE_INTERNAL_SERVICE_KEY` with the service identity), a signed-out page reads each
-  owner's public profile, `GET <tharamine>/api/v2/users/profile/<id>` with no authorization, and
-  takes `data.profileUrl` (`readPublicProfile` in `src/community/people/graph.ts`). Pictures show
-  only from an origin on `OM_REGISTRY_AVATAR_IMAGE_ORIGINS` (every page's `img-src` names them); a
-  picture from any other origin, or none, draws the first letter instead ("M"). An account id that
-  is not 24 hex characters always draws the letter.
+  line (`ag-who`) and the agent listing editor. The pictures come from the relay's `POST
+  /chat/rooms/profiles/bulk` with `OM_REGISTRY_PEOPLE_KEY`, which since `34ba4c34` does nothing
+  else; a signed-in viewer's own picture is also read with their follows grant (`GET
+  /chat/rooms/profiles/<id>`). From source, a bulk read the relay refuses with 401 answers 502 "The
+  people graph refused the registry's own key.". With no people key, on the direct tharamine
+  topology (`THARAMINE_INTERNAL_URL` and `THARAMINE_INTERNAL_SERVICE_KEY` with the service
+  identity), a signed-out page reads each owner's public profile, `GET
+  <tharamine>/api/v2/users/profile/<id>` with no authorization, and takes `data.profileUrl`
+  (`readPublicProfile` in `src/community/people/graph.ts`). Pictures show only from an origin on
+  `OM_REGISTRY_AVATAR_IMAGE_ORIGINS` (every page's `img-src` names them); a picture from any other
+  origin, or none, draws the first letter instead ("M"). An account id that is not 24 hex characters
+  always draws the letter. An entry in `OM_REGISTRY_AVATAR_IMAGE_ORIGINS` that is not a bare https
+  origin stops the boot (live 2026-12-25): "must use https (http is allowed for a loopback host
+  only)", "is not an absolute origin" or "must be a bare origin with no path, query, fragment or
+  credentials".
 - `catalog-filters`: under the sort links sits the disclosure "Filters" and "Showing N of N
   packages". Opening it turns its panel into a modal dialog (`role="dialog"`, `aria-modal="true"`,
   label "Filters") with h2 "Filters", "Clear all", "Close filters" (the close button and the

@@ -14,6 +14,11 @@ its recipe only when the creator ships it. With `OM_REGISTRY_WATCH_PAGE_V2` on (
 every watch pack's page leads with a cover head and two buttons, drops its tabs and action card, and
 folds the developer's facts into Details.
 
+Re-driven 2026-12-25 on openmarket-registry `364d63cd` (14 commits since `3c5d19fc`; fresh detached
+worktree, Bun 1.3.14; because Aside could not connect to its browser, the browser steps ran on
+`agent-browser`; the 2026-12-24 lanes again, and lanes 18192 and 18194): proved for the first time,
+an agent that 21 watches use, a stranger's view of an ask three people made, and a topic read that
+is redirected.
 Re-driven 2026-12-24 on openmarket-registry `3c5d19fc` (the same tree as 2026-12-23; fresh detached
 worktree, Bun 1.3.14; because Aside could not connect to its browser, the browser steps ran on
 `agent-browser`): proved for the first time, the installable page at 390 px, the blanks with scripts
@@ -384,22 +389,26 @@ current kind yet." was not reachable (see Gotchas).
   `member` (the watch's slug) only when the recipe ships. A `knock` door answers 200 with
   `"entitled":false`. A priced share answers 402 to an anonymous reader and 200 to its owner.
   Suspended, it answers 401 `not_entitled`.
-- `wanted-list`: a reader asks for an answer a list-backed blank does not cover with `POST
-  …/wanted` `{"blank":"place","answer":"osaka","label":"Osaka"}`: 201 `{"wanted":{…,"count":1}}`,
-  the same ask again 200. `count` is always 1, a mark and never a tally (`WANTED_WIRE_COUNT` in
-  `src/server/routes/wanted.ts`). A covered answer is 409 `already_covered` ("install it with
-  --set place=Seoul"), a number blank 400 `blank_not_askable`. `DELETE` with the same body answers
-  200 exactly `{"wanted":{"withdrawn":true}}`, and again 404 `ask_not_found`. The owner reads
-  every open ask by name, in `GET …/wanted` with `"count":1` and under Blanks as "Wanted: <label>"
-  ("Wanted: Hanoi X"), with no number of people. Anyone else, anonymous included, gets
-  `{"wanted":[]}` and no Wanted line for an ask fewer than three people made. From source, an ask
-  three or more people made shows to everyone, still with no count (`WANTED_PUBLIC_FLOOR` and
-  `openAsks` in `src/server/routes/wanted.ts`). One account keeps at most ten open
-  asks on a package: the eleventh answers 409 `wanted_limit_reached` ("you have 10 open asks on
+- `topic-redirect`: the registry follows no redirect when it reads a share's topic. A publish whose
+  topic read answers 302 is refused 503 `topic_unavailable`, a page of a published share still
+  answers 200, and nothing calls the redirect's target.
+- `wanted-list`: a reader asks for an answer a list-backed blank does not cover with `POST …/wanted`
+  `{"blank":"place","answer":"osaka","label":"Osaka"}`: 201 `{"wanted":{…,"count":1}}`, the same ask
+  again 200. `count` is always 1, a mark and never a tally (`WANTED_WIRE_COUNT` in
+  `src/server/routes/wanted.ts`). A covered answer is 409 `already_covered` ("install it with --set
+  place=Seoul"), a number blank 400 `blank_not_askable`. `DELETE` with the same body answers 200
+  exactly `{"wanted":{"withdrawn":true}}`, and again 404 `ask_not_found`. The owner reads every open
+  ask by name, in `GET …/wanted` with `"count":1` and under Blanks as "Wanted: <label>" ("Wanted:
+  Hanoi X"), with no number of people. Anyone else, anonymous included, gets `{"wanted":[]}` and no
+  Wanted line for an ask fewer than three people made. Once three people have asked it shows to
+  everyone, in `GET …/wanted` and as "Wanted: Lisbon" on the page, still with `"count":1` (live
+  2026-12-25; `WANTED_PUBLIC_FLOOR` and `openAsks` in `src/server/routes/wanted.ts`). `answer` is a
+  list key: `a-z`, `0-9` and `-`; anything else answers 400. One account keeps at most ten open asks
+  on a package: the eleventh answers 409 `wanted_limit_reached` ("you have 10 open asks on
   @acme/haze; one frees when the creator covers it"), and a withdrawal frees one too: after a
-  `DELETE` the eleventh answers 201 (live 2026-12-19). It may
-  also send only five at once and then one a minute: the next answers 429 `wanted_rate_limited` with
-  `retry-after: 60`, so reaching ten takes about five minutes.
+  `DELETE` the eleventh answers 201 (live 2026-12-19). It may also send only five at once and then
+  one a minute: the next answers 429 `wanted_rate_limited` with `retry-after: 60`, so reaching ten
+  takes about five minutes.
 - `priced-results-only`: a priced pack's record keeps the headline, the Performance panel, the
   curve and a "Trades N" tab, and drops the Positions, Signals and Fills tabs, every "Thesis", the
   delay note and the address row. In place of the open positions it reads "Open positions are shown
@@ -434,8 +443,8 @@ current kind yet." was not reachable (see Gotchas).
   community off the home row still carries the badge "Needs om with agents"; with it on, the card
   carries the chip (`span.cm-needs`).
 - `agent-used-by`: the agent's page lists "Used by N watches" and each pack's display name, for the
-  packs that viewer may open (`src/server/agent-used-by.ts`). A pack shows there as soon as it is
-  published.
+  packs that viewer may open (`src/server/agent-used-by.ts`): at most 20 names, then "and 1 more"
+  (21 driven). A pack shows there as soon as it is published.
 - `agent-pins`: a pack pins an agent with `dependencies`, an `agent-plugin` row in
   `dependency_refs` whose `referenced_by` watch runs that agent in `parts.agents`, and the same
   package and version in `parts.agents`. The agent may be private. Refusals (422):

@@ -7,6 +7,9 @@ Indicator's launch. The owner reads no usage number: an Indicator carries only i
 week's rank board, the same answer every reader gets. Every call is a `/v1` JSON route under
 `authenticate`, so a seed token drives all of it.
 
+Re-driven 2026-12-25 on openmarket-registry `364d63cd` (14 commits since `3c5d19fc`; fresh detached
+worktree, Bun 1.3.14; HTTP; the 18172 lane again and lane 18194): proved for the first time, the
+titles in `/v1/me/packages` and the `listed` flag. Not driven: `…/launched-at`, plans.
 Re-driven 2026-12-23 on openmarket-registry `3c5d19fc` (fresh detached worktree, Bun 1.3.14; HTTP;
 lanes 18172 and 18160): the 2026-12-22 scope again, and for the first time the `displayName` of each
 `/v1/me/packages` row, before and after a listing edit.
@@ -89,8 +92,9 @@ page](./watch-pack-and-trading-record.md) and [Community](./community.md).
 - `me-packages`: `GET /v1/me/packages` answers
   `{"account_id","scopes":[{"scope","packages":[…]}],"drafts":[]}` with each package's kind,
   visibility, latest, `displayName`, description and versions. `displayName` is the listing's
-  display name, else the package's name (`@acme/vol-bands`). Every row carries `"downloads":null`
-  and no `install_accounts`; an Indicator row also carries `standing` (below).
+  display name, else the manifest's title (a feed's `title`: "Feed kl-air"), else the package's name
+  (`@acme/bare-axis`). Every row carries `"downloads":null` and no `install_accounts`; an Indicator
+  row also carries `standing` (below).
 - `standing`: `GET /v1/packages/:scope/:name/summary` and the `/v1/me/packages` row of an
   Indicator carry `"standing":{"popular":{"state":…},"trending":{"state":…}}`, each `listed` or
   `not_listed`, the same for the owner and anyone else, with no count. The summary sends
@@ -120,6 +124,8 @@ page](./watch-pack-and-trading-record.md) and [Community](./community.md).
   package then reads 410 `package_deleted`, and a new publish under the name answers 410 too.
   Another account answers 403 `owner_only` ("only @acme's owner can delete a package").
 - Listing edits and grants: [Private packages and sharing](./private-packages-and-sharing.md).
+- `listing-title`: a title set with `PATCH …/listing` and `display_name` wins over the manifest's on
+  every surface. It cannot be cleared that way: `""` and `null` answer 422 `invalid_listing`.
 - `plans`: `PUT /v1/packages/@scope/name/plan` under the owner's bearer attaches a Solana payment
   plan to a priced package and answers `{"name","pricing","plan":{"chain","program_id","plan_id",
   "payout_owner","version","mints"}}`; `GET …/summary` then carries the same `plan`. The body is
@@ -170,10 +176,10 @@ Preconditions:
   Second view: `GET /v1/packages/acme/btc-dip-alerts/1.0.0` carries `"yanked":true` and the
   advisory. Restore with `…/1.0.0/unyank`; the version read then carries no `yanked`, `advisory`
   or `yanked_at` field at all, rather than `"yanked":false`.
-- **Visibility.** `curl -sS -X PATCH $O/v1/packages/acme/btc-dip-alerts -H "$H" -H 'content-type: application/json' -d '{"visibility":"unlisted"}'`.
-  Second view: `GET /v1/me/packages` with the bearer lists the package with
-  `"visibility":"unlisted"`; `…/summary` carries no visibility field, except a feed's (2026-12-22,
-  `afd2964e`). The package page still answers 200. Set it back to `public`.
+- **Visibility.** `curl -sS -X PATCH $O/v1/packages/acme/btc-dip-alerts -H "$H" -H 'content-type:
+  application/json' -d '{"visibility":"unlisted"}'`. Second view: `GET /v1/me/packages` with the
+  bearer lists the package with `"visibility":"unlisted"`; `…/summary` carries `"listed":false` and
+  no visibility field, except a feed's. The package page still answers 200. Set it back to `public`.
 - **Delete.** Publish a throwaway name and delete that, never the fixture the other guides use:
   `curl -sS -X DELETE $O/v1/packages/acme/throwaway -H "$H"`. Second view: `GET` answers 410
   `package_deleted`, and publishing the name again answers 410.

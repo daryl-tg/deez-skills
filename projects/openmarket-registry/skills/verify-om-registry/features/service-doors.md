@@ -9,6 +9,12 @@ reports a feed's held checks, refusals, appeals and plan ends through the feed e
 hands a usage count to a service: the catalog's `downloads` is a place, and a receipt carries no
 install count.
 
+Re-driven 2026-12-25 on openmarket-registry `364d63cd` (14 commits since `3c5d19fc`; fresh detached
+worktree, Bun 1.3.14; HTTP; lane 18194 with `orange`, `tharamine` and an on-chain commerce key
+against one stub on 18196): proved for the first time, `scope-rename`, the feed events door's
+`mailed` and `no_recipient`, the sale door's refusals and the Enterprise read of one version. It
+corrected `catalog-support`: the wrun24 pair takes 1,024 settings. Limitations: only stubs for auth,
+orange and tharamine; the lane with a custom feed-events roster did not run.
 Re-driven 2026-12-24 on openmarket-registry `3c5d19fc` (the same tree as 2026-12-23; fresh detached
 worktree, Bun 1.3.14; HTTP; lanes 18160 and 18100): proved for the first time, `sale-status`; what
 each status does to a reader is in [Private packages](./private-packages-and-sharing.md)
@@ -122,12 +128,15 @@ agent pin was not driven on its own.
 - `enterprise-scope`: an `x-om-enterprise-context` header on a route outside the WRun reads, such as
   `GET /v1/search`, answers 403 `service_scope` ("Enterprise context is scoped to WRun reads").
 - `catalog-support`: each catalog row carries `support`, the hosted support envelope for the
-  selected pair (`hosted-domain-wrun22-v1` executor, `titan-domain-wrun22-v1` renderer). Its
-  `decision.state` is `context_required` with no refusals up to 256 settings, and `unsupported`
-  past 256 (257 and 1,024 driven) with two refusals,
-  `{"code":"SUPPORT_LIMIT_EXCEEDED","path":"params","feature":"params","target":"executor"}` and the
-  same for `"renderer"`. `GET /v1/internal/enterprise/wrun/packages/:scope/:name/:version` with
-  the same headers answers one row with the same envelope.
+  selected pair (`hosted-domain-wrun24-v1` executor, `titan-domain-wrun24-v1` renderer, since
+  `f4fa01dd`). Its `decision.state` is `context_required` with no refusals at 2, 257 and 1,024
+  settings, the publish gate's own cap; the wrun22 pair refused past 256. A plot 64 wide reads
+  `context_required`, one 65 wide `unsupported` with `SUPPORT_LIMIT_EXCEEDED` at `lineWidth`. `GET
+  /v1/internal/enterprise/wrun/packages/:scope/:name/:version` with the same headers answers one row
+  with the same envelope; with an account header beside the context, or with no context, it answers
+  400, and a missing package 404. A row's `displayName` is the package's title, and the short name
+  when it has none. Its `…/tarball` for a package outside the tenant's own answers 403
+  `{"error":"local_fetch_refused","reason":"not_own_package"}`.
 - `entitlement`: `GET /v1/packages/:scope/:name/:version/entitlement` is a service surface (401 "the
   entitlement surface is a service surface" with no key). With `svc-orange` and `x-om-account-id` it
   answers
@@ -148,7 +157,25 @@ agent pin was not driven on its own.
   `{"required_version","accepted_version","url"}`; without a key, 401 ("the terms door is a service
   surface").
 - `sale-status`: the package sale door takes the status `pending`, `live`, `paused` or `retired`;
-  any other word (`ended`) answers 422 (`src/server/routes/package-sale-door.ts`).
+  any other word (`ended`) answers 422 (`src/server/routes/package-sale-door.ts`). The door refuses
+  a package that is not an Indicator 409 `not_indicator`, an unknown one 404 `unknown_package`, a
+  seller who does not own it 403 `not_owner`, one priced in its manifest 409 `priced_by_manifest`,
+  one that is not hosted 409 `not_hosted`, a bad package name 422, and an on-chain commerce key 403.
+- `scope-rename`: `POST /v1/commerce/scope-rename` with a commerce key and
+  `{"seller_account_id","to","listing_ids":[…],"dry_run"?}` moves a seller's only scope, its sold
+  Indicators included, to the seller's new username and answers
+  `{"from":"sellco","to":"sellnew","moved":true}`; the same call again, or an account with no scope,
+  answers `"from":null,"moved":false`. A dry run answers the same and moves nothing. The registry
+  first asks tharamine to move the chart links: a failure answers 503 `relink_unavailable` ("… did
+  not move this scope's chart links; retry shortly", or "refused to move …; email
+  registry@openmarket.xyz"), the old name keeps serving, the new name's tarballs read 404, a publish
+  answers 409 `scope_rename_in_progress`, and the same call later finishes the move. After it the
+  old summary and tarball are 404, for good even when another account claims the old name. Refusals:
+  no key or a bearer 401 `unauthorized`, an unknown key 401 `service_key_invalid`, a `tharamine` or
+  on-chain key 403 `service_scope`, a bad `to` 422 `validation`, and 409 `scope_claimed`,
+  `scope_reserved`, `scope_holds_feed`, `several_scopes`, `sale_missing` (a listing named that has
+  no live or paused sale), `sale_backed_scope` (a live sale not named) and `scope_rename_conflict`
+  (other bytes already sit at the new address) (`src/server/routes/scope-rename-door.ts`).
 - `door-admission`: `POST /v1/internal/stats/packages` and `/v1/internal/paint-verdicts` answer 401
   with no key, 403 with another roster's key, and a validation error naming the missing fields
   with their own key and `x-om-account-id`. `POST /v1/internal/mirror/publish` answers 503 with no
@@ -210,12 +237,17 @@ agent pin was not driven on its own.
 - `feed-events`: `POST /v1/internal/feed-events` with a key on the
   `OM_REGISTRY_FEED_EVENT_SERVICE_NAMES` roster (default `tharamine`), `x-om-account-id` and exactly
   `{"address","owner","kind","at","detail"?}` answers 202 `{"ok":true,"duplicate":false}`; the same
-  address, kind and `at` again answers `"duplicate":true` and sends nothing. Kinds: `check_held`,
-  `number_held`, `check_refused`, `check_appeal`, `idle_warned`, `plan_ended`. A hold or an appeal
-  puts the feed in the admin queue ([Admin moderation](./admin-moderation.md) `held-checks`) and
-  posts the staff notice "Feed held by the checks: …"; every kind but an appeal mails the creator
-  through orange's `creator-notices`. Refusals: no key 401, another service's key 403
-  `service_scope`, no account header or an extra key 400, over 16 KB 413. Without
+  address, kind and `at` again answers `"duplicate":true`. For the kinds that start a wait
+  (`idle_warned` driven) the answer also says what became of the creator's mail: `"mailed":true`,
+  and a repeat sends no second mail; `"mailed":false`, and a repeat sends it again; or
+  `"mailed":false,"no_recipient":true` when orange says it has nobody to mail. An orange answer that
+  cannot be read (500 or `{}`) is `"mailed":false` and a repeat within a day does not call orange,
+  since the mail may have gone. A `check_held` answer has no `mailed`. `until` goes inside `detail`.
+  Kinds: `check_held`, `number_held`, `check_refused`, `check_appeal`, `idle_warned`, `plan_ended`.
+  A hold or an appeal puts the feed in the admin queue ([Admin moderation](./admin-moderation.md)
+  `held-checks`) and posts the staff notice "Feed held by the checks: …"; every kind but an appeal
+  mails the creator through orange's `creator-notices`. Refusals: no key 401, another service's key
+  403 `service_scope`, no account header or an extra key 400, over 16 KB 413. Without
   `FEEDS_RELAY_ORIGIN` the door is 404 (`src/feeds/staff/feed-events.ts`).
 - Sales, managed activation and the other doors' writes: live verification pending.
 
@@ -239,10 +271,10 @@ Preconditions:
   names `@acme/vol-bands`. Repeat without the key, with `svc-mirror`, with
   `-H 'x-om-account-id: acct-dev'`, and with a foreign group.
 - **Support envelope.** Publish four sheets whose outputs use `panel: "overlay"`, with 2, 256, 257
-  and 1,024 settings (`makeWrunMetadata({outputs, params})`; the caps fixtures in
-  [Publish a package](./publish-a-package.md) with these outputs). Read each row's
-  `support.decision` from the catalog: 2 and 256 read `context_required`, 257 and 1,024
-  `unsupported` with the two `SUPPORT_LIMIT_EXCEEDED` refusals.
+  and 1,024 settings (`makeWrunMetadata({outputs, params})`; the caps fixtures in [Publish a
+  package](./publish-a-package.md) with these outputs), and one with a plot 65 wide. Read each row's
+  `support.decision` from the catalog (its `limit` is at most 50): the four read `context_required`
+  and the wide one `unsupported` at `lineWidth`.
 - **Entitlement.** `curl -sS $O/v1/packages/acme/<name>/1.0.0/entitlement -H 'x-om-service-key: svc-orange' -H 'x-om-account-id: acct-other'`
   on a public row (200 `"allow":true`) and a private one (403), then as `acct-dev` on the private
   one (200 `"subjects":["owner"]`).
@@ -274,6 +306,13 @@ Preconditions:
   $O/v1/internal/tiers/delete -H 'x-om-service-key: svc-tharamine' -H 'x-om-account-id: svc' -H
   'content-type: application/json' -d '{"owner_account_id":"acct-dev","label":"vip"}'` twice
   (`{"removed":1}`, `{"removed":0}`).
+- **Scope rename.** On a lane with `THARAMINE_INTERNAL_URL` at a stub that answers `POST
+  /api/v2/internal/packages/notify/scope-renamed` and `user-by-username`, publish a hosted Indicator
+  as the seller and write its sale. `curl -sS $O/v1/commerce/scope-rename -H 'x-om-service-key:
+  svc-orange' -H 'content-type: application/json' -d
+  '{"seller_account_id":"<seller>","to":"sellnew","listing_ids":["lst_9"],"dry_run":true}'`, then
+  without `dry_run` while the stub answers 500 (503), then while it answers 200. Second view:
+  `/v1/packages/sellnew/<name>/summary` 200 and the old name 404.
 - **Feed events.** On a lane with `FEEDS_RELAY_ORIGIN` and
   `OM_REGISTRY_SERVICE_KEYS="tharamine:svc-tharamine"`, post
   `{"address":"@lab/wind","owner":"acct-other","kind":"check_held","at":"2026-12-22T01:00:00Z","detail":{"category":"licensed data","note":"probe"}}`
@@ -285,10 +324,9 @@ Preconditions:
 - The paint-verdict roster name is fixed (`paint-verdict`); there is no env for it.
 - The Enterprise catalog is 404 unless `REGISTRY_WRUN_KINDS` is on.
 - The default sheet of `makeWrunMetadata` in `test/wrun-helpers.ts` uses `panel: "price"` for its
-  outputs, and the hosted support check refuses that as non-canonical: every row built from it
-  reads `unsupported` with `METADATA_UNSUPPORTED` at `outputs.N.panel`
-  (`invalid-canonical-metadata`), whatever its settings count. Use `panel: "overlay"` to see the
-  settings limit.
+  outputs, and the hosted support check refuses that as non-canonical: every row built from it reads
+  `unsupported` with `METADATA_UNSUPPORTED` at `outputs.N.panel` (`invalid-canonical-metadata`),
+  whatever its settings count. Use `panel: "overlay"` to read the envelope itself.
 - Every keyed call needs `x-om-account-id`: without it the mirror door answers 400
   `'X-OM-Account-Id' is required with a service key` before it checks the roster. With the
   mirror key, an account header and a form-encoded `-d '{}'` it answers 422 `invalid_manifest`

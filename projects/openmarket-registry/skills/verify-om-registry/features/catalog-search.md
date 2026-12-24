@@ -7,6 +7,12 @@ orders by use and no row carries a usage number: every list is the hand-set Offi
 staff-written rank board of names, then a weekly shuffle keyed by `OM_REGISTRY_RANK_KEY`; New is
 first publish with at most two rows of one publisher per block of 30.
 
+Re-driven 2026-12-25 on openmarket-registry `364d63cd` (14 commits since `3c5d19fc`; fresh detached
+worktree, Bun 1.3.14; HTTP and `agent-browser`, because Aside could not connect to its browser;
+lanes 18194 and 18192, and the 2026-12-20 lanes again): proved for the first time, package titles on
+the rows and `buyers` on a priced row of the rank facts. Not driven: test uploads last, publishers
+new this week last, a board older than 21 days, a second process, the value of `revision`, and
+`official_rank`.
 Re-driven 2026-12-20 on openmarket-registry `f02f15fd` (the same tree as 2026-12-19; fresh detached
 worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer CLI, 2.26.1218.1125 over the
 installed 2.26.1215.1717; new lanes 18140 to 18146 with `REGISTRY_WRUN_KINDS=on`): proved for the
@@ -88,10 +94,11 @@ see [Community](./community.md).
 
 - `catalog-empty`: with nothing listed the page reads "Nothing published yet." and every category
   card reads "0 packages".
-- `catalog-rows`: a listed package adds a row (link `@scope/name`, kind label such as "Indicator"
-  or "watch pack", version, description) and the cards count it ("all 1 package", "Indicators 1
-  package"); the PACKAGES counter rises with it. The PUBLISHERS figure shows to staff only
-  (`statsStrip` in `src/pages.ts` takes `internal`); an anonymous page has none (live).
+- `catalog-rows`: a listed package adds a row (link with its title, or `@scope/name` when it has
+  none, kind label such as "Indicator" or "watch pack", version, description) and the cards count it
+  ("all 1 package", "Indicators 1 package"); the PACKAGES counter rises with it. The PUBLISHERS
+  figure shows to staff only (`statsStrip` in `src/pages.ts` takes `internal`); an anonymous page
+  has none (live).
 - `catalog-search`: a query lands on `/?q=<term>`; with no match the page reads "No packages
   matched.". Searching from a filtered page keeps the filter: `/?kind=wrun-indicator&q=vol`.
 - `catalog-kind`: a card opens `/?kind=<kind>` and lists that kind only; a kind with no rows reads
@@ -135,18 +142,18 @@ see [Community](./community.md).
   `src/server/rank-order.ts`). `rank=trending` is the board's `trending` rows, then every other row
   in Popular order (live 2026-12-20: one board name, then the rest), while the store front's
   Trending tab holds the board's rows only.
-- `rank-doors`: the rank service's own doors take `x-om-service-key` with a key whose name is on
-  the `rank` roster (`OM_REGISTRY_RANK_SERVICE_NAMES`, default `rank`;
-  `src/server/routes/rank-door.ts`). Live 2026-12-20: `PUT /v1/internal/rank-board` with the admin door's body answers 200
-  `{"ok":true}` (not the admin door's `{"stored":true,…}`), and its `popular` name leads
-  `rank=popular` at once; no key 401 `unauthorized`, a bearer 401 `unauthorized` ("the rank door is
-  a service surface"), an unknown key 401 `service_key_invalid`, a key off the roster 403
-  `service_scope`, an extra key or 101 names 400 `invalid_rank_board`. `POST
+- `rank-doors`: the rank service's own doors take `x-om-service-key` with a key whose name is on the
+  `rank` roster (`OM_REGISTRY_RANK_SERVICE_NAMES`, default `rank`;
+  `src/server/routes/rank-door.ts`). Live 2026-12-20: `PUT /v1/internal/rank-board` with the admin
+  door's body answers 200 `{"ok":true}` (not the admin door's `{"stored":true,…}`), and its
+  `popular` name leads `rank=popular` at once; no key 401 `unauthorized`, a bearer 401
+  `unauthorized` ("the rank door is a service surface"), an unknown key 401 `service_key_invalid`, a
+  key off the roster 403 `service_scope`, an extra key or 101 names 400 `invalid_rank_board`. `POST
   /v1/internal/rank-facts` with `{"names":[…]}` (1 to 200) answers
   `{"items":[{"asked","name","owner","listed","priced"}]}` for the names it knows and leaves unknown
-  and malformed names out; `buyers` appears on a priced row (from source). An extra key or an empty
-  list answers 400 `bad_request`, a key off the roster 403 `service_scope`. Both answer 404 under
-  `NODE_ENV=production` (from source).
+  and malformed names out; `buyers` appears on a priced row and lists the accounts that hold it
+  (`["acct-fresh"]`, live 2026-12-25). An extra key or an empty list answers 400 `bad_request`, a
+  key off the roster 403 `service_scope`. Both answer 404 under `NODE_ENV=production` (from source).
 - `store-order`: off the board, `popular` and `paid` are the week's keyed shuffle (`shuffled`): one
   row of each publisher per round, publishers in an order keyed by the rank key and week, and
   publishers whose first public row is from this week after everyone. Test uploads go last only in

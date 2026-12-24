@@ -6,6 +6,10 @@ With the community on, the page is the publisher's profile, its packages grouped
 ([Community](./community.md) `profile-by-kind`). A scope that lists a feed also shows a provider block:
 how often its feeds are on time, each feed's reading, and a seal once staff verify the publisher.
 
+Re-driven 2026-12-25 on openmarket-registry `364d63cd` (14 commits since `3c5d19fc`; fresh detached
+worktree, Bun 1.3.14; HTTP and `agent-browser`, because Aside could not connect to its browser;
+lanes 18194 and 18120): package titles on the rows and the 308 from `/@Acme`, both for the first
+time. The provider block's black lines are still there. Not driven: the publisher card's seal.
 Re-driven 2026-12-23 on openmarket-registry `3c5d19fc` (fresh detached worktree, Bun 1.3.14; because
 Aside's daemon listened but answered nothing, the browser steps ran on `agent-browser`):
 `scope-provider` on lane 18120 at 1280 and 390 px, for the first time in a browser: the rows and
@@ -77,8 +81,9 @@ package was last driven 2026-12-02; a scope with only an unlisted kind was drive
   the "Kinds" chips, and `section.cm-made` (`aria-label="Published by @scope"`) holding one
   `section.pf-kind` per kind; no breadcrumb, no "Made by @scope", no "← Discover". The empty
   state still reads "No public packages yet." (from source).
-- `scope-rows`: each listed package is a row (link `@scope/name`, kind label, version,
-  description) that opens its package page.
+- `scope-rows`: each listed package is a row (its title, or `@scope/name` when it has none, kind
+  label, version, description) that opens its package page ([Package details](./package-details.md)
+  `package-title`). `/@Acme` answers 308 to `/@acme`.
 - `scope-api`: `GET /v1/scopes/:scope` returns `scope`, `claimed`, `owner_account_id` and
   `publisher`, and `provider` when the scope lists a feed (`scope-provider`).
 - `scope-provider`: since `1fa0eae3` a scope with at least one listed feed shows `section.pv` above

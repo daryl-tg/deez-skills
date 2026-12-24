@@ -17,6 +17,11 @@ can keep a feed unlisted, and showing it to everyone waits for the relay's check
 feeds in [Admin moderation](./admin-moderation.md) `held-checks`; the relay reports holds through
 [Service doors](./service-doors.md) `feed-events`.
 
+Re-driven 2026-12-25 on openmarket-registry `364d63cd` (14 commits since `3c5d19fc`; fresh detached
+worktree, Bun 1.3.14; HTTP on lane 18194 against one stub on 18196 for the relay, orange, auth and
+tharamine, and `agent-browser` for the pages, because Aside could not connect to its browser):
+proved for the first time, `feed-readers`, `relay-token` and a feed's title on its page and share
+card. The 18120 lane ran again with the same results. Limitations: only stub relays.
 Re-driven 2026-12-24 on openmarket-registry `3c5d19fc` (the same tree as 2026-12-23; fresh detached
 worktree, Bun 1.3.14; because Aside could not connect to its browser, the browser steps ran on
 `agent-browser`; lane 18120): proved for the first time, a dormant feed, an empty one and one whose
@@ -170,6 +175,23 @@ one bar drew no chart on the feed page.
   handle and "Open the live chart". A sold feed's card says "A DAY LATE", and a free feed
   that is then sold has its card redrawn on the next request, never served with the live reading. A held feed's page names
   the brand image and its card answers 404 (`respondFeed` in `src/share-card/serve.ts`).
+- `feed-title`: since `23b3abcc` a feed's page heads with its manifest `title` ("Feed kl-air"), and
+  so do its `og:title`, its share card and its rows on the home, the scope page and search. A
+  display name set in the listing editor wins. `…/summary` of a feed carries no `display_name`.
+- `feed-readers`: `GET /v1/me/feed-readers` under the owner's bearer answers
+  `{"as_of","feeds":{"@feedco/kl":{"public":2,"private":3,"new_7d":5}}}` with `cache-control:
+  private, no-store`: how many Indicators pin each feed. A feed nobody reads is absent, and an
+  account with no scope reads `"feeds":{}`. `GET /v1/me/feed-readers/<scope>/<name>` adds `address`
+  and `indicators`, the listed ones only (`name`, `title`, `publisher`): a private, unlisted or
+  paused-sale Indicator counts in `private` and is never named. An address in the owner's scope that
+  nobody pins, or that was never published, answers 200 with zeros; another account's scope and a
+  malformed name answer the same 404. The page's "Read by" can be higher than `public`: it counts a
+  paused sale too (3 against 2 here) (`src/server/routes/feed-readers.ts`).
+- `relay-token`: on the direct topology with `OM_REGISTRY_SERVICE_AUTH_URL`, every relay call, a
+  publish's owner lookup and a page's anonymous read alike, carries `x-service-token` beside
+  `x-om-service-key`. When the token cannot be minted the call goes with the key alone, the log says
+  once "relay calls ride the shared key alone for now (service token mint failed: …)", and the mint
+  is tried again after 30 seconds (`src/relay-service-token.ts`).
 
 ## How to get to it (user POV)
 
@@ -227,6 +249,11 @@ Preconditions:
   Second view: `…/summary` reads `"visibility":"public"`.
 - **Source and notice.** `curl -sS $O/@acme/<feed>` holds `<p class="feed-source">Source: …</p>`
   for a feed whose lookup states a source, and `class="feed-notice muted"` on every feed.
+- **Readers.** Publish a feed, then Indicators from a second account whose sheets pin it in
+  `dependencies`; make one private, one unlisted and pause the sale of a hosted one
+  (`"status":"paused"` on `/v1/commerce/package-sale`). `curl -sS $O/v1/me/feed-readers` and
+  `…/<scope>/<name>` with the feed owner's bearer; second view: "Read by N indicators" on the feed's
+  page.
 
 ## Gotchas
 
