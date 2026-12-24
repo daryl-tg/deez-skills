@@ -1188,6 +1188,22 @@ unpinned (**Pin Browse channels**). Pressing the pin flips it to **Unpin Browse
 channels** with `aria-pressed="true"`. Opening a feature from its row and
 unpinning were not driven.
 
+### Project delivery and catalog updates (added 2026-12-25)
+
+No fixture page reaches either one, so both are mounted alone with stub answers,
+on both hosts (`steps-n1225n.txt`).
+
+- **Delivery settings** (`roster/RosterProjectDelivery.tsx`,
+  `n1225-project-delivery`): **View delivery settings** → **Open a review** →
+  **Save delivery setting** → "Delivery updated". Without a token it then says
+  "Connect a project token before opening a review." **Connect project token**
+  takes a provider and a token, and reads "Project token connected."
+- **Manage installed agents** (`roster/RosterCatalogTransitions.tsx`,
+  `n1225-catalog-transitions`): choose an agent and a release, then **Review
+  update**. **Apply update** stays off until you keep or drop each of your own
+  notes. Then "Updated argue to 1.1.0.", and **Review rollback** → **Apply
+  rollback** → "Rolled back argue to 1.0.0."
+
 ## Gotchas
 
 - **No query parameter bypasses the running-om gate; a route stub does.** `?view=agent` renders the empty
@@ -1353,7 +1369,9 @@ agent-browser open "$(control-om-chat url 'tools/visual/shell-fixture.html?view=
 # click the LAST .agent-mention[data-handle=debugger]: the card reads "debugger AGENT agent", no door
 ```
 
-**Last verified:** 2026-12-24 (nightly maintenance). **Product commit:** `3e0ac28e` (GitLab origin/main; rooms-client 0.127.0; one Helm commit past `24f28b9b`). **Scope:** New on both hosts: the Server vault's map controls, sections, guidance settings and catalog decisions (`n1224-vault-*`); on `/chat/`, the raw request its saves send, which carries no revision (`n1224-vault-hosted-revision`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195, run-owned lanes), because the Aside CLI could not connect to its local daemon: 835 block runs, every block of this guide included. Against 2026-12-23 no step failed; the nine readings that differed are random stand-in values, sampled panel-exit frames and other timings. Two blocks that first misread while three streams ran together matched when re-run alone. **Limitations:** the daemon's refusal of a `/chat/` save without a revision was read in source, not seen. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261224/r1/`.
+**Last verified:** 2026-12-25 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; three commits past `3e0ac28e`). **Scope:** New on `/rooms/`: Away reply rules and one activity row, the OM Settings controls and a badge's posting window; on both hosts, the other Needs you cards, **Connect your om**, project delivery and catalog updates (`n1225-project-delivery`, `n1225-catalog-transitions`, `n1225-away-*`, `n1225-om-settings-webhook-ceiling`, `n1225-badge-posting-window`, `n1225-needs-you-kinds`, `n1225-connect-your-om`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-24 apart from random values, timing and the differences named in the README pass note. **Limitations:** OM Settings, the Needs you cards, **Connect your om**, project delivery and catalog updates were mounted with stand-in answers; no daemon answered. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261225/r1/`.
+
+**Previous record:** 2026-12-24 (nightly maintenance). **Product commit:** `3e0ac28e` (GitLab origin/main; rooms-client 0.127.0; one Helm commit past `24f28b9b`). **Scope:** New on both hosts: the Server vault's map controls, sections, guidance settings and catalog decisions (`n1224-vault-*`); on `/chat/`, the raw request its saves send, which carries no revision (`n1224-vault-hosted-revision`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195, run-owned lanes), because the Aside CLI could not connect to its local daemon: 835 block runs, every block of this guide included. Against 2026-12-23 no step failed; the nine readings that differed are random stand-in values, sampled panel-exit frames and other timings. Two blocks that first misread while three streams ran together matched when re-run alone. **Limitations:** the daemon's refusal of a `/chat/` save without a revision was read in source, not seen. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261224/r1/`.
 
 **Previous record:** 2026-12-23 (nightly maintenance). **Product commit:** `24f28b9b` (GitLab origin/main; rooms-client 0.127.0; 11 commits past `6abe757d`). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 to 18193, `/chat/` 18194 and 18195, openscape 18196, run-owned lanes), because the Aside CLI could not reach its local daemon: 786 block runs, every block of this guide included. Against 2026-12-21 and 2026-12-22 no step failed for a product reason; blocks whose readings differed under load, or that the Chat Wrapped banner covered, matched when re-run alone without the banner, or differed only in random ids, sampled exit frames and timings. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261223/r1/`.
 

@@ -843,6 +843,34 @@ Panel shelves      ?view=room&panel=library with __om.sharedInFor, __om.referenc
 A shared doc needs `createdByUserId` in its seed. Without it the list under the
 tree throws and the whole page falls back to **Try again**.
 
+### Doc drafts, agent runs, canvas names and the shortcuts list (added 2026-12-25)
+
+Driven 2026-12-25 on both hosts with the shim (`steps-n1225p.txt`). Set the value
+on `__om.docPane`, then bump the version.
+
+- **An unpublished draft** (`DocPane.tsx:2020`, `n1225-doc-resume-draft`):
+  `?doc=server&docMode=edit` with `docPane.resumeOffer` set reads "Unpublished
+  draft on this device from … (started at r3)." with **Resume draft** and
+  **Discard draft**. Each made its call and the offer left. The restored text was
+  not checked.
+- **Revert an agent's run** (`DocPane.tsx:2453`, `n1225-doc-run-revert`):
+  `?doc=server&docState=history` seeds one run, "✦ run · 1 rev". **Revert run**
+  asks "Revert this agent run?" first.
+- **Rename a canvas** (`DocPane.tsx:349`, `n1225-canvas-rename`): the header name
+  of a doc whose path ends in `.excalidraw` is a button. A refused `moveDoc`
+  keeps the box open and marks it invalid; an accepted one shows the new name.
+- **Persona note and agent access** (`LibraryView.tsx:6001-6440`,
+  `n1225-library-persona-grants`, `/rooms/` only, `steps-n1225q.txt`): on the
+  Agents lens, pick the note under **Persona note** and press **Sync now**; the
+  card reads "Applied". Under a connected agent choose **Read** or **Read +
+  contribute** and how long, then **Grant access**: "Read + contribute access
+  saved for 8h." **Revoke** puts it back to "No access". By source, `/chat/` has no
+  daemon to ask and says access needs one.
+- **Shortcuts and tags** (`LibraryView.tsx:3026`, `:3207`,
+  `n1225-library-help-tag`): the **?** button lists the Library keys. Clicking
+  `#backend-critical` in a note cuts the tree from 6 rows to 3; the chip titled
+  **Clear tag filter** restores it. The tag needs a real pointer click.
+
 ## Gotchas
 
 - **Keep backtick fences out of a step-runner `EVAL` line.** In the first
@@ -887,7 +915,9 @@ tree throws and the whole page falls back to **Try again**.
 
 ### Verification record
 
-**Last verified:** 2026-12-24 (nightly maintenance). **Product commit:** `3e0ac28e` (GitLab origin/main; rooms-client 0.127.0; one Helm commit past `24f28b9b`). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195, run-owned lanes), because the Aside CLI could not connect to its local daemon: 835 block runs, every block of this guide included. Against 2026-12-23 no step failed; the nine readings that differed are random stand-in values, sampled panel-exit frames and other timings. Two blocks that first misread while three streams ran together matched when re-run alone. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261224/r1/`.
+**Last verified:** 2026-12-25 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; three commits past `3e0ac28e`). **Scope:** New on both hosts: recently deleted, shared with me, flat list, todos, links and sharing, the Agents lens switches, batch review and the panel shelves (`n1225-library-*`); an unpublished draft, reverting an agent's run and renaming a canvas (`n1225-doc-*`, `n1225-canvas-rename`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-24 apart from random values, timing and the differences named in the README pass note. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261225/r1/`.
+
+**Previous record:** 2026-12-24 (nightly maintenance). **Product commit:** `3e0ac28e` (GitLab origin/main; rooms-client 0.127.0; one Helm commit past `24f28b9b`). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195, run-owned lanes), because the Aside CLI could not connect to its local daemon: 835 block runs, every block of this guide included. Against 2026-12-23 no step failed; the nine readings that differed are random stand-in values, sampled panel-exit frames and other timings. Two blocks that first misread while three streams ran together matched when re-run alone. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261224/r1/`.
 
 **Previous record:** 2026-12-23 (nightly maintenance). **Product commit:** `24f28b9b` (GitLab origin/main; rooms-client 0.127.0; 11 commits past `6abe757d`). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 to 18193, `/chat/` 18194 and 18195, openscape 18196, run-owned lanes), because the Aside CLI could not reach its local daemon: 786 block runs, every block of this guide included. Against 2026-12-21 and 2026-12-22 no step failed for a product reason; blocks whose readings differed under load, or that the Chat Wrapped banner covered, matched when re-run alone without the banner, or differed only in random ids, sampled exit frames and timings. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261223/r1/`.
 
