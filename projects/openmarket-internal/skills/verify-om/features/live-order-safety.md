@@ -1,6 +1,6 @@
 # Live order safety and om trading
 
-*Verified: 2026-12-24 on branch `daryl/live-order-safety` (tree `81c0e73f6` over main `3c6a53392`, v0.513.0+internal), source CLI and source daemon on 18122, a stateful fake Hyperliquid on 18121, `om chat` on a scripted model on 18124. Not merged yet: on main without it, `om trading` is an unknown command. No real venue was contacted. Evidence: `http://127.0.0.1:8098/live-order-safety/r1/`*
+*Verified: 2026-12-24 on branch `daryl/live-order-safety` (tree `81c0e73f6` over main `3c6a53392`, v0.513.0+internal), source CLI and source daemon on 18122, a stateful fake Hyperliquid on 18121, `om chat` on a scripted model on 18124. Merged as #3089 (`07e1bc183`); not driven again on main since. No real venue was contacted. Evidence: `http://127.0.0.1:8098/live-order-safety/r1/`*
 
 A yes on a live order covers exactly what is sent, and one command stops
 trading. The order card shows the stop and warns when liquidation comes first.
