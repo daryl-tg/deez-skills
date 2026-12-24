@@ -103,6 +103,9 @@ interaction end to end.
   conflict ("The feed changed at the same time. Try again."). A switched row
   repaints at once, and a feed list GET still in flight is replaced, so it
   cannot undo the switch (`adoptFeedClass`, `:212`).
+  A row whose feed was archived or deleted has **Repair...** instead. That, the
+  create form and the row's **Details** are in
+  [server-and-channel-administration.md](server-and-channel-administration.md).
   Integrations event-subscription rows follow the same rule
   (`IntegrationsPage.tsx`).
 - Keyboard Shortcuts carries an **Editing** group with one switch, **Vim mode**
@@ -185,7 +188,7 @@ agent-browser open "$(control-om-chat url \
 | `settings-fixture.html?host=user&page=appearance&contrast=high` | High contrast |
 | `settings-fixture.html?host=user&page=notifications` | Notifications |
 | `settings-fixture.html?host=user&page=accessibility` | Accessibility |
-| `settings-fixture.html?host=user&page=draft-recovery` | Recovered Drafts — **empty state only**; nothing seeds a draft |
+| `settings-fixture.html?host=user&page=draft-recovery` | Recovered Drafts — empty until you seed a draft; see A recovered draft |
 | `settings-fixture.html?host=server&page=roles&perms=owner` | Server roles, as owner |
 | `settings-fixture.html?host=server&page=moderation&perms=owner` | Server moderation |
 | `settings-fixture.html?host=channel&page=access&perms=owner` | Channel access |
@@ -448,6 +451,40 @@ back; new messages must go in a topic; it changes the channel for everyone.
 on both hosts (`n1217-topics-policy`, `settings-fixture.html?host=channel&page=overview&perms=owner`
 with `init/access-space.js`). Saving was not driven.
 
+### A recovered draft (added 2026-12-25)
+
+A doc draft whose server is gone waits on Settings → **Recovered Drafts** with
+**Export**, **Relocate** and **Discard** (`settings/DraftRecoverySettings.tsx`).
+Seed one, then open the page again:
+
+```js
+localStorage.setItem("om.chat.docDrafts.u-self:lost-doc-1", JSON.stringify({
+  baseRev: 3, content: "# Exit plan\nUnpublished notes", savedAt: Date.now() - 36e5, spaceId: "space-gone" }))
+```
+
+Through the shim give the session a `sidebarView` with one server, and record
+`toast` and `requestDocImport`. **Export** toasts "Exported
+om-draft-lost-doc-1.md". **Relocate** → **Move here** hands "Exit plan.md" to the
+importer with the target server and `originDraftDocId`. **Discard** asks first;
+**Discard for good** removes it and the page reads "Nothing to recover". Driven
+2026-12-25 on both hosts (`n1225-settings-recovered-draft`); the import itself
+was a recorded call.
+
+### Access requests and om's page in Agent Settings (added 2026-12-25)
+
+`/rooms/`, `settings-fixture.html?host=user&page=agent-access`. The fixture's own
+request carries no `resolvedBy`, so the client drops it. Answer
+`/rpc/v1/agent-grants/requests` and `/agent-credentials/list` from a wrapped
+`fetch`, then leave the page and come back (`n1225-frontdesk-request-om`,
+`steps-n1225f.txt`).
+
+- **Pending Requests** shows who asks, for what and why, an **Expires** choice,
+  **Deny** and **Approve**. Approve sends `{"approve":"all","ttlMs":null}` and
+  the section goes.
+- **om** in the list opens its own page: the "ask before acting" switch (off
+  reads "off · om acts on its own"), its chat turns per hour, and **Disconnect
+  om**. That asks "Disconnect om?" and then revokes om's credential.
+
 ### A webhook's Ring/Log switch (added 2026-11-28)
 
 The behaviour is in the channel settings list above (`68b52c02`, `9547c3aa`).
@@ -680,7 +717,7 @@ feedback** card (`settings/UserSettings.tsx:2077-2102`) with four switches:
 **GOAT bleat**. On a fresh lane the three sound switches read
 `aria-checked="true"` and reduced motion reads `false`. `find role switch click
 --name "Resolve sound"` turns it off and writes `om.chat.resolveSound=false`
-to `localStorage` (`lib/prefs.ts:554`); assert the key, not only the switch.
+to `localStorage` (`lib/prefs.ts:567`); assert the key, not only the switch.
 **GOAT ceremony sound** and **GOAT bleat** write `om.chat.goatSoundEnabled`
 and `om.chat.goatBleatEnabled` the same way (`lib/goat-ceremony.ts:9-10`).
 Switching them shows the save receipt **Saved · just now**
@@ -1058,8 +1095,12 @@ Driven 2026-11-29 on `/rooms/`:
   squared.
 - At `"0"`, previewing mention plays nothing.
 
-Remove the key afterwards. Not proved: real sound, **Import...** and
-**Reset**, and the preview on the volume slider's pointer-up.
+**Reset** on a tone you imported asks "Remove custom tone?" first
+(`n1225-tone-reset`, 2026-12-25, both hosts, with the `deps` prop stubbed): the
+row goes from "bell.wav (2 KB)" to **Default tri-tone** after one `clearTone`.
+
+Remove the key afterwards. Not proved: real sound, **Import...**, and the
+preview on the volume slider's pointer-up.
 
 ### Work Ledger secret and digest (added 2026-11-29)
 

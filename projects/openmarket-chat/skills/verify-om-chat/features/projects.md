@@ -741,6 +741,15 @@ the list shows two **Ops** role rows of 1 member each. Give a second member
 `r1` in place and bump the version: the open list now reads **2 members** and
 **1 member**, with no new typing.
 
+### Delete a ticket (added 2026-12-25)
+
+On a ticket you created, **More actions** → **Delete ticket**
+(`TodoTicket.tsx:241-285`) asks "Delete ticket !1?" and warns that it is "deleted
+for good". Confirming returns you to Projects. Driven 2026-12-25 on both hosts
+(`n1225-ticket-delete`): on `#/todo/s1/1` set the record's `creatorId` to
+`__om.auth.userId` and give the controller a `remove`. One call went out and
+`__om.active.kind` became `todos`.
+
 ## Gotchas
 
 - **The ticket page needs `todos.ticket`.** Without it, `#/todo/s1/1` routes

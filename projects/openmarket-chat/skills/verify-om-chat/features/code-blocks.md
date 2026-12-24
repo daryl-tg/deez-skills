@@ -54,6 +54,15 @@ agent-browser eval '(()=>{const p=[...document.querySelectorAll("[data-message-r
 Expect `pre-wrap`, `fits: true` and `copyInside: true` at 1440×900 and at
 390×844.
 
+### Read a block as another language (added 2026-12-25)
+
+The dropdown at the top left of a block (`.code-lang-select`,
+`Markdown.tsx:3080`) highlights it again as the language you pick, for you only.
+Driven 2026-12-25 on both hosts (`n1225-code-language`): on `msg-ops-106` scroll
+the control into view, click it and pick **Python** from
+`.menu-select-menu [role=option]`. The label goes from **Plain text** to
+**Python** and `.code-wrap > code` gains `data-highlighted="python"`.
+
 ## Gotchas
 
 - Records before `27156df5` (2026-11-25 and earlier) measured with the

@@ -7,6 +7,8 @@
 - New session starts empty while the previous conversation stays mounted.
 - Preparing and sending a new conversation preserves the composed text; returning to an older session restores its draft.
 - Private drafts remain in memory, outside durable composer storage.
+- **Delete a chat** (`AgentSessionRail.tsx:560`): a chat's **More options** → **Delete chat** asks "Delete Research B?" with its message count, then removes it.
+- **Edit and resend** (`AgentPane.tsx:1223`, `[data-agent-edit-resend]`): puts a message you sent back into the om composer.
 
 ## How to get to it (user POV)
 
@@ -31,6 +33,16 @@ Capture paired screenshots and accessibility snapshots. During the new-session l
 ### Add context to an om message (added 2026-10-28)
 
 With the `**/healthz*` stub in place on `?view=agent&alerts=quiet&omSessions=drafts`, the om composer's **Add context** button opens a `menu` named **Add context** (`OmComposerContextPopover.tsx:252`). It holds **Add from library** ("Link a doc from your library"), **Link a channel** ("Bring a room into context") and **Link a topic** ("Reference a topic thread"). **Link a channel** swaps the menu for a `listbox` named **Channels** (`:310`), listing the fixture channels (Bitcoin `#bitcoin`, desk-admin `#desk-admin`, equities `#equities`, ...), with **Back to add context** (`:276`). Picking an item and sending with context were not driven. Verified 2026-10-28 at `2dd7aad1` on `/rooms/` (frame 24).
+
+### Delete a chat, and edit and resend (added 2026-12-25)
+
+Same route and health stub, `/rooms/` only. Press **More options for Research B**
+→ **Delete chat**. The dialog reads "Deleting it removes 1 message and its
+transcript." The `omSessions=drafts` seed has no delete of its own, so assign
+`__om.deleteOmSession` and a `refreshOmSessions` that drops the row. One call
+with the chat's id went out and only **Research A** was left
+(`n1225-om-chat-delete`). `[data-agent-edit-resend]` handed "Research A
+conversation" to `stageAgentComposerDraft` (`n1225-om-chat-delete-resend`).
 
 ## Gotchas
 

@@ -575,6 +575,20 @@ om://user/<unknown> about it" reads "Ask @Zed Whole and @unknown member about
 it", with no raw link. Docs, the draft dock and the topic anchor are still
 pending.
 
+### Act on the messages marked for your om (added 2026-12-25)
+
+**Mark for agent** puts a bar over the composer (`Composer.tsx:450-640`) that
+reads "✦ 2 marked". Press it to list the marked messages, jump to one or remove
+it. Type an instruction, name a doc if the answer should go into one, and press
+**Send to ✦**; or clear the set.
+
+Driven 2026-12-25 on both hosts (`n1225-marked-bar`) with the shim. The fixture
+has no marks of its own: borrow `marksFor`, `toggleMark` and `clearMarks` from
+`ChatSession.prototype`, give `__om` a `marks` Map, an empty `ensureMarksLoaded`
+and `saveMarks`, and an `emit` that bumps the version. Two marks list two
+previews; removing one leaves "✦ 1 marked"; Send handed over
+`["summarize these","notes/recap"]`. The send is recorded, so no agent ran.
+
 ## Gotchas
 
 - **A mid-session `set viewport` can leave the hover toolbar dead.** A scripted

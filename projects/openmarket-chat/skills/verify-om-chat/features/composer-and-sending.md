@@ -1821,6 +1821,25 @@ characters selected, the toolbar offers **Block style: Paragraph**, **Bold**,
 **Bold** turns the box into `**hello** world`. Alt+F10 (focus into the
 toolbar), the block styles and the lists were not driven.
 
+### A send held because the room cannot read a linked doc (added 2026-12-25)
+
+A card (`[data-ref-gate]`, `Composer.tsx:4356`, `:5858`) stops the send and says
+which doc is "not readable by everyone here". **Remove the pill** takes the link
+out of the draft; **Cancel** keeps it. A folder that is only partly readable
+says how many docs are members-only and offers **Send like that**.
+
+Driven 2026-12-25 on both hosts (`n1225-ref-refusal`) with
+`__om.auditOutgoingReferences` answering the refusal: Enter sent nothing,
+**Remove the pill** left "see now", and **Send like that** sent once. The stub
+stands in for the audience rule, which was not checked.
+
+### Cancel a sealed send while its files seal (added 2026-12-25)
+
+While files seal, a line above the composer reads "sealing..." with **cancel**
+(`Composer.tsx:5819-5842`). `n1225-sealed-cancel`, both hosts: assign
+`__om.sealedBatchItemsFor` two items; `[aria-label="Cancel sealed send"]` calls
+`cancelSealedBatch` once. Files returning to the composer were not checked.
+
 ## Gotchas
 
 - **The connection strip waits out a grace delay.** `?connection=reconnecting`

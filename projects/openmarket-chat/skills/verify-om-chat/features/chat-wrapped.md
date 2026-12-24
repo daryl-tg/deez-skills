@@ -14,8 +14,14 @@ seasonal: every door shows only on the viewer's local dates 22 December 2026 to
     Settings first (`settings/UserSettings.tsx:696`)
   - `/wrapped` (`lib/session.ts:41263`), which out of season only toasts "Chat
     Wrapped is only around over the new year."
-- **The banner shows once per account on a device.** Dismissing it, or watching
-  from any door, writes `om.chat.wrapped2026.banner.<userId>` = `1`.
+- **The banner shows once per account, on every device** (`e1fca44e`). Dismissing
+  it, or watching from any door, writes two keys: `om.chat.wrapped2026` = `seen`
+  in the account's synced preferences, and this browser's own copy,
+  `om.chat.wrapped2026.banner.<userId>` = `1`.
+- **The banner waits for the account's synced preferences** (`prefsArmed()`,
+  `wrapped/ChatWrappedDoors.tsx`), so it never flashes for someone who closed it
+  on another device. A dismissal made before this change, or before the
+  preferences arrive, is sent up once they do.
 - **The story**: up to nine cards in this order: `intro`, `messages`, `rooms`,
   `people`, `reactions`, `rhythm`, `streak`, `topics`, `summary`. A card with no
   numbers behind it is skipped, and a year with no messages plays `intro` alone.
@@ -83,14 +89,31 @@ the session a `socialConfig`, which the shell fixtures leave out:
 __om.socialConfig = () => ({ apiUrl: location.origin + "/fake-api", apiKey: "x" });
 ```
 
-On `shell-fixture.html?view=room&alerts=quiet` the banner is up. **Watch it**
+**The fixtures never load synced preferences, so the banner never shows on its
+own.** Add `init/prefs-arm.js` (`run-artifacts/vomc-tools/init/`). It calls
+`armPrefsSync({}, push)` from `lib/prefs.ts` once the page is up and keeps every
+push in `window.__pushes`. `?arm=hold` waits for your own `await __arm({})`, and
+`?seen=1` answers as an account that already closed the banner.
+
+With it, `shell-fixture.html?view=room&alerts=quiet` shows the banner. **Watch it**
 opens `intro`, makes one request with the browser's zone
-(`?tz=Asia%2FKuala_Lumpur`), and writes the key. After Escape and after a fresh
+(`?tz=Asia%2FKuala_Lumpur`), and writes both keys. After Escape and after a fresh
 open the banner stays gone. `ChatSession.prototype.handleSlash.call(__om,
 "/wrapped")` reopens the story with no second read.
 `?view=settings&settingsPage=account` has the card
 (`[data-settings-chat-wrapped-open]`). `/chat/` has no Wrapped fixture, so walk the
 cards from this door there; every reading in the table is the same.
+
+**The synced flag**, driven 2026-12-25 on both hosts (`steps-n1225b.txt`):
+
+| Case | Reads |
+|---|---|
+| preferences not in yet (`arm=hold`) | no banner; it appears after `__arm({})` |
+| **Dismiss Chat Wrapped** | gone, both keys written, one push with `om:chat:wrapped2026` = `seen` about 3 s later |
+| the account closed it elsewhere (`seen=1`) | no banner, and no per-browser key |
+| only the old per-browser key is there | no banner, and the flag is pushed to the account |
+| sign-out clears the synced key, then the account's preferences land again | still no banner |
+| the story was watched before the preferences landed | no banner afterwards, and the flag is pushed |
 
 **Out of season**, shift `Date` in an init script (`init/fake-now.js`,
 `?now=2027-01-20T12:00:00`): no banner, no card, and `/wrapped` toasts. The
@@ -113,10 +136,11 @@ have the banner and the Settings card; 16 January has no banner.
 
 ## Gotchas
 
-- **The banner now sits over every in-season shell route.** It does not time
-  out, and it can take a click meant for what is under it. Unless the banner is
-  your subject, start with an init script that sets
-  `localStorage["om.chat.wrapped2026.banner.u1"] = "1"` (`init/wrapped-banner-off.js`).
+- **In the real app the banner sits over every in-season route.** It does not
+  time out, and it can take a click meant for what is under it. Since `e1fca44e`
+  the fixtures show it only after you arm the preferences, so other recipes no
+  longer need `init/wrapped-banner-off.js`. It does no harm if you keep it.
+- **"No banner" proves nothing on a bare fixture.** Read `prefsArmed()` first.
 - **Product gap (reported 2026-12-23): the banner covers the composer until it
   is dismissed.** At 390 px a hit test on the message box, **Add attachment or
   action** and **Send message** all lands on the banner; at 1440 px it covers

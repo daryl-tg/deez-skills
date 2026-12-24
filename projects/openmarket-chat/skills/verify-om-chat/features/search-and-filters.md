@@ -164,6 +164,19 @@ matches a message that links that account and no longer one that only types
 account, such as an agent's, still match the typed word
 (`lib/search-query.ts:400-404`).
 
+### The Filters panel (added 2026-12-25)
+
+**Filters** in the results panel (`SearchPanel.tsx:1424-1545`) opens **Sender
+type** (Anyone, Human, Agent) and **Has** (Image, File, Attachment, Link) beside
+the person and date fields. Each choice writes into the query and adds to the
+button's count; **Clear filters** strips them all.
+
+Driven 2026-12-25 on both hosts (`n1225-search-filters`), `&panel=search`: Agent
+and Link make the box read "dedupe is:agent has:link" with the count at 2, and
+**Clear filters** returns it to "dedupe". On `/rooms/` the fixture mounts the
+panel already open, so read `aria-expanded` on `[data-search-more-filters]`
+before you click it, or you close it. The canned results do not change.
+
 ## Gotchas
 
 - Default fixture results are canned. Use `?search=live` to prove query and

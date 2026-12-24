@@ -437,6 +437,23 @@ card, **+ Wire an agent** and "server apps live in server settings →".
   leaves.
 - **Server vault** (`components/roster/RosterVaultSection.tsx:363`, mounted by `AgentCenterSurface.tsx:407`): a collapsed panel at the foot of the Agents grid, beside Coding work. A **Server channel** select picks one of your server channels; with none it reads "Join a server channel to view its vault." A chosen channel shows up to four panels, each with its own refresh: **Vault map** (`roster/RosterVaultMapPanel.tsx:531-571`: how many contributions await review, then one row per public page with its path, kind, status, assignee, an **Open <title>** button and a **Warnings** disclosure), **Chat guidance** (a **Use server guidance in chat** switch with **Save preference**, `RosterVaultSection.tsx:230-260`), **Vault settings** and **Server catalog**. A panel that cannot reach the daemon's vault service reads "Vault service is unavailable." Driven 2026-12-09 on `/rooms/`, see "The Server vault panel" below.
 
+- **How Away replies** (`AwayPanel.tsx:1248`): direct messages and mentions each
+  take "All conversations" or "Questions and requests only", with a switch that
+  acknowledges messages that need you. **Total reply limit** is set before a start.
+- **One Away activity row** (`AwayPanel.tsx:1851`): opens to what was asked, why
+  it was left, and what to do next, with **Open** and its own **Handled** box.
+- **OM Settings** (`OmSettingsSurface.tsx:845`, `:1147`, `:1185`) also adds a
+  webhook, sets one shared daily ceiling for every venue, and has **Act without
+  asking**.
+- **Needs you kinds** (`roster/RosterInbox.tsx:93`, `:278`): besides remember and
+  near-miss, a learned change with **Compare** and **Accept the change**, a rule
+  with **Where this rule applies** and **Accept this rule**, and a suggestion
+  with **Mute suggestions like this**.
+- **A posting window for a badge** (`settings/BadgeDetail.tsx:539`, `:2183`): the
+  badge page's **Access** tab lets it post in chosen places for a set time.
+- **Connect your om** (`RemoteControlPane.tsx:391`): Remote control with no
+  computer found shows the enable command to copy and **Check again**.
+
 ## How to get to it (user POV)
 
 Top of the rail there are two faces. **Your om** opens your own assistant —
@@ -1134,6 +1151,32 @@ because no real daemon was driven. `/rooms/` sends the header.
 
 Not driven: **Reject change**, installing from the catalog (the stub refuses its
 plan), and a real daemon.
+
+### Away replies, OM Settings, Needs you and posting windows (added 2026-12-25)
+
+Driven 2026-12-25 on `/rooms/` (`steps-n1225d.txt`, `-g`); the Needs you cards and
+**Connect your om** on both hosts.
+
+```text
+away-panel-fixture.html?view=away       "Direct message reply behavior" → "Questions and requests only", then
+                                        "Acknowledge messages that need me"
+                                        <html data-away-requests>: policy:v7->v8:dm=questions_only…, v8->v9:…ack=false
+…?view=away&state=empty                 "Total reply limit" → No limit, Set a limit…
+…?view=activity                         [data-away-item="activity-3"] button → Asked, Reason, Next, Open, Handled
+                                        tick Handled → the row gains is-handled; Open → data-away-navigation
+agent-center-fixture.html#/agents/badge/agcr_claude   Access tab, [data-testid=own-open], tick #alerts, "Open window"
+                                        POST …/agent-credentials/arm {"scope":[{"kind":"room","resource":"alerts"}],
+                                        "durationMs":7200000,"postAs":"self"}
+OmSettingsSurface, mounted              "Add webhook" → channel/create; the ceiling box, Enter → venue/set-ceiling 250,
+                                        "Daily ceiling saved"; "Act without asking" → setApprovalMode("auto")
+RosterInboxCard, mounted                proposal: Compare → "Run the comparison" → current and proposed answers
+                                        → "Accept the change"; rule → scope global; suggestion → mute its family
+RemoteHome, mounted with no device      "om agent remote enable", Copied, "Check again" → reprobe
+```
+
+The mounted three use a stand-in session: they prove the component, not the
+daemon. With no venue paired, the page has no saved ceiling to compare with, so
+Enter and then leaving the box sends the same ceiling twice.
 
 ### Pin a feature from the rail catalog (added 2026-12-19)
 

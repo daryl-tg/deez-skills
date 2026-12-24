@@ -68,8 +68,17 @@ Archive renders `data-home-library-archive` (`LibraryView.tsx:8725`) with an
 - **Drag a note into a folder** on the full page's tree (`onDragOver={onTreeDragOver}`, `LibraryView.tsx:3445`; the drop ends in `moveTreeItem`, `:2242-2265`, which calls `session.moveDoc`).
 - **Bulk move**: two or more selected notes raise a `toolbar` named **N notes selected** with **Move N notes to folder** (`LibraryView.tsx:3390-3409`), which opens `BulkDocMoveModal` (`Modals.tsx:243`, mounted at `LibraryView.tsx:4017-4025`). A note already in the target folder is left alone (`planTreeDocMoves`, `lib/doc-tree-selection.ts:93-112`).
 
+- **Recently deleted** (`LibraryView.tsx:3515-3590`): a fold at the foot of the tree lists deleted notes with the days they have left, **Restore** and **Delete**. Delete asks, then **Delete forever**.
+- **Shared with me** (`LibraryView.tsx:7765`, the **Shared docs** lens, and a short list under the tree): notes other people granted you, each marked `read` or `edit`.
+- **Flat list** (`LibraryView.tsx:2995-3100`): the list button beside the title swaps folders for one list, sorted by **Last edit** or **Name**.
+- **Todos lens actions** (`LibraryView.tsx:7418-7720`): add a todo with a due date, tick one off, and filter **All**, **Open** or **Completed**.
+- **Note rail** (`LibraryView.tsx:3780-3900`): Outline, **Links** (outbound, backlinks and plain mentions, with **Link** to turn a mention into a link), History and **Sharing** (who has access, with revoke).
+- **Agents lens switches** (`LibraryView.tsx:6496-6860`): the living daily note and the note gardener each turn on or off, and the gardener has a daily token budget.
+- **Batch review** (`DocProposals.tsx:560-760`): on the Agents lens, group proposals by **Agent**, press **Review batch**, then **Accept reviewed**.
+
 ### In the doc pane and in chat
 
+- **Shelves in the docked panel** (`LibraryPanel.tsx:1755-1800`, `:2395-2495`): below a channel's own docs, **shared in** (from personal libraries), **references** (filed elsewhere, listed here) and **referenced here** (linked from messages).
 - **Mirror conflict strip** (`MirrorConflictStrip.tsx:61`): when your on-disk copy of a library doc collided with a newer revision, the doc shows "On this computer: your on-disk copy diverges." with **Review and merge**, **✦ Propose merge**, **Use mine**, **Use theirs** and **Skip**. Mounted at `DocPane.tsx:1707` and `LibraryView.tsx:5589`.
 - **Local file ahead chip** (`MirrorAheadChip.tsx:53`, `[data-mirror-ahead-chip]`): "local file ahead · not synced" while your file holds edits the library has not synced (`:147-149`). A conflicted doc shows only the strip. Mounted at `DocPane.tsx:1716` and `LibraryView.tsx:5596`.
 - **Live-data block with no rows**: the card shows "No matching data right now." (`Markdown.tsx:4193`).
@@ -801,6 +810,38 @@ The other items, driven on both hosts (`n1221-folder-link-and-move`,
   (`n1222-server-upload-folder-door`).
 
 The moves and uploads are recorded calls, not a changed tree.
+
+### Seven more things on the full page, and the panel shelves (added 2026-12-25)
+
+All driven 2026-12-25 on both hosts with the shim (`steps-n1225c.txt`, `-e`,
+`-f`, `-h`). The session answers are stubs, so these prove what the page shows
+and asks for. The todo list is the fixture's own state.
+
+```text
+Recently deleted   __om.homeTrash = () => rows (return ONE held array), restoreTrashedDoc, purgeTrashedDoc
+                   [data-home-library-trash-toggle] → "Recently deleted 1 old-plan 12 days Restore Delete"
+                   [data-home-library-trash-purge] → "Delete forever" → purgeTrashedDoc(entry, "s1")
+Shared with me     __om.sharedWithMe = {state:"ready", docs:[{doc, sharedFromSpaceId, shareMode}]}
+                   [data-home-library-lens-shared] → "Shared with me 1 Desk playbook @mira edit"
+                   state "error" → "Couldn't load shared docs: store offline" and Retry
+Flat list          [data-home-library-list-mode], then [data-home-library-flat-sort-option="name"]
+                   give the docs different headAt values first, or both orders look the same
+Todos              [data-home-todo-create-text], [data-home-todo-create-due], "Add todo"
+                   the open count goes up by one; tick it, then [data-home-todo-filter="completed"]
+Links              ?doc=journal, [data-home-library-history-toggle], [data-home-library-rail-tab="links"]
+                   "OUTBOUND · 2 … BACKLINKS · 1 … MENTIONS · 1 … Link"
+Sharing            stub socialConfig and answer GET /docs/<id>/shares
+                   [data-home-share-revoke] → DELETE /docs/<id>/shares/sh1 → "Only you, so far."
+Agents lens        __om.libraryDaemon with fetchDailyNote, setDailyNote, fetchGardener, setGardener
+                   [data-daily-note-master], [data-gardener-master], #library-gardener-budget, "Save budget"
+Batch review       ?lens=agents: "Agent" → "Review batch" → "Accept reviewed"
+                   one batchAcceptDocProposals per agent, with its proposal ids
+Panel shelves      ?view=room&panel=library with __om.sharedInFor, __om.referencedInFor and a doc link in a row
+                   "shared in · 1", "references · 1", "referenced here · 1"
+```
+
+A shared doc needs `createdByUserId` in its seed. Without it the list under the
+tree throws and the whole page falls back to **Try again**.
 
 ## Gotchas
 

@@ -557,6 +557,16 @@ bump the version. The chips read **Incoming 2** and **Sent 0**, both names
 show, and no "NaN" is left in the text. The console still logs a NaN child from
 another unstubbed count.
 
+### Remove a follower, and follow back (added 2026-12-25)
+
+On **Connections**, the caret beside **Following** lists **Unfollow**, **Remove
+follower** and **Block** (`FriendsPane.tsx:340`, `:810`). Remove asks first.
+Someone who follows you and whom you do not follow has **Follow back**.
+Driven 2026-12-25 on both hosts (`n1225-remove-follower`):
+`?view=friends&tab=connections`, seed `followerIds`, `followingIds` and
+`mutualIds` as Sets and `followersVisibility = "full"`. The calls were
+`removeFollower("u-ana")` and `follow` for `u-dax`.
+
 ## Gotchas
 
 - **`rail=counts` is a `/rooms/` seed only.** The `/chat/` fixture has no

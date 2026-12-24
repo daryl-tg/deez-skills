@@ -780,7 +780,7 @@ third demo lives in the gallery (driven 2026-11-01 on `/rooms/` at `936f5b64`):
 on/off toggle. The To-dos lens, its toggle and `om.chat.sidebarTodos` are deleted
 from source, not merely unreachable. `readSidebarFocus` reads
 `om.chat.sidebarFocus`, a JSON array of the space ids where Focus is on
-(`lib/prefs.ts:636-659`; `Sidebar.tsx:3397`). Home has no Focus: the icon row
+(`lib/prefs.ts:649-672`; `Sidebar.tsx:3397`). Home has no Focus: the icon row
 group **Sidebar modes and actions** renders only for a desktop server column
 (`Sidebar.tsx:4271-4306`), and on a phone the Focus button sits in the head
 instead (`Sidebar.tsx:4570-4586`). Seed the pref and reload at a desktop width:
@@ -1778,6 +1778,15 @@ context on both hosts (`n1218c-topic-name-real-method`): with no list row it
 returns the birth row's name ("Born outside the list"); a list row's name wins
 ("Row wins"); with no birth row, no room, or another topic id it returns
 `null`.
+
+### Earlier messages that fail to load (added 2026-12-25)
+
+When an older page fails, the top of the tape offers "Couldn't load earlier
+messages. Retry" (`ChatPane.tsx:2058`, `:3286`). Driven 2026-12-25 on both hosts
+(`n1225-history-retry`): `&bulk=200`, make `__om.loadOlder` answer `"failed"`,
+scroll the tape to the top. Answer `"ok"` and press Retry: the page is asked for
+again and the line leaves. The stub does not repaint, so bump the version after
+the retry; the real session emits by itself.
 
 ## Gotchas
 
