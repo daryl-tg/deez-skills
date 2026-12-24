@@ -26,7 +26,11 @@ wrapper; `tests/components/dialogs/HLConnectDialog.spec.ts` covers them.
 
 ## Sub-features
 
-- `connect-signed-out` Turn on trading in the shell reaches the sheet's signed-out step, the same as in Chromium.
+- `connect-signed-out` the sheet's signed-out step ("Sign in to link Hyperliquid."). A guest no longer has a door to it
+  on the bar: since `1379d4f79d` (2026-10-19) the wallet button and the exchange-key search rows show only in a
+  signed-in session (`isHLTradingAvailable`, `src/utility/hyperliquid/venue-flags.util.ts`). Read live 2026-12-25
+  on `27d9246f9e` in the shell on production as a guest: `tb-wallet-btn` count 0. The step itself needs a signed-in session whose
+  wallet is not linked and was not reached that night.
 - `connect-rows` signed in, with no extension: WalletConnect, then Sign in your browser, and no open-in-app, install or
   rescan row. The screen's title stays "You need a wallet first"; the browser's phone-first variant ("No wallet in this
   browser", `22b11ec723`) never shows in the shell.
@@ -49,12 +53,13 @@ wrapper; `tests/components/dialogs/HLConnectDialog.spec.ts` covers them.
 
 Preconditions:
 
-- Baseline from the [index](./README.md): `lane up`, `doctor` exit `0`.
+- Baseline from the [index](./README.md): `lane up`, and candles; `doctor` may stay red on its backend line alone.
 - A WalletConnect project id in the lane's env, or no WalletConnect row registers and the sheet shows only the
   handoff row. The main checkout's env file has none; unit 7 passed the public production id as
   `VITE_WALLETCONNECT_PROJECT_ID` in the vite process's environment.
 
-- **Signed-out step.** `control-kiyotaka-desktop run parity <dir> hl-enable`. It clicks `tb-wallet-btn`, waits for
+- **Signed-out step.** `control-kiyotaka-desktop run parity <dir> hl-enable`. **Red by design as a guest step since
+  2026-10-19** (see `connect-signed-out`): the button it clicks is not drawn. It clicks `tb-wallet-btn`, waits for
   `hl-connect-dialog`, and passes on `signedOutStep` and `signInOffered` with the pair
   `parity-mac-hl-enable-{shell,browser,diff}.png` under 0.5 percent.
 - **Wallet rows.** Live verification pending. It needs a signed-in OpenMarket account in the shell. Unit 7 set

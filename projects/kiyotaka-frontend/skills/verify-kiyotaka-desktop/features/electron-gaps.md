@@ -12,7 +12,13 @@ registers, and the offline and online events fire. A download saves to Downloads
 prompt. A same-origin `/chart/` `window.open` lands in the window, signed in. The product contract is the web repo's
 `docs/features/desktop/desktop-shell.md#electron-gaps`, and the lane is `desktop/tools/verify/gaps.mjs`.
 
-The lane itself has not run since 2026-11-25: the dev lane's backend host does not resolve, and it cannot move to
+Last driven 2026-12-25 on product tree `27d9246f9e` (`origin/main`, 67 commits after `f8c62fa04d`; `desktop/` unchanged), on the dev lane with the console locked and the lane's
+REST backend unresolved: the 16 guest rows passed in both hosts in one 143 s run beside a sweep group, with
+`GAPS_REUSE_PACKAGE=1`; the `keys-*` rows were not named on the lock. `device-pixel-ratio` moved the window between two
+displays of the same scale.
+
+The lane did not run from 2026-11-26 to 2026-12-24. This map took the dev lane's unresolved REST backend for a block,
+which it is not (see the [index](./README.md)). It cannot move to
 production, because it waits on `window.tc`, which the deployed chart gives to internal roles only (a guest reads
 `undefined`; both halves of a mixed run timed out there after 180 s on 2026-12-23). That night, on product tree `be62323078` (`origin/main`, 81 commits after `38b24349f1`; `desktop/` unchanged), a scratch drive
 of the unpackaged shell on production as a guest proved six rows' shell half: a right-click on super search's field
@@ -113,7 +119,8 @@ to the operator's real account. Windows and Linux are unprobed.
 
 Preconditions:
 
-- Baseline from the [index](./README.md): `lane up`, `doctor` exit `0`. No other OpenMarket bundle on disk.
+- Baseline from the [index](./README.md): `lane up`, and more than 50 bars in the engine. `doctor` may stay red on its
+  backend line alone. No other OpenMarket bundle on disk.
 - Naming any one `keys-*` row runs all eight: `guestRows` filters the row list, but `keyboardRows` runs every key
   group (`gaps.mjs`). The rows also need the shell window to stay key for the whole run; another session taking the
   console's focus makes every combo miss the shell, which reads as `gap` with "0/N combos as the browser".
