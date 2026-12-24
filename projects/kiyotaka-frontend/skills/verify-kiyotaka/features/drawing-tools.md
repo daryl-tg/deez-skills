@@ -5,6 +5,10 @@ positions, brush, shapes, arrows, text, emoji and the ruler. A user picks a tool
 clicks the chart to place it, and gets a floating toolbar for colour, width,
 lock, settings and delete. A tool search (the `;` key or the magnifier at the
 top of the toolbar) finds a tool by name.
+Source re-read 2026-12-25 on `origin/main` `27d9246f9e` (67 commits past
+`f8c62fa04d`), not driven (Aside reported a newer CLI again): the bar
+follows the newest selected drawing (`dt-bar-follows`); the engine pin is
+`1329.226`.
 Source re-read 2026-12-24 on `origin/main` `f8c62fa04d` (82 commits past
 `be62323078`), not driven (Aside reported a newer CLI again): Lock is
 back on the drawing bar and the line colour is three recent swatches and a
@@ -489,6 +493,15 @@ the cancelled creation, the right-click menu and the magnet.
   (2026-12-14, `d6a48d4bcd`); reachable for a guest: draw a Price Note,
   open its settings card, press `tool-props-bold`, and expect the label
   to redraw bold and survive a reload.
+
+- `dt-bar-follows` (`f9c38506b4`, engine `1329.222`; `a22a7a5778`) the
+  drawing bar moves to the drawing picked last: a Shift+click on a second
+  drawing (from the commit message, the engine source was not read), or a
+  box or Objects pick that leaves out the one it stood on
+  (`src/composables/toolsSidebar/useToolSelection.ts`). Source only
+  (2026-12-25, `27d9246f9e`). Guest recipe: draw two lines in different
+  colours, select one, Shift+click the other, expect the bar's swatch to
+  show the second colour.
 
 ## How to get to it (user POV)
 

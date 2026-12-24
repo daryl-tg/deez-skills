@@ -11,6 +11,10 @@ instead. Created 2026-12-06 and driven that day on `f3e42e8cc2`
 the backend proxy unreachable: the not-available state and the failed state
 were driven; a real public post was not, because the lane's API answered
 `502`.
+Source re-read 2026-12-25 on `origin/main` `27d9246f9e` (67 commits past
+`f8c62fa04d`), not driven (Aside reported a newer CLI again): the beta line
+names the account and offers another one (`omg-clan-beta`); the invitation
+recipe's key was too short to be read as a key.
 Re-driven 2026-12-23 on `be62323078`, lane `18150`, a no-session lane
 driven with agent-browser (Aside would not connect), backend
 unreachable: `/home/post/nope` read as not available, and `/clan/nope`
@@ -92,18 +96,31 @@ not driven.
   same visitor to `/clan/<slug>` with the section, query and hash dropped.
   Source only (2026-12-09, `e86b5bebe9`; the invitation and state page
   2026-12-10, `bf129a8550`); a bogus slug on a lane with no backend should
-  show `clan-guest-failed`, and the same slug with `?via=@x&i=abc` should
-  show `social-clan-invitation-loading`, then `social-clan-invitation-retry`.
+  show `clan-guest-failed`, and the same slug with
+  `?via=@x&i=abcdefghijkl` should show `social-clan-invitation-loading`,
+  then `social-clan-invitation-retry`. A key is exactly 12 letters or
+  digits (`CLAN_INVITE_KEY_PATTERN`); a shorter one such as `abc` is a cut
+  link, not an invitation (corrected 2026-12-25).
 
 - `omg-clan-beta` (`a99bd5d126`) a signed-in person whose account has no
   clan access sees the clan's guest page with `Clans are in beta and not
   open to your account yet. Keep this link for when they are.` in place of
-  a button, only once the flag read has answered. Source only (2026-12-24,
-  `src/pages/ClanGuestPage.vue`).
+  a button, only once the flag read has answered. Since `a22a7a5778` the
+  line starts `Signed in as <username> · ` and a button beside it switches
+  the account (`clan-guest-switch-account-btn`; on an invitation
+  `social-clan-invitation-bar-switch-account`), which signs out. Source
+  only (2026-12-25, `src/pages/ClanGuestPage.vue`).
 - `omg-clan-case` (`36e2e3222d`) a clan address typed in capitals goes to
   the lower-case one (`/clan/NOPE` to `/clan/nope`). Source only
   (2026-12-24, `src/router/clan-guest-routes.ts`). Signed-out recipe: open
   `/clan/NOPE` and read `location.pathname`.
+
+- `omg-clan-picked` (`510d68c7c3`) a clan's page shows a paid Indicator the
+  clan picked with its cover, price and Add
+  (`social-clans-picked-indicator-<id>-add`); a signed-out press goes to
+  sign-in. Source only (2026-12-25, `27d9246f9e`),
+  `src/components/academy/social/clans/about/SocialClanPickedAdd.vue`. Needs
+  a reachable backend and a clan that picked one.
 
 ## How to get to it (user POV)
 

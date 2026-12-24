@@ -5,6 +5,13 @@ an engine-drawn legend carrying a settings button, a visibility toggle, a close
 button, and a loading spinner. Overlays are either native (heatmap, volume, open
 interest) or script-backed (TypeScript Indicators; kScript rows are retired and
 leave the chart at restore).
+Source re-read 2026-12-25 on `origin/main` `27d9246f9e` (67 commits past
+`f8c62fa04d`), not driven (Aside reported a newer CLI again): range and tick
+charts run scripts that read the bar's open time or a higher timeframe
+(`ind-built-bars`); settings mark which data feeds take a slot
+(`ind-feed-slots`); a package page takes feedback and reports
+(`ind-feedback`); authors get private stats (`ind-author-stats`); the kit is
+`0.135.0`.
 Source re-read 2026-12-24 on `origin/main` `f8c62fa04d` (82 commits past
 `be62323078`), not driven (Aside reported a newer CLI again): alerts
 draw an alarm clock everywhere (`173ed52be2`); an indicator on screen
@@ -438,11 +445,13 @@ indicators were not driven.
   legend row and its settings (`e2b779214c`), reads `Off on a tick chart`
   with `Off on a tick chart. Pick a time interval to use it.` on hover,
   and draws again when the chart can. Since `9f67ad7197` a range chart
-  runs a person's own Indicator too, when it reads only the bar's prices
-  and volume. Since
-  `2811b0c3d6` a tick chart runs a person's own browser Indicator that
-  asks only for the chart's timeframe and plain `ohlcv` and `time` inputs;
-  the refusals and handles are in
+  runs a person's own Indicator too, and since `2811b0c3d6` so does a
+  tick chart. Since `68dfd1e4db` one table judges both: the bar itself, the
+  time facts of its open (`bar_open_sec`, `trade_date`, `session`) and
+  closed candles of a coarser interval of the chart's market all run, and
+  a tick chart also gives volume by side; `bar_close_sec`, `session_last`
+  and every other feed are refused by name (source, 2026-12-25). The
+  refusals and handles are in
   [the ticker bar's range and tick charts](./symbol-search-and-ticker-bar.md).
   Since `c1206ac087` an ETF Flows, ETF Premium Rate or ETF Holdings row
   on `This chart` moves to what a fresh add opens when the chart goes to
@@ -650,6 +659,39 @@ indicators were not driven.
   Private may hold an indicator only some people can use; a retired kScript
   row still blocks it. Switching that layout to Public checks it first.
   Source only (2026-12-24, `src/components/dialogs/LayoutPublishDialog.vue`).
+
+- `ind-feed-slots` (`677581cb0c`, `4c4ebbe65f`) a TypeScript Indicator is
+  charged only for the data feeds its settings switch on. In its settings a
+  feed's mark (`wrun-feed-<name>-btn`) is named `Loads data, counted in your
+  slots` or `Loads data when switched on`, and its card
+  (`wrun-feed-<name>-card`) says how many slots it uses. With no slot free,
+  switching one on opens Make room. Source only (2026-12-25, `27d9246f9e`),
+  `src/indicators/controls/technical-script/inputs/WrunFeedMark.vue`. Needs
+  an Indicator with a feed behind a switch.
+- `ind-settings-rows` (`c6181b9add`) script settings can share one line
+  (`wrun-pair-<row>`) and a section can leave with its switch
+  (`wrun-section-<slug>`). Source only (2026-12-25, `27d9246f9e`),
+  `src/indicators/controls/technical-script/inputs/WrunLayoutPanel.vue`.
+  Dev-build recipe, signed out: `?wrunDev=1`,
+  `__wrunDev.add('shared-rows-tour')`, open its settings, read
+  `wrun-pair-average`, turn on `Smooth the average`, pick `Adaptive`, expect
+  one more section.
+- `ind-feedback` (`86ccec308c`) a community package's page has `Give
+  feedback` (`indicator-page-feedback-btn`) and `Report indicator`
+  (`indicator-page-report-btn`); a guest's press raises the sign-in. A row
+  or page may carry one public label such as `Often favorited`
+  (`indicator-signal-<slug>`, `indicator-page-signal`). Both forms send for
+  real, so a check stops before Send. Source only (2026-12-25,
+  `27d9246f9e`),
+  `src/components/dialogs/indicator-dialog-v2/IndicatorDetailPanel.vue`.
+  Needs the registry.
+- `ind-author-stats` (`86ccec308c`) signed in as the author of a published
+  Indicator, `Indicator stats` in the account menu
+  (`profile-indicator-stats`), in Super Search and on own rows
+  (`indicator-stats-<slug>`) opens private numbers and readers' feedback in
+  two tabs (`indicator-author-tab-<stats|feedback>`, title
+  `indicator-author-title`). Source only (2026-12-25, `27d9246f9e`),
+  `src/components/dialogs/indicator-dialog-v2/author/IndicatorAuthorScreens.vue`.
 
 ## How to get to it (user POV)
 

@@ -231,6 +231,24 @@ silent no-op without first identifying the current tab and source-delivery state
   `src/utility/chart/draft-overlay-hide.leaf.ts`); it needs a signed-in
   session.
 
+- `ks-feed-row` (`3d109a2ac1`) under Run, a `Data feeds` row
+  (`kscript-feed-row`) lists the feeds the open script loads and how many
+  slots they take (`kscript-feed-slots`); a press on a feed's chip
+  (`kscript-feed-<source>-btn`) starts it off, and `kscript-feed-card`
+  explains it. Make room can offer the same (`make-room-choose-feeds-btn`),
+  and Publish notes that every feed counts
+  (`indicator-publish-every-feed-note`). Source only (2026-12-25,
+  `27d9246f9e`), `src/components/scriptEditor/shell/EditorFeedRow.vue`.
+  Needs a signed-in session and a script with a switchable feed.
+- `ks-agent-draft` (`9859977279`) a connected AI agent can write an
+  Indicator on the open chart: a row in the editor
+  (`kscript-agent-draft-row`) reads `<agent> is writing`, then `<agent>
+  finished. Version <n>`, with stop, allow and close
+  (`kscript-agent-draft-stop`, `kscript-agent-draft-allow`,
+  `kscript-agent-draft-close`). Source only (2026-12-25, `27d9246f9e`),
+  `src/components/scriptEditor/shell/AgentDraftRow.vue`. Needs a signed-in,
+  verified session on a computer and a connected agent.
+
 ## How to get to it (user POV)
 
 - Click the `</>` button in the ticker bar, or open Super Search (the

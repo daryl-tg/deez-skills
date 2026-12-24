@@ -7,6 +7,13 @@ keyboard shortcuts, performance, language and release notes, and a guest can
 open all four.
 Every guest-walled control raises the same sign-in dialog, and this entry is
 where that shared wall is described.
+Source re-read 2026-12-25 on `origin/main` `27d9246f9e` (67 commits past
+`f8c62fa04d`), not driven (Aside reported a newer CLI again): release 4.69.0
+is a weekly roundup, so `?whatsnew=latest` no longer opens the What's new
+window (`set-weekly-roundup`); Super Search adds `New dashboard`, `Creator
+feeds`, `Indicator stats`, `Integrations` and `What's new in wrun`; the CME
+form is a new contract form (`cme-contract-form`); clan and call changes are
+in `ss-social-1225`.
 Source re-read 2026-12-24 on `origin/main` `f8c62fa04d` (82 commits past
 `be62323078`), not driven (Aside reported a newer CLI again): the
 plans page sells CME data as two halves with a Plus price (`plans-page`);
@@ -419,8 +426,9 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
 - `set-notes` the Release notes page lists versions, and a release's
   Spotlight badge replays its spotlight. On a computer the selected
   release's pane starts with the row's title (`2987c6990e`). Since
-  `eeb8dd81d9` the catalog's latest is `4.63.0` (no audience), so the page
-  should lead with `4.63.0 Latest` (source, 2026-12-07 on `a9e024b20f`).
+  `9c8bdac054` the catalog's latest is `4.69.0` (`This week in
+  OpenMarket`, 2026-12-24, no audience), so the page should lead with
+  `4.69.0 Latest` (source, 2026-12-25 on `27d9246f9e`).
 - `set-whats-new` the What's new window (`eeb8dd81d9`): a 940 px desktop
   window (`release-notes-sheet`) with a list of the release's changes
   (`release-notes-changes`, rows `release-notes-row` with `role=tab` and
@@ -432,9 +440,15 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
   latest release). Share on X opens
   `https://x.com/intent/tweet?text=…&url=https://openmarket.xyz/new/<slug>`
   (the More pane shares `/new`). Settings > Release notes is NOT this
-  window. A guest reaches it through `?whatsnew=<slug|latest>`, read after
-  chart ready and then dropped from the address; the boot auto-open never
-  fires for a guest, and a phone gets `ReleaseNotesPhoneCard` instead.
+  window. `?whatsnew=<slug|latest>` is read after chart ready for any
+  visitor, a guest included, and then dropped from the address. **It does
+  not reach this window on the current catalog:** the latest release,
+  `4.69.0`, is told only by its spotlight, so `latest` and an unknown slug
+  open the weekly roundup (`set-weekly-roundup`), and a clip slug of an
+  older release opens Settings > Release notes at that change
+  (`resolveWhatsNewTarget`, `openAt`; source, 2026-12-25). The boot
+  auto-open never fires for a guest, and a phone gets
+  `ReleaseNotesPhoneCard` instead.
   Clip slugs: `delta-bubbles-pro`, `alert-sounds`, `notifications`,
   `gex-levels`, `extended-hours`, `profile-delta`, `reverse-a-position`,
   `fib-levels`. Source, 2026-12-07 on `a9e024b20f`; live verification
@@ -927,6 +941,84 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
 
 The editor row is covered in [script editor](./script-editor-and-kscript.md)
 `ks-open`.
+
+- `set-weekly-roundup` (`9c8bdac054`, `024bdfdc32`, release 4.69.0) the
+  weekly roundup window (`weekly-roundup`): `See what’s new.`, three
+  highlights (`Screen your watchlist`, `Jump to a date range`, `Add to
+  ChatGPT`, handles `[data-item="watch|dates|chat"]`), `Not now` and `View
+  all 20 updates` (`[data-item="all"]`), which opens a reader with topic
+  links and small examples; `feature-spotlight-close-btn` closes it. An
+  account older than a week that has not seen it gets a notice card over the
+  first chart (`release-notice-card`, `20 updates this week`, `Explore
+  what’s new`); `release-notice-card-open` and `release-notice-card-close`
+  both mark it seen. A guest never gets the card. The roundup also takes the
+  boot from the older launch windows; only the notice to members moved to
+  Max (`4.57.0`, held until the end of February 2027) still comes first. Source only (2026-12-25,
+  `27d9246f9e`), `src/components/releaseNotes/WeeklyRoundup.vue`. Signed-out
+  recipe: open `/chart/?whatsnew=latest`, expect `weekly-roundup` and no
+  `release-notes-sheet`, press `[data-item="all"]`, then close it.
+- `ss-new-doors` Super Search lists `New dashboard`
+  (`featureCommands:new-dashboard`; a guest gets the sign-in card), `What's
+  new in wrun` (`wrun-whats-new`, opens the wrun release notes; also in the
+  editor's settings, `settings-indicator-whats-new`), `Creator feeds`
+  (`feeds-creator-home`, signed in with `feeds`), `Indicator stats` (the
+  author of a published Indicator) and `Integrations`
+  (`settings:integrations`, below). Source only (2026-12-25, `27d9246f9e`).
+  Signed-out recipe: search `wrun changelog` and expect the row.
+- `integrations-door` (`60dfadd485`) with the `integrations` flag on, the
+  Products menu ends with `Integrations` (`nav-products-integrations-btn`).
+  A signed-in person goes to Settings > Connections, whose first group is
+  then `Integrations`: `See what they do` (`connections-integrations-more`),
+  `Add to server` on Discord (`connections-discord-add-btn`) and the Claude
+  and ChatGPT row (`connections-agents-connect-btn`, behind the agent
+  gates). A guest goes to the website's page, which is `Page not found` for
+  anyone without the flag. With the flag off all three are as before. Source
+  only (2026-12-25, `27d9246f9e`),
+  `src/utility/integrations/integrations.util.ts`. Recipe: set
+  `kiyo.flag-overrides` to `{"integrations":true}`, open Products, expect
+  the row; do not press Add to server.
+- `cme-contract-form` (`beabfbcd5e`) signed in, the CME Non-Professional
+  form asks yes or no questions, employment status and a home address, then
+  a contract checkbox, `Confirm and continue` or `Don't accept`
+  (`declaration-question-<id>`, `-employment-select`, `-contract-checkbox`,
+  `-confirm-btn`, `-decline-btn`, each behind the venue's own prefix). The
+  old legal name, employer, occupation and Professional or Non-Pro buttons
+  are gone. Settings > Subscriptions keeps the receipt
+  (`subscriptions-cme-contract-receipt-btn`). Source only (2026-12-25,
+  `27d9246f9e`),
+  `src/components/dialogs/market-data/MarketDataContractForm.vue`. Recipe: a
+  test account in the CME flow; stop before confirm, it is a contract.
+- `plans-bag-bar` (`a22a7a5778`) the plans page's cart bar
+  (`market-data-bag-bar`) hangs on the page body and stays at the bottom of
+  the window while the page scrolls. Source only (2026-12-25, `27d9246f9e`),
+  `src/components/market-data-bag/MarketDataBagBar.vue`. Needs a signed-in
+  account with an item in the cart.
+- `ss-social-1225` Board and clan changes, all behind `om-social-network`
+  and signed in. **Calls:** a market with no feed to settle it is refused
+  (`OpenMarket has no price feed that can settle this market.`), so is a
+  formula chart (`This chart plots a formula. Use a single market.`); an
+  ended call not yet graded reads `Result coming`; the chart in a call
+  labels its candles and the called price (`social-call-mini-label`,
+  `social-call-mini-called`). **Trades:** trades closed in the last day stay
+  listed (`clan-trades-closed`, `Last 24 hours`); the share sheet of a
+  person in no clan says `You are in no clan yet`
+  (`clan-trade-sheet-no-clans`, `clan-trade-sheet-find-clan`), and a linked
+  wallet or key has a `More` button (`clan-trade-sheet-more-<id>`). **Seats
+  and invites:** an offered seat is accepted or declined on the clan page
+  (`social-clans-page-take-seat`, `social-clans-page-decline-seat`) or in
+  the notification (`social-inbox-clan-<action>-<id>`); a sent invite can be
+  taken back (`social-clans-invite-cancel-<userId>`), and the invited person
+  may read `This invite was taken back or has ended.` **Live pages:** other
+  members' posts, edits and deletes arrive with no reload, and a reader who
+  scrolled down gets a new posts button (`social-clan-wall-new`); hiding
+  another member's chat line asks first. **Composer:** the People audience
+  is gone and a kept one opens as `Only me`; a refused picture says why
+  (`This file is over 5 MB.`). Commits `50e1c41cf8`, `9262a0e8e3`,
+  `9ced881cf6`, `13b3e50f21`, `69147d6849`, `06b51d3f45`, `3850bdab89`,
+  `350989c56e`. Source only (2026-12-25, `27d9246f9e`). Recipe: a clan
+  member with a second account; read `social-composer-audience-*` for no
+  `people`, and search a market with no feed in
+  `social-call-maker-market-input`; cancel only an invite the run sent.
 
 ## How to get to it (user POV)
 

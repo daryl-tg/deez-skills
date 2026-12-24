@@ -4,6 +4,10 @@ The ticker bar is the chart's primary control strip: the symbol picker, a varian
 chip, quick-interval buttons, the interval chevron, the chart-type picker, and the
 layout picker. Changing any of them re-drives the whole data plane, so each proof
 must show the chart actually reloaded — not just that a menu opened.
+Source re-read 2026-12-25 on `origin/main` `27d9246f9e` (67 commits past
+`f8c62fa04d`), not driven (Aside reported a newer CLI again): a US stock
+shows its 24 hour volume in the top bar (`tb-stock-volume`); range and tick
+charts take more scripts (`int-range-charts`).
 Source re-read 2026-12-24 on `origin/main` `f8c62fa04d` (82 commits past
 `be62323078`), not driven (Aside reported a newer CLI again): bond
 prices past a bond's last vouched day (`sym-bond-price`), range and tick
@@ -547,11 +551,14 @@ the memecoin rows (signed-in only) and the third interval menu in
   and VWAP runs unless its anchor is `Custom` (since `e051e50da6` its line
   draws from the first bar). Since `9f67ad7197` an own, community or store
   package, or an editor draft, runs on a range chart too when it reads
-  only open, high, low, close, volume or their blends on the chart's own
-  timeframe. One that reads a time, the session or a bar length refuses
-  with `<name> works with bar times, and range bars have no time of their
-  own. Pick a time interval to use it.`, any other with `<name> is off on
-  a range chart. Pick a time interval to use it.`
+  what a range bar can answer. Since `68dfd1e4db` that is the bar's own
+  prices, volume and their blends, the time facts of its open
+  (`bar_open_sec`, `trade_date`, `session`), and closed candles of a
+  coarser interval of the chart's market. A refused feed is named: `<name>
+  reads <feed>, which a range chart cannot give. Pick a time interval to
+  use it.` The older sentences, `<name> works with bar times, and range
+  bars have no time of their own. …` and `<name> is off on a range chart.
+  …`, remain for the other refusals (source, 2026-12-25)
   (`packages/wrun-chart-host/src/utility/wrun/wrun-range-sheet-rule.util.ts`);
   a strategy, another series, Ichimoku, Pivot Points, Zig Zag, Bar
   Statistics, heatmaps, footprint, TPO, hosted runs and indicator alerts
@@ -592,10 +599,13 @@ the memecoin rows (signed-in only) and the third interval menu in
   `e807755591`): `tick-charts` is still dark and not a guest default, and
   on a lane whose flags fetch fails the override cannot light it. Since `2811b0c3d6` a tick chart runs a person's own browser
   Indicator (an own, community or store package, or an editor draft)
-  when it asks only for the chart's own timeframe and plain `ohlcv` and
-  `time` inputs (`bar_open_sec`, `trade_date`, `session`): a strategy,
-  another timeframe, other inputs, a hosted run or a row budget below the
-  drawn bars refuse after the add with a parked legend line
+  when it asks for plain `ohlcv` and `time` inputs (`bar_open_sec`,
+  `trade_date`, `session`) and, since `68dfd1e4db`, closed candles of a
+  coarser interval of the chart's market or `trades` volume by side: a
+  strategy, `bar_close_sec` or `session_last`, a still-forming coarser
+  candle, any other feed (`<name> reads <feed>, which a tick chart cannot
+  give. …`), a hosted run or a row budget below the drawn bars refuse
+  after the add with a parked legend line
   (`packages/wrun-chart-host/src/utility/wrun/wrun-tick-run.util.ts`). A
   range chart has its own rule for those packages, above.
   Range fixes since `eb24274710`, `0772df9ab7` and `ab4c60a861`: the price
@@ -1076,6 +1086,12 @@ the memecoin rows (signed-in only) and the third interval menu in
   `security-info-copy-cik-btn` and expect a check and no toast.
 
 - `sym-feeds-category` (Unmerged branch `daryl/feeds-as-symbols` at `305ba2736a`, driven 2026-12-22 on a local relay with sample feeds): Feeds is its own category (`search-v2-category-feeds-btn`) on every opener that reads a feed: main chart, formula, compare and watchlist add, on desktop and mobile web. All and every market list hold no feed. Signed in, `yours-list` lists your feeds once each, private ones included; a second account sees the public ones only. Arrows move the highlight and its details; a click only shows details, Enter opens or adds.
+
+- `tb-stock-volume` (`371f27bd35`) a US stock's top bar shows `24h Volume`
+  in dollars (`tb-ms-volume`) with no open interest or funding beside it; a
+  narrow bar can fold it away. Source only (2026-12-25, `27d9246f9e`),
+  `src/components/TickerBar/TBMarketStats.vue`. Guest recipe: open POLYGON
+  `AAPL/USD` at 1,440 px or wider and read `tb-ms-volume`.
 
 ## How to get to it (user POV)
 

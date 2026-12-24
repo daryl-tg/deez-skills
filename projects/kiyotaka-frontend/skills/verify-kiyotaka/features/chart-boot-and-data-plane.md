@@ -3,6 +3,11 @@
 Opening `/chart/` mounts the chart engine, starts the Web Worker that owns every
 websocket, and draws candles for the last-used symbol. Every other proof in this
 map depends on this one working, so verify it first and never assume it.
+Source re-read 2026-12-25 on `origin/main` `27d9246f9e` (67 commits past
+`f8c62fa04d`), not driven (Aside reported a newer CLI again): the engine pin
+is `1329.226`. A release can now send a returning browser its start-up files
+as deltas (`835aaff818`, `e2ece1d6ea`); that has no visible handle, and no
+boot recipe below changes.
 Source re-read 2026-12-24 on `origin/main` `f8c62fa04d` (82 commits past
 `be62323078`), not driven (Aside reported a newer CLI again): the
 `Guest mode` button now shows on every signed-out lane

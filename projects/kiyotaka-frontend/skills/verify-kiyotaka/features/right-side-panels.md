@@ -5,6 +5,13 @@ panels to the right of the chart: Orderbook, the Tape with its docked
 Liquidations, Alerts, Objects, the ETF screener, the heatmap switch and Options,
 among others. Some open for a guest and some stop at the sign-in wall, and a
 panel can open with no data when the backend has none. Created 2026-10-27.
+Source re-read 2026-12-25 on `origin/main` `27d9246f9e` (67 commits past
+`f8c62fa04d`), not driven (Aside reported a newer CLI again): the Screener
+keeps its last numbers and stops saying it is live when a list stops
+updating (`rp-screener-stale`); Hyperliquid sub-accounts
+(`rp-hl-sub-accounts`); an expired futures contract settles its paper
+position (`rp-paper-expiry`); strategy alerts can post to a webhook
+(`rp-alert-webhook`).
 Source re-read 2026-12-24 on `origin/main` `f8c62fa04d` (82 commits past
 `be62323078`), not driven (Aside reported a newer CLI again): every
 panel head has one close X; Objects glyphs take their object's colour
@@ -565,7 +572,10 @@ panels, which a guest is not offered.
   (`screener-market-<market>-btn`) and `Heatmaps`
   (`screener-heatmap-<market>-btn`); Super Search lists `Screener:
   <market>`, `Heatmap: <market>` and each ready-made screen (desktop
-  only). The docked header's `Open as a page` (`screener-open-page-btn`)
+  only). With the `integrations` flag on, `Integrations`
+  (`nav-products-integrations-btn`) is the menu's last row, see
+  [Super Search](./super-search-and-settings.md) `integrations-door`. The
+  docked header's `Open as a page` (`screener-open-page-btn`)
   opens `/screener/<market>` or `/heatmap/<market>` (`screener-page`,
   `screener-page-back`); bare `/screener` opens the last view, bare
   `/heatmap` opens `/heatmap/coins`, any other tail its bare form, and a
@@ -810,8 +820,9 @@ panels, which a guest is not offered.
   `data-state="failed"`, `mp-state-retry`). Doors: the Products menu's
   first row and Super Search `ETFs` (`open-etfs`, aliases `etfs`, `etf
   page`, `funds`, desktop only). This is not the ETF screener panel. Since
-  `84441433a5` release 4.66.0 opens a launch window once on a computer for
-  a signed-in account older than a week, never a guest
+  `84441433a5` release 4.66.0 has a launch window, which opened once on a
+  computer for a signed-in account older than a week, never a guest, and
+  since release 4.69.0 opens only from Settings > Release notes
   (`etf-launch-hero`, `Over <n> ETFs across nine markets.`,
   `release-spotlight-etf-page-open-btn` `Open ETFs`,
   `release-spotlight-etf-page-not-now-btn` `Not now`); it also stays in
@@ -945,7 +956,8 @@ panels, which a guest is not offered.
   green and red (`--market-up-ink`, `--market-down-ink`), not the chart
   theme's candles; the Options panel keeps the theme's pair. Since
   `9cd72899da` a signed-in desktop account with its flag answers in gets
-  the Options launch window once (release 4.65.0,
+  the Options launch window once (until release 4.69.0 took the boot;
+  now only from Settings > Release notes; release 4.65.0,
   `options-desk-launch-hero`, tabs
   `options-desk-launch-hero-tab-<strategy|levels|volatility|flow>`,
   `release-spotlight-options-desk-open-btn` opens the SPY desk,
@@ -1126,7 +1138,11 @@ panels, which a guest is not offered.
   week gets one `Screeners are here.` window (`screeners-launch-hero`) with
   `release-spotlight-screeners-open-btn` (the Stocks page) and
   `release-spotlight-screeners-not-now-btn`; it takes the boot from every
-  older launch, tick charts included. Never a guest. Clear
+  older launch, tick charts included. Since release 4.69.0 (`9c8bdac054`)
+  the weekly roundup takes the boot from this window, the ETF window and
+  the Options window in turn, so none of them opens by itself any more;
+  each replays from its Spotlight badge in Settings > Release notes
+  (`bootReplacesOlder`; source, 2026-12-25). Never a guest. Clear
   `localStorage['kiyo.screenersLaunch.seen.v1:<account id>']` to see it
   again. Source only (2026-12-22, `38b24349f1`).
 - `rp-screener-futures` (`d4c92d3cc1`, behind `screener-all-markets`)
@@ -1344,6 +1360,48 @@ panels, which a guest is not offered.
   narrow table writes one money form that fits every cell, so the sign
   survives (`+588` at about 1000 px, `+$588.15` wide), and date heads fall
   back from `Jan 5` to `1/5`. Source only (2026-12-21).
+
+- `rp-screener-stale` (`5bfd1c9833`) a reopened Screener list keeps its last
+  numbers until each is read again, and after a failed refresh the foot
+  (`screener-footer-line`) stops saying the list is live. Source only
+  (2026-12-25, `27d9246f9e`), `src/components/screener/ScreenerBody.vue`.
+  Recipe, signed out with `{"screener-all-markets":true}`: open
+  `/chart/screener/coins`, block its data requests, wait for a refresh,
+  expect the numbers to stay and the live words to go.
+- `rp-screener-undo-page` (`a22a7a5778`) on the Screener page undo and redo
+  work wherever the focus is, but not in a text field or under a dialog;
+  docked, the focus must be inside the Screener. The wrun scan no longer
+  lists an Indicator's internal outputs as columns, filters or CSV fields.
+  Source only (2026-12-25, `27d9246f9e`). Recipe, signed out with the same
+  flag: sort by `screener-sort-<key>-btn`, click empty page space, press
+  Cmd+Z.
+- `rp-hl-sub-accounts` (`593ab5cd88`) a connected Hyperliquid wallet's
+  sub-accounts sit beside `Main` in the account switchers
+  (`hl-account-scope-account-<id>`); the order confirmation and the wallet
+  menu name the account in use (`hl-order-confirm-account`,
+  `hl-wallet-menu-account`), the link step says they come with it
+  (`hl-link-sub-accounts`), and a transfer needs `Main` (`Switch to Main to
+  transfer.`). Source only (2026-12-25, `27d9246f9e`). Needs a wallet with
+  sub-accounts; switch and read, never place an order.
+- `rp-paper-expiry` (`489d0eea02`) a paper position in a dated futures
+  contract reads `Expired <date>, settling` after expiry and then settles at
+  the last trade; with no price it can be removed
+  (`hl-positions-remove-expired`). A new order on it is refused: `This
+  contract has expired: it takes no new orders.` The history says how it
+  ended (`paper-history-ended`, `paper-trade-sheet-expired`). Source only
+  (2026-12-25, `27d9246f9e`),
+  `src/components/hyperliquid/account-panel/HLPositionsTab.vue`. Needs a
+  paper position held past an expiry.
+- `rp-alert-webhook` (`4ca1c17647`) signed in, an alert on a strategy can
+  send each trade to the person's own bot: Insert > Variables offers
+  `{{strategy.*}}`, and with Webhook on a hint under the message says what
+  the bot receives (`alert-create-webhook-body-hint`,
+  `alert-dialog-webhook-body-hint`, for example `Your webhook receives only
+  this JSON, with the values filled in.`). The alert history says when a
+  message was not sent or not confirmed (`alert-history-not-sent`, `Delivery
+  not confirmed: <channels>`). Source only (2026-12-25, `27d9246f9e`),
+  `src/utility/alert/alert-message-template.util.ts`. Recipe: type JSON in
+  the message and read the hint; do not press Set.
 
 ## How to get to it (user POV)
 
