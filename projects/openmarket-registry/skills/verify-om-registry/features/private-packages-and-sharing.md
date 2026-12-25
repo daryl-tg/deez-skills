@@ -9,6 +9,9 @@ link does not let them back in. The owner also edits the listing's name and desc
 the owner included, learns how many people saw the Indicator: the seen mark is kept for shipped apps
 and counts nothing, and the reach reads are gone.
 
+Re-driven 2026-12-26 on openmarket-registry `579e9af6` (one commit since `364d63cd`; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside could not connect and also reported a newer CLI; lane
+18160): proved for the first time, `ask-ignored`.
 Re-driven 2026-12-25 on openmarket-registry `364d63cd` (14 commits since `3c5d19fc`; fresh detached
 worktree, Bun 1.3.14; HTTP; lane 18160 again and the 18172 lane): proved for the first time,
 removing a member from a group.
@@ -201,6 +204,10 @@ another account, no bearer and a missing row. Limitations: groups, personal link
   a wrong code answers 404. `POST …/access-requests` with `{"code"}` answers `{"state":"pending"}`;
   the owner sees it in `GET …/access-requests` and `GET /v1/me/access-requests`, and
   `POST …/access-requests/:id/approve` answers `{"grant":…}`.
+- `ask-ignored`: `POST …/access-requests/:id/ignore` by the owner answers `{"state":"ignored"}` and
+  the ask leaves their list. The asker is not told: asking again answers `{"state":"pending"}` and
+  does not bring it back. A second decision answers 409 `request_not_pending` ("this ask was already
+  decided"), and anyone but the owner reads 403. From source, one person may ask 20 times a day.
 - `invite-join`: `PATCH …/invite-link` with `{"mode":"join","max":5}`; the invite card then joins
   the reader (`"has_access":true,"joined":true`) and `joined` counts 1. `POST …/invite-link` with
   `{"rotate":true}` mints a new code. The old code answers 404 only to a reader without access: a

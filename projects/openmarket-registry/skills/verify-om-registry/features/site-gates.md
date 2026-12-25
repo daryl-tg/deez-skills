@@ -7,6 +7,12 @@ account is not let in at all unless the registry allows guest publishing. A four
 internal-only mode, hides the public face: the site reads "Coming soon" and search is empty, while
 exact-name reads and publishing stay open.
 
+Re-driven 2026-12-26 on openmarket-registry `579e9af6` (one commit since `364d63cd`; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside could not connect and also reported a newer CLI; lane
+18180 with `OM_BLOCKED_COUNTRIES=KP`, lane 18164 with internal-only mode, web tokens and
+`OM_REGISTRY_PLATFORM_API_URL`): proved for the first time, which page posts the geo gate covers,
+and what an internal bearer reads in internal-only mode. It corrected both: the gate does not cover
+every write, and a platform bearer never opens the closed catalog.
 Re-driven 2026-12-24 on openmarket-registry `3c5d19fc` (the same tree as 2026-12-23; fresh detached
 worktree, Bun 1.3.14; HTTP; lane 18102 with internal-only mode and SSO, lane 18100 with the write
 fence): proved for the first time, an internal session's view of internal-only mode and
@@ -80,16 +86,18 @@ terms gate's checkbox on the browser forms, `OM_BLOCKED_REGIONS` set by hand, an
   blocked country, or whose `cf-ipcountry` and `cf-region-code` make a blocked region (`UA` and
   `43`), answers 403 `region_blocked` ("OpenMarket marketplace payments and publishing are not
   available in your region."): the report door and an owner's `PATCH` alike. The same region code
-  under another country (`US`, `43`) passes the gate, and so does `MY`. A read from a blocked
-  country answers as usual (`src/geo-gate.ts`; the gate runs in `dispatch` before any route).
-  `OM_BLOCKED_REGIONS` and `OM_BLOCKED_COUNTRIES` count only while `OM_REGISTRY_GEO_GATE=on`.
-  `OM_BLOCKED_REGIONS` is a comma list of full ISO 3166-2 codes and replaces the default four; an
-  empty value keeps them. Live 2026-12-20 with `OM_BLOCKED_REGIONS=US-TX`: the boot log reads `geo
-  gate ON: blocks countries CU,IR,KP and regions US-TX on writes`; `POST /v1/me/terms` with
-  `cf-ipcountry: US` and `cf-region-code: TX` (or `US-TX`, taken whole) answers 403
-  `region_blocked`, `US` with `CA` and `UA` with `43` pass the gate (the default list is gone), `KP`
-  is still refused, a `cf-region-code` with no `cf-ipcountry` is ignored, and `/v1/health` and the
-  home page answer 200 from `US-TX`.
+  under another country (`US`, `43`) passes the gate, and so does `MY`. The gate covers every `/v1`
+  write and these page posts only: `/publish/web`, `/buy`, `/buy/checkout`, `/sell/start`,
+  `/sell/onboard`, `/sell/list/…` and `/me/listings/…`; the page report form and the watch editor
+  pass it (`GATED_PAGE_DOORS`). A read from a blocked country answers as usual (`src/geo-gate.ts`;
+  the gate runs in `dispatch` before any route). `OM_BLOCKED_REGIONS` and `OM_BLOCKED_COUNTRIES`
+  count only while `OM_REGISTRY_GEO_GATE=on`. `OM_BLOCKED_REGIONS` is a comma list of full ISO
+  3166-2 codes and replaces the default four; an empty value keeps them. Live 2026-12-20 with
+  `OM_BLOCKED_REGIONS=US-TX`: the boot log reads `geo gate ON: blocks countries CU,IR,KP and regions
+  US-TX on writes`; `POST /v1/me/terms` with `cf-ipcountry: US` and `cf-region-code: TX` (or
+  `US-TX`, taken whole) answers 403 `region_blocked`, `US` with `CA` and `UA` with `43` pass the
+  gate (the default list is gone), `KP` is still refused, a `cf-region-code` with no `cf-ipcountry`
+  is ignored, and `/v1/health` and the home page answer 200 from `US-TX`.
 - `internal-only`: with `OM_REGISTRY_INTERNAL_ONLY=on` the boot log reads `registry: internal-only
   mode ON (OM_REGISTRY_INTERNAL_ONLY=on)` and the lane boots without `OM_REGISTRY_RANK_KEY` (each
   boot draws its own, so orders change per boot). Live 2026-12-20 for a seed-token caller: the home
@@ -99,16 +107,21 @@ terms gate's checkbox on the browser forms, `OM_BLOCKED_REGIONS` set by hand, an
   `/v1/packages/acme/io-probe` (200), its tarball (200) and `/v1/health` (200) stay open. A web
   session is internal when orange's SSO exchange answered `"internal":true`: it sees the catalog,
   scope and package pages and search as usual, while an ordinary session reads "Coming soon" and
-  404s like a visitor (live 2026-12-24). From source, a bearer is internal when its platform profile
-  says so (`OM_REGISTRY_PLATFORM_API_URL`; `src/internal-only.ts`), and sign-in, `/me` and `/sell`
-  stay open. The switch is a strict word: `on`, `off` or unset; anything else stops the boot.
+  404s like a visitor (live 2026-12-24). A web token counts on `/v1/search` alone: an internal
+  person's lists the Indicators, an ordinary one's nothing. A key whose platform profile has an
+  internal role (`QA`) reads like anyone else here, search empty and pages 404; that role opens only
+  the exact read of an agent while the community is off ([Package details](./package-details.md)
+  `internal-only`). Even an internal viewer sees Indicators only. From source, sign-in, `/me` and
+  `/sell` stay open. The switch is a strict word: `on`, `off` or unset; anything else stops the
+  boot.
 - `guest-tier`: while `OM_REGISTRY_ALLOW_GUEST_PUBLISH` is not `1`, a seed token with
   `"tier":"guest"` answers 401 `unauthorized` ("a valid bearer token is required") on every route
   that needs a bearer, `GET /v1/me` as well as a publish: the verifier drops it (`src/auth.ts`).
   With the switch at `1` both answer 200.
 - `kscript-fence`: `REGISTRY_KSCRIPT_WRITE_FENCE=on` prints a boot line and refuses a publish of
   kind `kscript` with 409 `kscript_write_fenced`. The kind `kscript-indicator` answers 410
-  `kind_retired` with or without the fence (`src/write-fence.ts`).
+  `kind_retired` with or without the fence, and so, from source, does `kscript-library`
+  (`RETIRED_PACKAGE_KINDS` in `src/alert-share/kinds.ts`; the fence is `src/write-fence.ts`).
 
 ## How to get to it (user POV)
 

@@ -6,6 +6,10 @@ reach what they own: their watches and agents, the cover editor for a package's 
 listing editors. Signing out ends the browser session and shows a signed-out page. SSO is the only
 way in: the key door at `/login` was deleted in `34ba4c34`, and a box without SSO has no sign-in.
 
+Re-driven 2026-12-26 on openmarket-registry `579e9af6` (one commit since `364d63cd`; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside could not connect and also reported a newer CLI;
+lanes 18102 and 18166): proved for the first time, that `/sso` shares the sign-in limit, and the
+token delete with no bearer.
 Re-driven 2026-12-24 on openmarket-registry `3c5d19fc` (the same tree as 2026-12-23; fresh detached
 worktree, Bun 1.3.14; because Aside could not connect to its browser, the browser steps ran on
 `agent-browser`; lane 18104): the follows grant's renewal, outage and end of session again, and for
@@ -126,7 +130,10 @@ pressed; the "My watches" Visibility and Sort comboboxes were left at their defa
   sign-in did not start in this browser, or it took longer than ten minutes."
 - `login-limit`: after 60 sign-in starts from one address, `/login` answers 429 "Too many sign-in
   attempts" ("The registry is rate-limiting sign-ins right now; try again in a minute.") with
-  `retry-after: 60`; another address still gets its redirect.
+  `retry-after: 60`; another address still gets its redirect. Coming back from the chart app counts
+  against the same 60: `/sso` then answers 429 "Sign-in did not complete" ("The registry is
+  rate-limiting sign-ins right now; wait a minute, then start again."). From source, all addresses
+  together share a ceiling of 600.
 - `follows-grant`: with `OM_REGISTRY_SSO_FOLLOWS_GRANT` on (`1`, `true` or `on`) and its three
   companions (`OM_REGISTRY_SESSION_TOKEN_KEY`, a base64 key of 32 bytes;
   `OM_REGISTRY_SESSION_TOKEN_KEY_ID`; `OM_REGISTRY_FOLLOWS_AUTH_URL`), each SSO session holds a
@@ -205,18 +212,19 @@ pressed; the "My watches" Visibility and Sort comboboxes were left at their defa
   `OM_REGISTRY_WEB_TOKEN_TTL_SEC`: 600 on a lane that sets it to 600); the token is a bearer for
   `GET /v1/me/packages`. A malformed body answers 400 `{"error":"invalid_request"}`, an orange
   answer with no `username` 401 `{"error":"exchange_denied"}`, an orange 500 503
-  `{"error":"exchange_unavailable"}`. `DELETE /v1/auth/token` with the bearer answers 204, and the
-  revoked token then answers 503 `verifier_not_configured` on a seed-token lane, like any unknown
-  bearer (`src/server/routes/web-tokens.ts`). The boot log reads `web tokens ENABLED (POST
-  /v1/auth/exchange, ttl 3600s, bearer CORS for <chart app>)`. A preflight `OPTIONS
-  /v1/me/packages` from the chart app's origin with `access-control-request-headers:
-  authorization` answers 204 with `access-control-allow-origin` set to that origin and
-  `authorization` among the allowed headers, and a bearer read from that origin carries the same
-  `access-control-allow-origin`. From another origin the preflight answers 204 with
-  `access-control-allow-origin: *`. `OM_REGISTRY_API_ORIGINS` replaces the chart app's origin with
-  its own list; a listed origin is echoed only on the preflight and on a read that carries a bearer,
-  and every other read, and every page, answers `*`. A web token's publishing name is judged on the account's
-  current username ([Publish a package](./publish-a-package.md) `current-username`).
+  `{"error":"exchange_unavailable"}`. `DELETE /v1/auth/token` with no bearer answers 401
+  `unauthorized`; with the bearer it answers 204, and the revoked token then answers 503
+  `verifier_not_configured` on a seed-token lane, like any unknown bearer
+  (`src/server/routes/web-tokens.ts`). The boot log reads `web tokens ENABLED (POST
+  /v1/auth/exchange, ttl 3600s, bearer CORS for <chart app>)`. A preflight `OPTIONS /v1/me/packages`
+  from the chart app's origin with `access-control-request-headers: authorization` answers 204 with
+  `access-control-allow-origin` set to that origin and `authorization` among the allowed headers,
+  and a bearer read from that origin carries the same `access-control-allow-origin`. From another
+  origin the preflight answers 204 with `access-control-allow-origin: *`. `OM_REGISTRY_API_ORIGINS`
+  replaces the chart app's origin with its own list; a listed origin is echoed only on the preflight
+  and on a read that carries a bearer, and every other read, and every page, answers `*`. A web
+  token's publishing name is judged on the account's current username ([Publish a
+  package](./publish-a-package.md) `current-username`).
 
 ## How to get to it (user POV)
 

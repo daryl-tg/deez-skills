@@ -9,6 +9,10 @@ disclosure, with no tabs. An agent-plugin is hidden from the public while the co
 No page shows a usage number to anyone: there is no Installs fact, and the summary sends
 `"downloads":null`.
 
+Re-driven 2026-12-26 on openmarket-registry `579e9af6` (one commit since `364d63cd`; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside could not connect and also reported a newer CLI;
+lanes 18126 and 18166): proved for the first time, `version-page`, and an internal-only agent read
+with a chart web token (an internal person's 200, an ordinary one's 404).
 Re-driven 2026-12-25 on openmarket-registry `364d63cd` (14 commits since `3c5d19fc`; fresh detached
 worktree, Bun 1.3.14; HTTP and `agent-browser`, because Aside could not connect to its browser;
 lanes 18194 and 18192): proved for the first time, `package-title`, `capitals`, and an internal-only
@@ -118,6 +122,9 @@ record](./watch-pack-and-trading-record.md); feeds have [Feeds](./feeds.md).
   the query: `/@Acme/Tide-Lines?x=1&y=B` goes to `/@acme/tide-lines?x=1&y=B`, on GET and HEAD. Only
   the scope and name change (`/@ACME/tide-lines/Report` keeps `Report`). A POST is not redirected,
   and `/v1/packages/Acme/…` and `/embed/@Acme/…` answer 404.
+- `version-page`: `/@scope/name@1.0.0` opens the page of that one version, titled
+  `@scope/name@1.0.0`. A version that does not exist (`@9.9.9`) or is not a version (`@abc`) answers
+  the JSON 404.
 - `indicator-page`: an Indicator's page has h1 `h1.wp` with its display name (not `@scope/name`),
   the line `p.pk-draws` ("Draws over price · 2 lines, 2 settings", or "Draws in a lower pane · …"),
   "Open on chart" (an `a.pk-btn` to the chart app when `OM_REGISTRY_CHART_APP_URL` is set, else a

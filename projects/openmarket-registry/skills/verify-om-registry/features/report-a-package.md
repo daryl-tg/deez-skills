@@ -6,6 +6,11 @@ for review. Clients send the same report as JSON, and each reporter gets a small
 per minute. On a registry with a feeds relay, a creator feed that has no package can be reported too,
 and a rights owner can leave an email and is owed an answer in two working days.
 
+Re-driven 2026-12-26 on openmarket-registry `579e9af6` (one commit since `364d63cd`; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside could not connect and also reported a newer CLI; lane
+18126): proved for the first time, `report-honeypot` and the JSON door's 400 for a broken body and
+its 413. It corrected `report-refused`, and `feed-report` from source (`feedReportJson`): 415
+depends on the `content-type` alone.
 Re-driven 2026-12-24 on openmarket-registry `3c5d19fc` (the same tree as 2026-12-23; fresh detached
 worktree, Bun 1.3.14; HTTP; lane 18180 as C3): proved for the first time, a web token as a feed's
 reporter.
@@ -96,9 +101,10 @@ proved in [Admin moderation](./admin-moderation.md).
   `{"ok":true,"id","updated":false}` and a repeat 200. Reasons are `copied_licensed_data`,
   `false_or_misleading`, `impersonation`, `personal_data`, `spam` and `other`. The relay's head
   confirms the feed: a feed it does not hold is 404 and a relay that does not answer 503
-  `read_unavailable`. An unknown key or reason is 400, a body that is not JSON 415, the sixth report
-  from one reporter 429. A feed that has a package is filed as that package's report. Every report
-  on a feed also asks the relay to check its numbers (`PUT /api/v2/feed-moderation/…` with
+  `read_unavailable`. An unknown key or reason is 400, a `content-type` other than
+  `application/json` 415, a body that does not parse 400, the sixth report from one reporter 429. A
+  feed that has a package is filed as that package's report. Every report on a feed also asks the
+  relay to check its numbers (`PUT /api/v2/feed-moderation/…` with
   `{"via":"report","at","reported":true}`). Without `FEEDS_RELAY_ORIGIN` the door is 404
   (`feedReportJson` in `src/server/routes/reports.ts`). A web token files one like any bearer (201,
   a repeat 200, a feed that does not exist 404).
@@ -112,8 +118,13 @@ proved in [Admin moderation](./admin-moderation.md).
   too. It never names a reporter. A value that is not an http(s) URL stops the boot.
 - `report-limit`: the sixth report from one reporter within a minute answers 429
   `report_rate_limited` with `retry-after: 60`.
-- `report-refused`: a non-JSON body answers 415 `unsupported_media_type`, an unknown reason or
-  category 400 `bad_request`, and an unknown package 404.
+- `report-refused`: a `content-type` other than `application/json` answers 415
+  `unsupported_media_type`, a body that does not parse 400 `bad_request` ("the report body is not
+  valid JSON"), one over 16 KB 413 `payload_too_large`, an unknown reason or category 400
+  `bad_request`, and an unknown package 404.
+- `report-honeypot`: the page form has a field people do not see, `website`. A post that fills it
+  answers 303 to the package page like nothing happened, and stores no report (the
+  `upsertOpenReport` count does not move).
 - The admin queue and its decisions: [Admin moderation](./admin-moderation.md).
 
 ## How to get to it (user POV)

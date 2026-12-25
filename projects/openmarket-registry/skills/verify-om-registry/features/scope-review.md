@@ -8,6 +8,9 @@ package gets. An admin approves it, which lists it, or denies it with a sentence
 which takes it down. Approved scopes stay approved; a later version that adds a new one is held
 again.
 
+Re-driven 2026-12-26 on openmarket-registry `579e9af6` (one commit since `364d63cd`; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside could not connect and also reported a newer CLI; lane
+18176): proved for the first time, `denial-lifted`.
 Re-driven 2026-12-24 on openmarket-registry `3c5d19fc` (the same tree as 2026-12-23; fresh detached
 worktree, Bun 1.3.14; HTTP; lane 18100): proved for the first time, a scope declared in the agent's
 manifest with no engine, and the entitlement's verdict on a held package. From source, corrected
@@ -121,6 +124,10 @@ driven 2026-12-05), the Mongo store and the switch turned off over a stored hold
 - `re-hold`: after an approval, a new version with the same scopes publishes unheld. A version
   that adds a scope no admin approved is held again, and the refusal and the queue name only the
   new scope ("it spends from your om wallet (wallet:execute)").
+- `denial-lifted`: lifting a denial does not approve the package. `action=unsuspend` on
+  `/admin/moderate` with a note lands on `?done=unsuspend`; the package then answers 403
+  `under_review` again and is back under "Held for review". With no note it answers 400 and nothing
+  changes.
 - `not-held`: an approve or deny for a package that is not held answers 409 with the HTML page
   "Action refused" (from source, the JSON code is `not_held`).
 

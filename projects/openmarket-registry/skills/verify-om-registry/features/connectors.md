@@ -5,6 +5,10 @@ Each sync grants access to the members who hold a mapped role and have linked th
 account, and takes it away when they lose the role or the server is disconnected. Whop connects
 through a company API key instead. On a lane, fixture files stand in for both vendors.
 
+Re-driven 2026-12-26 on openmarket-registry `579e9af6` (one commit since `364d63cd`; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside could not connect and also reported a newer CLI; lane
+18180 with the fixtures and 18112 and 18170 for the Whop boots): proved for the first time,
+`member-claim`. The Whop check's three boot lines passed again, the 500 case included.
 Re-driven 2026-12-24 on openmarket-registry `3c5d19fc` (the same tree as 2026-12-23; fresh detached
 worktree, Bun 1.3.14; HTTP; lane 18180 as C with the fixtures, and 18192 for the Whop boots): proved
 for the first time, `sources-by-connection`. The Whop boot check's three answers and both sign-in
@@ -63,7 +67,7 @@ Whop's refusal of the code exchange and of the callback. Limitations: the callba
 the account check on confirm, `"removable":false` and the Whop start refusal were last driven
 2026-12-03, and the package's sources count 2026-12-02; the Discord bot token check (its API base
 is fixed to discord.com), the Whop company key, member confirm and webhook routes, the sharing
-pages in the chart app, `…/connections/claim`, a broken or down server and the nightly reconcile
+pages in the chart app, a broken or down server and the nightly reconcile
 were not driven.
 
 ## Sub-features
@@ -93,6 +97,11 @@ were not driven.
   …/sources` detaches them all (204, and 204 again), and the holder reads 403. Another account
   answers 403, an unknown connection 404 `unknown_connection`, and missing refs, an unknown role or
   more than 250 refs 400.
+- `member-claim`: `links` in the connection read holds one URL per package, `<chart
+  app>/?indicator=<name>&via=<code>`, to post in the server. A member who opens it signed in claims
+  with `POST /v1/packages/:scope/:name/connections/claim` and `{"via":"<code>"}`: 200
+  `{"has_access":true,"vendor":"discord","ref_names":["VIP"]}`. An unknown code answers 404 and a
+  missing one 400. Not driven: a person who has not linked their Discord account.
 - `disconnect`: `DELETE /v1/me/connections/:id` answers 204; the member's access ends (403) and the
   list is empty.
 - `whop-start`: `POST /v1/me/connections/whop/start` answers 400 `whop_uses_company_key` ("Whop

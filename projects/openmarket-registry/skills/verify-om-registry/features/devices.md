@@ -5,6 +5,9 @@ the person opens it signed in, sees which machine and key will publish as their 
 approves or denies. Their Devices page then lists every machine, where each one can be renamed or
 removed. om reads the same list over the API, and anyone can read a device's public key record.
 
+Re-driven 2026-12-26 on openmarket-registry `579e9af6` (one commit since `364d63cd`; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside could not connect and also reported a newer CLI; lane
+18126 with auto-approve): proved for the first time, `own-device`.
 Re-driven 2026-12-16 on openmarket-registry `25a32e59` (!361, the one `src/` commit since
 `7ddf6303`; fresh detached worktree, Bun 1.3.14; HTTP only, because Aside still reported a newer
 CLI, 2.26.1215.1717 over the installed 1.26.1126.1735; lane 18172 with the 2026-12-12 scope again;
@@ -81,6 +84,9 @@ not waited for.
 - `auto-approve`: with `OM_REGISTRY_DEVICES_AUTO_APPROVE=1` (a local switch; from source the boot
   refuses it under `NODE_ENV=production`) the enrollment answers 201 with `"state":"approved"` and
   the `device` at once, so a lane needs no SSO to enrol one.
+- `own-device`: `DELETE /v1/devices/:id` removes a device over the API. A client names itself with
+  `x-om-device-id`; when that is the device being removed the answer is 409 `device_is_caller` ("a
+  device may not revoke itself; run om devices revoke from another device"), and it stays.
 
 ## How to get to it (user POV)
 

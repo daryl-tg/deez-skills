@@ -8,6 +8,10 @@ queue. `/seller/:id` and `/buy?scriptId=` redirect to the store pages when the l
 seller's handle. Unknown sellers and listings get HTML 404 pages. A signed-in creator starts or
 resumes Stripe payout onboarding from `/sell`.
 
+Re-driven 2026-12-26 on openmarket-registry `579e9af6` (one commit since `364d63cd`; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside could not connect and also reported a newer CLI; lane
+18180 as C3): it corrected what a signed-out visitor meets on the selling pages: a sign-in redirect
+while both switches are on, not a 404.
 Re-driven 2026-12-18 on openmarket-registry `106a0dfb` (fresh detached worktree, Bun 1.3.14; the
 2026-12-17 lanes again with `OM_REGISTRY_RANK_KEY`, HTTP, and Aside's REPL for the browser steps;
 lane 18180 as C, C2 and C3): proved in a browser for the first time (Aside), the seller page on
@@ -94,15 +98,16 @@ account).
   moderation](./admin-moderation.md) `listing-case`).
 
 - `seller-onboarding`: with `SELLER_ONBOARDING_ENABLED=1` beside `OM_COMMERCE=1` (from source,
-  either off makes the three paths answer 404; an anonymous `/sell/start` answers 404 even with
-  both on), a signed-in `/sell` shows "Start selling on OpenMarket" and "Not
-  selling". `POST /sell/start` (alias `/sell/onboard`; form `csrf`, `agree=on`, `country`) asks
-  orange `POST …/marketplace/sellers/onboard` with
+  either off makes the three paths answer 404). Signed out, `GET /sell` answers 302 to
+  `/login?next=%2Fsell` and `POST /sell/start` and `/sell/onboard` 302 to `/login`; `GET
+  /sell/start` is no route and answers 404. A signed-in `/sell` shows "Start selling on OpenMarket"
+  and "Not selling". `POST /sell/start` (alias `/sell/onboard`; form `csrf`, `agree=on`, `country`)
+  asks orange `POST …/marketplace/sellers/onboard` with
   `{"userId","returnPath":"/sell/return?onboarded=1","refreshPath":"/sell/refresh","country"}` and
   answers 303 to the absolute `url` orange returns. Without `agree` it stays on the page: "Please
-  agree to the seller terms and Stripe's Connected Account Agreement first." Once orange's
-  `GET …/sellers/<userId>/status` reports any status but not-started, the post resumes with no
-  `agree`. `GET /sell/return?onboarded=1` reads that status: pending with details submitted shows
+  agree to the seller terms and Stripe's Connected Account Agreement first." Once orange's `GET
+  …/sellers/<userId>/status` reports any status but not-started, the post resumes with no `agree`.
+  `GET /sell/return?onboarded=1` reads that status: pending with details submitted shows
   "Verification in progress", "Under review" and a 5-second refresh to `…&n=1` (counting up, from
   source stopping at 24); active with charges and payouts on shows "Seller setup successful". `GET
   /sell/refresh` on a pending seller answers 303 `/sell/return?onboarded=1` (`handleSellStart`,
@@ -225,7 +230,8 @@ Preconditions:
   reads; a stub that answers 500 shows the error page instead.
 - `OM_COMMERCE=1` also changes `/me`, which then reads the seller's status, scripts, listings, sales
   and purchases from orange. A scripts row without `access` fails that read (from source).
-- Signed out, `/sell` answers the JSON 404.
+- `/sell` answers the JSON 404 only while a switch is off; signed out with both on it redirects to
+  the sign-in.
 - The confirm dialogs are CSS `:target` modals with no script. A click on the backdrop in Aside's
   REPL did not close one; Cancel (a link to the card or `#`) is not yet proved.
 - The seller's own listing page shows "N purchases"; read it as another account to see the line

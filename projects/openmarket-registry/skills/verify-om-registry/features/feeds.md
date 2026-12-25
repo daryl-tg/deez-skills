@@ -17,6 +17,9 @@ can keep a feed unlisted, and showing it to everyone waits for the relay's check
 feeds in [Admin moderation](./admin-moderation.md) `held-checks`; the relay reports holds through
 [Service doors](./service-doors.md) `feed-events`.
 
+Re-driven 2026-12-26 on openmarket-registry `579e9af6` (one commit since `364d63cd`; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside could not connect and also reported a newer CLI; lane
+18194): proved for the first time, `sold-feed-page`.
 Re-driven 2026-12-25 on openmarket-registry `364d63cd` (14 commits since `3c5d19fc`; fresh detached
 worktree, Bun 1.3.14; HTTP on lane 18194 against one stub on 18196 for the relay, orange, auth and
 tharamine, and `agent-browser` for the pages, because Aside could not connect to its browser):
@@ -178,6 +181,11 @@ one bar drew no chart on the feed page.
 - `feed-title`: since `23b3abcc` a feed's page heads with its manifest `title` ("Feed kl-air"), and
   so do its `og:title`, its share card and its rows on the home, the scope page and search. A
   display name set in the listing editor wins. `…/summary` of a feed carries no `display_name`.
+- `sold-feed-page`: a feed with a live sale (`PUT /v1/commerce/package-sale` takes a feed as well as
+  an Indicator) shows the button "Subscribe in OpenMarket Charts", linked to `<chart
+  app>/?feedRef=<@scope/name>`, and, from source, "Read in OpenMarket Charts" beside it. A
+  stranger's install receipt answers 402 `payment_required` ("… is a paid feed ($5 once): subscribe
+  in OpenMarket Charts"). A free feed has no such link.
 - `feed-readers`: `GET /v1/me/feed-readers` under the owner's bearer answers
   `{"as_of","feeds":{"@feedco/kl":{"public":2,"private":3,"new_7d":5}}}` with `cache-control:
   private, no-store`: how many Indicators pin each feed. A feed nobody reads is absent, and an

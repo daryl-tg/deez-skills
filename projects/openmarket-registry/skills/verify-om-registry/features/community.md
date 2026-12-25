@@ -15,6 +15,10 @@ is a Discover page of shelves, the header links Discover, Watches, Agents and In
 `/indicators` lists the Indicators, and a publisher's page is a profile grouped by kind that
 `/saved`, `/following` and `/me` share.
 
+Re-driven 2026-12-26 on openmarket-registry `579e9af6` (one commit since `364d63cd`; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside could not connect and also reported a newer CLI;
+lanes 18104 and 18194): proved for the first time, `feed-view` and `start-page`, and a feed's
+install receipt with the community off. It corrected `surprise` and the gotcha on receipts.
 Re-driven 2026-12-25 on openmarket-registry `364d63cd` (14 commits since `3c5d19fc`; fresh detached
 worktree, Bun 1.3.14; because Aside could not connect to its browser, the browser steps ran on
 `agent-browser`; every community lane again, and lane 18192): proved for the first time, package
@@ -557,8 +561,22 @@ arrow buttons and the narrow-screen rails were not driven; search v2 and the sea
   "Community" with its count, each an `ol.lr-list` of rows (`li.lr-row[data-lr-name]`: title, by
   line, the type chip "Chat" with no install count, `agentRowHtml` in
   `src/community/discover/agents-page.ts`) where cards stood before `cd9229c0`.
-- `surprise`: `/surprise` answers 303 to a package page with `?found=fresh` (to `/` when nothing
-  is listed).
+- `surprise`: `/surprise` answers 303 to a package page with `?found=<why>` (to `/` when nothing is
+  listed). A lane whose packages are all new always reads `fresh`; from source (`FOUND_REASONS` in
+  `src/community/discover/rank.ts`) the others are `new`, `unreviewed`, `small-creator`, `discussed`
+  and `anything`.
+- `feed-view`: `/?feed=for-you`, `fresh`, `loved` or `streams` answers another Discover page, a
+  stream of cards with "Surprise me" at the top; an unknown word reads as `for-you`, and `streams`
+  holds watches only. `&fragment=1` answers the next cards alone, not a page. From source it also
+  takes `mix`, `like`, `q` and `page` (`discover` in `src/community/discover/index.ts`).
+- `start-page`: a signed-in person chooses what bare `/` opens, from the saved-views controls of
+  `/?catalog=1`. The form posts `csrf`, `revision`, `next`, `action=set-start` and `kind` to
+  `/discover/catalog/preferences` and answers 303. `kind=browse` is the usual Discover home
+  ("Welcome back, <name>"); `kind=home` shows "Good things to open next" under "Your registry", with
+  New arrivals, From creators you follow and Recommended, each with Move up, Move down and Hide;
+  `kind=view` with a saved view's `id` answers 303 from `/` to that view
+  (`/?catalog=1&kind=wrun-indicator`). `action=create-view` with a `name` saves the view. A wrong
+  `kind` or `id` answers 400 "The catalog settings were invalid."
 - `discussion`: a package page shows h2 "Comments N" (`h2#the-conversation`) and the sort select
   "Sort comments" (Best, New, Top), with no intro line or footnote under them. Signed in, the avatar
   sits beside a one-line textbox "Write a comment" ("Add a comment…") that opens into the box with
@@ -835,9 +853,10 @@ Preconditions:
   (`src/community/reviews/participation.ts`): a follow receipt, a purchase grant or a subscription
   grant also count, and the scope owner never qualifies. Without one, the tab shows only the empty
   state.
-- From source (`receiptKindRefusal`), the receipt routes accept Indicators and agents only with
-  the community on; without it they answer 422 `receipts_unsupported_kind` for anything but a
-  watch pack.
+- From source (`receiptKindRefusal`), the receipt routes accept Indicators and agents only with the
+  community on; without it they answer 422 `receipts_unsupported_kind` for anything but a watch
+  pack. The one exception, driven 2026-12-26: a feed's install receipt is always accepted (200 with
+  an `edge`), while its follow receipt is 422.
 - `find role link click --name "Report comment by @…"` changes only the hash; the dialog appears
   when the page is opened at `?report=<comment id>#report`.
 - "Sign out" is inside the header's closed account menu ("Open account menu"; see `account-menu`

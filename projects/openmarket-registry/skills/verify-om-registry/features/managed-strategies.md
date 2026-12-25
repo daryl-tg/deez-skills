@@ -6,6 +6,10 @@ subscriber sets their size and venue address on it, and the provider's runner re
 subscribers and the event log of every change. Nobody else reads a provider's roster, and only the
 provider sees the record's Fees, Subscribers and sample count.
 
+Re-driven 2026-12-26 on openmarket-registry `579e9af6` (one commit since `364d63cd`; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside could not connect and also reported a newer CLI;
+lanes 18180 and 18166): proved for the first time, the activation's refusals: a package that is not
+a managed strategy, a deleted one, and a call with no account header. The last corrected a gotcha.
 Re-driven 2026-12-18 on openmarket-registry `106a0dfb` (fresh detached worktree, Bun 1.3.14; the
 2026-12-17 lanes again with `OM_REGISTRY_RANK_KEY`, HTTP, and Aside's REPL for the browser steps):
 the 2026-12-17 scripts on lanes 18172 and 18126 passed again (publish, activation, the arm, the
@@ -150,7 +154,10 @@ Preconditions:
 
 - A `provider.id` that is not the publishing account fails the publish with 403
   `provider_mismatch` (`src/managed-strategy.ts`).
-- The activation call needs no bearer; the service key is the caller. The test sends
-  `x-om-account-id` too; the lane accepted the call with `orange-outbox` there.
+- The activation call needs no bearer; the service key is the caller, and `x-om-account-id` must be
+  there (`svc` and `orange-outbox` both work): without it the answer is 400.
 - On 2026-12-06 the provider also granted the subscriber the package (`POST …/grants`) before
   the arm. On 2026-12-09 the arm answered 200 with no grant before it, so it needs none.
+- Activating an Indicator answers 409 `not_managed_strategy` ("… the managed door serves only
+  managed-strategy packages"), a deleted package 410 `package_deleted`, and an unknown one 404
+  `unknown_package`.

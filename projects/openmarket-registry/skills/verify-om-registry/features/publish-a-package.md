@@ -4,6 +4,11 @@ A publisher sends a package to the registry with `POST /v1/publish`: a manifest 
 `om-package.json` matches it, under a bearer the registry's verifier accepts. The answer names the
 package's page, and the version is then readable through the API and downloadable as a tarball.
 
+Re-driven 2026-12-26 on openmarket-registry `579e9af6` (one commit since `364d63cd`; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside could not connect and also reported a newer CLI; lane
+18166 with SSO and web tokens against a tharamine stub that keeps spellings apart, and the
+2026-12-25 lanes again): proved for the first time, `username-in-two-cases`. Not driven: the
+validate and a web session's own publish under such a name, and the real tharamine.
 Re-driven 2026-12-25 on openmarket-registry `364d63cd` (14 commits since `3c5d19fc`; fresh detached
 worktree, Bun 1.3.14; HTTP; the 18172 lane again, lane 18194 against a tharamine stub and lane 18192
 with `OM_REGISTRY_PLATFORM_API_URL`): proved for the first time, `scope-move`, the `listed` flag,
@@ -188,6 +193,14 @@ scope is in [Scope review](./scope-review.md).
   even while the door is down. Without `THARAMINE_INTERNAL_URL` and
   `THARAMINE_INTERNAL_SERVICE_KEY` there is no door and the minted name stands. A seed-token key
   carries no session username, so this check does not apply to it.
+- `username-in-two-cases`: legacy accounts can hold one username in two spellings (`lunar` and
+  `LUNAR`), and both spell the scope `@lunar`. Since `579e9af6` the registry asks tharamine for the
+  scope's name and then for the minted name exactly as it is spelled, so the holder of `LUNAR`
+  publishes to an unclaimed `@lunar` (200, and the scope is theirs) although another account holds
+  `lunar`; before, it was 403 `scope_not_username`. The first of the two to publish claims it: the
+  other then reads 403 `scope_forbidden` ("scope '@orbit' is owned by another account"). An account
+  that no longer holds its spelling, or whose lower-case name is now another account's, still reads
+  403 `scope_not_username`.
 - `scope-move`: when an account's username changed and its web token names the new one, its next
   publish into the new name moves the whole scope there and answers 201 (any other publish answers
   200). If tharamine does not move the chart links the publish answers 503 `relink_unavailable` and

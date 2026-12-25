@@ -7,6 +7,11 @@ orders by use and no row carries a usage number: every list is the hand-set Offi
 staff-written rank board of names, then a weekly shuffle keyed by `OM_REGISTRY_RANK_KEY`; New is
 first publish with at most two rows of one publisher per block of 30.
 
+Re-driven 2026-12-26 on openmarket-registry `579e9af6` (one commit since `364d63cd`; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside could not connect and also reported a newer CLI; lane
+18104): proved for the first time, `publisher=platform` and the `rank=on_time` fallback. It
+corrected the list of `rank=` words. Not driven: a reorder by `rank=stats`, which needs rows with
+stored stats.
 Re-driven 2026-12-25 on openmarket-registry `364d63cd` (14 commits since `3c5d19fc`; fresh detached
 worktree, Bun 1.3.14; HTTP and `agent-browser`, because Aside could not connect to its browser;
 lanes 18194 and 18192, and the 2026-12-20 lanes again): proved for the first time, package titles on
@@ -106,15 +111,18 @@ see [Community](./community.md).
 - `catalog-cards`: a bare lane shows the "all" and "Indicators" cards. With watch-pack kinds on, a
   "Watch packs" card joins them, with "soon" placeholders for workspaces, live series and
   execution.
-- `search-api`: `GET /v1/search?q=&kind=&rank=` answers `{"results":[…],"total":N,"limit":50}`;
-  each row carries name, kind, description, latest, publisher, pricing, `artwork_url`,
-  `first_published`, `latest_published` and `owner_account_id`, and `downloads: 0` with no `boost`
-  on a community row (`rowOf` in `src/server/routes/packages.ts`). A `kind=wrun-indicator` row
-  also carries its places, never a count: `popular_rank`, `trending_rank` on a row of a live
-  Trending board (and, under `rank=trending`, on the rows after it), `official_rank` on an Official
-  row (from source) and `ranked_in` (`["popular"]`, `["trending"]`) on a row a board lists.
-  `rank=` takes `popular`, `trending` or `new` (`parseStoreRank` in `src/server/rank-order.ts`);
-  `rank=relevance` with a `q` ranks by the word index; any other value keeps the default order.
+- `search-api`: `GET /v1/search?q=&kind=&rank=` answers `{"results":[…],"total":N,"limit":50}`; each
+  row carries name, kind, description, latest, publisher, pricing, `artwork_url`, `first_published`,
+  `latest_published` and `owner_account_id`, and `downloads: 0` with no `boost` on a community row
+  (`rowOf` in `src/server/routes/packages.ts`). A `kind=wrun-indicator` row also carries its places,
+  never a count: `popular_rank`, `trending_rank` on a row of a live Trending board (and, under
+  `rank=trending`, on the rows after it), `official_rank` on an Official row (from source) and
+  `ranked_in` (`["popular"]`, `["trending"]`) on a row a board lists. `rank=` takes `popular`,
+  `trending` or `new` (`parseStoreRank` in `src/server/rank-order.ts`); `rank=relevance` with a `q`
+  ranks by the word index; `rank=on_time` orders feeds only and reads as `popular` everywhere else;
+  from source, `rank=stats` orders by the stored return (`realized.twr_bp`), rows without one last.
+  Any other value keeps the default order. `publisher=platform` keeps only the rows of platform
+  scopes (none on a lane).
 - `search-paging`: `?limit=1` answers one row, the same `total`, `"limit":1` and a `next_cursor`;
   `&cursor=<next_cursor>` answers the next row. The limit is 50 when absent or not a number, at
   least 1 and at most 1,000.

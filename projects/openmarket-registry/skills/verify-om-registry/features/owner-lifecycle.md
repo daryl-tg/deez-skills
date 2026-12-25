@@ -7,6 +7,9 @@ Indicator's launch. The owner reads no usage number: an Indicator carries only i
 week's rank board, the same answer every reader gets. Every call is a `/v1` JSON route under
 `authenticate`, so a seed token drives all of it.
 
+Re-driven 2026-12-26 on openmarket-registry `579e9af6` (one commit since `364d63cd`; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside could not connect and also reported a newer CLI; lane
+18126): proved for the first time, the limits on a yank's advisory.
 Re-driven 2026-12-25 on openmarket-registry `364d63cd` (14 commits since `3c5d19fc`; fresh detached
 worktree, Bun 1.3.14; HTTP; the 18172 lane again and lane 18194): proved for the first time, the
 titles in `/v1/me/packages` and the `listed` flag. Not driven: `…/launched-at`, plans.
@@ -115,8 +118,10 @@ page](./watch-pack-and-trading-record.md) and [Community](./community.md).
 - `drafts`: `PUT /v1/drafts/:scope/:name` answers 422 `unsupported_kind` ("drafts support kinds:
   kscript-indicator"). kScript is retired, so no draft can be written.
 - `yank`: `POST /v1/packages/:scope/:name/:version/yank` with `{"advisory":"…"}` answers
-  `{"yanked":true,"advisory","yanked_at","latest"}`; `…/unyank` answers `{"yanked":false}`. Another account
-  answers 403 `forbidden` ("only @acme's owner or a registry admin can yank a version").
+  `{"yanked":true,"advisory","yanked_at","latest"}`; `…/unyank` answers `{"yanked":false}`. Another
+  account answers 403 `forbidden` ("only @acme's owner or a registry admin can yank a version"). The
+  advisory takes 300 characters; 301 answers 400 ("'advisory' is at most 300 characters"), and so
+  does a body that is not an object.
 - `visibility`: `PATCH /v1/packages/:scope/:name` with `{"visibility":"unlisted"|"public"|…}`
   answers `{"package","visibility"}`. A feed made public meets the relay's checks first
   ([Feeds](./feeds.md) `feed-show-gate`).

@@ -9,6 +9,11 @@ reports a feed's held checks, refusals, appeals and plan ends through the feed e
 hands a usage count to a service: the catalog's `downloads` is a place, and a receipt carries no
 install count.
 
+Re-driven 2026-12-26 on openmarket-registry `579e9af6` (one commit since `364d63cd`; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside could not connect and also reported a newer CLI; lane
+18166 with every roster env below set to one other key): proved for the first time, `rosters` and
+the moderation key on the reports read. It corrected `sale-status` (feeds are sellable too) and the
+refusal words of `enterprise-distribution`.
 Re-driven 2026-12-25 on openmarket-registry `364d63cd` (14 commits since `3c5d19fc`; fresh detached
 worktree, Bun 1.3.14; HTTP; lane 18194 with `orange`, `tharamine` and an on-chain commerce key
 against one stub on 18196): proved for the first time, `scope-rename`, the feed events door's
@@ -157,10 +162,11 @@ agent pin was not driven on its own.
   `{"required_version","accepted_version","url"}`; without a key, 401 ("the terms door is a service
   surface").
 - `sale-status`: the package sale door takes the status `pending`, `live`, `paused` or `retired`;
-  any other word (`ended`) answers 422 (`src/server/routes/package-sale-door.ts`). The door refuses
-  a package that is not an Indicator 409 `not_indicator`, an unknown one 404 `unknown_package`, a
-  seller who does not own it 403 `not_owner`, one priced in its manifest 409 `priced_by_manifest`,
-  one that is not hosted 409 `not_hosted`, a bad package name 422, and an on-chain commerce key 403.
+  any other word (`ended`) answers 422 (`src/server/routes/package-sale-door.ts`). The door takes
+  Indicators and feeds, and refuses any other package 409 `not_indicator` ("… is neither an
+  Indicator nor a feed"), an unknown one 404 `unknown_package`, a seller who does not own it 403
+  `not_owner`, one priced in its manifest 409 `priced_by_manifest`, an Indicator that is not hosted
+  409 `not_hosted`, a bad package name 422, and an on-chain commerce key 403.
 - `scope-rename`: `POST /v1/commerce/scope-rename` with a commerce key and
   `{"seller_account_id","to","listing_ids":[…],"dry_run"?}` moves a seller's only scope, its sold
   Indicators included, to the seller's new username and answers
@@ -181,6 +187,17 @@ agent pin was not driven on its own.
   with their own key and `x-om-account-id`. `POST /v1/internal/mirror/publish` answers 503 with no
   key (the bearer path's `verifier_not_configured`), 403 with another key, and 400 "expected
   multipart/form-data …" with its own.
+- `rosters`: each door admits the key names in its own env, a comma list that replaces the default:
+  `OM_REGISTRY_FEED_EVENT_SERVICE_NAMES` (`tharamine`), `OM_REGISTRY_CATALOG_SERVICE_NAMES`
+  (`orange,tharamine`), `OM_REGISTRY_LEDGER_SERVICE_NAMES` (`om-ledger`, the stats door),
+  `OM_REGISTRY_PEN_SERVICE_NAMES` (`pen`, managed presence), `OM_REGISTRY_MIRROR_SERVICE_NAMES`
+  (`mirror`), `OM_REGISTRY_MODERATION_SERVICE_NAMES` (`pim-moderation`, `GET /v1/admin/reports`) and
+  `OM_REGISTRY_COMMERCE_SERVICE_NAMES` (`orange`: terms, sales, scope rename, grants and managed
+  billing). With another name set, that key gets in and the default key answers 403:
+  `service_scope`, or `forbidden` on the reports and mirror doors.
+  `OM_REGISTRY_SOURCE_SERVICE_NAMES` (`kscript-backend,kscript-alerts`) works the other way: it
+  limits those keys to the executor reads, and `GET /v1/me` answers them 403 "scoped to the executor
+  read surface".
 
 - `pinned-agent-grant`: `POST /v1/commerce/package-grants/activate` with the commerce key and
   `{"package":"@acme/combo-paid","account_id":"acct-other","source":"purchase","expires_at":null,"txn_ref":"ord_n1","idempotency_key":"evt_n1"}`
@@ -195,11 +212,12 @@ agent pin was not driven on its own.
   buyer reads 403 again.
 - `enterprise-distribution`: with a `tharamine` key on the roster, the Enterprise app binds an
   Indicator to a tenant and reads its distribution. Every call sends `x-om-service-key` (another
-  roster name answers 403 `service_scope`, "distribution requires tharamine"),
+  roster name answers 403 `service_scope`: "distribution requires tharamine", "distribution
+  association requires tharamine" or "client-wide eligibility requires tharamine"),
   `x-om-account-id` (the owner) and `x-om-distribution-client-id` (missing: 400 `bad_request`,
   "trusted distribution tenant is required"). `PUT
-  /v1/internal/enterprise/wrun/packages/:scope/:name/distribution-association` with no body
-  answers `{"clientId","boundBy","boundAt"}`; another tenant then answers 409
+  /v1/internal/enterprise/wrun/packages/:scope/:name/distribution-association` with no body answers
+  `{"clientId","boundBy","boundAt"}`; another tenant then answers 409
   `distribution_association_conflict`. `GET …/distribution` answers
   `{"association","package","visibility","grants","events","publicAccessPossible"}`, and another
   tenant 403 `distribution_tenant_mismatch`. `PUT …/distribution/grants` with
@@ -339,3 +357,7 @@ Preconditions:
   even with the mirrored grant; read the owner's grants instead, or turn the community on.
 - The Enterprise catalog refuses an `x-om-account-id` beside the Enterprise context: 400 "account
   and Enterprise contexts are mutually exclusive".
+- A key named in `OM_REGISTRY_COMMERCE_SERVICE_NAMES` but not in
+  `OM_REGISTRY_COMMERCE_OFFCHAIN_SERVICES` (default `orange`) is treated as an on-chain key: it
+  opens the terms read, and every other door answers it 403 "is scoped to the commerce doors", the
+  package-sale door "is not permitted on the package-sale door". Name it in both.
