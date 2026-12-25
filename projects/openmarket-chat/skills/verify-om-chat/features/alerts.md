@@ -86,8 +86,8 @@ in [settings-and-appearance.md](settings-and-appearance.md).
   an init script; see [settings-and-appearance.md](settings-and-appearance.md),
   "A webhook's Ring/Log switch".
 - Creating a feed (`AlertCreateDialog.tsx`) and the full alerts home
-  (`#/alerts`, `AlertsPage.tsx`) exist in source. Neither is reachable in the
-  fixture; see Gotchas.
+  (`#/alerts`, `AlertsPage.tsx`) have no fixture route. Both are driven as mounts:
+  Create and convert a feed, and The Alerts page, mounted alone.
 
 ## How to get to it (user POV)
 
@@ -410,6 +410,15 @@ Both hosts (`n1218c-alert-kv-wrap-show-more`). A card with four kv fields and a
 onto two or more at 200 px. The description is clamped with **Show more**
 (`aria-expanded="false"`), which becomes **Show less** (`"true"`) when pressed.
 
+### The Alerts page, mounted alone (added 2026-12-26)
+
+`AlertsPage.tsx:70-130`, `:255-475`, `n1226-alerts-page`, both hosts, over a stand-in
+alert store. It groups feeds as **Needs you**, **Quiet** and **Log feeds**; **By
+channel** regroups them under each channel. **Filter feeds** with no match reads "No
+feed matches that filter." **How alerts work** explains Ring and Log. When the read
+fails with no feeds, "Alerts didn't load" shows the reason and **Try again**, which
+refreshes. The route `#/alerts` still has no fixture view.
+
 ## Gotchas
 
 - **The `notesForRoom` crash is gone on both hosts.** Since `6945438c` nothing
@@ -425,7 +434,8 @@ onto two or more at 200 px. The description is clamped with **Show more**
 - **I'm on it** on the strip changes nothing in the fixture, and **New alert...**
   opens no create dialog. Both are fixture no-ops. Prove the controls render;
   claiming and creating need a daemon lane. Live verification pending.
-- `#/alerts` has no fixture `?view=`, so the alerts home page is unreachable here.
+- `#/alerts` has no fixture `?view=`. Mount the page instead (The Alerts page,
+  mounted alone).
   Live verification pending.
 - Without `alerts=quiet` the strip shifts every surface below it. That is why
   the other guides add it.

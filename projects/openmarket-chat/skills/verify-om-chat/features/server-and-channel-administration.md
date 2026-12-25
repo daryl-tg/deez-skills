@@ -169,6 +169,42 @@ stubs for `archivedChannels`, `archivedDocs`, `unarchiveChannel` and
 `#old-two` opened the confirm, which was not accepted. The `/chat/` fixture seeds
 no archived count, so the row never shows there.
 
+### Work Ledger people and a digest now (added 2026-12-26)
+
+`settings/WorkLedgerPage.tsx:243-268`, `n1226-worklog-map-run`,
+`n1226-worklog-unlink`, `/rooms/`, on
+`settings-fixture.html?host=server&page=work-ledger&perms=owner`. Fill **GitLab
+identity** and **Chat handle** and press **Link**: `POST map`. **Unlink ada** sends
+`DELETE map`. **Run digest now** sends `POST digest/run` and reads "Posted 3 cards to
+the ledger". The fixture answers every read with the same people, so the list does
+not change. Press **Unlink** only after the add has settled: the buttons are disabled
+while a write runs, and a click then does nothing.
+
+### Search and clear a role's permissions, and add members (added 2026-12-26)
+
+`settings/RolesEditor.tsx:828-935`, `RoleMemberPicker.tsx:70-110`,
+`n1226-role-perms-search`, both hosts, on
+`settings-fixture.html?host=server&page=roles&perms=owner`. In a role's
+**Permissions**, the search narrows the switches and the clear button turns them all
+off (5 to 0). **Manage Emojis** is offered on `/rooms/` (27 switches) and not on
+`/chat/` (24): the row waits for a permissions version the `/chat/` fixture does not
+report. In **Manage Members**, **Add Members** opens "Search members to add to Desk
+lead" with current holders already checked. Saving a new member was not driven.
+
+### Import: the channel's intro note, and a refused adoption (added 2026-12-26)
+
+`settings/ImportStepper.tsx`, `/rooms/`, `/api/import/*` stubbed (`steps-n1226i.txt`).
+
+- **Intro note** (`:3322-3390`, `n1226-import-intro-note`): only an import into one
+  channel shows these, so the stepper was mounted with `intoChannel`. After a scan
+  the chip reads "channel intro: home.md". A note over 64 KB offers **Generate a
+  short front door instead**. **Set intro...** lists the folder's notes, and the chip
+  can be removed. Each choice saves the plan.
+- **Refused adoption** (`:1074-1079`, `:4683`, `n1226-import-adoption-refused`): the
+  notes import, but the page reads "Imported, not yet live." with the reason and
+  **Retry adoption**. A second refusal adds "Still stuck? On the daemon's machine, om
+  library adopt names the exact refusal."
+
 ## Gotchas
 
 - **Who can post starts all off on the fixture.** Its access answer carries no

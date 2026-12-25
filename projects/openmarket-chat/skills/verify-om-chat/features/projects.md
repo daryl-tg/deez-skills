@@ -750,6 +750,12 @@ for good". Confirming returns you to Projects. Driven 2026-12-25 on both hosts
 `__om.auth.userId` and give the controller a `remove`. One call went out and
 `__om.active.kind` became `todos`.
 
+### Older ticket activity (added 2026-12-26)
+
+`projects/TodoActivity.tsx:507-537`, `n1226-ticket-older-activity`, mounted alone on
+`/rooms/`. **Show older** calls `loadOlder`; a failure toasts "Couldn't load older
+activity. Try again." and the button stays. With nothing older it is gone.
+
 ## Gotchas
 
 - **The ticket page needs `todos.ticket`.** Without it, `#/todo/s1/1` routes

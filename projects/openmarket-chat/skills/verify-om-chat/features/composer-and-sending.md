@@ -1843,6 +1843,33 @@ While files seal, a line above the composer reads "sealing..." with **cancel**
 `__om.sealedBatchItemsFor` two items; `[aria-label="Cancel sealed send"]` calls
 `cancelSealedBatch` once. Files returning to the composer were not checked.
 
+### The staged document card, and Shift+Tab to the newest message (added 2026-12-26)
+
+Driven 2026-12-26 on both hosts (`steps-n1226a.txt`).
+
+- **A staged document** (`Composer.tsx:5525-5690`, `n1226-composer-staged-import`):
+  with a document staged for `#ops` the composer holds `[data-staged-doc-import]`,
+  "plan.md #ops · channel folder · 0 tags". **Markdown** switches it from a link to
+  the document's text, the options button opens **Save to** (**Server library** or
+  the channel), location and tags, and **Remove staged document plan.md** drops it.
+  The recipe borrows the setters from `ChatSession.prototype`; no file was saved.
+- **Shift+Tab** in the message box moves focus to the newest message row
+  (`Composer.tsx:7070-7085`, `n1226-composer-shift-tab`; row 16 of 16).
+
+### A sealed send that needs its key restored (added 2026-12-26)
+
+`Composer.tsx:4204-4217`, `n1226-sealed-restore` in `steps-n1226g.txt`, `/rooms/`
+only. When the daemon refuses a sealed send with `not_ready` and
+`readiness: "needs-restore"`, the toast reads "Sealed sending is locked on this
+device until its keys are set up", the text stays in the box, and **Fix in
+Settings** opens **Sealed Messages** ("This Mac isn't linked yet"). With any other
+readiness the daemon's own message shows and there is no button. Two seeds matter:
+`INIT secrets` with `&secretsSeed=restore`, and
+`__om.sealedTopicContext = () => ({topicId: null, isPrivate: false, known: true})`.
+Without the second the stand-in answers truthy and the send stops at "Private
+topics can't take sealed sends yet". By source, `/chat/` never gets here: its
+`secrets.ts` always says sealing needs the local daemon.
+
 ## Gotchas
 
 - **The connection strip waits out a grace delay.** `?connection=reconnecting`

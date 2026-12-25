@@ -1149,8 +1149,9 @@ revision. By source, the daemon answers 400 "If-Match header is required."
 header (`roster-api.ts:5586`), by source only. The refusal itself was not seen,
 because no real daemon was driven. `/rooms/` sends the header.
 
-Not driven: **Reject change**, installing from the catalog (the stub refuses its
-plan), and a real daemon.
+Not driven: **Reject change**, and a real daemon. This panel's stub refuses a
+catalog install; that is driven alone since 2026-12-26 (Set Away up, and the server
+catalog, Plans and projects).
 
 ### Away replies, OM Settings, Needs you and posting windows (added 2026-12-25)
 
@@ -1203,6 +1204,65 @@ on both hosts (`steps-n1225n.txt`).
   update**. **Apply update** stays off until you keep or drop each of your own
   notes. Then "Updated argue to 1.1.0.", and **Review rollback** → **Apply
   rollback** → "Rolled back argue to 1.0.0."
+
+### Paused conversations, what each Away row asks for, and agent exceptions (added 2026-12-26)
+
+Driven 2026-12-26 with stand-in answers (`steps-n1226c.txt`).
+
+- **Resume a conversation you took over** (`AwayPanel.tsx:1360-1462`,
+  `n1226-away-resume-paused`, `/rooms/`): on `away-panel-fixture.html?state=takeover`,
+  the paused count opens **Owner activity**, "When you reply, Away pauses only that
+  conversation for 5 minutes", with Maya Chen, the resume time and **Resume Away
+  here**. It sends one `resume:` request and the row leaves. In
+  `state=takeover-error` the row stays with "You replied here again. Refresh and
+  retry."
+- **Activity rows** (`AwayPanel.tsx:1727-1745`, `n1226-away-activity-next-action`,
+  `/rooms/`): needs you reads **Reply**, could not answer **Answer this yourself**,
+  confirming **Check it arrived**, and replied **No action needed**.
+- **Exceptions after a revoke or a veto** (`AgentExceptions.tsx:269-320`,
+  `n1226-exception-revive`, both hosts, the rule run as a module): a revoked channel
+  offers the "cover again" action first and a vetoed one "un-veto"; posting stays off until then.
+  The clicks were not driven.
+- **Your agents in a channel** (`ChannelAgentsPanel.tsx:51`, `n1226-channel-agents`,
+  mounted alone on `/rooms/` with `INIT open-badge`): a granted badge lists its
+  switches for the channel. With none, the panel gives the command `om claude "#ops"`,
+  **Copy**, **Open Front Desk** and **How agents work**.
+- **Delete an om chat that outside chats use** (`AgentSessionRail.tsx:84-160`,
+  `n1226-delete-bound-chats`, both hosts, run as a module): a second question,
+  "Delete conversation from these chats?", names each one (telegram: 4411, slack: C9).
+
+### Set Away up, and the server catalog, Plans and projects (added 2026-12-26)
+
+Driven 2026-12-26 from `steps-n1226i.txt`. Each component was mounted alone with
+stand-in answers; no daemon, forge or model took part. Away is `/rooms/` only, the
+rest both hosts.
+
+- **What Away says when it cannot start** (`AwayPanel.tsx:185-194`, `:280-385`,
+  `n1226-away-setup-blockers`):
+  - no model: "Away needs a model. Connect one in OM Settings." with **Connect a
+    model**
+  - no badge: "You have no agent badge yet. Wire an agent, then let it cover for
+    you." with **Wire an agent**
+  - a badge that cannot cover: "No agent badge can cover for you yet.", then under
+    **Set up a deputy** its reason and **Fix in Agents**
+  - a badge whose deputy access is off: **Let Research om cover for me** asks first.
+    **Not now** sends nothing. **Set up Research om** sends `policy-set` with
+    `readMirror` and `dmRead`, and reads "Research om can now cover for you." If the
+    daemon's answer fails validation, it reads "The om daemon did not confirm the
+    change." and stays open; a stub policy without `postingPolicy` does exactly that.
+- **Publish to a server's catalog** (`RosterCatalogPanel.tsx:979-1067`,
+  `n1226-catalog-publish`): choose the installed release and **Listed** or
+  **Recommended**, then **Publish release**: "Release submitted for curator review."
+- **Install from the catalog** (`RosterCatalogPanel.tsx:1081-1151`,
+  `n1226-catalog-install`): **Review installation** lists the publisher, brains,
+  tools, vault, network and secrets access, locked checks and files. **Install in
+  shadow mode** applies the plan that was reviewed: "Installed in shadow mode."
+- **Reject a Plan** (`RosterWorkPlan.tsx:456-464`, `n1226-plan-reject`): **Review
+  Plan** → **Reject Plan** sends `denied`, reads "Plan rejected." and leaves no
+  approve button. The panel draws nothing without an `identityKey`.
+- **Project settings** (`RosterProjects.tsx:208-262`, `n1226-project-advanced`):
+  **Edit project** saves Plan approval, the CLI setup, rebase before a run and the
+  uncommitted files to include, with the project's revision: "Project updated".
 
 ## Gotchas
 

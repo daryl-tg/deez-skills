@@ -177,6 +177,13 @@ and Link make the box read "dedupe is:agent has:link" with the count at 2, and
 panel already open, so read `aria-expanded` on `[data-search-more-filters]`
 before you click it, or you close it. The canned results do not change.
 
+### A message link in the quick switcher (added 2026-12-26)
+
+`QuickSwitcher.tsx:415-450`, `n1226-switcher-message-link`, `/rooms/`, with
+`?view=room&switcher=open`. Pasting `om://msg/ops/3` offers "Jump to message 3 in …",
+and Enter opens `ops` and then jumps to 3. If the room cannot open, the toast is
+"That channel isn't available, or couldn't be opened." and nothing jumps.
+
 ## Gotchas
 
 - Default fixture results are canned. Use `?search=live` to prove query and

@@ -211,6 +211,18 @@ Replying to a poll from the keyboard (focus the row, press `r`) puts "Replying t
 kyle: Poll: Ramen or tacos?" above the composer (`n1217-reply-glyph-and-poll-strip`,
 2026-12-17, both hosts).
 
+### Loading and unavailable voters and reactors (added 2026-12-26)
+
+Mounted alone, both hosts (`steps-n1226d.txt`, `-e`).
+
+- **Poll results** (`PollResultsDialog.tsx:146-154`, `n1226-poll-voters-states`):
+  "Loading who voted...", "Who voted is unavailable right now." and "No votes yet."
+- **Reactions** (`ReactorsDialog.tsx:176-256`, `n1226-reactor-states`): "Loading who
+  reacted..." while the read is open, and "Who reacted is unavailable right now." for
+  an emoji the answer leaves out. A reactor whose name does not resolve is counted
+  under "and N more" and not listed, so one nameless reactor of six read "and 6
+  more". A list of named reactors that is cut short was not driven here.
+
 ## Gotchas
 
 - **The reaction tools are hidden until the row is hovered.** On

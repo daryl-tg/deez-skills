@@ -120,6 +120,14 @@ needs a daemon-served rig. `/chat/` cannot show news at all: the hosted
 session answers every news read with `null`
 (`packages/chat-ui/src/lib/session.ts:4119-4126`).
 
+### The Daily brief and Read to here (added 2026-12-26)
+
+`NewsHomePane.tsx:485-495`, `:605-620`, `:1005-1040`, `n1226-news-brief`, mounted
+alone on `/rooms/` over stand-in news. **Daily brief** starts folded with its date and
+"7 items"; **expand** shows the text and becomes **collapse**. The lead story shows
+"Why this matched." without a click. Below the last read story, **Read to here**
+offers **Mark all 2 read**, which calls `markAllSeen` once.
+
 ## Gotchas
 
 - **The fixture `news` store crashes the pane if you only flip `active`.** It

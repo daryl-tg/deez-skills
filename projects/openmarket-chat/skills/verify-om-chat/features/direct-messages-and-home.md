@@ -248,13 +248,13 @@ seeded panel never opens. That is the phone default above, not a fault.
   agent-browser eval 'localStorage.removeItem("om.chat.gettingStarted")'
   ```
 
-  The key is sticky, like `message=cozy`, so remove it afterwards. The dismiss control is **Dismiss getting started**. "Start here" is a different surface: the `<h2>Start here</h2>` in Browse channels (`BrowseChannels.tsx:432`) shows only on a first run with no subscribed channels (`:257`, `:269`), and no fixture seeds that. `WelcomeToChat` needs zero spaces (`HomeHub.tsx:613`), and no seed gives that either.
+  The key is sticky, like `message=cozy`, so remove it afterwards. The dismiss control is **Dismiss getting started**. "Start here" is a different surface: the `<h2>Start here</h2>` in Browse channels (`BrowseChannels.tsx:432`) shows only on a first run with no subscribed channels (`:257`, `:269`), and `WelcomeToChat` needs zero spaces (`HomeHub.tsx:613`). Both are driven since 2026-12-26; see First run: Start here and the welcome card.
 
 Verified 2026-10-28 at `2dd7aad1` on `/rooms/` and `/chat/` (nightly maintenance, fixture lane). Evidence: `http://127.0.0.1:8098/vomc-nightly-20261028/r1/` (frames 10-12, 44).
 
 ### Create Category name prompt (added 2026-10-28)
 
-On `shell-fixture.html?view=room&alerts=quiet`, open the sidebar server header button **Thanefield Capital**. Its menu lists Read, Mute, Invite, Server Settings, Create Channel, **Create Category**, Server Library, Open World, Clean up topics (`/rooms/` only), Notification Settings, the mute durations, Leave Server and Copy server ID. **Create Category** (`ServerMenu.tsx:38`) opens `NamePromptModal` (`Modals.tsx:173`) as a dialog named **Create Category**, with the hint "Shows as a separator in the sidebar…", focus in the **Category name** input and a **Create Category** button. Escape closes it. Submitting calls `createCategory` (`Sidebar.tsx:2442`, `:5937`). Since `12f1ea24`, a viewer who can arrange categories also sees an **Alert category** checkbox. With the category stubs from [channel-and-topic-navigation.md](channel-and-topic-navigation.md) (Categories: order, move and alert mark), submitting `Pager` with the box ticked adds an empty **category Pager, empty** header and holds `{"s1":["Pager"]}` in `om.chat.pendingAlertCategories` (both hosts, 2026-11-19). Without the stubs the box is absent, and the submit is still not driven. Find the header button by its text: there are two **Thanefield Capital** buttons, and the sidebar one is the last. `NameEditModal` opens only from `session.openNameEditPrompt` (**Change Name** on your own user menu). The fixture leaves that unstubbed, with `nameEditPrompt: null` (`shell-fixture.tsx:3755`), so seed it instead (next section). `DisplayNameAskModal` needs `profileReady()`, which the fixture stubs to false.
+On `shell-fixture.html?view=room&alerts=quiet`, open the sidebar server header button **Thanefield Capital**. Its menu lists Read, Mute, Invite, Server Settings, Create Channel, **Create Category**, Server Library, Open World, Clean up topics (`/rooms/` only), Notification Settings, the mute durations, Leave Server and Copy server ID. **Create Category** (`ServerMenu.tsx:38`) opens `NamePromptModal` (`Modals.tsx:173`) as a dialog named **Create Category**, with the hint "Shows as a separator in the sidebar…", focus in the **Category name** input and a **Create Category** button. Escape closes it. Submitting calls `createCategory` (`Sidebar.tsx:2442`, `:5937`). Since `12f1ea24`, a viewer who can arrange categories also sees an **Alert category** checkbox. With the category stubs from [channel-and-topic-navigation.md](channel-and-topic-navigation.md) (Categories: order, move and alert mark), submitting `Pager` with the box ticked adds an empty **category Pager, empty** header and holds `{"s1":["Pager"]}` in `om.chat.pendingAlertCategories` (both hosts, 2026-11-19). Without the stubs the box is absent, and the submit is still not driven. Find the header button by its text: there are two **Thanefield Capital** buttons, and the sidebar one is the last. `NameEditModal` opens only from `session.openNameEditPrompt` (**Change Name** on your own user menu). The fixture leaves that unstubbed, with `nameEditPrompt: null` (`shell-fixture.tsx:3755`), so seed it instead (next section). `DisplayNameAskModal` needs `profileReady()`, which the fixture stubs to false; mount it alone instead (Pick a display name).
 
 Verified 2026-10-28 at `07f7d04c` on `/rooms/` and `/chat/` (scheduled maintenance, fixture lane). Evidence: `http://127.0.0.1:8098/verify-om-chat-maint-20261028/r1/` (`*-create-category-name-prompt.png`).
 
@@ -566,6 +566,43 @@ Driven 2026-12-25 on both hosts (`n1225-remove-follower`):
 `?view=friends&tab=connections`, seed `followerIds`, `followingIds` and
 `mutualIds` as Sets and `followersVisibility = "full"`. The calls were
 `removeFollower("u-ana")` and `follow` for `u-dax`.
+
+### First run: Start here and the welcome card (added 2026-12-26)
+
+Driven 2026-12-26 on both hosts (`steps-n1226e.txt`).
+
+- **Start here** (`BrowseChannels.tsx:269`, `:432`, `n1226-start-here`): on
+  `?view=channels`, press every **Unsubscribe from ...** button (four on the
+  fixture). With none left, "Start here" appears with **#Bitcoin**, **#Fed path**,
+  **#Hyperliquid** and **#Polymarket**, each with a reason. No seed is needed.
+- **Welcome to OpenMarket Chat** (`HomeHub.tsx:613`, `n1226-welcome`): on
+  `?view=home`, wrap `__om.sidebarView` to return `spaces: []`. The card offers
+  **Create a server**, **Join with invite** and **Explore public rooms**.
+
+### Pick a display name (added 2026-12-26)
+
+`DisplayNameAskModal` (`Modals.tsx:1045`), mounted alone with a stand-in session,
+both hosts (`n1226-display-name-ask`, `n1226-display-name-keep-skip`). A refused save
+shows the reason and stays open; the next save closes it. **Skip for now** closes
+and stores nothing, so it asks again. **Keep @name** closes without saving and
+stores `om.chat.displayNameAsk.v1:…`, which stops the question. The stand-in needs
+`destroyed: false`, or **Keep** stores nothing. When the shell shows the question
+was not driven.
+
+### Unfollow with Undo, Accept all, and the Connections filter (added 2026-12-26)
+
+Driven 2026-12-26 on both hosts (`steps-n1226d.txt`, `-h`); every call was recorded.
+
+- **Unfollow** someone who does not follow you (`FriendsPane.tsx:326-331`,
+  `n1226-unfollow-undo`): no confirm. The toast "Unfollowed mira" carries **Undo**,
+  which follows them again.
+- **Accept all** (`FriendsPane.tsx:1041-1052`, `n1226-accept-all-filter`) sits beside
+  Incoming and makes one `acceptAllFollowRequests` call. The Connections steps in
+  that same block fail; use the next one.
+- **All / Followers / Following** (`FriendsPane.tsx:737-745`,
+  `n1226-connections-filter`): each narrows the list. The fixture's `openFriends`
+  always goes to the retired `online` tab, where the filter is not drawn, and
+  `active` is a getter. Define both through the shim, as the block does.
 
 ## Gotchas
 

@@ -91,6 +91,25 @@ Use independently authenticated publisher and recipient homes for server behavio
 
 Recorded native proofs (historical execution): Claude C6 source320/reply324, local commit4268dcd9; Codex X4 source325/reply327, local commit0842322d. Each had 16 passing focused tests, a successful build, five passing required checks, all five effects delivered once and durable Completed. C6 additionally recovered a controlled pre-manifest interruption with the original attempt/epoch/budget and one successor current manifest. X4's overnight human approval pause is preserved, not charged as model runtime. Current qualified daemon restart retained C6/X4/S2 completions and no duplicate effects. Recipient S2 source322/reply323 called skill_read/post_reply and named knowledge/README.md.
 
+### Import an agent from a file (added 2026-12-26)
+
+`RosterCreateForm.tsx:557-600`, `:726-795`, `:1030-1180`, `n1226-roster-import-claude`
+in `steps-n1226b.txt`, `/rooms/` only. The real form and the real client validator
+were mounted on `agent-center-fixture.html`; only the daemon's answers were stubbed.
+The fixture passes no `imports`, so its own **Import** door shows no file controls.
+
+- **Import format** offers OpenMarket package, Claude Markdown, Agent Skills and
+  Codex TOML. The OpenMarket package was not driven.
+- Pick a `.md` and press **Review import**: "Ready for owner review", the access it
+  gets ("read rooms"), what the source asked for ("shell. These requests do not add
+  access.") and what was left out ("Omitted model"). The name fills the form.
+- **Review agent**, then **Add claude-reviewer to your agents**, sends
+  `imports/stage` and `local-packages/<id>/install`, and reads "claude-reviewer is in
+  your agents".
+- A file with a secret in it reads "Import refused" and disables **Review agent**.
+- For Agent Skills, a file that is not in a skill folder reads "Choose the skill
+  folder that contains SKILL.md."; a real one lists "Skill triage: Sorts bugs".
+
 ## Gotchas
 
 - The ordinary source fixture still lacks authenticated creator/catalog prerequisites. Its apparent reachability is not full creator verification. The earlier a0916a25 route-only record remains historical, superseded for daemon-backed claims by the explicit account-lane receipts above.

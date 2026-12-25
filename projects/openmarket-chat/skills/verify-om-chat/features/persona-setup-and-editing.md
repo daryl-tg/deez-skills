@@ -71,6 +71,16 @@ Driving it needs a three-hop rig: a local relay from `kiyotaka-chat-service` (Re
 
 Unreachable states to drive: stop the lane (Voice "Your desk is offline. Voice settings load when om at your desk is running.", Away "Your desk is offline. Away coverage needs om running at your desk.", sidebar Away "Can't tell"); `om agent remote disable` on the lane ("Remote control is off at your desk. Turn it on with om agent remote enable."). For `/rooms` regression set `OM_ROOMS_GUI_DIR` on the lane to the candidate `dist/` and confirm zero relay `operation` frames.
 
+### Run a private preview of the saved voice (added 2026-12-26)
+
+`PersonaEditor.tsx:360-400`, `n1226-voice-private-preview`, `/rooms/` only
+(`persona-panel-fixture.html` does not exist on `/chat/`). **Edit** → **Try saved
+voice** → type in **Message to try** → **Run private preview**. With
+`/api/library/persona/try` answered by a stub, one request goes out with the note id,
+its revision, the message and the accepted estimate, and the answer shows below. When
+the answer is `unavailable`: "A model is unavailable right now. Your voice is
+unchanged." No model ran.
+
 ## Gotchas
 
 The canned fixture proves navigation and component behavior. An actual HTTP handler with a synthetic relay adapter proves API integration, not deployed relay delivery. Setup with an injected zero-history learner does not prove a paid model pass. Test durable checkpoint reuse and publication separately in the daemon suite.

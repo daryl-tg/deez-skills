@@ -433,7 +433,9 @@ the viewer can write, renders a `section` named **Note metadata** with the title
 (the YAML frontmatter block, `[data-remove-all-doc-metadata]`), **Add field** and
 one row per property. On `shell-fixture.html?view=room&doc=server&docMode=edit&alerts=quiet`,
 with the people stub from [README.md](README.md), it lists `owner` **Platform**
-with its **Edit** control. Driven 2026-11-09 on both hosts; no write was submitted.
+with its **Edit** control. Driven 2026-11-09 on both hosts. Adding and removing
+fields is driven since 2026-12-26 (see Import a document, metadata writes and your
+own words in a conflict).
 
 ### Mirror conflict strip (added 2026-11-29)
 
@@ -870,6 +872,57 @@ on `__om.docPane`, then bump the version.
   `n1225-library-help-tag`): the **?** button lists the Library keys. Clicking
   `#backend-critical` in a note cuts the tree from 6 rows to 3; the chip titled
   **Clear tag filter** restores it. The tag needs a real pointer click.
+
+### The quick switcher, keyboard selection and view chords (added 2026-12-26)
+
+Driven 2026-12-26 on both hosts with the shim (`steps-n1226a.txt`, `-f`).
+
+- **Jump to a note, or create one** (`LibraryView.tsx:1731`, `:4400-4700`,
+  `n1226-library-switcher`): on `?view=library&doc=journal`, Cmd/Ctrl+O opens
+  `[data-library-switcher]` with **Recent** and **Notes**, and the line "↑↓ move ·
+  Enter opens · Shift Enter creates · > lists commands". Typing `>` lists only
+  commands. Typing `zebra plan`, which matches nothing, offers **Create "zebra
+  plan"**; Enter calls `createDoc("s1", "zebra plan.md")` and closes the box.
+- **Select notes from the keyboard** (`LibraryView.tsx:2059-2095`,
+  `n1226-library-keyboard-select`, `n1226-library-shift-select`): focus a note row.
+  Cmd/Ctrl+A selects every visible note, and Shift+F10 then opens the bulk menu
+  (**Move 3 notes to folder...**, **Delete 3 notes**, **Clear selection**).
+  Shift+Down extends the selection, but the first press with nothing selected
+  selects only the note it lands on, so the bar appears after the second press
+  ("2 notes selected"). The bar never shows for one note.
+- **View chords** (`LibraryView.tsx:1745-1785`, `n1226-library-view-chords`):
+  Cmd/Ctrl+Alt+E turns source mode on, Cmd/Ctrl+\ hides the note list (247 px to
+  0), and Cmd/Ctrl+Shift+\ shows the rail (no tabs, then four).
+- **Pictures on a new todo** (`LibraryView.tsx:7590-7720`,
+  `n1226-todo-media-paste`): on `?view=library&lens=todos`, pasting a `.txt` into
+  the todo box is refused ("Only jpeg, png, webp, gif, mp4, webm, and mov files can
+  be attached."). Pasting five pictures keeps four, reads **4/4** and disables the
+  attach button. When `captureTodo` answers false, the text and all four pictures
+  stay: "Couldn't add this todo. Your draft and attachments are still here."
+
+### Import a document, metadata writes and your own words in a conflict (added 2026-12-26)
+
+Driven 2026-12-26 on both hosts (`steps-n1226a.txt`, `-f`). The session methods were
+recorded stubs; nothing reached a store.
+
+- **The import dialog** (`DocImportModal.tsx:189-345`, opened from
+  `Shell.tsx:1573`; `n1226-doc-import-dialog`, `n1226-doc-import-refused`): seed
+  `__om.docImportRequest` and `consumeDocImportRequest`. A real `.csv` converts in
+  the page and shows **Preview**, **This channel** or **Server library**, and
+  **Also attach the original file to this message**; **Stage for message** hands
+  `completeDocImport` the choices. A damaged `.docx` reads "Couldn’t convert this
+  document. The document is malformed or damaged." with **Try again**. The first
+  conversion on a cold lane takes several seconds, so poll for
+  `[data-doc-import=failure]`; a fixed 2.5 s wait read "Converting locally...".
+- **Add and remove note metadata** (`DocPane.tsx:2081-2123`,
+  `DocMetadataEditor.tsx:425-590`, `n1226-doc-metadata-write`): on
+  `?doc=server&docMode=edit`, **Add field** offers tags, aliases, status, priority,
+  due and a custom name. Enter on `project` / `ladder` writes `project: ladder`
+  into the frontmatter. **Remove metadata** leaves the text with no frontmatter.
+- **Settle a conflict in your own words** (`DocReconcile.tsx:449`, `:660-690`,
+  `n1226-doc-reconcile-own-words`): on `?doc=server&docState=reconcile`, **write it
+  myself** → type → **Use my words** → Cmd/Ctrl+Enter. `applyReconcile` gets the
+  typed line in the finished text, and the dialog closes.
 
 ## Gotchas
 

@@ -1788,6 +1788,57 @@ scroll the tape to the top. Answer `"ok"` and press Retry: the page is asked for
 again and the line leaves. The stub does not repaint, so bump the version after
 the retry; the real session emits by itself.
 
+### Sort Browse channels; search and sort the topic list (added 2026-12-26)
+
+Driven 2026-12-26 on both hosts (`steps-n1226d.txt`, `-f`).
+
+- **Browse channels** (`BrowseChannels.tsx:50-55`, `:415-426`, `:489`,
+  `n1226-browse-sort`): on `?view=channels`, **Activity**, **Online**, **Recent**
+  and **Name** each mark themselves current. **Name** puts each category in A to Z
+  order. The fixture's data gives the same order under the other three, so what
+  they sort by is not proved. A search with no match reads "No channel matches
+  that." Desktop rows carry no `data-browse-row`; read `.browse-board .browse-name b`.
+- **The open topic list** (`TopicListView.tsx:1223`, `:1292`,
+  `n1226-topic-search-sort`): on `?view=topics&topics=on`, `[data-topic-sort]` takes
+  `recent`, `unread` and `name`, and **Search topics by name** with `CPI` leaves one
+  card and "1 matching". `recent` and `unread` give the same order on the fixture.
+
+### Follow from a topic's intro, and jump to where it branched (added 2026-12-26)
+
+`TopicIntro.tsx:61-66`, `:181-222`, `n1226-topic-intro-follow-branch`, both hosts. On
+`?view=topic&topics=on` the intro's button reads **Following**; pressing it reads
+**Follow** and writes `cpi-print-aug:default`. When the write throws, the toast is
+"Follow failed: <reason>". With `metadata.topicCreated.branched` seeded on the
+topic's birth row, **Branched from this channel** calls `jumpToSeq("ops", 3)`.
+
+### Open a saved message, and act on the topic inbox (added 2026-12-26)
+
+Driven 2026-12-26 on both hosts (`steps-n1226e.txt`).
+
+- **Bookmarks** (`n1226-bookmark-open`): pressing a saved row opens the room and
+  jumps to its message (`data-message-jump="101"`). A deleted one reads "Message
+  unavailable". **Load more** asks for the next page.
+- **Topic inbox** (`TopicInbox.tsx:314`, `:401-490`, `n1226-inbox-dismiss`), mounted
+  alone over a stand-in inbox: **Dismiss invitation** marks its notification read and
+  the row leaves. **Mark ... read** sends the ack for that topic, and the panel then
+  reads "You're all caught up". No relay answered.
+
+### A topic is deleted while you are in it (added 2026-12-26)
+
+`lib/session.ts:9532`, `n1226-topic-deleted-frame`, both hosts. The real
+`handleFrame` was called with a `TOPIC_UPDATED` deleted frame on a small context.
+The topic's messages leave the channel (rows 1 to 3 become 1 and 3), its draft is
+dropped, and a person who was viewing it returns to the channel with "⌗ funding was
+deleted". Someone elsewhere gets no toast. The frame was hand-made, not a relay's.
+
+### Old and alias addresses (added 2026-12-26)
+
+`src/lib/routing.ts:200-228`, `n1226-alias-bookmarks`, `/rooms/`. `parseHash` still
+answers `#/friends`, `#/channels`, `#/library/shared`, `#/library/journal` (the
+Library, with no lens) and `#/connections/message-requests` (Requests, filtered to
+messages); an unknown address answers null. This proves the parser only. `/chat/`
+uses paths and has no `parseHash`.
+
 ## Gotchas
 
 - **Typing in the topic peek composer blanks both fixtures unless the draft
