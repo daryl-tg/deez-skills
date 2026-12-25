@@ -1,5 +1,7 @@
 # Roster ACP host launch and teardown
 
+*Re-driven 2026-12-26 (nightly), the refusal only, tree `f0a3a766d` (origin/main, v0.513.0+internal): the internal entry exits 2 with the refusal line, and the public entry answers `unknown command '__roster-acp'`. No drift. Not driven: the host ladder, the guardian. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261226/r1/` (`cli/85-acp.txt`).*
+
 *Re-driven 2026-12-17 (nightly), the refusal only, tree `c6f2c084d` (origin/main, v0.511.0+internal): `control-om om -- __roster-acp claude /usr/bin/true` printed the refusal line and exited 2. No drift. Not re-driven: the host ladder, the guardian. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261217/r1/` (`cli/23-acp-refusal.txt`).*
 
 *Re-checked 2026-11-22 (nightly), tree `01482928a5` (origin/main, v0.496.0+internal), guest lane on 18188 through `bootstrap.internal.ts`. `__roster-acp claude /usr/bin/true` exits 2 with `om __roster-acp must run in its own process group (spawn it detached) or under the roster guardian.` Not re-driven: the teardown ladder (needs the compiled daemon). (`cli/40-roster-acp.*`.) Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261122/r1/`*

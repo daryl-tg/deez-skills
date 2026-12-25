@@ -1,5 +1,7 @@
 # Origin challenge backoff
 
+*Re-driven 2026-12-26 (nightly), tree `f0a3a766d` (origin/main, v0.513.0+internal), guest lane on 18120 through `bootstrap.internal.ts` (PR #24's wrapper), a feed stub on 18122 that stayed on `challenge`. One `challenge GET` at the flip and `reopen held until` 15 minutes later; the retry at 19:36:38Z was challenged and the next hold was 30 minutes (to 20:06:38Z). `watch run now` and `page-add` both refused as mapped. The status row still stops naming the challenge within about 3 minutes (README gaps). Not driven: the recovery. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261226/r1/` (`cli/5*`, `logs/`).*
+
 *Re-driven 2026-12-14 (nightly), tree `2586b9c4fb` (origin/main, v0.511.0+internal), guest lane on 18172 through `bootstrap.internal.ts` (`OM_FEED_ALLOW_LOOPBACK=1`, `OM_FEED_POLL_INTERVAL_MS=60000`), the bundled stub on 18111. Steps 1 to 3 and the recovery: `page-add … --prefer feed --every 60s` `feed_created`; after the flip one `challenge GET /rss` (19:21:02Z) and the lane line `reopen held until 19:36:02.498Z: 127.0.0.1 is challenging this machine; next try …`; `/healthz` `connection_state: reconnecting`, `reconnect_count: 0`, a `cooldown` with `until` and `error`; `watch show` reads `127.0.0.1 is challenging this machine since … · next try … · om's browser can read it` with the fix `om computer on` and JSON code `source_retry_waiting`; `watch run now` exit 2 `the daemon is reconnecting this watch's source …` with no request. With the stub flipped back to `ok` inside the window, the stub log held no `/rss` request for the whole 15 minutes, then one `ok GET /rss` at 19:36:02.520Z and the lane logged `reopened after the window` and `poll delivered=10`. Drift fixed: the status row now names the host. Not re-driven: the doubling, a 429 `Retry-After`, the dashboard row. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261214/r1/` (not published to 8098) (`cli/oc-*`, `http/healthz-held.json`).*
 
 *Re-driven 2026-11-21 (nightly), tree `3c4839c59d` (origin/main, v0.496.0+internal), guest lane on 18188 through `bootstrap.internal.ts` (`OM_FEED_ALLOW_LOOPBACK=1`, `OM_FEED_POLL_INTERVAL_MS=60000`), the bundled stub on 18111. Steps 1 to 3 through the first hold: `page-add … --prefer feed --every 60s` `feed_created`, one `challenge GET /rss` in the stub log, the lane line ending `reopen held until …: 127.0.0.1 is challenging this machine; next try …`, `/healthz` `connection_state: reconnecting` with a `cooldown`, and the row on `watch list`, `watch show` and its JSON. Drift fixed: the row's offer is now `om's browser can read it` with the fix `om computer on` while the browser is off. Not re-driven: the three-minute silence count, the recovery, the doubling, the dashboard row. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261121/r1/` (`cli/96`, `cli/98`).*
@@ -263,7 +265,7 @@ Steps:
   `/article/1` (one `challenge GET /article/1`) answered exit 2
   `page_origin_cooldown` with `<url> cannot be watched yet: its feed <url> did
   not answer this machine just now.`; `page_origin_cooldown` is the other
-  branch (`actions/watch/_page-leg.ts:987-990`). Run the Firecrawl no-key step only after the
+  branch (`actions/watch/_page-leg.ts`, `unansweredFeedWords`). Run the Firecrawl no-key step only after the
   recovery proof, never inside the window you are proving silent.
 - **The status surfaces trail the hold line by several seconds.** Driven
   2026-10-26: the lane logged `reopen held until …` at the challenged poll. Read
@@ -271,3 +273,7 @@ Steps:
   and `watch show` and the detail page had no challenge row. By 13 s all three
   carried the hold. Assert the hold surfaces at least 15 s after the
   `challenge GET`, and re-read before calling a missing row a regression.
+- **A paused browser reads much like a challenge hold.** When om's own browser rests after repeated failures, a browser-read page waits with
+  `om's browser paused after its reads kept failing; next try <ISO>` (source `shared/watch-error-words.ts`, not driven). It names no site.
+- **`since` on the TUI's source row moves.** A hold that began at 03:21 read `challenging this machine since Dec 26 03:29`
+  (2026-12-26). Take the start from the lane's first `reopen held until` line.

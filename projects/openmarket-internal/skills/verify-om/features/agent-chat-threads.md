@@ -1,5 +1,7 @@
 # Chat with one of your agents (the roster context on the chat doors)
 
+*Re-driven 2026-12-26 (nightly), tree `f0a3a766d` (origin/main, v0.513.0+internal), guest lane on 18120 through `bootstrap.internal.ts` (PR #24's wrapper), a scripted model on 18121: the turn, history, list, create, rename, an unknown id, a paused agent and a malformed id. No drift. Not driven: `credential_revoked`, delete, the GUI. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261226/r1/` (`cli/43-*`).*
+
 *Re-driven 2026-12-17 (nightly), tree `c6f2c084d` (origin/main, v0.511.0+internal), lane on 18140, an agent made by `agent create --file`, a scripted model on 18143. Every step: the turn, history, list, create, rename, switch, delete, the credential minted on the first chat, and the `not_found`, paused and 400 refusals. No drift. Not driven: `credential_revoked`, `budget_exhausted`, the GUI. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261217/r1/` (`http/agent-threads.txt`).*
 
 *Re-driven 2026-11-22 (nightly), tree `01482928a5` (origin/main, v0.496.0+internal), guest lane on 18188 through `bootstrap.internal.ts`. With a fake model for the daemon: `POST /chat/turn` with `context: {kind: "roster", instanceId: <explain>}` streamed one `assistant.text` and one `turn.done`; `GET /chat/conversations?kind=roster&instanceId=…` listed the thread with `messageCount` 2. Not re-driven: rename, switch, delete, history, a created agent. (`cli/61-*`.) Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261122/r1/`*

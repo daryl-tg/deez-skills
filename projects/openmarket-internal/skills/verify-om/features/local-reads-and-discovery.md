@@ -1,5 +1,7 @@
 # Local reads and discovery
 
+*Driven 2026-12-26 (nightly), the kit words of scaffolds 136 and 137 and the alert merge only, tree `f0a3a766d` (origin/main, v0.513.0+internal), source CLI: 14 `wrun build` runs. Not re-driven: the other reads. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261226/r1/` (`wrun/`).*
+
 *Driven 2026-12-25 (nightly), the kit words of scaffold 131 to 135 and the US stock calendar, tree `05f508633` (origin/main, v0.513.0+internal), guest lane on 18120: four `wrun build` runs. Not re-driven: the other reads. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261225/r1/` (`cli/`).*
 
 *Re-driven in part 2026-12-23 (nightly), tree `442ad7834` (origin/main, v0.512.0+internal), guest lane on 18120 through `bootstrap.internal.ts`: key and config, notifications, enums, schema and skills, `wrun list` and `templates` (93), series, plans, and the secrets status, devices and two refusals. No drift. Not re-driven: every `wrun` build, the memory verbs. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261223/r1/` (`cli/h0-*` to `cli/j5-*`, `cli/m4-del.txt`)*
@@ -132,6 +134,19 @@ bundled constants. None needs an account or a model.
   - **One coin over several exchanges:** a coin `volume_profile.cells` input with `exchanges_param` and `over: "merge"`. A host that cannot serve a coin leg refuses it with `wrun_coin_leg_unsupported` (source only).
   - **Download size:** four exchanges came to 1.83 MB; the build warns and publishing refuses over 1 MB.
   - **History stamp:** the kit's `nearRelease` leaves the build unstamped, `historyIndependence.reason` `call:unlisted:nearRelease:<line>`.
+- `wrun-option-flow-underlying` (added 2026-12-26, #3107, scaffold 136, live): an `option_strike_flow` input takes `underlying`.
+  - **Values:** `"auto"`, `"derived"`, or a root in capitals such as `"QQQ"`. A QQQ chain on another chart needs `chart.derived_ratio()`; without it the build exits 0 with a warning that names `strike * heldRatio(p_chart_derived_ratio())`.
+  - **Refusal:** `"qqq"` exits 2, `wrun_option_knob_invalid: input 'qqq' reads underlying from param 'qqq', which is not a declared param…`.
+  - **Where it runs:** the build warns that the hosted lane (`wrun_option_strike_flow_unsupported`), alerts (`WRUN_SOURCE_UNSUPPORTED`) and the local lane do not serve this source.
+  - **Size:** 512 cells came to 15.7 MB against the 1 MB publish limit. The warning names the fix: `strike_rows` with `fold_types: true`, or `span: "session"` with `history: "today"`.
+- `wrun-table-looks` (added 2026-12-26, #3108, scaffold 137, live): `render.table` takes `look: "clear" | "ladder" | "heat" | "profile"`, `key_column`, and `bar_column` (only with `"profile"`).
+  - **Sheet:** a top-level `table_looks.tables[]` entry and `ignorable: ["table_looks"]`. A table with no look leaves both out. The wasm bytes are the same either way.
+  - **Refusals, exit 2:** `render.table 'board' takes bar_column only with look "profile"`; `look takes "clear", "ladder", "heat", "profile" (a string literal), not "dark"`; `key_column takes a column number from 0 to 1, not 2`.
+- `wrun-alerts-profile-merge` (added 2026-12-26, #3109, live): a `volume_profile.cells` input with `over: "merge"` builds with no `Alerts:` warning.
+  - `over: "sum"` exits 2, `over takes "merge" (a bar with more rows than max_cells has its neighbouring rows added together until it fits)…`.
+  - `max_cells: 200` came to 1.64 MB, over the publish limit; `120` came to 0.99 MB.
+  - The build still warns that the local lane does not serve `source.option.over` (README gaps).
+- `wrun-scaffold-migrate` (2026-12-26, live): a workspace stamped 135 whose files are already current builds, moves to 137 and keeps the same wasm bytes. It prints no migration line.
 - `us-stock-calendar` (#3041, live 2026-12-25): `wrunUsEquitiesSession` follows the NYSE rules after 2028. 2029-01-01 and 2029-11-22 are closed, 2029-11-23 closes at 13:00, 2029-11-26 is a full day.
 - `wrun-colour-cast` (added 2026-12-02, #2824, scaffold 128, live): a colour setting read as a plain number is refused at build in every spelling. On an `sma-codefirst` copy with `param.color("up", "#00bcd4");`, `let ink: i32 = 0;` and, in `onStart`, `ink = i32(u32(i64(p_up())));` (or `ink = <i32>p_up();`, or `ink = p_up() as i32;`), `wrun build` exits 2 `request_failed` `scaffold build blocked: code-first declaration errors` with `src/indicator.ts:15: i32(u32(i64(p_up()))) reads the colour setting 'up' as a plain number, which paints the wrong colour: read it with fromPacked(p_up())`. The JSON names no `WRUN_DECL_PARAM_COLOR_CAST` code; the line is in `message`. `fromPacked(p_up())` builds, exit 0. A cast of a variable that holds the setting adds ` (ink carries p_up())` (source). Since #2824 the choice-number warning also catches `u32(p_mode()) == 1` (source).
 - `wrun-reserved-profile-import` (added 2026-11-29, #2771): a source that declares `@external("wrun", "wrun_profile_enter")` is refused at build, exit 2: `scaffold build blocked: reserved profile imports in an Indicator` / `src/indicator.ts:1: wrun.wrun_profile_enter is reserved for the editor's profile run and is never part of an Indicator` / `The editor's profile run adds its own probes to a private build; remove the declaration.` There is no code word; the declaration need not be called.
@@ -378,8 +393,8 @@ control-om om -- todo create x --room general --url http://127.0.0.1:<stub-port>
   `flow-vwap` starter is the thirty-first. A JSON assertion that reads only
   `description` misses this field.
 - **`wrun templates` gained `flow-vwap` in #2235 (`942d0eb54`, v0.480.3), and
-  `WRUN_SCAFFOLD_VERSION` is 123 since #2655
-  (`packages/sdk/src/wrun-sdk-sources.ts:1378`; 122 at #2653, 121 at #2546, 120 at #2525, 119 at #2509, 118 at #2407, 117 at #2405, 116 at #2379, 108 at #2239, 109 at #2245, 110 at #2246, 111 at #2267, 112 at #2273, 113 at #2283, 114 at #2336, 115 at #2339). #2379 also added the `dark-pool-prints` template (93 in all), whose workspace carries the `dark_pool` input and `plot.flags`.** The template sits in group `Order flow`
+  `WRUN_SCAFFOLD_VERSION` is 137 since #3108
+  (`packages/sdk/src/wrun-sdk-sources.ts:1544`; 136 at #3107, 123 at #2655, 122 at #2653, 121 at #2546, 120 at #2525, 119 at #2509, 118 at #2407, 117 at #2405, 116 at #2379, 108 at #2239, 109 at #2245, 110 at #2246, 111 at #2267, 112 at #2273, 113 at #2283, 114 at #2336, 115 at #2339). #2379 also added the `dark-pool-prints` template (93 in all), whose workspace carries the `dark_pool` input and `plot.flags`.** The template sits in group `Order flow`
   (the chart's price weighted by aggressive options premium, with sigma
   bands). **`wrun create` takes the package name first:** `wrun create
   @you/<name> --template flow-vwap <dir>`; a bare directory is refused

@@ -1,5 +1,7 @@
 # The roster task door and run pool
 
+*Re-driven 2026-12-26 (nightly), tree `f0a3a766d` (origin/main, v0.513.0+internal), guest lane on 18120 through `bootstrap.internal.ts` (PR #24's wrapper), a scripted model on 18121: `agent ps` reads `Agents: 4 at once · 0 running · 0 queued`, and task-door runs on an agent made with `agent create --file` reached `completed`, `run_failed` and `budget_exhausted`. The default agents still 404, so the steps now say to make your own. Not driven: the burst, the 17-ask cap. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261226/r1/` (`cli/44-budget.txt`, `cli/45-*`).*
+
 *Re-driven 2026-12-17 (nightly), tree `c6f2c084d` (origin/main, v0.511.0+internal), lane on 18140 with four agents made by `agent create --file` (the registry defaults are still 404) and a scripted model on 18143 that holds a reply on cue. First re-drive of the pool since November: one 2 s ask took 6.0 s and four agents together 6.02 s; ten identical asks made one run; of 18 distinct asks to one agent the 17th and 18th answered 429 `agent_busy` `vom-gamma is busy, 16 waiting` with `fix`, `resumeAt` and `queued: 16`; `agent cancel` reached `cancelled` in 0.6 s; a reused id is a replay; `wait=26000` is 400; an unknown agent is 404 and lists the installed ones. No drift. Not driven: watch-door coalescing, work mentions. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261217/r1/` (`http/roster-tasks.txt`, `cli/20` to `cli/22`).*
 
 *Re-driven 2026-11-22 (nightly), tree `01482928a5` (origin/main, v0.496.0+internal), guest lane on 18188 through `bootstrap.internal.ts` with a scratch fake model on 18191 for the daemon. Step 1 only: `POST /rpc/v1/roster/tasks` for `explain` answered `{taskId, runId}`. A fake reply of three words came back `failed` with `error.code` `verify_failed`, `no-bare-ack failed: the reply is only an acknowledgement or at most three words`, and `usage.tokens` 264; a one-sentence reply read `completed` with `usage.tokens` 132. `?wait=26000` is `malformed_body` `wait must be 0 to 25000 ms.` `om agent ps` listed both runs. Not re-driven: the pool, bursts, dedup, cancel, work mentions. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261122/r1/` (`cli/60-*`).*
@@ -29,6 +31,7 @@ An agent task goes in through `POST /rpc/v1/roster/tasks` (what `agent_run` and 
 ## Sub-features
 
 - `task-door`: submit `{id, agent, ask, place?, inputs?, requestedBy:{surface, userId}}`, then `GET /rpc/v1/roster/tasks/<id>?wait=25000` until `state` is terminal; the result carries `summary`, `proposals`, `artifacts` and `usage`. Loopback needs no auth. A reused task id is a replay of the first run.
+- `coding-agent-refusal` (source only, 2026-12-26): the task door refuses a coding agent with `<agent> is a coding agent.`
 - `engine-refusal` (source only, #2399): the task door refuses an engine agent with `kind_unsupported` `<agent> is an engine agent.`, hint `Start it at a terminal: om agent start <agent> --input <json>.` Engine runs go through `om agent start` ([agents-cli-and-tui.md](agents-cli-and-tui.md), `engine-start`).
 - `pool`: four different chat agents finish together (7.48 s against 7.82 s alone at a 2 s model round); asks to one agent run one after another in server-arrival order.
 - `depth-cap`: sixteen queued per agent; the seventeenth gets HTTP 429 `agent_busy` with `resumeAt` and `queued: 16`.
@@ -50,6 +53,8 @@ Preconditions:
 - Export `OM_LANE_PORT=<port>` for every `control-om` call.
 - The lane's database is `.control-om/home-<port>/accounts/<account>/om.sqlite`; `<account>` is `guest` on a bare lane.
 - For room context or work runs, a signed-in account home and, for work, the compiled daemon (`bun run build`, `control-om up --compiled`) and a linked project.
+
+- The steps name the registry's default agents (`explain`, `argue`, `fact-check`, `librarian`), which have answered 404 since 2026-12-03. Until they return, make one agent per name with `om agent create --file <draft.json> --yes` ([agent-create.md](agent-create.md)) and use those names. Its sample run counts toward the day's 50.
 
 Steps:
 

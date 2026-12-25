@@ -1,5 +1,7 @@
 # The ops dashboard
 
+*Re-driven 2026-12-26 (nightly), tree `f0a3a766d` (origin/main, v0.513.0+internal), guest lane on 18120 through `bootstrap.internal.ts` (PR #24's wrapper), a real `build:dashboard` bundle, agent-browser at 1440x900: Overview, Watches, a watch's page, News, Strategies, Computer, Connections, Channels, Venues, Receipts and the agent page. No drift. Not driven: Pause, the authoring forms. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261226/r1/` (`ui/`).*
+
 *Re-driven 2026-12-17 (nightly), tree `c6f2c084d` (origin/main, v0.511.0+internal), lane on 18140, a real `build:dashboard` bundle, Aside at 1440x900: Overview, Watches, a watch's page, and the heading of eight more routes. `Watch fires` still reads 0. A watch's checkup suggestion and its chart events show nowhere on the dashboard. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261217/r1/`.*
 
 *Re-driven 2026-12-16 (nightly), tree `780b8a62f` (origin/main, v0.511.0+internal), one bare lane on 18140 through `bootstrap.internal.ts` (dummy data key, stand-in model on 18143). Read through Aside at 1440x900 on a real bundle: Overview, Watches, Channels, Connections, Computer, Venues, Receipts, News, Strategies and one watch's detail page. Pause on a Watches row flipped it to `paused` / `Resume`, and `om watch list` agreed. No drift. The `Watch fires` tile still read 0 after fires. Not driven: channel edit and remove, the wizard, restart. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261216/r1/` (`01-*` to `04-*.png`, `02-dashboard-pages.txt`).*
@@ -163,7 +165,7 @@ Preconditions:
   `Paused N` / `Needs attention N`, a `searchbox "Search watches"`, and a
   `combobox "Folder"` defaulting to `All folders`.
 - **The strategy detail route.** `/strategies/<id-or-slug>` is a real route
-  (`apps/dashboard/src/strategy-plane-full.tsx:27`; `app.tsx:99` spreads
+  (`apps/dashboard/src/strategy-plane-full.tsx:27`; `app.tsx:101` spreads
   `{strategyRoutes}`), reached by clicking a slug on
   `/strategies`. On a guest lane there are no strategies to click, so drive it
   directly: `agent-browser open "$(control-om url /strategies/does-not-exist)"`
