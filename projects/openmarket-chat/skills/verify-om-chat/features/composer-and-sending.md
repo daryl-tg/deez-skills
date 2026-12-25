@@ -320,7 +320,10 @@ Read the gotchas for where the line now falls.
   (`styles.css:3668`, `:3674`). A pair such as 🇺🇸 stays a native flag, and
   code spans and blocks are skipped. The `:` autocomplete offers it too:
   `:regional_indicator_l` lists **🇱 :regional_indicator_l:** with the tile in
-  `.composer-autocomplete-glyph`, and Enter inserts `🇱 `.
+  `.composer-autocomplete-glyph`, and Enter inserts `🇱 `. In the emoji picker
+  with no search text, the 26 tiles sit together from
+  `:regional_indicator_a:`, and the flags follow, starting with `:afghanistan:`
+  (`n1226-picker-letter-tiles-order`, both hosts, 2026-12-26).
 
 ## How to get to it (user POV)
 
@@ -2055,7 +2058,9 @@ reader of the owner record; the unit test covers it.
 
 ### Verification record
 
-**Last verified:** 2026-12-25 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; three commits past `3e0ac28e`). **Scope:** New on both hosts: a send held by an unreadable doc link, and cancelling a sealed send (`n1225-ref-refusal`, `n1225-sealed-cancel`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-24 apart from random values, timing and the differences named in the README pass note. **Limitations:** the audience check and the sealing batch were stubs. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261225/r1/`.
+**Last verified:** 2026-12-26 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New: the staged document card, Shift+Tab to the newest message and the letter tiles in the unsearched picker on both hosts; a sealed send that needs its key restored on `/rooms/` (`n1226-composer-*`, `n1226-picker-letter-tiles-order`, `n1226-sealed-restore`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-25 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261226/r1/`.
+
+**Previous record:** 2026-12-25 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; three commits past `3e0ac28e`). **Scope:** New on both hosts: a send held by an unreadable doc link, and cancelling a sealed send (`n1225-ref-refusal`, `n1225-sealed-cancel`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-24 apart from random values, timing and the differences named in the README pass note. **Limitations:** the audience check and the sealing batch were stubs. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261225/r1/`.
 
 **Previous record:** 2026-12-24 (nightly maintenance). **Product commit:** `3e0ac28e` (GitLab origin/main; rooms-client 0.127.0; one Helm commit past `24f28b9b`). **Scope:** New on both hosts: the **Message is too long** offer, the failed row's **Retry** and **Delete**, and the real redial delay (`n1224-long-offer`, `n1224-failed-row-composer`, `n1224-real-redial-delay`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195, run-owned lanes), because the Aside CLI could not connect to its local daemon: 835 block runs, every block of this guide included. Against 2026-12-23 no step failed; the nine readings that differed are random stand-in values, sampled panel-exit frames and other timings. Two blocks that first misread while three streams ran together matched when re-run alone. **Limitations:** sends and deletes were recorded calls, not store writes. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261224/r1/`.
 

@@ -74,7 +74,7 @@ Archive renders `data-home-library-archive` (`LibraryView.tsx:8725`) with an
 - **Todos lens actions** (`LibraryView.tsx:7418-7720`): add a todo with a due date, tick one off, and filter **All**, **Open** or **Completed**.
 - **Note rail** (`LibraryView.tsx:3780-3900`): Outline, **Links** (outbound, backlinks and plain mentions, with **Link** to turn a mention into a link), History and **Sharing** (who has access, with revoke).
 - **Agents lens switches** (`LibraryView.tsx:6496-6860`): the living daily note and the note gardener each turn on or off, and the gardener has a daily token budget.
-- **Batch review** (`DocProposals.tsx:560-760`): on the Agents lens, group proposals by **Agent**, press **Review batch**, then **Accept reviewed**.
+- **Batch review** (`DocProposals.tsx:560-760`): on the Agents lens, group proposals by **Agent**, press **Review batch**, then **Accept reviewed**. The `/rooms/` fixture holds two of Codex's proposals and the `/chat/` fixture holds one, so expect a different count on each host.
 
 ### In the doc pane and in chat
 
@@ -838,6 +838,8 @@ Agents lens        __om.libraryDaemon with fetchDailyNote, setDailyNote, fetchGa
                    [data-daily-note-master], [data-gardener-master], #library-gardener-budget, "Save budget"
 Batch review       ?lens=agents: "Agent" → "Review batch" → "Accept reviewed"
                    one batchAcceptDocProposals per agent, with its proposal ids
+                   (proposal-1 and proposal-2 on /rooms/, proposal-1 on /chat/)
+                   answer with counts taken from the ids sent, not a fixed number
 Panel shelves      ?view=room&panel=library with __om.sharedInFor, __om.referencedInFor and a doc link in a row
                    "shared in · 1", "references · 1", "referenced here · 1"
 ```
@@ -968,7 +970,9 @@ recorded stubs; nothing reached a store.
 
 ### Verification record
 
-**Last verified:** 2026-12-25 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; three commits past `3e0ac28e`). **Scope:** New on both hosts: recently deleted, shared with me, flat list, todos, links and sharing, the Agents lens switches, batch review and the panel shelves (`n1225-library-*`); an unpublished draft, reverting an agent's run and renaming a canvas (`n1225-doc-*`, `n1225-canvas-rename`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-24 apart from random values, timing and the differences named in the README pass note. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261225/r1/`.
+**Last verified:** 2026-12-26 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New on both hosts: the quick switcher, keyboard selection, view chords, todo pictures, document import, metadata writes and settling a conflict in your own words (`n1226-library-*`, `n1226-todo-media-paste`, `n1226-doc-*`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-25 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261226/r1/`.
+
+**Previous record:** 2026-12-25 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; three commits past `3e0ac28e`). **Scope:** New on both hosts: recently deleted, shared with me, flat list, todos, links and sharing, the Agents lens switches, batch review and the panel shelves (`n1225-library-*`); an unpublished draft, reverting an agent's run and renaming a canvas (`n1225-doc-*`, `n1225-canvas-rename`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-24 apart from random values, timing and the differences named in the README pass note. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261225/r1/`.
 
 **Previous record:** 2026-12-24 (nightly maintenance). **Product commit:** `3e0ac28e` (GitLab origin/main; rooms-client 0.127.0; one Helm commit past `24f28b9b`). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195, run-owned lanes), because the Aside CLI could not connect to its local daemon: 835 block runs, every block of this guide included. Against 2026-12-23 no step failed; the nine readings that differed are random stand-in values, sampled panel-exit frames and other timings. Two blocks that first misread while three streams ran together matched when re-run alone. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261224/r1/`.
 

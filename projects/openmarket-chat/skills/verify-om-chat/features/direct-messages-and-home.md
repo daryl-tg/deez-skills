@@ -463,7 +463,11 @@ right-click `[role=treeitem][aria-label^="Direct message with"]`. Both hosts
   `unblockUserById("u-ana", "ana")`; **Close DM** calls `closeDm` with ana's row.
 - With `__om.relationshipFor` answering `isFollowing: true` the menu offers
   **Unfollow**, which calls `unfollow("ana", "u-ana")`. With
-  `isRequestedByMe: true` it offers **Cancel follow request** instead.
+  `isRequestedByMe: true` it offers **Cancel follow request** instead, with no
+  **Follow** or **Unfollow**, and pressing it calls `cancelFollowRequestTo("ana")`
+  (`n1226-follow-request-cancel`, both hosts, 2026-12-26). Load a fresh page for
+  this: after **Add to Desk** the row leaves the list unless `dmClosed` is
+  stubbed, and a right-click then finds nothing.
 - **Add to Desk and Remove from Desk** are proved on both hosts (2026-12-19, see
   the next section).
 
@@ -682,7 +686,9 @@ Driven 2026-12-26 on both hosts (`steps-n1226d.txt`, `-h`); every call was recor
 
 ### Verification record
 
-**Last verified:** 2026-12-25 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; three commits past `3e0ac28e`). **Scope:** New on both hosts: removing a follower and following back (`n1225-remove-follower`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-24 apart from random values, timing and the differences named in the README pass note. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261225/r1/`.
+**Last verified:** 2026-12-26 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New: Start here and the welcome card, picking a display name, Unfollow with Undo, Accept all, the Connections filter and Cancel follow request (`n1226-start-here`, `n1226-welcome`, `n1226-display-name-*`, `n1226-unfollow-undo`, `n1226-accept-all-filter`, `n1226-connections-filter`, `n1226-follow-request-cancel`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-25 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261226/r1/`.
+
+**Previous record:** 2026-12-25 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; three commits past `3e0ac28e`). **Scope:** New on both hosts: removing a follower and following back (`n1225-remove-follower`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-24 apart from random values, timing and the differences named in the README pass note. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261225/r1/`.
 
 **Previous record:** 2026-12-24 (nightly maintenance). **Product commit:** `3e0ac28e` (GitLab origin/main; rooms-client 0.127.0; one Helm commit past `24f28b9b`). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195, run-owned lanes), because the Aside CLI could not connect to its local daemon: 835 block runs, every block of this guide included. Against 2026-12-23 no step failed; the nine readings that differed are random stand-in values, sampled panel-exit frames and other timings. Two blocks that first misread while three streams ran together matched when re-run alone. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261224/r1/`.
 
