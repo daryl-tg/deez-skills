@@ -8,7 +8,12 @@ steps plus the `login-wall` pair; 26 before `8393f7bc43` removed `pulse-page` wi
 counts in the runs below include it) and a signed-in phase (72 `si-*` steps plus `si-oauth-<provider>`; `ad67d47c62`,
 on 2026-11-02's tree, retired `si-panel-trades-liquidations` and renamed the `panel-tape` inventory row "Tape /
 Footprint panel", since one tape now serves every market, and left the guest steps alone) that signs in as the
-operator's real account on the deployed chart. Last driven 2026-12-25 on product tree `27d9246f9e` (`origin/main`, 67 commits after `f8c62fa04d`; `desktop/` unchanged), guest
+operator's real account on the deployed chart. Last driven 2026-12-26 on product tree `66d0505d53` (`origin/main`, 124 commits after `27d9246f9e`; `desktop/` unchanged), guest
+steps named, same lane and lock as the night before: the same 14 green, 6 blocked and 5 findings, shell and Chromium
+alike. Three of the greens needed a second run. With four packaged groups at once (load average 21 to 24 on 10 cores)
+`boot-candles` failed `liveEdge` in both hosts, `sym-scope` listed its rows in a different order in each host, and
+`tb-layout-peek` was 4.5 percent apart; run again at a load of about 10 they were green (0.01, 0.02 and 0.07 percent).
+Before that, driven 2026-12-25 on product tree `27d9246f9e` (`origin/main`, 67 commits after `f8c62fa04d`; `desktop/` unchanged), guest
 steps named, on a dev lane with 250 bars and its REST backend unresolved, console locked, as four separate runs of one
 group each (see Driving) of 81 to 171 s: 14 green, 6 blocked at sign-in, 5 findings, the first greens since 2026-11-08. Shell and Chromium agree on every step that
 completed. The Lite charts notice no longer moves the pairs (`boot-candles` 0.12 percent apart, `ind-catalog` 0.09, the
@@ -130,13 +135,17 @@ Preconditions:
 
 ## Gotchas
 
+- **A pair caught across a minute differs everywhere** (2026-12-26, `66d0505d53`). `tb-interval` leaves the chart on 1m, so when a new bar
+  opens between the shell's capture and Chromium's, every candle moves one bar and the diff tints the whole plot red
+  (`tb-layout-peek`, 4.5 percent). Run that step again on its own before reading it as a finding. In a run
+  of only `boot-candles`, `sym-dialog`, `sym-scope` and `tb-layout-peek` its hover timed out at 30 s (cause not isolated); alone it passed.
 - **`hl-enable` and `cex-connect` cannot pass as guest steps** (both timed out in both hosts on
   2026-12-25, `27d9246f9e`; the cause is source-read). They click the wallet button (`tb-wallet-btn`) and the "binance api key" search row, and since `1379d4f79d` (2026-10-19)
   both show only in a signed-in session (`isHLTradingAvailable`). Earlier entries here read the same 15 s click timeout
   as part of the open-dialog cascade. In the shell on
   production as a guest the button count was 0 and the search gave only a symbols row and three guides. The two steps
   were not finished alone in a fresh boot (the run was cut at 115 s). Product-lane gap: the steps belong in the signed-in phase.
-- **`sym-switch` clicks a row that no longer exists** (live 2026-12-25 on `27d9246f9e`, both hosts). It waits 15 s for
+- **`sym-switch` clicks a row that no longer exists** (live 2026-12-25 on `27d9246f9e` and 2026-12-26 on `66d0505d53`, both hosts). It waits 15 s for
   `[data-testid^=asset-row-Ethereum]` (`parity.mjs:708`), and the search now names its rows `asset-row-grp_<hash>-btn`,
   and `asset-row-kind:group:Ethereum|1:perpetual-btn` for the market-kind rows under All. The frames show Ethereum's row
   first in both hosts. That is a lane gap in the product repo.

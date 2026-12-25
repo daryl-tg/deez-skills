@@ -299,7 +299,7 @@ shell half of sign-in and checkout (the button, the waiting screen, the exchange
   read "Payment cancelled". Live again 2026-12-23 on `be62323078`, the packaged dev build on the production chart:
   `cancelled` and `portal` each logged `desktop: checkout <kind>` and left the window on `/chart/`, and `kind=bogus` and
   `bag=bad%20id` each logged `desktop: dropped openmarket://checkout`; the paid kinds were not driven, so no made-up
-  session id was sent to production. The same four links gave the same four answers 2026-12-24 on `f8c62fa04d` and 2026-12-25 on `27d9246f9e`. A cold start's held landing, a real Stripe session and the page's own poll are still
+  session id was sent to production. The same four links gave the same four answers 2026-12-24 on `f8c62fa04d`, 2026-12-25 on `27d9246f9e` and 2026-12-26 on `66d0505d53`. A cold start's held landing, a real Stripe session and the page's own poll are still
   undriven.
 - `discord-connect-shell` Connect Discord in the shell (`754f2671d2`, on production as `b3e1fb131a` since 2026-12-24): Settings, the share dialog's Post to Discord row and the ask-to-join card all run `startDiscordLink`
   (`src/utility/discord/discord-link-start.util.ts`). In the shell it opens `/chart/desktop/sign/discord` in the system
@@ -307,7 +307,7 @@ shell half of sign-in and checkout (the button, the waiting screen, the exchange
   Discord can finish one only in the browser that started it. For 30 minutes each return to the window reads the
   account once, until the link shows and the toast "Discord connected" says so. A deployed chart older than that commit
   sends the page itself to Discord, which the shell hands to the browser, so a link started there cannot finish. The
-  shell's half, that the address leaves the window, is live 2026-12-24 on `f8c62fa04d` and 2026-12-25 on `27d9246f9e` (see
+  shell's half, that the address leaves the window, is live 2026-12-24 on `f8c62fa04d`, 2026-12-25 on `27d9246f9e` and 2026-12-26 on `66d0505d53` (see
   [links](./links-menu-and-channel.md) `links-window-open`). The press, the toast and the re-read are live verification
   pending: they need a signed-in account.
 - `discord-connect-page` `/desktop/sign/discord` redirects to `/connect/discord?from=desktop`
@@ -453,9 +453,9 @@ Preconditions:
   everything, the vite pill included), and since no navigation commits, its 4000 ms timer takes it off. On 2026-12-13,
   on `597a708095`, Aside read the class on `<html>` at 1.5 s with the card at opacity 1 behind it, and no class at 6 s
   with the card drawn. Wait until `html.kiyotaka-unloading` is gone before the shot.
-- `tests/pages/desktop/checkout-return.page.spec.ts` "shows the cancelled and the portal card" fails on `a73b7098c5` and again on `61e5181b22`:
-  it still expects "Checkout cancelled", unchanged since `43525bfa6e`, while the page reads "Checkout canceled" since
-  `82d92add1e`. The page is right; the spec is stale.
+- `tests/pages/desktop/checkout-return.page.spec.ts` failed on its "Checkout cancelled" words until `d3f6c2ce98`
+  (2026-12-25); it passes on `66d0505d53` (`tests/pages/desktop` and `tests/utility/desktop`, 8 files, 42 tests).
+  `bedda5a2bb` deleted `tests/pages/desktop/sign.page.spec.ts`; `sign.page.builder.spec.ts` stays.
 - The checkout-return page reads `flow`, `product`, `session_id` and, for `product=md-bag`, `bag`, not `kind`; `kind` exists only on the
   `openmarket://checkout` link the page builds. `?kind=portal` alone is invalid.
 - `open` of the same route with only a new hash does not remount the page. Go through `about:blank` between URLs.

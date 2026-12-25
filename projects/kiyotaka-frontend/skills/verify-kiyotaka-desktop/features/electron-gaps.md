@@ -12,10 +12,13 @@ registers, and the offline and online events fire. A download saves to Downloads
 prompt. A same-origin `/chart/` `window.open` lands in the window, signed in. The product contract is the web repo's
 `docs/features/desktop/desktop-shell.md#electron-gaps`, and the lane is `desktop/tools/verify/gaps.mjs`.
 
-Last driven 2026-12-25 on product tree `27d9246f9e` (`origin/main`, 67 commits after `f8c62fa04d`; `desktop/` unchanged), on the dev lane with the console locked and the lane's
-REST backend unresolved: the 16 guest rows passed in both hosts in one 143 s run beside a sweep group, with
-`GAPS_REUSE_PACKAGE=1`; the `keys-*` rows were not named on the lock. `device-pixel-ratio` moved the window between two
-displays of the same scale.
+Last driven 2026-12-26 on product tree `66d0505d53` (`origin/main`, 124 commits after `27d9246f9e`; `desktop/` unchanged), on the dev lane with the console locked and the lane's
+REST backend unresolved: all 16 guest rows passed in both hosts, but over two runs. The first (270 s, with three other
+packaged groups beside it, load average 21 to 24 on 10 cores) read `clipboard-text-read` as an error (a 30 s click timeout)
+and `gesture-copy-timestamp` and `gesture-ruler` as `gap`; those three alone passed minutes later at a load of about 10. A
+`gap` from an overloaded run is not a shell finding: run the row again on its own first. The `keys-*` rows were not named on
+the lock. On 2026-12-25 (`27d9246f9e`) the same 16 passed in one 143 s run beside a sweep group, with
+`GAPS_REUSE_PACKAGE=1`; `device-pixel-ratio` moved the window between two displays of the same scale.
 
 The lane did not run from 2026-11-26 to 2026-12-24. This map took the dev lane's unresolved REST backend for a block,
 which it is not (see the [index](./README.md)). It cannot move to
