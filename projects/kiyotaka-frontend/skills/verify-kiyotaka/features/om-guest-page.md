@@ -11,6 +11,10 @@ instead. Created 2026-12-06 and driven that day on `f3e42e8cc2`
 the backend proxy unreachable: the not-available state and the failed state
 were driven; a real public post was not, because the lane's API answered
 `502`.
+Source re-read 2026-12-26 on `origin/main` `66d0505d53` (124 commits past
+`27d9246f9e`), not driven (Aside reported a newer CLI again): an article or a
+Collection address has a guest page of its own (`omg-article`), and a return
+from paying for a clan seat says so (`omg-clan-paid`).
 Source re-read 2026-12-25 on `origin/main` `27d9246f9e` (67 commits past
 `f8c62fa04d`), not driven (Aside reported a newer CLI again): the beta line
 names the account and offers another one (`omg-clan-beta`); the invitation
@@ -87,7 +91,8 @@ not driven.
   `clan-guest-failed` is absent. `Loading the clan` shows only after a
   short delay. Since `74a36594e2` an invite-only clan shows its poster
   with `Invite only` (`social-clans-page-invite-only`, source); only an
-  unknown clan, or one with the switch off, sends the visitor to `/`. The invite key `i` is redacted from
+  unknown clan, or one with the switch off, sends the visitor to `/`,
+  except on a return from paying (`omg-clan-paid`). The invite key `i` is redacted from
   analytics. Since `8db1e6c56e` drops are gone: an old link's
   `?drop=<word>` is removed from the address before the read, and `Have a
   code?` (`clan-guest-code-field`), `Take a seat` and `<name> has no
@@ -121,6 +126,29 @@ not driven.
   sign-in. Source only (2026-12-25, `27d9246f9e`),
   `src/components/academy/social/clans/about/SocialClanPickedAdd.vue`. Needs
   a reachable backend and a clan that picked one.
+- `omg-article` (`e2bd17140c`) an article's or a Collection's address opened
+  without Home (`/home/article/<id>`, `/home/collection/<id>`, and the
+  `/@<handle>/article/<id>` and `/@<handle>/collection/<id>` forms) shows
+  `This link opens an article` or `This link opens a Collection`, a line
+  such as `Sign in to read it if it was shared with you.`, `Sign in` and
+  `Open the chart`; it names no title or writer (`article-guest-page`,
+  `article-guest-private-sign-in-btn`, `article-guest-chart-link`, and the
+  head's `om-guest-sign-in-btn` and `om-guest-create-account-btn`). When the
+  server answers an article to a guest, the browser leaves for its public
+  page instead; a Collection never leaves. A signed-in account whose flag
+  answered off gets the line that articles are in beta and no sign-in
+  buttons. Source only (2026-12-26, `66d0505d53`),
+  `src/pages/ArticleGuestPage.vue`. Signed-out recipe, no backend needed:
+  open `/chart/home/article/0123456789abcdef01234567`, then the
+  `collection` form.
+- `omg-clan-paid` (`52cefc2f05`) someone who paid for a clan seat and comes
+  back signed out (`/clan/<slug>?seat=<order>`) reads `Payment received.`
+  with `Sign in` and no way to pay again (`clan-guest-paid`,
+  `clan-guest-paid-sign-in-btn`), also when the clan is unknown or its read
+  fails. A clan with a price shows it to a visitor
+  (`social-clans-page-num-price`). Source only (2026-12-26, `66d0505d53`),
+  `src/pages/ClanGuestPage.vue`. Signed-out recipe, no backend needed: open
+  `/clan/nope?seat=test123`.
 
 ## How to get to it (user POV)
 

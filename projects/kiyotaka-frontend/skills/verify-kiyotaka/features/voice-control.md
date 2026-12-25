@@ -1,6 +1,6 @@
 # Voice control
 
-A user holds `⌥ Space` (or clicks the footer mic), says a chart command, and lets
+A signed-in user holds `Alt+Shift+V` (or clicks the footer mic), says a chart command, and lets
 go. A pill at the bottom-left of the chart grid shows the words, then one
 readback line per step and, for indicator and drawing steps, the undo key. A
 symbol that matches several markets asks "Which one?" before anything changes.
@@ -172,7 +172,8 @@ new-feature dot and its `voice-control-mic-dot` handle are gone
 
 ## Sub-features
 
-- `vc-mic` the footer mic button renders while the flag is on.
+- `vc-mic` the footer mic button renders for a signed-in session on a
+  computer; there is no flag any more.
 - `vc-compound` one sentence changes symbol, interval and indicator, with a readback.
 - `vc-ask` a symbol tie lists the candidates and waits for a pick.
 - `vc-remove-all` "remove all indicators" clears the pane, undoable.
@@ -180,9 +181,11 @@ new-feature dot and its `voice-control-mic-dot` handle are gone
 
 ## How to get to it (user POV)
 
-- Hold `⌥ Space` (Mac) over the chart, speak, release.
+- Hold `Alt+Shift+V` over the chart, speak, release (the key can be changed
+  in Keyboard shortcuts).
 - Or click the mic in the footer after Undo and Redo, speak, click again.
-- Or pick "Push to talk (Voice control)" in Super Search.
+- Super Search `Hold to talk (Voice control key)` switches how the key works;
+  it does not start listening.
 
 ## Driving it with control-kiyotaka
 

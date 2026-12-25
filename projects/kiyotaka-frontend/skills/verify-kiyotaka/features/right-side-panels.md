@@ -5,6 +5,12 @@ panels to the right of the chart: Orderbook, the Tape with its docked
 Liquidations, Alerts, Objects, the ETF screener, the heatmap switch and Options,
 among others. Some open for a guest and some stop at the sign-in wall, and a
 panel can open with no data when the backend has none. Created 2026-10-27.
+Source re-read 2026-12-26 on `origin/main` `66d0505d53` (124 commits past
+`27d9246f9e`), not driven (Aside reported a newer CLI again): the Options
+desk's leg size is typed and its strike is a list (`rp-desk-legs`); a
+strategy alert warns that its sizes can differ (`rp-alert-size-note`); a
+calendar time the publisher has not confirmed carries `~`
+(`rp-cal-guessed-time`).
 Source re-read 2026-12-25 on `origin/main` `27d9246f9e` (67 commits past
 `f8c62fa04d`), not driven (Aside reported a newer CLI again): the Screener
 keeps its last numbers and stops saying it is live when a list stops
@@ -1370,7 +1376,8 @@ panels, which a guest is not offered.
   expect the numbers to stay and the live words to go.
 - `rp-screener-undo-page` (`a22a7a5778`) on the Screener page undo and redo
   work wherever the focus is, but not in a text field or under a dialog;
-  docked, the focus must be inside the Screener. The wrun scan no longer
+  docked, the focus must be inside the Screener. Since `6f96aa5143` they
+  follow the keys the person set in Keyboard shortcuts (source, 2026-12-26). The wrun scan no longer
   lists an Indicator's internal outputs as columns, filters or CSV fields.
   Source only (2026-12-25, `27d9246f9e`). Recipe, signed out with the same
   flag: sort by `screener-sort-<key>-btn`, click empty page space, press
@@ -1402,6 +1409,32 @@ panels, which a guest is not offered.
   not confirmed: <channels>`). Source only (2026-12-25, `27d9246f9e`),
   `src/utility/alert/alert-message-template.util.ts`. Recipe: type JSON in
   the message and read the hint; do not press Set.
+- `rp-desk-legs` (`4608d417dc`, `acb0a1dd5b`, `9613a900f2`, `b735a7c8d6`) in
+  the Options desk's Strategy view a leg's size is typed
+  (`options-desk-leg-size`) and its strike is picked from a searchable list
+  (`options-desk-leg-strike`); the up and down buttons are gone. In Levels,
+  Gamma comes from the mark's implied volatility, so a contract with no mark
+  shows no figure (`options-desk-levels-measure`). On a phone the finder's
+  Filter stays open after a list pick (`options-desk-finder-filter-panel`).
+  Source only (2026-12-26, `66d0505d53`), `src/components/options/desk/DeskLegsTable.vue`.
+  Needs a signed-in session.
+- `rp-alert-size-note` (`e2bd17140c`) an alert on a strategy that sizes its
+  orders from equity says `Sizes can differ from the Strategy Tester. The
+  alert's test account starts on a different bar.`
+  (`alert-create-strategy-size-note`, `alert-dialog-strategy-size-note`).
+  Source only (2026-12-26, `66d0505d53`), `src/utility/alert/strategy-size-note.util.ts`.
+  Needs a signed-in session and a strategy that has run; do not press Set.
+- `rp-cal-guessed-time` (`e2bd17140c`) on `/calendar` a release whose time is
+  not confirmed reads `~10:00 AM` in the Time column, and its tooltip says
+  `around`. Source only (2026-12-26, `66d0505d53`),
+  `src/utility/calendar-page/model.ts`. Signed-out recipe: open
+  `/chart/calendar` and look for `~` in a `cal-list-row`; it needs a day with
+  such a release.
+- `rp-typed-amount` (`953f025d8f`, `43a9f5d403`) an order amount typed as
+  `1,000,000` stays one million while it is typed, and a decimal comma is
+  read the way the person writes numbers. Source only (2026-12-26, `66d0505d53`),
+  `src/utility/dom/typed-number-input.util.ts`. Needs a ticket; read the
+  order value and never send.
 
 ## How to get to it (user POV)
 

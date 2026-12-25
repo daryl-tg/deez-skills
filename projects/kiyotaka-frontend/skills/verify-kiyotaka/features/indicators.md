@@ -5,6 +5,11 @@ an engine-drawn legend carrying a settings button, a visibility toggle, a close
 button, and a loading spinner. Overlays are either native (heatmap, volume, open
 interest) or script-backed (TypeScript Indicators; kScript rows are retired and
 leave the chart at restore).
+Source re-read 2026-12-26 on `origin/main` `66d0505d53` (124 commits past
+`27d9246f9e`), not driven (Aside reported a newer CLI again): a script's table
+takes a named look and an unstyled one draws as Clear (`ind-table-looks`);
+the lean-scripts experiment decides when hidden scripts run (see the README's
+baseline); the kit is `0.137.1`.
 Source re-read 2026-12-25 on `origin/main` `27d9246f9e` (67 commits past
 `f8c62fa04d`), not driven (Aside reported a newer CLI again): range and tick
 charts run scripts that read the bar's open time or a higher timeframe
@@ -692,6 +697,12 @@ indicators were not driven.
   two tabs (`indicator-author-tab-<stats|feedback>`, title
   `indicator-author-title`). Source only (2026-12-25, `27d9246f9e`),
   `src/components/dialogs/indicator-dialog-v2/author/IndicatorAuthorScreens.vue`.
+- `ind-table-looks` (`0e1b514b61`) a script can style a whole table with one
+  word: `clear`, `ladder`, `heat` or `profile`. A table that names none now
+  draws as Clear, so an older script's table looks different with no edit.
+  Source only (2026-12-26, `66d0505d53`),
+  `packages/wrun-chart-host/src/utility/wrun/wrun-named-table-look.util.ts`.
+  Needs an Indicator that draws a table; the canvas needs a screenshot.
 
 ## How to get to it (user POV)
 

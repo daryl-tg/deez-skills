@@ -248,6 +248,28 @@ silent no-op without first identifying the current tab and source-delivery state
   `kscript-agent-draft-close`). Source only (2026-12-25, `27d9246f9e`),
   `src/components/scriptEditor/shell/AgentDraftRow.vue`. Needs a signed-in,
   verified session on a computer and a connected agent.
+- `ks-news` (`70400d8c9b`) a coloured `New in wrun` tab
+  (`kscript-news-tab`) stands before the script tabs. Pressing it covers the
+  code with a page of what changed (`wrun-news-page`), one `Learn more` per
+  item (`wrun-news-learn-<anchor>`), a picture to replay
+  (`wrun-news-marks-replay`) and `See earlier updates`
+  (`wrun-news-earlier`); Run is off while the page is open.
+  `kscript-news-tab-close-btn` removes the tab until the next edition
+  (kept per account in `kiyo.wrunNews.v1:<edition>:<account|guest>`). Super
+  Search `What's new in wrun` and the settings row
+  (`settings-indicator-whats-new`) open the same page for a signed-in person
+  on a computer; a guest or a phone gets the docs page. An established
+  account with a script of its own also gets one card over the chart
+  (`release-notice-card-open`). Source only (2026-12-26, `66d0505d53`),
+  `src/components/wrun/news/WrunNewsPage.vue`. Signed-out recipe: open the
+  read-only drawer through Super Search `Editor`, press `kscript-news-tab`,
+  expect `wrun-news-page`, close the tab, reload, expect it gone.
+- `ks-cost-tips` (`e2ae17d6b8`) after a browser Run, the Resources tab names
+  the costly parts of the script (`kscript-resources-tips`,
+  `kscript-resources-tip-<drawings|cells|barCount|warmup>`), and shows none
+  for a cheap script. Source only (2026-12-26, `66d0505d53`),
+  `src/utility/scriptEditor/wrun-cost-tips.util.ts`. Needs an authoring
+  session and, for example, a script with 150 drawings.
 
 ## How to get to it (user POV)
 

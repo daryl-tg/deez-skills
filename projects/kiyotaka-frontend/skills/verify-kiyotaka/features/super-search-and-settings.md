@@ -7,6 +7,11 @@ keyboard shortcuts, performance, language and release notes, and a guest can
 open all four.
 Every guest-walled control raises the same sign-in dialog, and this entry is
 where that shared wall is described.
+Source re-read 2026-12-26 on `origin/main` `66d0505d53` (124 commits past
+`27d9246f9e`), not driven (Aside reported a newer CLI again): `New dashboard`
+needs a flag and `What's new in wrun` opens the editor's news page
+(`ss-new-doors`); `New feed` is hidden everywhere; clans can charge a price
+(`ss-clan-paid`).
 Source re-read 2026-12-25 on `origin/main` `27d9246f9e` (67 commits past
 `f8c62fa04d`), not driven (Aside reported a newer CLI again): release 4.69.0
 is a weekly roundup, so `?whatsnew=latest` no longer opens the What's new
@@ -461,7 +466,9 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
   oms` before `c2b34df209`), Clans
   (`8ada088371`), Articles (`3ba685cc84`), Board settings, Write a post (was
   `Write an om`),
-  Write an article, New feed and a Board tile under the layout picker.
+  Write an article and a Board tile under the layout picker. `New feed` is
+  hidden from every door since `aa9ca13cef` (`made-feeds-doors.ts`); a
+  made feed's own link still opens.
   `My vibes` is gone since `ffc0e633ed`. Board settings is a dialog of
   grouped rows with folded push notification groups (`eae248b745`). Since
   `0654a60cb7` this flag is the Board's only flag (`om-board` is retired)
@@ -732,7 +739,7 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
     (`socialPhoneGuard`; a wider window goes to Home):
     `social-places-page` holds the account card, groups
     `social-page-group-connect` (Clans, Notifications, Chat) and
-    `social-page-group-library` (Saved, Feeds with made feeds on), rows
+    `social-page-group-library` (Saved; the Feeds row is hidden since `aa9ca13cef`), rows
     `social-page-place-<clans|notifications|messages|saved|feeds>`,
     joined clans, `social-page-place-settings`,
     `social-page-account-logout` (Log out lives here on a phone) and
@@ -958,9 +965,12 @@ The editor row is covered in [script editor](./script-editor-and-kscript.md)
   recipe: open `/chart/?whatsnew=latest`, expect `weekly-roundup` and no
   `release-notes-sheet`, press `[data-item="all"]`, then close it.
 - `ss-new-doors` Super Search lists `New dashboard`
-  (`featureCommands:new-dashboard`; a guest gets the sign-in card), `What's
-  new in wrun` (`wrun-whats-new`, opens the wrun release notes; also in the
-  editor's settings, `settings-indicator-whats-new`), `Creator feeds`
+  (`featureCommands:new-dashboard`; since `8dcdffd9e9` only with the
+  `wrun-dashboards` flag, which a dev lane turns on by itself; a guest gets
+  the sign-in card), `What's new in wrun` (`wrun-whats-new`; since
+  `70400d8c9b` it opens the editor's news page, `ks-news`, and for a guest
+  or a phone the docs page; also in the editor's settings,
+  `settings-indicator-whats-new`), `Creator feeds`
   (`feeds-creator-home`, signed in with `feeds`), `Indicator stats` (the
   author of a published Indicator) and `Integrations`
   (`settings:integrations`, below). Source only (2026-12-25, `27d9246f9e`).
@@ -1019,6 +1029,46 @@ The editor row is covered in [script editor](./script-editor-and-kscript.md)
   member with a second account; read `social-composer-audience-*` for no
   `people`, and search a market with no feed in
   `social-call-maker-market-input`; cancel only an invite the run sent.
+- `ss-clan-paid` (`52cefc2f05`) a clan can charge one monthly price. An
+  outsider's button names it and opens a pay sheet
+  (`social-clans-join-pay`, `-price`, `-renews`, `-terms`) that hands over
+  to Stripe; by approval, the request comes first. A paying member finds
+  the seat under the clan's More menu (`social-clans-head-membership`,
+  `social-clans-membership`) and in Marketplace purchases
+  (`marketplace-purchase-row-<order>`, with open, pay, stop and resume); a
+  failed renewal shows a strip (`social-clans-pay-failed`) and a paid seat
+  on its way a bar (`social-clans-seat-bar`). The owner sets it at
+  `/clan/<slug>/settings/paid` (`social-clans-set-paid`), and an admin
+  reviews at `/home/mod?tab=paid` (`social-mod-paid`). There is no web
+  flag beyond `om-social-network`: a new price needs the gateway's
+  `marketplace.clanMemberships.enabled`, which is off by default, so a
+  missing settings section is not a defect. The owner also gets a Super
+  Search row (`clan-paid`) once a price is set or can be set. A clan can also be reported
+  from its page (`social-clans-page-report`, `social-clans-head-report`).
+  Source only (2026-12-26, `66d0505d53`),
+  `docs/features/academy/paid-clans.md`. Open and read; never pay, stop,
+  remove, report or act as staff. The signed-out half is `omg-clan-paid`
+  in [the om page](./om-guest-page.md).
+- `ss-clan-article` (`b54ff468d4`, `d2f6c7bd7d`, `e2bd17140c`) a clan's Add
+  menu offers a published article for its Library
+  (`social-clan-add-article`, `social-clan-add-pick-article`,
+  `social-clan-add-write` when there is none), with no post on the Wall.
+  Editing an article shows who can view it: an article for clan members
+  only is locked (`social-article-publish-audience-locked`), and a public
+  one can move into a clan for good
+  (`social-article-publish-into-clan`). The Clans place answers a held seat
+  or an invite on the spot
+  (`social-clans-place-waiting-line-accept-<clanId>`,
+  `social-clans-place-waiting-invite-join-<inviteId>`). Source only
+  (2026-12-26, `66d0505d53`). Needs a signed-in writer and a test clan;
+  stop before Share or Publish.
+- `ss-small-1226` smaller changes. Ask can open the Options desk
+  (`3922254b51`, signed in, a market with options). Settings > Connections
+  holds `connections-agents-connect-btn` and
+  `connections-hl-diagnostics-btn` disabled while they load (`6b60a2972c`).
+  The bell's list (`notification-popover`) closes when another menu opens
+  (`37b56b0218`). Moving an indicator to another pane reads `Move pane` in
+  the footer's Undo (`817cee3e6d`). Source only (2026-12-26, `66d0505d53`).
 
 ## How to get to it (user POV)
 
@@ -1312,8 +1362,8 @@ DS="document.querySelector('#tc-container-0').__vueParentComponent.setupState"
   45 s); a signed-in read that fails shows the feed instead
   (`clansColumnView`). Not driven: the root addresses (`root-addresses`
   flag, `/home` and `/@handle` at the host root), `/@handle` and
-  `/@handle/article/<id>` (`boardPublicPageGuard` replaces the page for a
-  guest), the clan sheets, articles editor and clan chat (signed in, the
+  `/@handle/article/<id>` (a guest gets the page's guest twin,
+  `omg-article` in [the om page](./om-guest-page.md), since `e2bd17140c`), the clan sheets, articles editor and clan chat (signed in, the
   backend).
   **Driven 2026-11-26 on `1d1a3e1410` (a guest JWT)** from Super Search
   (`release notes`, `Enter`): 84 rows led by `4.61.0 Latest` (`Custom

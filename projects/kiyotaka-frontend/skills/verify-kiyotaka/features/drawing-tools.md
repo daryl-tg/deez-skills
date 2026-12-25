@@ -5,6 +5,10 @@ positions, brush, shapes, arrows, text, emoji and the ruler. A user picks a tool
 clicks the chart to place it, and gets a floating toolbar for colour, width,
 lock, settings and delete. A tool search (the `;` key or the magnifier at the
 top of the toolbar) finds a tool by name.
+Source re-read 2026-12-26 on `origin/main` `66d0505d53` (124 commits past
+`27d9246f9e`), not driven (Aside reported a newer CLI again): a line's price
+label sits beside the live price (`dt-price-label-beside`); the drawing rail
+stays in full chart mode while its flyout is open (`dt-rail-full-chart`).
 Source re-read 2026-12-25 on `origin/main` `27d9246f9e` (67 commits past
 `f8c62fa04d`), not driven (Aside reported a newer CLI again): the bar
 follows the newest selected drawing (`dt-bar-follows`); the engine pin is
@@ -502,6 +506,17 @@ the cancelled creation, the right-click menu and the magnet.
   (2026-12-25, `27d9246f9e`). Guest recipe: draw two lines in different
   colours, select one, Shift+click the other, expect the bar's swatch to
   show the second colour.
+- `dt-price-label-beside` (`0e32d9c1f5`, engine `1329.228`) a drawing's
+  label on the price axis that the live price would cover now shows beside
+  it (from the commit message; the engine source was not read).
+  Source only (2026-12-26, `66d0505d53`). Guest recipe: draw a horizontal line at the live
+  price and take a screenshot of the axis.
+- `dt-rail-full-chart` (`f14e7d6c61`) in full chart mode the drawing rail
+  stays while a flyout is open or the pointer is on a tool's arrow, and a
+  tool group says whether its flyout is open (`toolbar-item-<group>`,
+  `aria-expanded`). Source only (2026-12-26, `66d0505d53`),
+  `src/styles/full-chart-mode.scss`. Guest recipe: enter full chart mode,
+  reveal the left rail, open a flyout, move into it, expect the rail to stay.
 
 ## How to get to it (user POV)
 

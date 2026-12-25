@@ -3,6 +3,11 @@
 Opening `/chart/` mounts the chart engine, starts the Web Worker that owns every
 websocket, and draws candles for the last-used symbol. Every other proof in this
 map depends on this one working, so verify it first and never assume it.
+Source re-read 2026-12-26 on `origin/main` `66d0505d53` (124 commits past
+`27d9246f9e`), not driven (Aside reported a newer CLI again): the footer's
+sessions strip can be turned on for crypto (`boot-sessions-strip`); a phone
+opens a shared layout on the chart (`boot-phone-shared-layout`); the engine
+pin is `1329.231`.
 Source re-read 2026-12-25 on `origin/main` `27d9246f9e` (67 commits past
 `f8c62fa04d`), not driven (Aside reported a newer CLI again): the engine pin
 is `1329.226`. A release can now send a returning browser its start-up files
@@ -856,6 +861,24 @@ s). NOT driven: the process-suspend lane and a real machine sleep.
   the debug ring rows are `socket:silence-kill`, `livefeed-socket-redial`
   and `livefeed-slow-recovery`. Source only (2026-12-09); it needs the
   `qa/socket-kill` rig, which a verifier does not start.
+- `boot-sessions-strip` (`b9d1aee772`) the footer's market sessions strip
+  (`session-strip-chip-btn`, its card `session-hover-card`, and
+  `session-strip-hide-btn`) is on for markets that open and close and off
+  for crypto, on-chain and prediction charts. The person can now turn it on
+  there too, and the two choices are kept apart. Source only (2026-12-26, `66d0505d53`),
+  `src/composables/chart/useChartDisplay.ts`. Signed-out
+  recipe: on BTCUSDT expect no strip, right-click the bottom bar and pick
+  `Show market sessions` (or Super Search `Market Sessions Chip`), expect the
+  strip, then open a stock and expect its own choice unchanged.
+- `boot-phone-shared-layout` (`adffcccab6`) on a phone a link to somebody
+  else's layout opens on the chart tab, not Home. Source only (2026-12-26, `66d0505d53`),
+  `src/composables/chart/useWorkspaceInitialization.ts`.
+  Signed-out recipe: at 390 x 844 open `/chart/<public layout id>`; it needs
+  a real public layout.
+- `boot-day-change-past` (`4a1894be7c`) after `Go to date` the legend's day
+  change is empty, because there is no live price to compare with.
+  Source only (2026-12-26, `66d0505d53`). Signed-out recipe: turn on `Last day change`, go to
+  a past date, expect the cell to be empty.
 
 ## How to get to it (user POV)
 

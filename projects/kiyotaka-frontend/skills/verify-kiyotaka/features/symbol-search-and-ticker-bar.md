@@ -1092,6 +1092,10 @@ the memecoin rows (signed-in only) and the third interval menu in
   narrow bar can fold it away. Source only (2026-12-25, `27d9246f9e`),
   `src/components/TickerBar/TBMarketStats.vue`. Guest recipe: open POLYGON
   `AAPL/USD` at 1,440 px or wider and read `tb-ms-volume`.
+- `sym-picker-at-choice` (`583d48445e`) a long picker list opens scrolled to
+  its current choice, on a computer and in the phone's drawer. Source only (2026-12-26, `66d0505d53`),
+  `src/components/common/ComboBox.vue`. Check any long
+  settings list with a value far down.
 
 ## How to get to it (user POV)
 
@@ -1917,7 +1921,10 @@ Preconditions:
   `rowFiguresAllowed(exchange)` (`option-venue-disclosure.util.ts` in
   `packages/wrun-chart-host`) is false for any exchange with a gate provider,
   so an `AssetRow` whose top venue is a CME future or a stock tape, and such
-  a `VenueRow`, show no price, change or sparkline, and no placeholder. A
+  a `VenueRow`, show no price, change or sparkline, and no placeholder.
+  Since `0ce8418e29` the flat list, the quick dropdown and the legs of a
+  typed formula follow the same rule, so a formula with a CME leg shows no
+  value (source, 2026-12-26). A
   guest's AAPL is not one of them: on 2026-11-07 `asset-row-AAPL|4-btn`
   (top venue POLYGON) still read `342.96 ↓ 0.36%`. Do not read a price on a
   stock row as this rule failing; read the row's exchange first.

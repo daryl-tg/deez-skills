@@ -192,6 +192,20 @@ UNVERIFIED, because this stack cannot be signed into by an agent — see Gotchas
   `435636987f`).
 
 - `watchlist-feed-row` (Unmerged branch `daryl/feeds-as-symbols` at `305ba2736a`, driven 2026-12-22 on a local relay with sample feeds): a feed row shows its title, latest reading and dashes for volume and change, and follows a push within about 8 s. A feed the account cannot read shows a dash, its bare address and the reason (`watchlist-feed-access`: `private`, `removed by its owner`), never its title.
+- `wl-symbol-panel-switch` (`f956ab0442`) the symbol panel under the list has
+  a close button (`watchlist-symbol-panel-close-btn`), and the View menu
+  (`watchlist-hotbar-view-btn`) has a `Symbol panel` check box that brings it
+  back (`watchlist-hotbar-symbol-panel-btn`). Source only (2026-12-26, `66d0505d53`). Signed
+  in: open a row, close the panel, open another row and expect no panel,
+  then tick the box.
+- `wl-cme-phone` (`7abe31e6fe`) on a phone the list shows saved CME markets
+  with a delay chip (`mobile-watchlist-row-delay`) and the add search finds
+  them. A row whose data terms are not accepted shows no figure on a computer
+  or a phone, and a press opens the terms. Source only (2026-12-26, `66d0505d53`),
+  `src/utility/watchlist/row-figures.util.ts`. Needs a signed-in session.
+- `wl-followed-list` (`acd53d3a20`) a dashboard's list widgets and the add
+  button on a post's price card follow the list this device shows, as the
+  Scanner does. Source only (2026-12-26, `66d0505d53`).
 
 ## How to get to it (user POV)
 
