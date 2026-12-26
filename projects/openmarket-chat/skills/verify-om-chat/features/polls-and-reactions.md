@@ -175,8 +175,11 @@ session.
 
 ### The Christmas scene (added 2026-12-23)
 
-The scene keys on `data-festive` on the root, which the galleries do not set.
-Turn it on, then mount a row of your own as above, on `/rooms/`:
+The scene keys on `data-festive` on the root, which the galleries do not set, and
+which only the days from 1 to 26 December allow. On any other day the calls below
+leave it off and 🎄 plays plain **shimmer**: pin the date first (see "Avatar
+wearables, holiday decorations and snow" in
+[settings-and-appearance.md](settings-and-appearance.md)). Turn it on, then mount a row of your own as above, on `/rooms/`:
 
 ```js
 (await __imp("lib/festive-season.ts")).applyHolidayDecorations(true, undefined, false);
@@ -288,15 +291,18 @@ agent-browser click '[aria-label="Choose an emoji"] .emoji-cell'
 #   html[data-fixture-dm-reaction] = "ana:m2:🇱"; .chip-glyph holds a .letter-tile "L" (15 px)
 ```
 
-In a channel the fixture's `toggleReaction` only writes
-`html[data-fixture-reaction]`, so no chip is drawn there. The composer picker
+In a channel the `/rooms/` fixture's `toggleReaction` writes
+`html[data-fixture-reaction]` and draws no chip, unless the route has
+`serverEmojis=<n>`, which makes the chip really toggle. The composer picker
 (**Choose emoji or GIF**) shows the same tiles on both hosts: `l` →
 **:regional_indicator_l:** first, a 23 px tile; `letter` → 30 cells, 26 of
 them tiles; `regional_indicator_q` → Q first.
 
 ### Verification record
 
-**Last verified:** 2026-12-26 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New on both hosts: voters and reactors while loading or unavailable (`n1226-poll-voters-states`, `n1226-reactor-states`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-25 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261226/r1/`.
+**Last verified:** 2026-12-27 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** The Christmas scene was re-run with the date pinned to 24 December. New on `/rooms/`: a channel reaction toggles with `serverEmojis=` (`n1227e-channel-react-toggle`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-26 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261227/r1/`.
+
+**Previous record:** 2026-12-26 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New on both hosts: voters and reactors while loading or unavailable (`n1226-poll-voters-states`, `n1226-reactor-states`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-25 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261226/r1/`.
 
 **Previous record:** 2026-12-25 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; three commits past `3e0ac28e`). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-24 apart from random values, timing and the differences named in the README pass note. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261225/r1/`.
 

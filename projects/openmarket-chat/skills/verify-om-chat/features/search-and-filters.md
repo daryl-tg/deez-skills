@@ -191,6 +191,12 @@ before you click it, or you close it. The canned results do not change.
 and Enter opens `ops` and then jumps to 3. If the room cannot open, the toast is
 "That channel isn't available, or couldn't be opened." and nothing jumps.
 
+### A result's link that cannot be copied (added 2026-12-27)
+
+`SearchPanel.tsx:2053-2062`, `n1227c-search-copy-link-refused`, both hosts. The result's
+copy button toasts "Couldn't copy the message link" when the browser refuses, and
+"Clipboard is unavailable" where there is no clipboard.
+
 ## Gotchas
 
 - Default fixture results are canned. Use `?search=live` to prove query and
@@ -223,7 +229,9 @@ and Enter opens `ops` and then jumps to 3. If the room cannot open, the toast is
 
 ### Verification record
 
-**Last verified:** 2026-12-26 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New: a message link in the quick switcher on `/rooms/`; the Sort menu, with an option picked, on both hosts (`n1226-switcher-message-link`, `n1226-search-sort`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-25 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261226/r1/`.
+**Last verified:** 2026-12-27 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New on both hosts: a result link that cannot be copied, and Cmd+F on `/chat/` (`n1227c-search-copy-link-refused`, `n1227h-channel-keys`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-26 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261227/r1/`.
+
+**Previous record:** 2026-12-26 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New: a message link in the quick switcher on `/rooms/`; the Sort menu, with an option picked, on both hosts (`n1226-switcher-message-link`, `n1226-search-sort`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-25 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261226/r1/`.
 
 **Previous record:** 2026-12-25 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; three commits past `3e0ac28e`). **Scope:** New on both hosts: the Filters panel (`n1225-search-filters`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-24 apart from random values, timing and the differences named in the README pass note. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261225/r1/`.
 

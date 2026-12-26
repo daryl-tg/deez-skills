@@ -96,7 +96,10 @@ conversation** (not a takeover) still needs the same stub plus the rail.
   `[data-mobile-detail]` — attribute selectors, not roles. Quote them carefully
   through the shell.
 - **`[data-mobile-detail]` does not cover every detail.** It is set only for
-  `room`, `dm`, and `world`. Library notes and settings open through a
+  `room`, `dm`, `world`, `todos` (the Projects page) and `todo` (a ticket;
+  `mobileConversation`, `packages/chat-ui/src/components/Shell.tsx:480-490`; `todos` and
+  `todo` read back at 390×844 on both hosts, 2026-12-27, `n1227o-mobile-projects-detail`
+  and `n1227e-mobile-detail-projects`). Library notes and settings open through a
   different full-screen path marked `[data-mobile-takeover]`. Four files set
   that attribute independently on their own root — `Panel.tsx`,
   `MobileSurface.tsx`, `DocPane.tsx` and `SettingsShell.tsx`. It is a shared
@@ -144,7 +147,9 @@ conversation** (not a takeover) still needs the same stub plus the rail.
 
 ### Verification record
 
-**Last verified:** 2026-12-26 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-25 apart from random values, dates and timing. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261226/r1/`.
+**Last verified:** 2026-12-27 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New at 390×844 on both hosts: the Projects page and a ticket as phone details (`n1227o-mobile-projects-detail`, `n1227e-mobile-detail-projects`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-26 apart from random values, dates and timing. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261227/r1/`.
+
+**Previous record:** 2026-12-26 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-25 apart from random values, dates and timing. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261226/r1/`.
 
 **Previous record:** 2026-12-25 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; three commits past `3e0ac28e`). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-24 apart from random values, timing and the differences named in the README pass note. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261225/r1/`.
 

@@ -99,7 +99,7 @@ were mounted on `agent-center-fixture.html`; only the daemon's answers were stub
 The fixture passes no `imports`, so its own **Import** door shows no file controls.
 
 - **Import format** offers OpenMarket package, Claude Markdown, Agent Skills and
-  Codex TOML. The OpenMarket package was not driven.
+  Codex TOML.
 - Pick a `.md` and press **Review import**: "Ready for owner review", the access it
   gets ("read rooms"), what the source asked for ("shell. These requests do not add
   access.") and what was left out ("Omitted model"). The name fills the form.
@@ -109,6 +109,11 @@ The fixture passes no `imports`, so its own **Import** door shows no file contro
 - A file with a secret in it reads "Import refused" and disables **Review agent**.
 - For Agent Skills, a file that is not in a skill folder reads "Choose the skill
   folder that contains SKILL.md."; a real one lists "Skill triage: Sorts bugs".
+- **OpenMarket package** (`n1227a-roster-import-package`, 2026-12-27): the review
+  reads "Ready for owner review" and "Unverified source. Review these instructions
+  before adding the agent." The package's name and description fill the form and
+  cannot be edited (`:1290`, `:1300`). **Review agent** sends `imports/stage`.
+  Adding a packaged agent was not driven.
 
 ## Gotchas
 
@@ -132,7 +137,9 @@ The fixture passes no `imports`, so its own **Import** door shows no file contro
 
 ### Verification record
 
-**Last verified:** 2026-12-26 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New on `/rooms/`: import an agent from a file (`n1226-roster-import-claude`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-25 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261226/r1/`.
+**Last verified:** 2026-12-27 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New on `/rooms/`: import an OpenMarket package (`n1227a-roster-import-package`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-26 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261227/r1/`.
+
+**Previous record:** 2026-12-26 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New on `/rooms/`: import an agent from a file (`n1226-roster-import-claude`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-25 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261226/r1/`.
 
 **Previous record:** 2026-12-25 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; three commits past `3e0ac28e`). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-24 apart from random values, timing and the differences named in the README pass note. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261225/r1/`.
 

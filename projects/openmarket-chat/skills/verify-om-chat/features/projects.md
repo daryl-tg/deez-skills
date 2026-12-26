@@ -204,8 +204,8 @@ page makes; no real store has accepted one yet. See [Gotchas](#gotchas).
 Press **Projects** in the server's sidebar actions (beside **Focus** and
 **Revisit**) to open the page. Switch between **Table** and **Board** at the
 top. Tick a row to bring up the bulk bar. Press a ticket's number to open it. In
-a channel, open the tickets panel from the channel header to see that channel's
-tickets, and press **+** (**New ticket in #channel**) to make one.
+a channel, press **Tickets** on the dock at the right edge (on a phone, choose
+**Tickets** in the channel's `⋯` menu) to see that channel's tickets, and press **+** (**New ticket in #channel**) to make one.
 
 On the Board, drag a card to another column to move it. On a ticket, the
 Assignee list finds anyone in the server once you type, a ticket made from a
@@ -756,6 +756,32 @@ for good". Confirming returns you to Projects. Driven 2026-12-25 on both hosts
 `/rooms/`. **Show older** calls `loadOlder`; a failure toasts "Couldn't load older
 activity. Try again." and the button stays. With nothing older it is gone.
 
+### When a ticket, label or Projects change is refused (added 2026-12-27)
+
+Driven 2026-12-27 on both hosts from `steps-n1227d.txt`, with recorded stubs instead
+of a store.
+
+- **The Projects switch** (`projects/ProjectsSettings.tsx:95-125`,
+  `n1227d-projects-switch-refused`): a refused change toasts "Couldn't switch on
+  Projects. Try again." or "Couldn't switch off Projects. Try again.", and the switch
+  goes back. With to-dos still to move it reads "3 to-dos in this server haven't moved
+  to Projects yet. Ask for the migration to be run, then switch on again."
+- **Labels** (`projects/TodoLabelsSection.tsx:193`,
+  `n1227d-label-refused-merge-recolor`): if the name saves but the colour does not, the
+  dialog reads "The name is saved; the colour isn't. Try again.", and **Save** then
+  sends only the colour. A merge says how many tickets move; a refused one keeps its
+  dialog open.
+- **Ticket fields** (`projects/ticket-copy.ts:85-125`, `n1227d-ticket-write-refused`):
+  each refusal has its own words, for example "Only the author can edit this comment"
+  or "A ticket holds up to 10 labels". The field goes back to its old value.
+- **Copy link, Delete and task ticks** (`n1227d-ticket-copy-delete-tick`): "Couldn't
+  copy the ticket link"; "Only the creator or a moderator can delete this", with the
+  ticket still open; and "The description changed before your tick saved. It shows the
+  latest now.", with the box unticked (`projects/description-ticks.ts:16`).
+- **Needs you** (`projects/TodoNeedsYou.tsx:161`, `n1227d-needs-you-refused`): if one
+  group fails, "Couldn't load everything waiting on you." with **Try again**, and the
+  groups that loaded stay. A refused **Done** can be pressed again.
+
 ## Gotchas
 
 - **The ticket page needs `todos.ticket`.** Without it, `#/todo/s1/1` routes
@@ -823,7 +849,9 @@ activity. Try again." and the button stays. With nothing older it is gone.
 
 ## Verification record
 
-**Last verified:** 2026-12-26 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New on `/rooms/`: a ticket's older activity (`n1226-ticket-older-activity`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-25 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261226/r1/`.
+**Last verified:** 2026-12-27 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New on both hosts: refused ticket, label and Projects changes, and **Tickets** on the dock (`n1227d-*`, `n1227k-tickets-dock`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-26 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261227/r1/`.
+
+**Previous record:** 2026-12-26 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New on `/rooms/`: a ticket's older activity (`n1226-ticket-older-activity`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-25 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261226/r1/`.
 
 **Previous record:** 2026-12-25 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; three commits past `3e0ac28e`). **Scope:** New on both hosts: deleting a ticket (`n1225-ticket-delete`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-24 apart from random values, timing and the differences named in the README pass note. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261225/r1/`.
 

@@ -26,6 +26,15 @@ Drive accessible names: `Watches` (a `div.om-session-nav-row[role="button"]` in 
 
 **Send switch without a daemon (fixture lane).** The kept init script `run-artifacts/vomc-tools/init/watch-send.js` (under `~/dev-notes-artifacts/maintain-verification-skill/`) defines `window.fetch` as a getter/setter before the fixture loads. It answers `/rpc/v1/watch/overview` with five rows (`held-desk` held to desk, `sending-desk` sending to desk and ops, `refuse-desk` whose mute is refused with 409, `old-daemon` with no `sending` field, `off-row` with `sending: "off"`), answers `/rpc/v1/system/notis-list` with no fires, flips a row on `mute`/`unmute`, and logs calls in `window.__watchSend.calls`. Load it with `agent-browser --init-script <file> open about:blank`, add the `**/healthz*` route stub from [your-om-drafts.md](your-om-drafts.md), open `shell-fixture.html?view=agent&alerts=quiet&omSessions=drafts`, then press **Watches** (`find role button click --name Watches`). Expect switches `Send Desk moves to desk` off, `Send Desk fills to desk, ops` on and `Send Refused fills to desk` on, and none on the other two rows. Click each with `find role switch click --name "<name>"`; read the row's `.om-watch-actions` text and `[data-om-watch-refusal]`. This proves the row, the verbs and the refusal; it does not prove a daemon's hold or mute records.
 
+### An older daemon, no watches, and a refused repair (added 2026-12-27)
+
+`OmWatchesSurface.tsx:475`, `:514`, `:533`, `n1227b-watches-unavailable` in
+`steps-n1227b.txt`, `/rooms/` only, mounted alone over scripted answers. A 404 for the
+overview reads "Update om to see Watches". An empty one reads "No watches yet" and
+points at the om CLI. **Retire schedule** on an attention card sends that issue's id;
+a refusal shows the daemon's words and the card stays. Drop the cached overview
+(`lib/om-cache.ts`, `invalidateOmCache`) between states, or the last one is drawn.
+
 ## Gotchas
 
 - Unified overview landed in GUI #783 and backend #973. Actionable attention currently lives in the subsequent candidate; it requires attention_items and resolve-attention from the companion daemon/client. Old daemons show an update explanation.
@@ -44,7 +53,9 @@ Drive accessible names: `Watches` (a `div.om-session-nav-row[role="button"]` in 
 
 **Candidate driven (not on main):** 2026-12-01. **Product commit:** `17cadc3a` on `daryl/watch-send-toggle` (base `a7d155ba`), rooms-client linked from openmarket-internal `8d67611d78` (#2834). **Scope:** `/rooms/` through a hand-started internal om lane on 18110 proxying Vite on 18112: a held row's words and Send off, one click to `Sends to desk` with the overview reading `on` and the hold row gone, one click to `Muted · nothing goes to desk`; `/chat/` on 18113 shows no Watches entry. **Limitations:** driven before the repin against the linked client; the same component code landed in `811bbe49` with 0.127.0 (re-drive on main owed). Evidence: `http://127.0.0.1:8098/watch-send-toggle-20261201/r1/`.
 
-**Last verified:** 2026-12-26 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-25 apart from random values, dates and timing. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261226/r1/`.
+**Last verified:** 2026-12-27 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New on `/rooms/`: an older daemon, no watches and a refused repair (`n1227b-watches-unavailable`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-26 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261227/r1/`.
+
+**Previous record:** 2026-12-26 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-25 apart from random values, dates and timing. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261226/r1/`.
 
 **Previous record:** 2026-12-25 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; three commits past `3e0ac28e`). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-24 apart from random values, timing and the differences named in the README pass note. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261225/r1/`.
 

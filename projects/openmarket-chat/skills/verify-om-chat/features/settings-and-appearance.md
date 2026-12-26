@@ -610,6 +610,12 @@ wearable** (Santa hat, Reindeer antlers, Elf hat, Snow beanie, Party hat).
 - Turning **Holiday decorations** off locks **Let it snow**, which then reads off
   but keeps its own choice for later.
 
+**Outside 1 to 26 December, pin the date first, or every seasonal recipe here reads
+as off.** This happened on 27 December 2026: the hats, snow, **Season** group and
+Christmas scene all went, by design. Load the page with the `Date` shift in
+[chat-wrapped.md](chat-wrapped.md) set to 24 December; the step runner does it with
+`INIT in-season` (`run-artifacts/vomc-tools/init/in-season.js`).
+
 **The fixtures paint none of this until you ask**, because they never call
 `initChatAppearance()`. From a shell page with the mount helper:
 
@@ -1335,10 +1341,16 @@ the accepted path. The real accept needs auth and a relay.
   may be a correct permission outcome rather than a regression — check the
   route you opened before reporting one. Measured nav counts at `cd9f8c72`:
   channel `perms=owner` 5 (Overview, Access, Webhooks, Moderation, Danger),
-  `perms=member` 1 (Overview); server `perms=owner` 11 (Overview, Roles,
-  Members, Moderation, Invites, Integrations, Work Ledger, Library, Recovery,
-  Import Vault, Danger), `perms=admin` 10 (no Danger), `perms=member` 4
-  (Overview, Roles, Members, Invites). Work Ledger arrives through the server
+  `perms=member` 1 (Overview); server `perms=member` 4 (Overview, Roles,
+  Members, Invites). Server `perms=owner` is 13 on
+  `/rooms/` (Overview, Roles, Members, Moderation, Invites, Emojis, Integrations,
+  Work Ledger, Projects, Library, Recovery, Import Vault, Danger) and 12 on
+  `/chat/`, which has no Work Ledger; `perms=admin` drops Danger (2026-12-27).
+  On `/chat/` a member also sees Emojis, Integrations and Projects. The
+  fixture gives its viewer the **Desk lead** role whatever `perms=` says
+  (`apps/cloud/tools/visual/settings-fixture.tsx:68-102`), and that role's
+  **manage-server** grant is added to the member's own actions
+  (`ServerSettings.tsx:89-102`). It is not a permission fault. Work Ledger arrives through the server
   admin extra-tab seam, not the static list. The settings fixture also takes
   `state=empty`, `mode=away` and `palette=`.
 - The conversion dialog's title names the channel label, not its id:
@@ -1346,7 +1358,9 @@ the accepted path. The real accept needs auth and a relay.
 
 ### Verification record
 
-**Last verified:** 2026-12-26 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-25 apart from random values, dates and timing. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261226/r1/`.
+**Last verified:** 2026-12-27 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New: the server page counts for each `perms=` value on both hosts (`n1227g-server-nav-owner-admin`). The seasonal recipes were re-run with the date pinned to 24 December, because the season ended on 27 December. The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-26 apart from random values, dates and timing. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261227/r1/`.
+
+**Previous record:** 2026-12-26 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-25 apart from random values, dates and timing. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261226/r1/`.
 
 **Previous record:** 2026-12-25 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; three commits past `3e0ac28e`). **Scope:** New: a recovered draft and resetting a tone on both hosts (`n1225-settings-recovered-draft`, `n1225-tone-reset`); access requests and om's page on `/rooms/` (`n1225-frontdesk-request-om`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-24 apart from random values, timing and the differences named in the README pass note. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261225/r1/`.
 

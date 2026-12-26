@@ -98,8 +98,10 @@ topics. The most-driven surface in the app and the cheapest one to prove.
   no fixed item count (the do-verbs at `ChannelHeaderMenus.tsx:368-430`,
   the `More channel actions` trigger at `:436-437`). **Notification
   settings** has its own submenu (`ChannelHeaderMenus.tsx:164`). **Clean up
-  topics** is available only where a daemon can triage topics, so it is absent
-  from the source fixture. See [topic-cleanup.md](topic-cleanup.md).
+  topics** is not in this menu. It is in the server menu
+  (`packages/chat-ui/src/components/ServerMenu.tsx:168-172`), on daemon builds
+  outside away mode only: the `/rooms/` fixture has it and `/chat/` does not.
+  See [topic-cleanup.md](topic-cleanup.md).
 - The right-panel **dock**, which is no longer in the header at all. `#694`
   moved it out to its own `nav` named **"Panel functions"**
   (`packages/chat-ui/src/components/RightPanels.tsx:273`): a collapse/expand toggle plus one
@@ -274,10 +276,11 @@ filed docs. An empty note is left out. A relay was not involved.
   fixture's `setDmMuted` is a no-op (`apps/cloud/tools/visual/shell-fixture.tsx:2190`),
   so `/chat/` shows only the offer. Recipe in
   [direct-messages-and-home.md](direct-messages-and-home.md) / DM row menu.
-- **What the fixture can show:** only the offer. `session.setRoomAttention` is
-  unstubbed in both shell fixtures, so choosing a duration closes the menu with
-  no state change and no toast, and `roomAttentionFor` / `roomMuteUntilFor`
-  answer `null`. Since `4ca34c9a`, muting a room this socket never joined (an
+- **What the fixture can show:** on `/rooms/`, `session.setRoomAttention`
+  changes the channel's level in memory and drops the end time
+  (`roomMuteUntilFor` answers `null`); `?chanlevel=<room>:<level>` seeds a
+  level. On `/chat/` the setter is unstubbed and both reads answer `null`, so
+  only the offer shows. Since `4ca34c9a`, muting a room this socket never joined (an
   alert channel never opened this session) retries over REST after the relay's
   `NOT_IN_ROOM` refusal (`lib/session.ts:33709`, `:33804`). That path is
   covered only by `packages/chat-ui/test/ui/mute-durations.test.ts`. The topic
@@ -999,8 +1002,16 @@ fixture it does nothing: the route stays `#/room/ops`.
 
 From the page body on `#ops`, `press Alt+ArrowDown` moved to `#/room/signals`
 and `press Alt+ArrowUp` moved back to `#/room/ops` (`Shell.tsx:1134-1156`).
-After the first chord the focus sat in the composer, and a second chord did
-nothing until the textarea was blurred. Blur first (`document.activeElement.blur()`).
+Both chords also work on `/chat/` (`n1227o-channel-keys-focus`, 2026-12-27).
+
+**Product gap (2026-12-27, both hosts): Alt+Up fails from an empty message box.**
+Changing channel puts the focus in the message box. From there Alt+Down moves on,
+but Alt+Up stays in the channel and asks to edit your last message instead: it calls
+`session.beginEditLast`, which the fixture answers with nothing on screen. The box's "Up edits my last message" branch does not check
+for Alt (`Composer.tsx:7214-7226`), and the shell then skips the press as already
+used (`Shell.tsx:746-752`). With text in the box, Alt+Up moves as it should.
+Reproduce with `n1227p-channel-chord-in-composer` and `n1227q-alt-up-edits-last`. To
+drive Alt+Up in another recipe, blur first (`document.activeElement.blur()`).
 
 ### Other shell chords (added 2026-11-10)
 
@@ -1839,6 +1850,19 @@ Library, with no lens) and `#/connections/message-requests` (Requests, filtered 
 messages); an unknown address answers null. This proves the parser only. `/chat/`
 uses paths and has no `parseHash`.
 
+### When a topic change is refused (added 2026-12-27)
+
+- **Follow** (`n1227i-topic-follow-refused`, both hosts), **Add people**
+  (`TopicAddPeoplePopover.tsx:122`, `n1227d-topic-add-refused`, `/rooms/`; "Add failed:
+  …", and the popover stays open) and **Reopen** (`TopicListView.tsx:1056`,
+  `n1227d-topic-reopen-refused`, `/rooms/`; "Reopen failed: …", and the topic stays in
+  **Resolved**) each toast the reason.
+- **The Quiet topics toggle is remembered** (`lib/quiet-topics.ts`,
+  `n1227d-quiet-toggle-persists`, both hosts): showing them writes
+  `om.chat.sidebarQuietTopics` = `1`, a reload reads it back, and hiding them removes
+  the key. The class was run as a module, because the fixture's own toggle never
+  writes it.
+
 ## Gotchas
 
 - **Typing in the topic peek composer blanks both fixtures unless the draft
@@ -2039,7 +2063,9 @@ uses paths and has no `parseHash`.
 
 ### Verification record
 
-**Last verified:** 2026-12-26 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New: Browse channels sort, topic list search and sort, a topic's intro, opening a bookmark, clearing the topic inbox, a deleted topic's frame and alias addresses (`n1226-browse-sort`, `n1226-topic-*`, `n1226-bookmark-open`, `n1226-inbox-dismiss`, `n1226-alias-bookmarks`; the alias step on `/rooms/` only). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-25 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261226/r1/`.
+**Last verified:** 2026-12-27 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New: refused follow and the remembered Quiet topics toggle on both hosts, refused Add people and Reopen on `/rooms/`; Alt+Up and Alt+Down on `/chat/`, and the Alt+Up fault from an empty message box on both hosts (`n1227i-topic-follow-refused`, `n1227d-topic-*`, `n1227d-quiet-toggle-persists`, `n1227o-channel-keys-focus`, `n1227q-alt-up-edits-last`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-26 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261227/r1/`.
+
+**Previous record:** 2026-12-26 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New: Browse channels sort, topic list search and sort, a topic's intro, opening a bookmark, clearing the topic inbox, a deleted topic's frame and alias addresses (`n1226-browse-sort`, `n1226-topic-*`, `n1226-bookmark-open`, `n1226-inbox-dismiss`, `n1226-alias-bookmarks`; the alias step on `/rooms/` only). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-25 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261226/r1/`.
 
 **Previous record:** 2026-12-25 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; three commits past `3e0ac28e`). **Scope:** New on both hosts: retrying an older page that failed (`n1225-history-retry`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-24 apart from random values, timing and the differences named in the README pass note. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261225/r1/`.
 

@@ -608,6 +608,17 @@ Driven 2026-12-26 on both hosts (`steps-n1226d.txt`, `-h`); every call was recor
   always goes to the retired `online` tab, where the filter is not drawn, and
   `active` is a getter. Define both through the shim, as the block does.
 
+### A follow that fails, and a person you cannot message (added 2026-12-27)
+
+Both hosts, `steps-n1227c.txt`.
+
+- **Follow someone** (`FriendsPane.tsx:125`, `:1650-1665`, `n1227c-follow-refused`): an
+  unknown name reads "Hm, didn't work. Double check that the username is correct."
+  Any other refusal shows its own words.
+- **No permission to message** (`Composer.tsx:1520-1537`, `:5067`,
+  `n1227c-dm-cannot-message`): the composer is replaced by "You can't message @bob
+  right now", with no text box. Seed `relationshipFor` to answer `canMessage: "no"`.
+
 ## Gotchas
 
 - **`rail=counts` is a `/rooms/` seed only.** The `/chat/` fixture has no
@@ -656,9 +667,10 @@ Driven 2026-12-26 on both hosts (`steps-n1226d.txt`, `-h`); every call was recor
   ways with two different roles — verify both if your change touches either.
   That card is specifically the "Waiting for you" row, and it is only there
   because the fixture seeds ana with 2 unread.
-- **The DM peer id is hardcoded.** The fixture answers `"u-ana"` for
-  `dmPeerUserId()` whatever `?dm=` says, so `?view=dm&dm=dax` renders dax's
-  name over ana's avatar and presence. Only `dm=ana` is coherent.
+- **The DM peer id is hardcoded on `/rooms/`.** That fixture answers `"u-ana"`
+  for `dmPeerUserId()` whatever `?dm=` says, so `?view=dm&dm=dax` renders dax's
+  name over ana's avatar and presence. Only `dm=ana` is coherent there. The
+  `/chat/` fixture answers one id per username.
 - `OM chatters` seeds a group DM tape with a long link and a long-name PDF so
   the narrowed transcript and Members panel can be reviewed together. `just
   me` also resolves as a group route, but it is intentionally sparse. Group
@@ -686,7 +698,9 @@ Driven 2026-12-26 on both hosts (`steps-n1226d.txt`, `-h`); every call was recor
 
 ### Verification record
 
-**Last verified:** 2026-12-26 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New: Start here and the welcome card, picking a display name, Unfollow with Undo, Accept all, the Connections filter and Cancel follow request (`n1226-start-here`, `n1226-welcome`, `n1226-display-name-*`, `n1226-unfollow-undo`, `n1226-accept-all-filter`, `n1226-connections-filter`, `n1226-follow-request-cancel`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-25 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261226/r1/`.
+**Last verified:** 2026-12-27 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New on both hosts: a refused follow and a person you cannot message (`n1227c-follow-refused`, `n1227c-dm-cannot-message`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-26 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261227/r1/`.
+
+**Previous record:** 2026-12-26 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New: Start here and the welcome card, picking a display name, Unfollow with Undo, Accept all, the Connections filter and Cancel follow request (`n1226-start-here`, `n1226-welcome`, `n1226-display-name-*`, `n1226-unfollow-undo`, `n1226-accept-all-filter`, `n1226-connections-filter`, `n1226-follow-request-cancel`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-25 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261226/r1/`.
 
 **Previous record:** 2026-12-25 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; three commits past `3e0ac28e`). **Scope:** New on both hosts: removing a follower and following back (`n1225-remove-follower`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-24 apart from random values, timing and the differences named in the README pass note. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261225/r1/`.
 

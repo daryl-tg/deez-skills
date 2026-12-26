@@ -129,9 +129,10 @@ window `resize` re-seats it at 567–869, above the trigger. The gap is unchange
   clickSpent && event.detail > 0`). A drag proof built on `new
   MouseEvent("click")` without `detail: 1` closes the sheet and looks like a
   product bug.
-- The real Projects pickers (labels, **Assignee**, **Agent**) are not
-  reachable in any fixture. The gallery's `people` example uses its own stub
-  session.
+- The real Projects pickers (**Assignee**, **Add a label**, **Status**, **Priority**;
+  `n1227n-ticket-pickers`, both hosts) mount on a ticket page with the Projects stub
+  (`#/todo/s1/1`, see [projects.md](projects.md)). The gallery's `people`
+  example uses its own stub session.
 - **A low multi-pick menu does not seat above (product gap, 2026-11-08, both
   hosts).** With the gallery's **Labels** trigger at the viewport bottom,
   `placeAboveIfNeeded` (`MenuSelect.tsx:689-706`) switches the menu to
@@ -144,7 +145,9 @@ window `resize` re-seats it at 567–869, above the trigger. The gap is unchange
 
 ### Verification record
 
-**Last verified:** 2026-12-26 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-25 apart from random values, dates and timing. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261226/r1/`.
+**Last verified:** 2026-12-27 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New on both hosts: the real pickers on a ticket page (`n1227n-ticket-pickers`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-26 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261227/r1/`.
+
+**Previous record:** 2026-12-26 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-25 apart from random values, dates and timing. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261226/r1/`.
 
 **Previous record:** 2026-12-25 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; three commits past `3e0ac28e`). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-24 apart from random values, timing and the differences named in the README pass note. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261225/r1/`.
 

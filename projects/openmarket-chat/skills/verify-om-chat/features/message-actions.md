@@ -406,8 +406,9 @@ agent-browser press +                  # dialog "Choose an emoji", "Search emoji
 agent-browser press m                  # message menu (Forward, Edit Message, Copy Text, …)
 ```
 
-**P** calls `session.openProfileCard`, which neither fixture defines; the key
-is consumed (`defaultPrevented`) and nothing opens. Stub it through the shim
+**P** calls `session.openProfileCard`. The `/rooms/` fixture defines it, so the
+card opens there (`n1227j-row-p-profile`, 2026-12-27). The `/chat/` fixture does not: the key
+is consumed (`defaultPrevented`) and nothing opens. Stub it there through the shim
 (`profileCard` is a spelled-out field, so redefine it with a getter):
 
 ```bash
@@ -615,7 +616,9 @@ previews; removing one leaves "✦ 1 marked"; Send handed over
 
 ## Verification record
 
-**Last verified:** 2026-12-26 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** Corrected: a swiped row's style is cleared once it settles, so the reading is an empty string. The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-25 apart from random values, dates and timing. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261226/r1/`.
+**Last verified:** 2026-12-27 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New: **P** on a message row (`n1227j-row-p-profile`, both hosts). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-26 apart from random values, dates and timing. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261227/r1/`.
+
+**Previous record:** 2026-12-26 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** Corrected: a swiped row's style is cleared once it settles, so the reading is an empty string. The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-25 apart from random values, dates and timing. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261226/r1/`.
 
 **Previous record:** 2026-12-25 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; three commits past `3e0ac28e`). **Scope:** New on both hosts: the bar for messages marked for your om (`n1225-marked-bar`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-24 apart from random values, timing and the differences named in the README pass note. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261225/r1/`.
 

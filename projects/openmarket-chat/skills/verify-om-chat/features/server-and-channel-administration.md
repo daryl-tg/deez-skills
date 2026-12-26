@@ -205,6 +205,44 @@ lead" with current holders already checked. Saving a new member was not driven.
   **Retry adoption**. A second refusal adds "Still stuck? On the daemon's machine, om
   library adopt names the exact refusal."
 
+### When a server or channel setting is refused (added 2026-12-27)
+
+Driven 2026-12-27 on both hosts from `steps-n1227b.txt` and `-l`, on
+`settings-fixture.html` with scripted answers.
+
+- **Event subscriptions** (`settings/IntegrationsPage.tsx:401-545`,
+  `n1227b-event-subscription-failures`): **Create** first checks the form ("The
+  endpoint URL must start with http:// or https://", "Pick at least one event kind")
+  and sends nothing. Refused calls toast "Create failed: …", "Update failed: …",
+  "Rotate failed: …" and "Delete failed: …", and the row stays.
+- **Scanning a folder to import** (`settings/import-plan.ts:520-545`,
+  `n1227l-import-scan-refusals`): a missing folder shows the daemon's sentence
+  ("/vaults/acme does not exist"). A file reads "That path is a file, not a folder.",
+  a relative path "Enter an absolute path, starting with /." No key and no daemon
+  have their own lines.
+- **Importing after the folder changed** (`settings/ImportStepper.tsx:1859`, `:4006`,
+  `n1227b-import-apply-refused`): "The plan no longer matches this source; rescan."
+  with **Rescan now**, which scans again and clears the notice.
+- **Who can post** (`settings/ChannelSettings.tsx:388`, `:509`,
+  `n1227b-posting-tier-save-failed`): a failed save reads "Saving posting tiers
+  failed, check the message." With every tier off, "At least one tier must be able to
+  post." and **Save Changes** is disabled.
+
+### When restoring or deleting from the archive is refused (added 2026-12-27)
+
+`/rooms/`, recorded stubs, from `steps-n1227d.txt`.
+
+- **One item** (`lib/session.ts:27041-27085`, `n1227d-archive-refused`): "Unarchive
+  failed: …" for a channel and "Delete failed: …" for a doc. A refused doc **Restore**
+  toasts the bare reason with no prefix. The row stays each time.
+- **Several docs** (`n1227d-archive-bulk-delete-all`): a refused bulk restore or delete
+  keeps the selection. **Delete all (2)...** asks "Delete 2 archived docs forever?" and
+  sends nothing until you confirm.
+- **Flush tokens** in Devices (`settings/AgentAccessPage.tsx:1209`,
+  `n1227d-device-flush`): the dialog says every current service token for the device
+  stops working and the next allowed action mints a new one. Confirming sends one
+  flush for that credential.
+
 ## Gotchas
 
 - **Who can post starts all off on the fixture.** Its access answer carries no
@@ -224,7 +262,9 @@ lead" with current holders already checked. Saving a new member was not driven.
 
 ### Verification record
 
-**Last verified:** 2026-12-26 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New: Work Ledger people and a digest, the import intro note and a refused adoption on `/rooms/`; searching and clearing a role's permissions on both hosts (`n1226-worklog-*`, `n1226-import-*`, `n1226-role-perms-search*`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-25 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261226/r1/`.
+**Last verified:** 2026-12-27 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New: refused server and channel settings on both hosts; the archive's refusals, **Delete all** and **Flush tokens** on `/rooms/` (`n1227b-*`, `n1227l-import-scan-refusals`, `n1227d-archive-*`, `n1227d-device-flush`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-26 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261227/r1/`.
+
+**Previous record:** 2026-12-26 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New: Work Ledger people and a digest, the import intro note and a refused adoption on `/rooms/`; searching and clearing a role's permissions on both hosts (`n1226-worklog-*`, `n1226-import-*`, `n1226-role-perms-search*`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-25 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261226/r1/`.
 
 **Previous record:** 2026-12-25 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; three commits past `3e0ac28e`). **Scope:** New on both hosts: a channel's webhooks, with **Repair** (`n1225-webhook-*`, `n1225-webhooks-page-gate`); on `/rooms/`, importing a vault and the Archive dialog (`n1225-settings-import-vault`, `n1225-archive-modal`). On `24f28b9b` the Repair recipe blanked the page, as `cf5cf18f` says. The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-24 apart from random values, timing and the differences named in the README pass note. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261225/r1/`.
 

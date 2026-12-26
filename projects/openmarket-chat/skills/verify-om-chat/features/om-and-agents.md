@@ -177,9 +177,11 @@ before the matrix runs. That is the environment, not the product.
 `lib/roster-*.ts` landed there; see [agent-creator.md](agent-creator.md) for
 the creator, its fixture door (`agent-center-fixture.html` → **New agent**)
 and the live-lane prerequisites. **+ Wire an agent** (`AgentCenterPane.tsx:1454`)
-still opens Agent Settings; it is not the creator entry point. The shell
-fixture's `?view=agents` scripts no roster host: it shows only the `your om`
-card, **+ Wire an agent** and "server apps live in server settings →".
+still opens Agent Settings; it is not the creator entry point. The `/rooms/`
+shell fixture's `?view=agents` scripts no roster host. The page opens on
+**Map**; **Grid** shows only the `your om` card, **+ Wire an agent** and "server
+apps live in server settings →" (`/chat/` adds the desk's agents; both hosts,
+2026-12-27).
 
 - The rail doors: `button` **"Your om"** and `button` **"Agents"**, joined by
   **"Browse features"** since `#846` added its feature-catalog tile — but both
@@ -293,9 +295,9 @@ card, **+ Wire an agent** and "server apps live in server settings →".
   `?view=agents`.
 
   On product HEAD `231c95f4`, **+ Wire an agent** opens Settings → Agent
-  Settings (the source fixture shows the install-OM notice). It is not a local
-  creator, import, or catalog flow; those flows are absent from this product
-  tree and are not covered here.
+  Settings (the source fixture shows the install-OM notice). It is not the
+  creator's entry point: creating and importing an agent start at **New agent**
+  (see [agent-creator.md](agent-creator.md)).
 
   **Since `#978` persona lives inside Agents, not beside it.** Since
   `3e9c88f3` the context rail is an `aside` named **"Agents sidebar"**
@@ -602,10 +604,13 @@ of the page also lists it, as the row "argue wants to update to 1.1.0" with
 **Approve** and **Keep** (accessible names **Approve argue update** and **Keep
 argue at 1.0.0**; seen 2026-11-22). The fixture's
 `decideUpdate` clears the offer (`agent-center-fixture.tsx:733-740`), but
-pressing **Approve argue update** in the feed changed nothing on screen in 10 s
-that night: the section stayed, **Needs you, 9** kept its count, and no
-message, request or console error appeared. Earlier passes recorded the section
-leaving. The cause was not traced; it is in the nightly report.
+pressing **Approve argue update** leaves the section on screen. **That is the
+fixture, not the product** (traced 2026-12-27, `n1227a-argue-approve-gap`): the
+fixture returns the same `instances` array on every read (`:687`), and the page
+rebuilds **Needs you** only when it gets a new one
+(`lib/agents/use-agents-page.ts:421-433`). A daemon's answer is always new. Flip
+any agent's **Run** switch, which makes a new array, and the answered section
+leaves.
 **More actions for argue** listed two items tonight, **Check routing** and
 **Review what it learned**; the 2026-10-30 record counted three.
 
@@ -1265,6 +1270,69 @@ page, so their frames show behavior, not looks.
   **Edit project** saves Plan approval, the CLI setup, rebase before a run and the
   uncommitted files to include, with the project's revision: "Project updated".
 
+### When agent work, a Plan or a request is refused (added 2026-12-27)
+
+Driven 2026-12-27 from `steps-n1227a.txt` and `-f` on `/rooms/`
+(`agent-center-fixture.html`). Each component was mounted alone and its answers were
+scripted; no daemon took part.
+
+- **Work list** (`RosterWorkRuns.tsx:798-1010`, `n1227a-work-runs-states`,
+  `n1227f-older-work-retry`): with nothing to show it reads "No work yet."; a failed
+  read shows the daemon's words. An unanswered **Cancel** reads "Cancellation has not
+  been confirmed." with **Retry cancellation**, which sends the same request key.
+  Until that settles, **Older work** is disabled. A failed older page offers **Retry
+  older work**, and the rows already loaded stay.
+- **Plan** (`RosterWorkPlan.tsx:436-503`, `n1227a-work-plan-refusals`): an unanswered
+  approval reads "This Plan request has not been confirmed. Retry the same request."
+  with **Retry Plan request**, again on the same key. An older daemon reads "Plan
+  decisions are unavailable in this daemon." If the run moved on: "The work list
+  changed. Refresh Plan before taking an action."
+- **Inbox card** (`RosterInbox.tsx:409-423`, `n1227a-inbox-card-states`): **View the
+  attempt** shows the rejected text; a refused **Dismiss** keeps the card and shows
+  the reason. **Run again** on a recovered run is disabled, with "Running again from
+  Agent Center is not available yet."
+- **Agent update** (`RosterUpdateNotice.tsx:54`, `n1227a-update-notice-unsent`): an
+  answer that never arrives reads "Could not send your answer."; pressing again
+  resends the same key.
+- **Panels that cannot load:** installed catalog agents ("No installed server-catalog
+  agents are available."), projects ("Could not load projects. Refresh and try
+  again."; with no server, "Join a server before linking a project."), repo requests
+  and work settings (each names the reason and has its own **Retry**). An approval the
+  daemon refuses, such as "Already decided.", leaves the request listed.
+  `n1227a-installed-agents-empty`, `-projects-unavailable`,
+  `-repo-requests-and-settings-fail`.
+
+### When OM Settings, Away or an agent page says no (added 2026-12-27)
+
+Driven 2026-12-27 from `steps-n1227b.txt`, with scripted daemon answers.
+
+- **Webhooks** (`OmSettingsSurface.tsx:585`, `:988`, `n1227b-om-webhook-refusals`,
+  `/rooms/`): a refused **Test** shows the daemon's words on the row, a refused save
+  shows them in the form. Removing a webhook that is in use asks "Remove desk
+  webhook?" and names what it routes: "This webhook routes alert BTC breakout, watch
+  CPI watch. Removing it stops those deliveries."
+- **Daily ceiling and Act without asking** (`:1127`, `:1193`,
+  `n1227b-om-ceiling-approval-refusals`, `/rooms/`): each refusal shows its own
+  alert, and the switch stays off.
+- **Start away coverage** (`AwayPanel.tsx:105-119`, `n1227b-away-start-refused`,
+  `/rooms/`): "That badge cannot cover for you right now. Pick another badge, or fix
+  it in Agents."; "Away could not look up your account, so it would miss your
+  mentions. Try again in a moment."; any other code reads "Away could not start
+  (<code>)."
+- **An agent page that is gone** (`settings/BadgeDetail.tsx:1011-1016`,
+  `n1227b-agent-page-gone`, `/rooms/`): "This agent no longer exists." with **Back to
+  Agents**. With no daemon behind the page, it says agent grants live on your OM
+  daemon and cannot be shown from here.
+- **Setup card** (`settings/WiringCard.tsx:152-300`, `n1227b-wiring-card-states`, both
+  hosts): "No coding agents detected", "Waiting for OpenMarket sign-in", "Not wired",
+  "Opted out via OM_NO_AGENT_WIRING", and "This page cannot reach OpenMarket on your
+  computer, so wiring cannot be shown here."
+
+On `/chat/`, the OM Settings and Watches loads always fail: that host's
+`daemonRequest` rejects every call with "This operation requires a connected daemon"
+(`apps/cloud/src/lib/daemon-request.ts`). These stubs never reach them there, so
+the refusals above are `/rooms/` only.
+
 ## Gotchas
 
 - **No query parameter bypasses the running-om gate; a route stub does.** `?view=agent` renders the empty
@@ -1430,7 +1498,9 @@ agent-browser open "$(control-om-chat url 'tools/visual/shell-fixture.html?view=
 # click the LAST .agent-mention[data-handle=debugger]: the card reads "debugger AGENT agent", no door
 ```
 
-**Last verified:** 2026-12-26 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New: Away's paused conversations, row labels and setup blockers on `/rooms/`; agent exceptions, channel agents, deleting a bound om chat, the server catalog, rejecting a Plan and a project's advanced settings (`n1226-away-*`, `n1226-exception-revive`, `n1226-channel-agents`, `n1226-delete-bound-chats`, `n1226-catalog-*`, `n1226-plan-reject`, `n1226-project-advanced`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-25 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261226/r1/`.
+**Last verified:** 2026-12-27 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New: refused agent work, Plans, OM Settings and Away starts on `/rooms/`; the setup card on both hosts; why an approved argue update stays listed (`n1227a-*`, `n1227b-om-*`, `n1227b-away-start-refused`, `n1227b-agent-page-gone`, `n1227b-wiring-card-states`, `n1227f-older-work-retry`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-26 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261227/r1/`.
+
+**Previous record:** 2026-12-26 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New: Away's paused conversations, row labels and setup blockers on `/rooms/`; agent exceptions, channel agents, deleting a bound om chat, the server catalog, rejecting a Plan and a project's advanced settings (`n1226-away-*`, `n1226-exception-revive`, `n1226-channel-agents`, `n1226-delete-bound-chats`, `n1226-catalog-*`, `n1226-plan-reject`, `n1226-project-advanced`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-25 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261226/r1/`.
 
 **Previous record:** 2026-12-25 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; three commits past `3e0ac28e`). **Scope:** New on `/rooms/`: Away reply rules and one activity row, the OM Settings controls and a badge's posting window; on both hosts, the other Needs you cards, **Connect your om**, project delivery and catalog updates (`n1225-project-delivery`, `n1225-catalog-transitions`, `n1225-away-*`, `n1225-om-settings-webhook-ceiling`, `n1225-badge-posting-window`, `n1225-needs-you-kinds`, `n1225-connect-your-om`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-24 apart from random values, timing and the differences named in the README pass note. **Limitations:** OM Settings, the Needs you cards, **Connect your om**, project delivery and catalog updates were mounted with stand-in answers; no daemon answered. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261225/r1/`.
 

@@ -1175,8 +1175,8 @@ agent-browser press Enter                 # value: "@admin "
 Clear the box (set the value and dispatch `input`), then type `@tr`: only one
 tab, **Roles 1**, and one option, **@traders**. On `/chat/` the tabs read
 **Members 5** / **Roles 8** (13 options) and the rest is the same. Driven
-2026-11-14 on both hosts. No fixture shows the **Agents** tab: it needs roster
-support or an `isAgent` member, and neither fixture has either.
+2026-11-14 on both hosts. The **Agents** tab needs the
+`?agentPicker=1` (or `=offline`) seed, which both fixtures read.
 
 ### User links, base roles and a link to the viewer (added 2026-11-17)
 
@@ -2058,7 +2058,9 @@ reader of the owner record; the unit test covers it.
 
 ### Verification record
 
-**Last verified:** 2026-12-26 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New: the staged document card, Shift+Tab to the newest message and the letter tiles in the unsearched picker on both hosts; a sealed send that needs its key restored on `/rooms/` (`n1226-composer-*`, `n1226-picker-letter-tiles-order`, `n1226-sealed-restore`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-25 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261226/r1/`.
+**Last verified:** 2026-12-27 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-26 apart from random values, dates and timing. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261227/r1/`.
+
+**Previous record:** 2026-12-26 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New: the staged document card, Shift+Tab to the newest message and the letter tiles in the unsearched picker on both hosts; a sealed send that needs its key restored on `/rooms/` (`n1226-composer-*`, `n1226-picker-letter-tiles-order`, `n1226-sealed-restore`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-25 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261226/r1/`.
 
 **Previous record:** 2026-12-25 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; three commits past `3e0ac28e`). **Scope:** New on both hosts: a send held by an unreadable doc link, and cancelling a sealed send (`n1225-ref-refusal`, `n1225-sealed-cancel`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-24 apart from random values, timing and the differences named in the README pass note. **Limitations:** the audience check and the sealing batch were stubs. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261225/r1/`.
 

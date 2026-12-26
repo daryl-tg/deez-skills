@@ -926,6 +926,30 @@ recorded stubs; nothing reached a store.
   myself** → type → **Use my words** → Cmd/Ctrl+Enter. `applyReconcile` gets the
   typed line in the finished text, and the dialog closes.
 
+### When the Library, a view or a proposal fails (added 2026-12-27)
+
+Driven 2026-12-27 on both hosts from `steps-n1227c.txt`.
+
+- **The Library itself** (`LibraryView.tsx:3627`, `n1227c-library-didnt-open`): "Your
+  Library didn't open", the reason, and **Retry**.
+- **Shared with me, Todos, Archived** (`:7806`, `:7450`, `:8754`,
+  `n1227c-library-lens-load-failures`): "Couldn't load shared docs: …", "Couldn't load
+  your todos: …", "Couldn't load archived notes: …", each with **Retry**. Set the
+  state with `Object.defineProperty` on `__om`; these are getters.
+- **Agents view with no daemon answer** (`:6381`, `:6571`, `:6803`,
+  `n1227c-library-agents-unavailable`): persona settings, daily note automation and
+  the note gardener each say they are unavailable.
+- **Proposed changes** (`DocProposals.tsx:408-468`, `:624`, `:670`,
+  `n1227c-proposal-inbox-failures`, mounted alone): **Review**, **Accept** and
+  **Reject** each say the daemon did not answer or did not confirm. A batch reads "The
+  daemon did not confirm the batch. No result was assumed." With none left, "Nothing
+  is waiting."
+- **Archive dialog** (`Modals.tsx:1976`, `:2089`, `n1227c-archive-dialog-states`,
+  mounted alone): "No archived channels.", the reason when the list fails, and
+  "Restore failed: …".
+- **Folder picker** (`FolderPicker.tsx:432`, `n1227c-folder-picker-no-match`): a search
+  with no match reads "No matching folders."
+
 ## Gotchas
 
 - **Keep backtick fences out of a step-runner `EVAL` line.** In the first
@@ -970,7 +994,9 @@ recorded stubs; nothing reached a store.
 
 ### Verification record
 
-**Last verified:** 2026-12-26 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New on both hosts: the quick switcher, keyboard selection, view chords, todo pictures, document import, metadata writes and settling a conflict in your own words (`n1226-library-*`, `n1226-todo-media-paste`, `n1226-doc-*`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-25 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261226/r1/`.
+**Last verified:** 2026-12-27 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New on both hosts: failed Library loads, proposals and the archive dialog; the outline, full view and location explainer on `/chat/` (`n1227c-*`, `n1227h-*`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-26 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261227/r1/`.
+
+**Previous record:** 2026-12-26 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New on both hosts: the quick switcher, keyboard selection, view chords, todo pictures, document import, metadata writes and settling a conflict in your own words (`n1226-library-*`, `n1226-todo-media-paste`, `n1226-doc-*`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-25 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261226/r1/`.
 
 **Previous record:** 2026-12-25 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; three commits past `3e0ac28e`). **Scope:** New on both hosts: recently deleted, shared with me, flat list, todos, links and sharing, the Agents lens switches, batch review and the panel shelves (`n1225-library-*`); an unpublished draft, reverting an agent's run and renaming a canvas (`n1225-doc-*`, `n1225-canvas-rename`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-24 apart from random values, timing and the differences named in the README pass note. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261225/r1/`.
 

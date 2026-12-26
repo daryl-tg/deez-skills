@@ -419,6 +419,20 @@ feed matches that filter." **How alerts work** explains Ring and Log. When the r
 fails with no feeds, "Alerts didn't load" shows the reason and **Try again**, which
 refreshes. The route `#/alerts` still has no fixture view.
 
+### When claiming an alert fails (added 2026-12-27)
+
+`AlertStrip.tsx:71`, `Shell.tsx:962`, `n1227d-claim-refused`, `/rooms/`. The strip shows
+the reason, or "Claiming failed. Try again." when there is none, and its button works
+again. The Alt+O chord toasts "Claiming failed: …" instead.
+
+### When an alert action fails (added 2026-12-27)
+
+`AlertsPanel.tsx:144-250`, `n1227c-alerts-panel-failures`, both hosts, mounted alone
+over a stand-in store. **Mute** that fails without a reason reads "The action failed.
+Try again." **Mark all fixed** asks "Mark all 2 cards fixed?"; a partial result reads
+"Marked 1 of 2 fixed; 1 failed. Try again for the rest." A channel with no feed reads
+"No alert feed in this channel yet."
+
 ## Gotchas
 
 - **The `notesForRoom` crash is gone on both hosts.** Since `6945438c` nothing
@@ -471,7 +485,9 @@ refreshes. The route `#/alerts` still has no fixture view.
 
 ### Verification record
 
-**Last verified:** 2026-12-26 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New on both hosts: the Alerts page mounted alone (`n1226-alerts-page`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-25 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261226/r1/`.
+**Last verified:** 2026-12-27 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New: failed alert actions on both hosts (`n1227c-alerts-panel-failures`) and a failed claim on `/rooms/` (`n1227d-claim-refused`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-26 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261227/r1/`.
+
+**Previous record:** 2026-12-26 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New on both hosts: the Alerts page mounted alone (`n1226-alerts-page`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-25 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261226/r1/`.
 
 **Previous record:** 2026-12-25 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; three commits past `3e0ac28e`). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-24 apart from random values, timing and the differences named in the README pass note. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261225/r1/`.
 
