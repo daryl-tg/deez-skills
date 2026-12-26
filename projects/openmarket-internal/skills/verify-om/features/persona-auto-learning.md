@@ -1,5 +1,7 @@
 # Persona auto-learning and loading into the card
 
+*Re-driven 2026-12-27 (nightly), tree `5a3056f21` (origin/main, v0.513.0+internal), guest lane on 18120 through `bootstrap.internal.ts` (PR #24's wrapper, a decoy `HOME`), no sign-in. The whole CLI recipe, no drift. `persona set` with no `--source` prints `om: persona set, yours with no managing tool.` Not driven: folding, learning and undo, which need an account. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261227/r1/` (`cli/15`).*
+
 *Re-driven 2026-12-18 (nightly), tree `9ab251b4a` (origin/main, v0.511.0+internal), sandboxed lane on 18140 through `bootstrap.internal.ts`, no sign-in. The whole CLI recipe, no drift: `persona show` (the default, `MCP clients: off (om config set mcp.operator_voice on)`, `Learning: on, updates apply as you post (om config set agent.persona_learning off)`), `persona set … --source acme` (`om: persona set, managed by acme.`), `show` heading `Your persona (managed by acme)`, `show --json` (`persona`, `stored`, `source`, `mcpOperatorVoice`, `learning {on}`), the 4001-character refusal (exit 2), `Learning: off`, and the three `persona clear` outcomes. Not driven: learning and the fold into a card (they need a model, a sign-in and a library mirror). Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261218/r1/` (`cli/07-persona.txt`).*
 
 *Re-checked 2026-11-22 (nightly), tree `01482928a5` (origin/main, v0.496.0+internal), guest lane on 18188 through `bootstrap.internal.ts`. `persona show` printed the default persona (`none stored`), its voice and length lines and `MCP clients: off`. Not re-driven: `set`, `clear`, learning, the card. (`cli/40-persona-show.out`.) Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261122/r1/`*
@@ -33,7 +35,7 @@
 
 *Evidence: `~/dev-notes-artifacts/om-persona-auto-learn/run-artifacts/live-*.txt` (text captures; nothing was published to 8098).*
 
-Learning updates your persona as you post, with no approval step. Any persona you load joins the learned card instead of switching learning off. `agent.persona_learning off` is the one switch.
+Learning updates your persona as you post, with no approval step. Any persona you load joins the learned card instead of switching learning off. `agent.persona_learning off` is the one switch for the persona; `memory.learning` is a separate one for learned notes.
 
 ## Sub-features
 

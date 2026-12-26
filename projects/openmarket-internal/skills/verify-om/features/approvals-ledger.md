@@ -1,5 +1,7 @@
 # The approval ledger from the CLI
 
+*Re-driven 2026-12-27 (nightly), tree `5a3056f21` (origin/main, v0.513.0+internal), guest lane on 18120 through `bootstrap.internal.ts` (PR #24's wrapper, a decoy `HOME`), a scripted model calling `order_place`. The empty reads and the seven kinds, the order card in `om chat`, `approvals show`, the auto-approve refusal and `om deny`. **First live proof of `fan-out` between two `om chat` windows:** both showed the card, and one `om deny` settled both. An MCP chain request could not be raised: from an auto-approve client `watch_arm` answers `mcp_cannot_arm_chain`. Not driven: a yes, a messenger DM, `chain-request`. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261227/r1/` (`cli/21`, `cli/27`, `cli/28`, `cli/34`, `cli/35`, `tui/19`, `tui/20`).*
+
 *Re-driven 2026-12-19 (nightly), tree `ae426e9ff` (origin/main, v0.511.0+internal; #3027 `f31fd81b3`), one bare lane on 18140 through `bootstrap.internal.ts` (dummy data key, dead service URLs), the stand-in model on 18143 calling `order_place` over `POST /chat/turn`. First live proof of `order-account`: unpaired, the card read `ACCOUNT  Hyperliquid · not paired`; with a seeded testnet pairing, `ACCOUNT  Hyperliquid testnet · main · 0x12…cdef`; after the account moved under the open card, a typed yes over `POST /chat/approve` failed the row with `order_account_changed` and no execution receipt. The model's `order_place` schema had no `approved_account`. `approvals list` listed a parked order card and `om deny` answered it. Not driven: `order_twap`, `order_place_polymarket`, a real pairing, a yes that places an order. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261219/r1/` (`http/04-order-unpaired.txt`, `http/05-order-paired.txt`, `http/06-order-account-changed.txt`, `cli/01-approvals-panel-card.txt`).*
 
 *Re-driven 2026-12-02 (nightly), tree `3d72c81c6f` (origin/main, v0.501.0+internal), guest lane on 18152 through `bootstrap.internal.ts`. First live proof of the `scope` kind (#2828 follow-ups): an engine start filed `scope_ask_<id>`, listed as `scope` with `1 pending: 1 scope`; `deny` resolved it, a second `deny` was refused, `approve` was refused by the harness guard. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261202/r1/` (`cli/51-*`, `cli/53-*`, `cli/56-*` to `cli/62-*`).*
@@ -29,18 +31,18 @@
 Every card om raises (an MCP tool call that needs a yes, a chat card that parked,
 a Firecrawl offer, an agent's room-access knock, an MCP chain request) is one row
 in a single approval ledger in the home's database. `om approvals list` shows
-the pending rows of six kinds, and `om approve <id>` or `om deny <id>` answers
+the pending rows of seven kinds, and `om approve <id>` or `om deny <id>` answers
 one from the terminal. The first answer wins on every surface, and the stream
 announces each change. A card that can move money is answered only on its own
 card, and a chain request only at an interactive terminal.
 
 ## Sub-features
 
-- `inbox-read`: `om approvals list [--kind chain|mcp|grant|draft|proposal|repo]
-  [--format json]` (alias `om approvals ls`), `om approvals show <id>` for one
+- `inbox-read`: `om approvals list
+  [--kind chain|mcp|grant|draft|proposal|repo|scope] [--format json]` (alias `om approvals ls`), `om approvals show <id>` for one
   card, `GET /rpc/v1/approvals/inbox` with `{items, counts}` per kind, and
   `GET /rpc/v1/approvals` with the raw ledger list `{approvals}`. The `repo`
-  kind (#2450, `runner/approvals/inbox.ts:20`) lists a coding agent's repo
+  kind (#2450, `runner/approvals/inbox.ts:21`) lists a coding agent's repo
   grants, which only a plug-in supplies; it is always empty on a fresh lane.
 - `answer`: `om approve <id>` and `om deny <id>` resolve a ledger row by its
   `apr_…` id. An unknown id is refused with exit 2. Since #2404 `om deny`
@@ -52,7 +54,7 @@ card, and a chain request only at an interactive terminal.
 - `scope-ask` (live 2026-12-02): an engine agent's start files one ask per package and optional scope before it runs (see [agents-cli-and-tui.md](agents-cli-and-tui.md) `package-scopes`). `approvals list` prints `scope_ask_<id>  scope  -  vom-engine asks for watches:write` and `1 pending: 1 scope`; JSON `{kind:"scope", id, summary, createdAt, expiresAt:null, package, scope}`. `om deny <id>` prints `denied <id>`; a second answer is exit 2 `<id> is not a pending scope ask.` The next start files a fresh ask. `om approve <id>` grants the scope (`approved <id>: granted <scope> to <pkg> <ver>`, source) and is atomic: a lost race is `scope_ask_not_pending` (source).
 - `draft-stager` (#2404, source only): `approvals list` prints a draft row as
   `<id>  draft  <when it was staged>  <agent>  <summary>`
-  (`cmd/approvals.ts:108-112`); other kinds keep their expiry. Staging a draft
+  (`cmd/approvals.ts:110-115`); other kinds keep their expiry. Staging a draft
   needs a room agent.
 - `harness-refusal`: `om approve` refuses when its process ancestry is an
   auto-approve harness (`assertApprovalCliHasHuman`, `cmd/approvals.ts`). `om
@@ -74,14 +76,17 @@ card, and a chain request only at an interactive terminal.
   call. The model's schema leaves `approved_account` out. CLI, MCP and
   unattended dispatches carry no binding. Source:
   `actions/orders/_order-account.ts`.
-- `chain-request` (#2340, source only): a `chain_arm` row's card reads
+- `chain-request` (#2340, source only; raising one needs an MCP client that is
+  not an auto-approve harness, `mcp/chain-approval-gate.ts:226-229`): a
+  `chain_arm` row's card reads
   `Answer in your terminal: om approve <id>`; `om approve` is
   `terminal_required` off a TTY or with `--format json`.
 - `stream`: `/events/v1` carries `approval_changed` and `approval_resolved` as
   rows open and close.
-- `fan-out` (#2321, #2329, #2334, source only): a card shows on every paired DM
-  and every om chat window of its conversation and closes everywhere on one
-  answer.
+- `fan-out` (#2321, #2329, #2334): a card shows on every paired DM and every om
+  chat window of its conversation and closes everywhere on one answer. Two
+  `om chat` windows are live 2026-12-27: after one `om deny` both read
+  `⌛ order_place declined in the terminal`. A paired DM is source only.
 
 ## How to get to it (user POV)
 
@@ -96,9 +101,9 @@ seed rows the way the product's own test does.
 
 1. **The empty reads.** `control-om om -- approvals list` prints `No pending
    approvals.`; `--format json` prints `[]`; `--kind bogus` exits 2 with
-   `--kind must be one of: chain | mcp | grant | draft | proposal | repo`.
+   `--kind must be one of: chain | mcp | grant | draft | proposal | repo | scope`.
    `curl -s "$(control-om url /rpc/v1/approvals/inbox)"` returns
-   `{"ok":true,"data":{"items":[],"counts":{"total":0,"byKind":{"chain":0,"mcp":0,"grant":0,"draft":0,"proposal":0,"repo":0}}}}`;
+   `{"ok":true,"data":{"items":[],"counts":{"total":0,"byKind":{"chain":0,"mcp":0,"grant":0,"draft":0,"proposal":0,"repo":0,"scope":0}}}}`;
    `curl -s "$(control-om url /rpc/v1/approvals)"` returns
    `{"ok":true,"data":{"approvals":[]}}`.
 2. **Unknown ids.** `approvals show nope`, `approve nope`, `approve apr_doesnotexist` and

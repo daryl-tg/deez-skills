@@ -1,5 +1,7 @@
 # Watch charts on their watch's feed
 
+*Re-checked 2026-12-27 (nightly), tree `5a3056f21` (origin/main, v0.513.0+internal), from source only: two holds were missing (`data-off` and `create-closed`, below). Nothing was driven.*
+
 *Re-driven 2026-12-20 (nightly), origin/main `ae426e9ff` (v0.511.0+internal), relay main `027a047`, on the series rig (`shared-watch-series.md`, "The rig") with its stub set to the `free` feed tier. Driven: the `slot-reclaim` sweep for the first time on merged code: an orphaned home feed was deleted at the `feed_quota` refusal and the refused feed was made within 80 ms. Also driven: the held case, where every feed is in use, and the release after `om feed delete`. Not driven: `realign` and `legacy-title`, which need a chart made before #2475. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261220/r1/reclaim/`.*
 
 *Re-checked 2026-11-22 (nightly), tree `01482928a5` (origin/main, v0.496.0+internal). Heading only: `Driving it` is now `Driving it with control-om`, the map's contract. Source strings spot-checked clean (`feed_push_outbox.auto_feeds`, `keeps its snapshot: feed_quota`). Nothing driven: it needs a signed-in relay account at its feed limit.*
@@ -16,6 +18,9 @@ A charted watch's series loads from the watch's relay feed (#2475), titled by wh
 - `legacy-title`: a series or FEED pane titled `<watch label>: <key>` by om takes the measure title a new chart gets (`Current wave height`). A title anyone else wrote stays.
 - `slot-reclaim`: a `feed_quota` refusal starts one sweep. It reads every chart workspace the home holds rows for, deletes this scope's auto feeds that no pane draws, no configured or archived watch needs, no stored series names and no published series uses, then lifts the day-long hold so the refused feed is made on the next flush. The daemon log reads `[feed-push-outbox] <address>: not created: the account's feed limit is reached (409 feed_quota); its queued readings wait a day, the chart keeps its snapshot meanwhile`, then either `feed limit reached: deleted N feed(s) nothing on this home uses (<addresses>); the refused feed is tried again now` or `feed limit reached: no feed deleted, <reason>`. The reasons are: `no account scope`, `this home made no other feed`, `a chart workspace could not be read`, `the authored series could not be read`, `every feed this home made is in use`, `no unused feed was left to delete`, `the relay did not delete …`. If any watch file cannot be read, the sweep leaves every `watch.` feed alone (source, `push-outbox.ts` `reclaimFeedSlots`). Live 2026-12-20.
 - `quota-hold` (#2693, live 2026-12-20): while a feed is held, `om watch list` and `om watch show` give the watch the status `feed limit reached, readings wait until <time> · om feed delete <name>`. `watch list` adds `1 watch waits for you · …`. `watch show` adds `Queued: N readings wait to send` and `Declaration: refused by the relay (feed_quota)`. `om feed delete <name> --yes` lifts the hold at once: the watch reads `taking readings`, and the daemon's next flush, about 30 s later, makes the feed and sends the held readings.
+
+- `data-off` (source): while a watch's chart data is off (`om watch data <watch> off`), its pushes are dropped as `data_off`; they do not queue.
+- `create-closed` (source): an account that may not make new feeds gets `feed_create_closed`; the feed is held for an hour, then tried again. Feeds it already has keep working ([account-feeds.md](account-feeds.md)).
 
 ## How to get to it (user POV)
 

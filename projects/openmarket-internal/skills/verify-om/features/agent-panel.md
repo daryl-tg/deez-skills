@@ -1,5 +1,7 @@
 # The dashboard agent panel
 
+*Re-driven 2026-12-27 (nightly), tree `5a3056f21` (origin/main, v0.513.0+internal), guest lane on 18120 through `bootstrap.internal.ts` (PR #24's wrapper, a decoy `HOME`), a real `build:dashboard` bundle, a scripted model, agent-browser at 1400x900. In the panel: the starting state, the page-context preview, a message and its reply. **First drive of a reload while the panel's own reply was running:** the turn ran on, the reopened panel showed the older messages, and the question and its reply appeared by themselves within 6 seconds. Over curl: a hang-up, the reattach after `Last-Event-ID`, a joined `clientMessageId`, the non-numeric id's 400, and `/chat/compact` with a bad summary. The dropped approval card is still so. Not driven: paged reads, `history-damage`, the 10-minute keep. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261227/r1/` (`cli/36`, `ui/01` to `ui/04`).*
+
 *Re-driven 2026-12-19 (nightly), tree `ae426e9ff` (origin/main, v0.511.0+internal; #3028, #3027), one bare lane on 18140 through `bootstrap.internal.ts` (PR #24's wrapper from a scratch copy, pinned Bun 1.4.3, dummy data key, dead service URLs, a real `build:dashboard` bundle) and the stand-in model on 18143. `turn-resume` (#3028), live over curl: a client that hung up after the first frame did not stop the turn, and its reply landed in `/chat/history`; `GET /chat/turn` reattached after `Last-Event-ID: 1` and streamed frames 2 to 14; a resend of the same `clientMessageId` joined with no second model request; `/chat/cancel` ended a dropped turn with `turn.error` `cancelled`; 10 minutes after the end the turn answered 404 `turn_not_found` and the same `clientMessageId` ran a new turn. In the panel an order card was raised and dropped at once (Gotchas). Not driven: a reload in `/rooms` (verify-om-chat owns it), reattach with an agent secret, a roster turn. Aside could not drive (its browser profile was not connected), so the panel ran on agent-browser. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261219/r1/` (`http/01-drop.txt` to `http/07-retention.txt`, `04-panel-order-card.png`).*
 
 *Re-driven 2026-12-16 (nightly), tree `780b8a62f` (origin/main, v0.511.0+internal), one bare lane on 18140 through `bootstrap.internal.ts` (dummy data key, stand-in model on 18143). Daemon facts behind two sub-features, driven through `om chat` rather than the door: a successful compaction (`compact-door`'s pass), and what the turn after `history-damage` does to the store (Gotchas). The dashboard panel was not opened. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261216/r1/` (`tui/25-*`, `cli/31-rows-after-damage.txt`).*
@@ -127,7 +129,7 @@ Preconditions:
   `button "Open full conversation"`, `button "Close agent panel"`,
   `region "Messages"`, `textbox "Message your agent"`,
   `button "Send message"` (disabled while the box is empty),
-  `button "Preview shared page context"`, `button "Remove page context"`, and a
+  `button "Preview shared page context"` (it opens `region "Page context details"`: the page name, `View shared labels (<n>)`, `Typed values, credentials, and live account data are not attached.` and the checkbox `Use this context with my next message`), `button "Remove page context"`, and a
   `region "Suggested questions"` with page-specific help (on Watches,
   `Explain watches` and `Help me get started here`; the first prompt follows
   the current page title).
@@ -191,7 +193,7 @@ Preconditions:
 
 ## Gotchas
 
-- **Known, not verified-good: the panel drops a parked approval card (seen 2026-12-19).** A fake model calling `order_place` from the panel raised the card: the stream carried `tool.approval_request` (with the `ACCOUNT` row), a `tool.result` `Waiting for your OK (apr_…). The result arrives in a follow-up.` and `turn.done` `stopReason: toolUse`. The panel cleared the card when the turn's stream ended (`apps/dashboard/src/components/agent/provider.tsx:266-267`), so it showed only `Activity 0s`. The approval stayed pending; `om approvals list` listed it and `om deny` answered it. Evidence `04-panel-order-card.png`, `cli/01-approvals-panel-card.txt`.
+- **Known, not verified-good: the panel drops a parked approval card (seen 2026-12-19 and 2026-12-27).** A fake model calling `order_place` from the panel raised the card: the stream carried `tool.approval_request` (with the `ACCOUNT` row), a `tool.result` `Waiting for your OK (apr_…). The result arrives in a follow-up.` and `turn.done` `stopReason: toolUse`. The panel cleared the card when the turn's stream ended (`apps/dashboard/src/components/agent/provider.tsx:266-267`), so it showed only `Activity 0s`. The approval stayed pending; `om approvals list` listed it and `om deny` answered it. Evidence `04-panel-order-card.png`, `cli/01-approvals-panel-card.txt`.
 - The same tool and arguments while an approval is pending re-show that approval, with the card it was raised with. Deny the old one before raising a card that should read differently.
 - **A real conversation is out of reach on a guest lane.** The concrete unmet
   prerequisite is an LLM credential (`om init`, or `OPENMARKET_LLM_KEY` in the
@@ -209,6 +211,7 @@ Preconditions:
   leaves the button disabled and the send silently does nothing, which reads as
   a broken surface. Driven both ways — the ref form works, the eval form does
   not.
+- A learning pass can add a request with no tools to the stand-in's log after a turn. Match your scripted rule on the message, not on the request count.
 - The `/chat/turn` body field is `message`. A `text` field answers 400
   `` `message` is required.``
 - **The turn after `history-damage` deletes the unreadable rows for good (seen 2026-12-16).** With two rows unreadable and a published summary, one new turn rewrote the chat's rows without those two, and the next request no longer carried the summary. Later launches say nothing is missing. Copy the rows first if you need them.
