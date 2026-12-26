@@ -12,13 +12,13 @@ registers, and the offline and online events fire. A download saves to Downloads
 prompt. A same-origin `/chart/` `window.open` lands in the window, signed in. The product contract is the web repo's
 `docs/features/desktop/desktop-shell.md#electron-gaps`, and the lane is `desktop/tools/verify/gaps.mjs`.
 
-Last driven 2026-12-26 on product tree `66d0505d53` (`origin/main`, 124 commits after `27d9246f9e`; `desktop/` unchanged), on the dev lane with the console locked and the lane's
-REST backend unresolved: all 16 guest rows passed in both hosts, but over two runs. The first (270 s, with three other
-packaged groups beside it, load average 21 to 24 on 10 cores) read `clipboard-text-read` as an error (a 30 s click timeout)
-and `gesture-copy-timestamp` and `gesture-ruler` as `gap`; those three alone passed minutes later at a load of about 10. A
-`gap` from an overloaded run is not a shell finding: run the row again on its own first. The `keys-*` rows were not named on
-the lock. On 2026-12-25 (`27d9246f9e`) the same 16 passed in one 143 s run beside a sweep group, with
-`GAPS_REUSE_PACKAGE=1`; `device-pixel-ratio` moved the window between two displays of the same scale.
+Last driven 2026-12-27 on product tree `9ba696da18` (`origin/main`, 208 commits after `66d0505d53`; `desktop/` unchanged), on the dev lane with the console locked and the lane's
+REST backend unresolved: all 16 guest rows passed in both hosts in one 156 s run beside a sweep group (load about 15 on
+10 cores). The `keys-*` rows were not named on the lock. On 2026-12-26 (`66d0505d53`) the same 16 took two runs: with three
+other packaged groups beside it (load 21 to 24) `clipboard-text-read` read an error and `gesture-copy-timestamp` and
+`gesture-ruler` read `gap`, and those three passed alone minutes later. A `gap` from an overloaded run is not a shell
+finding: run the row again on its own first. `GAPS_REUSE_PACKAGE=1` skips the pack (2026-12-25, 143 s);
+`device-pixel-ratio` moves the window between two displays of the same scale.
 
 The lane did not run from 2026-11-26 to 2026-12-24. This map took the dev lane's unresolved REST backend for a block,
 which it is not (see the [index](./README.md)). It cannot move to

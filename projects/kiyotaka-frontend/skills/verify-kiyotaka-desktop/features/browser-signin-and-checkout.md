@@ -16,8 +16,10 @@ the reason for one refused, and hands the app its `openmarket://return?id=ninjat
 Since `2bf8b7cd57` a market-data bag's checkout return (`product=md-bag`) must carry its `bag` id to read as paid, and
 since `07dd64063f` the shell keeps that id on the payment-status address it opens. Since `0d46716e6d` the page that
 address loads draws a market-data bag's return on the page ground in one column, with no card
-(`payment-status-page--bag`); the plain Stripe states keep theirs. Since `c588843264` (after `1d1a3e1410`) the return
-page also ends a cTrader sign-in a packaged app started in the browser (`return-ctrader-page`, `ctrader-link-shell`).
+(`payment-status-page--bag`); the plain Stripe states keep theirs. The
+cTrader ending that `c588843264` added to the return page left with cTrader trading itself (`69b4a850d9`,
+`b4429d0d51`): on `9ba696da18` the page takes a sign-in callback and a NinjaTrader record, nothing else, and dated
+notes below that name a cTrader state describe a page that is gone.
 Since `f4bb7f889b` (after `e86b5bebe9`) every dead end of the return, checkout-return, signin and sign pages fills the
 window with the shared state page (`src/components/common/StatePage.vue`): the mascot, an `h1`, an optional detail
 line and one pill, on the page ground with no card and `role="alert"`. Its root keeps the page's old testid and adds
@@ -172,8 +174,8 @@ shell half of sign-in and checkout (the button, the waiting screen, the exchange
   `auth/login?error=<provider>_auth_failed`. Live verification pending.
 - `signin-return-page` `/desktop/return#to=<openmarket://oauth/callback...>` reads "Signed in. Open OpenMarket to
   finish" (`desktop-return-title`) and "If OpenMarket didn't open by itself, click the button." (`desktop-return-desc`)
-  with `desktop-return-open`, and wipes the hash. Only that callback and a NinjaTrader or cTrader return record pass
-  (`src/utility/desktop/return-target.util.ts`; cTrader since `c588843264`); any other `#to` shows the state page
+  with `desktop-return-open`, and wipes the hash. Only that callback and a NinjaTrader return record pass
+  (`src/utility/desktop/return-target.util.ts`; a cTrader record passed from `c588843264` to `69b4a850d9`); any other `#to` shows the state page
   `desktop-return-invalid`: `-title` "This sign-in link is not valid", `-detail` "Start the sign-in again from the
   desktop app." and `-action` "Open the chart", a plain link to `/chart/` (live 2026-12-18, `e807755591`, 2026-12-15, `5bb4b10984`, 2026-12-14, `d6a48d4bcd`, 2026-12-13, `597a708095`, 2026-12-12, `18619218fb`, and 2026-12-11, `61e5181b22`; until
   `f4bb7f889b` one line in the card, "This sign-in link isn't valid. Start again from the app.")
@@ -187,9 +189,9 @@ shell half of sign-in and checkout (the button, the waiting screen, the exchange
   try again later."; `unavailable` "OpenMarket couldn't finish the link right now. Open OpenMarket and try again
   later."; any other code, or a payload that does not read, "Something went wrong. Open OpenMarket and connect again."
   Every state keeps `desktop-return-open`, because a refused link still goes back to the app, which waits on it. An
-  attempt id that is not 32 lower-case hex, or a return record whose id starts neither `ninjatrader.` nor `ctrader.`,
+  attempt id that is not 32 lower-case hex, or a return record whose id does not start `ninjatrader.` (an old `ctrader.` one included),
   shows `desktop-return-invalid`. All live 2026-11-21 on `92f4a841ef` in Chromium on the dev lane. Since `c588843264`
-  the payload is read by one reader for both brokers (`src/utility/desktop/link-return.util.ts`;
+  the payload is read by one reader (`src/utility/desktop/link-return.util.ts`;
   `src/ninjatrader/desktop-link.ts` re-exports it under its old names), with the same shapes and words (source-read
   2026-11-27, `78e0c2f534`). Since `ac91429ffd` a `code` payload may also carry `retryAfter` (a number, or up to 16
   characters of `[a-z0-9_]`) and `gate` (the same shape) beside it, and nothing else; a handoff still takes no sibling.
@@ -197,35 +199,6 @@ shell half of sign-in and checkout (the button, the waiting screen, the exchange
   wrong". The page shows no wait; the app reads it (source-read 2026-11-28, `511ce25e50`, with
   `return-target.util.spec.ts`, `return.page.spec.ts` and `tests/ninjatrader/refusal-doors.spec.ts` passing; no page was
   read because the dev lane's backend host did not resolve, and no spec reads the page with the new fields).
-- `return-ctrader-page` `/desktop/return#to=<openmarket://return?id=ctrader.<32 hex>&payload=<base64url>>`
-  (`c588843264`). A `{"handoff":"<43 characters>"}` payload reads "Signed in to cTrader. Open OpenMarket to finish
-  connecting" and "Press Open OpenMarket within 2 minutes. After that, connect again from the app." A `{"code":"<code>"}`
-  payload reads "cTrader wasn't connected" over one line per code (`desktopReturn.ctrader.*`, `CTRADER_REFUSAL_KEYS` in
-  `src/pages/desktop/return.page.vue`): `cancelled` "Access was not allowed on cTrader's page, so nothing was connected.
-  Open OpenMarket to go back."; `region_blocked` "cTrader trading is not available in your country. Open OpenMarket to
-  go back."; `expired` "The sign-in took too long. Open OpenMarket and connect again."; `wrong_user` "This browser is
-  signed in to another OpenMarket account, so nothing was connected. Sign out of OpenMarket here, or sign in to the
-  account the app uses, then open OpenMarket and connect again."; `disabled` and `unavailable` "OpenMarket couldn't
-  finish the sign-in right now. Open OpenMarket and try again later."; any other code, or a payload that does not read,
-  "Something went wrong. Open OpenMarket and connect again." Every state keeps `desktop-return-open`. NinjaTrader's
-  `region_unavailable` is not a cTrader code (it reads as the failure line here), and cTrader's is `region_blocked`.
-  Live verification pending: source-read 2026-11-27 on `78e0c2f534`; on that night the dev lane's backend host did not
-  resolve, so `doctor` failed and no page was read.
-- `ctrader-link-shell` in a shell whose bridge reports `browserSignIn` and with the flag `fx-ctrader-desktop` on
-  (`isCTraderDesktopLink`, `src/utility/ctrader/ctrader-desktop-link.util.ts`), the cTrader connect sheet's press opens
-  cTrader's sign-in in the system browser through `GET /api/v1/ctrader/link/start?client=desktop` and a
-  `/api/v1/ctrader/link/launch` URL, then waits: "cTrader's sign-in opens in your browser…"
-  (`ctrader.link.desktopWaitLead`), with **Open the browser again** (`desktopOpenAgain`) and a 25 s stalled line. The
-  page takes only its own `ctrader.<attempt>` record from `onReturn`; a `{ code }` record answers the wait and ends
-  nothing, and a handoff within 13 minutes is redeemed (`POST /api/v1/ctrader/link/redeem`,
-  `linkCTraderInDesktop` in `src/services/ctrader-link.service.ts`, `src/store/ctrader-trading.ts`). Any other shell
-  (the flag off, or no `browserSignIn`, as in an unpackaged launch) shows "cTrader can't be connected in this app yet.
-  Open openmarket.xyz in a browser to connect it." (`ctrader-connect-web-only`, `CTraderConnectDialog.vue`) in place of
-  the disclosure and its button, with no Add accounts. The contract is the web repo's `docs/features/ctrader/README.md`,
-  "The desktop app". Live verification pending: the desktop route needs a signed-in account with `fx-ctrader` and
-  `fx-ctrader-desktop` on, a packaged build and a cTrader ID; the web-only notice needs `fx-ctrader` on, which a guest
-  can light through `kiyo.flag-overrides` only in a dev build, so it needs the dev lane (source-read 2026-11-27,
-  `78e0c2f534`).
 - `ninjatrader-link-shell` in a shell whose bridge reports `browserSignIn` (packaged, not an AppImage), Connect in the
   NinjaTrader connect dialog opens NinjaTrader's sign-in in the system browser and the dialog waits. Since
   `2994fc9844` the dialog is a stepped card (`data-step`): on a first connect (`readConnectSeen('ninjatrader')` false)
@@ -299,7 +272,7 @@ shell half of sign-in and checkout (the button, the waiting screen, the exchange
   read "Payment cancelled". Live again 2026-12-23 on `be62323078`, the packaged dev build on the production chart:
   `cancelled` and `portal` each logged `desktop: checkout <kind>` and left the window on `/chart/`, and `kind=bogus` and
   `bag=bad%20id` each logged `desktop: dropped openmarket://checkout`; the paid kinds were not driven, so no made-up
-  session id was sent to production. The same four links gave the same four answers 2026-12-24 on `f8c62fa04d`, 2026-12-25 on `27d9246f9e` and 2026-12-26 on `66d0505d53`. A cold start's held landing, a real Stripe session and the page's own poll are still
+  session id was sent to production. The same four links gave the same four answers 2026-12-24 on `f8c62fa04d`, 2026-12-25 on `27d9246f9e`, 2026-12-26 on `66d0505d53` and 2026-12-27 on `9ba696da18`. A cold start's held landing, a real Stripe session and the page's own poll are still
   undriven.
 - `discord-connect-shell` Connect Discord in the shell (`754f2671d2`, on production as `b3e1fb131a` since 2026-12-24): Settings, the share dialog's Post to Discord row and the ask-to-join card all run `startDiscordLink`
   (`src/utility/discord/discord-link-start.util.ts`). In the shell it opens `/chart/desktop/sign/discord` in the system
@@ -307,7 +280,7 @@ shell half of sign-in and checkout (the button, the waiting screen, the exchange
   Discord can finish one only in the browser that started it. For 30 minutes each return to the window reads the
   account once, until the link shows and the toast "Discord connected" says so. A deployed chart older than that commit
   sends the page itself to Discord, which the shell hands to the browser, so a link started there cannot finish. The
-  shell's half, that the address leaves the window, is live 2026-12-24 on `f8c62fa04d`, 2026-12-25 on `27d9246f9e` and 2026-12-26 on `66d0505d53` (see
+  shell's half, that the address leaves the window, is live 2026-12-24 on `f8c62fa04d`, 2026-12-25 on `27d9246f9e`, 2026-12-26 on `66d0505d53` and 2026-12-27 on `9ba696da18` (see
   [links](./links-menu-and-channel.md) `links-window-open`). The press, the toast and the re-read are live verification
   pending: they need a signed-in account.
 - `discord-connect-page` `/desktop/sign/discord` redirects to `/connect/discord?from=desktop`
@@ -365,10 +338,8 @@ Preconditions:
     (`eyJjb2RlIjoiY2FuY2VsbGVkIn0`) reads "NinjaTrader wasn't linked" with its line on `desktop-return-desc`. Swap the
     code for `region_unavailable`, `expired`, `disabled`, `paused`, `unavailable` or an unknown one. An id of `XYZ`
     reads `desktop-return-invalid`.
-  - The same with `id=ctrader.0123456789abcdef0123456789abcdef` (`return-ctrader-page`, handoff and `cancelled` live 2026-12-11): a handoff
-    payload reads "Signed in to cTrader. Open OpenMarket to finish connecting"; `{"code":"cancelled"}` reads "cTrader
-    wasn't connected" with its line on `desktop-return-desc`. Swap the code for `region_blocked`, `expired`,
-    `wrong_user`, `disabled`, `unavailable` or an unknown one.
+  - The same with `id=ctrader.0123456789abcdef0123456789abcdef` has to read `desktop-return-invalid` since `69b4a850d9`
+    (source-read 2026-12-27 on `9ba696da18`, with `return-target.util.spec.ts` and `return.page.spec.ts` passing; no page was read).
   - `.../desktop/signin`: lands on `/chart/auth?redirect=/desktop/signin`, "Sign in or create an account". A read
     before the account check settles sees the page itself, with no `desktop-` testids, so read again before calling
     it a miss.
