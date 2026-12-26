@@ -3,6 +3,12 @@
 Opening `/chart/` mounts the chart engine, starts the Web Worker that owns every
 websocket, and draws candles for the last-used symbol. Every other proof in this
 map depends on this one working, so verify it first and never assume it.
+Source re-read 2026-12-27 on `origin/main` `9ba696da18` (231 commits past
+`66d0505d53`), not driven (Aside reported a newer CLI again): the page
+dials `/v3` only and the `/v2` wire is gone (see Gotchas); the down page
+covers the whole site (`boot-down-page`); a browser can open a day-old
+release (`boot-held-version`); a retired venue reads as delisted
+(`boot-retired-venue`); the engine pin is `1329.243`.
 Source re-read 2026-12-26 on `origin/main` `66d0505d53` (124 commits past
 `27d9246f9e`), not driven (Aside reported a newer CLI again): the footer's
 sessions strip can be turned on for crypto (`boot-sessions-strip`); a phone
@@ -730,10 +736,13 @@ s). NOT driven: the process-suspend lane and a real machine sleep.
   whatever identity those rows load under (a US stock's tape, a broker
   session, the index stand-in); an empty reply does not spend the refit,
   and a price-axis drag, wheel or pinch cancels it (`88e0568593`).
-- `boot-down-page` the page Cloudflare serves when a `/chart` page load
-  gets a 5xx: `public/down.html`, self-contained, checking again at about
-  15 s, 30 s and then every 60 s and reloading on any answer that is not a
-  5xx and not itself (`b797934290`). Nothing in the app links to it.
+- `boot-down-page` the page Cloudflare serves when any page of the site
+  answers 502 or higher, or a `/chart` page any 5xx (the scope is from
+  `docs/features/ui/down-page.md`; the rule lives in Cloudflare):
+  `public/down.html`, self-contained, checking again at about 15 s, 30 s and
+  then every 60 s and reloading the same address on any answer that is not a
+  5xx and not itself (`b797934290`). Since `6119c4a7f2` it is a still notice
+  with no mascot scene. Nothing in the app links to it.
 - `boot-handoff` the phone app's sign-in link,
   `/chart/handoff#c=<code>&to=<target>`, shows `Signing you in`, strips the
   fragment from the address bar and `history.state`, redeems the code with
@@ -880,6 +889,26 @@ s). NOT driven: the process-suspend lane and a real machine sleep.
   Source only (2026-12-26, `66d0505d53`). Signed-out recipe: turn on `Last day change`, go to
   a past date, expect the cell to be empty.
 
+- `boot-held-version` (`016b7a9188`) one desktop browser in five can open
+  the release it already holds, up to a day old, from the device. Then
+  `window.__kiyoBuildId` is behind the deployed commit: read
+  `window.__kiyoHeldVersion.held` first when you check which build
+  production serves. Source only (2026-12-27, `9ba696da18`), `src/utility/boot/held-version.leaf.ts`. Never on
+  a dev lane: it needs a built site with a service worker.
+- `boot-cme-holiday` (`f8b6199698`) CME products read closed on New Year's
+  Day, Good Friday and Christmas Day (`market-closure-note`), and a saved CME
+  or stock chart paints from the device at once that day. Source only (2026-12-27, `9ba696da18`),
+  `packages/wrun-chart-host/src/utility/chart/cme-trade-calendar.util.ts`.
+  Needs such a day (next: 2027-01-01) and a CME chart that draws.
+- `boot-retired-venue` (`9b975f9c5f`) a saved chart on a venue that is gone
+  (any cTrader broker, or Bitget) reads `Market delisted` and `This market no
+  longer trades.` with `chart-delisted-change-market`, and asks for no data.
+  Source only (2026-12-27, `9ba696da18`), `src/utility/retired-venues.util.ts`. Needs a saved
+  pane on such a venue; no address that opens one was found.
+- `boot-unsent-edit` (`007711c4f1`) a slow reload no longer leaves the page
+  behind its own unsent layout edit, so no false `workspace-save-banner`.
+  Source only (2026-12-27, `9ba696da18`), `src/store/workspace.ts`. Needs a signed-in session.
+
 ## How to get to it (user POV)
 
 - Open `http://127.0.0.1:<lane>/chart/`. Nothing to click; the chart restores the
@@ -924,7 +953,7 @@ Preconditions:
   `FUNDING / COUNTDOWN`. Since `e52405104f` a
   number on its way is a soft bar first (`tb-ms-wait-price`; see
   `boot-stat-wait`), so wait about 10 s before you read a slot. A `—` that
-  stays in those slots means the **v2 gateway lane** did not
+  stays in those slots means the **`/v3` gateway lane** did not
   answer, not that `/api` is down: all three ride `V2Service.fetchData` through the
   worker, the same transport as candles. Proven here — a stack whose `/api` calls
   were 500-ing still filled `$8.12B` / `$8.24B` / `+0.0043%`.
@@ -1098,7 +1127,8 @@ Preconditions:
   `b797934290`).** `browser open "<lane>/chart/down.html"` (vite serves
   `public/` under the base). The page read `OpenMarket is not loading
   right now`, `This page keeps checking and opens your chart the moment
-  it loads.`, `Orders already at your broker or exchange stay there. To
+  it loads.` (since `535cf0dd01` `This page keeps checking and reloads the
+  moment OpenMarket is back.`; source, 2026-12-27), `Orders already at your broker or exchange stay there. To
   change or close a position now, use your broker or exchange directly.`,
   a `Reload` button (`#r`), the status line `#s` (`Checking again in
   13…`), and the links `Updates on X` (`https://x.com/openmarket_xyz`) and
@@ -1472,7 +1502,7 @@ damaged slot, and a `main-heal-commit` with `reason: interior-change`.
 - The chart answers HTTP and mounts `window.tc` well before it has data. Asserting
   on mount alone passes on a permanently empty chart.
 - Candles do **not** need the backend. `:3000` down still draws them **and still
-  fills volume/OI/funding** (those ride the v2 gateway too); it removes login,
+  fills volume/OI/funding** (those ride the `/v3` gateway too); it removes login,
   workspaces, and the official catalog.
   **`doctor`'s `backend :3000` line is not the backend this lane uses** when
   `.env.local` sets `VITE_BACKEND_PROXY_TARGET` to a remote box. Driven
@@ -1685,7 +1715,8 @@ damaged slot, and a `main-heal-commit` with `reason: interior-change`.
   empty; the forming candle still ticked on the socket that survived. A reload
   drew 440 candles from the OHLCV cache (`ohlcv-cache-read`,
   `main-cache-painted-marked`) with no `cached-paint-veil`, because the cached
-  tail was the current bar. `doctor`'s `v2 gateway` line flipped to
+  tail was the current bar. (Those log and ring names left with the `/v2`
+  wire in `1e9c978b51`; do not search for them now.) `doctor`'s `v2 gateway` line flipped to
   `UNREACHABLE`, so run `doctor` before reading an empty live panel as a
   regression, and never drive the wake heal during it: the heal needs the
   backfill.
@@ -1931,36 +1962,18 @@ damaged slot, and a `main-heal-commit` with `reason: interior-change`.
   by the time `rawData.length` passed 50 the skeleton was gone and no
   `chart-loading-overlay` existed. A frame with the skeleton over drawn candles
   is a bug, not timing.
-- **Table reads can route to the v3 gateway with a v2 fallback (source,
-  `5acf997da4`, read on `120d5d5d32`).** A refused or hung v3 dial falls back
-  to v2 and cools down for 60 s (ring `gateway-v3-lane-fallback` with
-  `dial-failed`, `did-not-open` or `cool-down`; `v3-read-bounced` on a re-send),
-  and a lane that never reopens fails after 50 s with `data plane unavailable
-  (gate acquire timeout on <lane>)`. Whether a guest rides v3 depends on
-  `gatewayProtocolFor`. **A guest rides v3 from its first dial since
-  `9d2bbbeaa0` and `0fdc88b40f`:** `GUEST_DEFAULT_FLAGS` maps `gateway-v3`
-  to `GUEST_GATEWAY_V3_DEFAULT` (`true`, `src/utility/boot/gateway-v3.util.ts`),
-  a boot with no saved signed-in session dials by that constant and never by
-  the `kiyo:gateway-v3` mirror, and only a `kiyo.flag-overrides` entry beats
-  it; no kill switch reaches a guest, so the way back to v2 is a release.
-  Driven 2026-11-25 on `ec531568de`: `isOn('gateway-v3')` `true`, and a CDP
-  capture of a reload's `Network.webSocketCreated` events (auto-attached to
-  the workers) read `wss://tsdb-gateway…/v3/?dial=…` at 2.5 s, then
-  `wss://tsdb-gateway…/v2/?dial=…` at 3.6 s, so a v2 socket still opened
-  beside it then. **Since `ddfe3af943` a `/v3` page opens no `/v2` socket
-  for its session (driven 2026-11-26 on `1d1a3e1410`).** A v2 slot opens
-  only when a read needs it (the exchange list with no venue) and closes
-  after 120 s idle, and the page posts its login to the worker
-  (`V2_SET_TOKEN`) on each new token and every 30 s while a `/v3` lane is
-  open (`0d2da5f7c1`, source). Live: a CDP capture of a reload's
-  `Network.webSocketCreated` events over 45 s read the vite socket,
-  `wss://tsdb-gateway…/v3/?dial=…` at 3.1 s and the two `ap-sin3` sockets,
-  and no `/v2/` socket. Since `4f44df83b8` a production build reads the
-  `/v3` host from orange's `GET /api/v1/v3-endpoint` (kept 1 h in
-  `localStorage` `kiyotaka:v3-endpoint`); a dev lane skips the discovery
-  and dials the v2 host's `/v3` twin (`kiyotaka:v3-endpoint` read `null`
-  on 2026-11-26). (From `b5d0fe6b0f` to `9d2bbbeaa0` a guest stayed on v2; a live
-  guest read `isOn('gateway-v3')` `false` on 2026-11-05.) Read a `—` in the live edge as
+- **The page dials the `/v3` gateway only (source, 2026-12-27 on
+  `9ba696da18`).** Since `1b7d80fd72` and `1e9c978b51` there is no `/v2`
+  socket, no `gateway-v3` flag, no override and no fallback, for a guest or
+  an account; the old `kiyo:gateway-v3` and `kiyo:gateway-v3-off` keys are
+  removed at the first flag answer. A bounced read leaves `v3-read-bounced`
+  in the ring, and a lane that never opens fails with `data plane unavailable
+  (gate acquire timeout on <lane>)`. A production build reads the `/v3` host
+  from orange (`kiyotaka:v3-endpoint`); a dev lane dials the `/v3` twin of
+  the host in `VITE_V2_WEB_SOCKET_DOMAIN`, so that variable, the host map
+  and `doctor`'s `v2 gateway` line still apply. Driven 2026-11-26 on
+  `1d1a3e1410`, a guest JWT: a capture of a reload's sockets read one
+  `/v3/?dial=…` at 3.1 s and no `/v2/`. Read a `—` in the live edge as
   a silent lane, or as a hidden tab (on 2026-11-05 the ticker's price slot read
   `—` while the tab was hidden and the price as soon as it was re-fronted).
 - **The candle cache was reset once (source, `a3f815101e`).** The OHLCV cache

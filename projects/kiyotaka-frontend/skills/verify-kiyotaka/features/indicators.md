@@ -5,6 +5,11 @@ an engine-drawn legend carrying a settings button, a visibility toggle, a close
 button, and a loading spinner. Overlays are either native (heatmap, volume, open
 interest) or script-backed (TypeScript Indicators; kScript rows are retired and
 leave the chart at restore).
+Source re-read 2026-12-27 on `origin/main` `9ba696da18` (231 commits past
+`66d0505d53`), not driven (Aside reported a newer CLI again): `Show on`
+takes custom intervals and `Only` means one interval (`ind-show-on-exact`);
+a template keeps its row size (`ind-template-row-size`); pin the
+`lean-scripts` and `lean-memory` sides first (see the README's baseline).
 Source re-read 2026-12-26 on `origin/main` `66d0505d53` (124 commits past
 `27d9246f9e`), not driven (Aside reported a newer CLI again): a script's table
 takes a named look and an unstyled one draws as Clear (`ind-table-looks`);
@@ -703,6 +708,37 @@ indicators were not driven.
   Source only (2026-12-26, `66d0505d53`),
   `packages/wrun-chart-host/src/utility/wrun/wrun-named-table-look.util.ts`.
   Needs an Indicator that draws a table; the canvas needs a screenshot.
+
+- `ind-show-on-exact` (`b32576f9e6`) an indicator's `Show on` list takes
+  custom intervals, and `Only 2h` means 2h alone; before, it also showed on
+  1h. The legend's More menu has `indicator-menu-show-on` with
+  `indicator-menu-show-on-only`; the settings card has
+  `indicator-visibility-section`. The built-in Volume row has no `Show on`,
+  and a list saved before keeps its old reach until it is edited. Source only (2026-12-27, `9ba696da18`),
+  `src/components/objects/tool-interval-visibility.util.ts`. Guest recipe:
+  add VWAP on 2h, pick `Only 2h`, switch to 1h and expect it hidden, then
+  back to 2h and expect it shown.
+- `ind-template-row-size` (`df8b539054`) a settings template with a row size
+  draws its rows at that size on the chart it lands on; before, the number
+  could change over the old rows. Source only (2026-12-27, `9ba696da18`),
+  `src/utility/chart/profile-row-size-stamp.util.ts`. Footprint needs a
+  signed-in session; the other profiles were not checked for a guest.
+- `ind-legend-quiet-value` (`82b076218c`, engine `1329.243`) a script's
+  legend shows its values with no pointer on the chart, on a quiet or closed
+  market too. Source only, from `docs/features/chart/legend-content.md`
+  (2026-12-27; the engine was not read). Guest recipe: open a stock out of
+  hours, add a script, keep the pointer off the chart, read the legend.
+- `ind-pane-height` (`cad8840307`, engine `1329.236`) a new lower pane takes
+  its height from the price pane first, which keeps a quarter; from the
+  seventh pane on, none opens under a tenth of the chart. Source only, from
+  `docs/features/ui/pane-expand.md` (2026-12-27). Guest recipe: add two lower
+  indicators and compare the pane heights.
+- `ind-script-corrections` three script fixes with no handle: marks from a
+  first short run leave when the full run takes them back (`9ba696da18`), a
+  settings edit no longer draws a hidden part as a thick line
+  (`24796e94b5`), and a stuck or double-counted footprint column on a US
+  stock's Trades chart is repaired (`88f4aa3b0f`, `c07352083f`). Source only
+  (2026-12-27); the footprint part is from the commit messages.
 
 ## How to get to it (user POV)
 

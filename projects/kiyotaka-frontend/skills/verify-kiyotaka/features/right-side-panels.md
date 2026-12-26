@@ -5,6 +5,11 @@ panels to the right of the chart: Orderbook, the Tape with its docked
 Liquidations, Alerts, Objects, the ETF screener, the heatmap switch and Options,
 among others. Some open for a guest and some stop at the sign-in wall, and a
 panel can open with no data when the backend has none. Created 2026-10-27.
+Source re-read 2026-12-27 on `origin/main` `9ba696da18` (231 commits past
+`66d0505d53`), not driven (Aside reported a newer CLI again): cTrader
+has ended (`rp-ctrader-ended`), so the cTrader notes below are history; a
+stop dragged through the price is refused (`rp-moved-trigger`); the Options
+launch window is gone.
 Source re-read 2026-12-26 on `origin/main` `66d0505d53` (124 commits past
 `27d9246f9e`), not driven (Aside reported a newer CLI again): the Options
 desk's leg size is typed and its strike is a list (`rp-desk-legs`); a
@@ -412,7 +417,8 @@ panels, which a guest is not offered.
   listed in the add menu as a disabled row with its reason
   (`alert-add-menu-refused-<overlayId>`; the phone sheet
   `mobile-add-alert-refused-<overlayId>-btn`), where it was left out before
-  (source only, 2026-12-22).
+  (source only, 2026-12-22). Since `38c204fabe` an unpublished script is
+  listed the same way (`ks-draft-alert-row` in the script editor guide).
   Since `0dbfcddd80` and `b54ff724c6` (engine `1329.131`), signed in: the
   settings sheet adds `Ring for` (Once, 10 s, 30 s, 1 min, Until stopped),
   `Get louder` (off while Ring for is Once), `Hover pop-up`, `Add-alert
@@ -827,8 +833,9 @@ panels, which a guest is not offered.
   first row and Super Search `ETFs` (`open-etfs`, aliases `etfs`, `etf
   page`, `funds`, desktop only). This is not the ETF screener panel. Since
   `84441433a5` release 4.66.0 has a launch window, which opened once on a
-  computer for a signed-in account older than a week, never a guest, and
-  since release 4.69.0 opens only from Settings > Release notes
+  computer for a signed-in account older than a week, and since release
+  4.69.0 opens only from `release-notes-watch-btn` on 4.66.0 in Settings >
+  Release notes, on a computer, signed out too
   (`etf-launch-hero`, `Over <n> ETFs across nine markets.`,
   `release-spotlight-etf-page-open-btn` `Open ETFs`,
   `release-spotlight-etf-page-not-now-btn` `Not now`); it also stays in
@@ -941,8 +948,8 @@ panels, which a guest is not offered.
   has none). Source only (2026-12-13, `597a708095`). Source only (2026-12-11, `61e5181b22`; the sign-in redirect,
   `move` and the Products order 2026-12-12, `4feda540a8`).
   Since `b29b14ac17` every Options door carries the chart it came from
-  (`workspace` and `chart` keys): the Products `Options` row, the launch
-  window, both Super Search rows and the links between the desk and the
+  (`workspace` and `chart` keys): the Products `Options` row, both
+  Super Search rows and the links between the desk and the
   every-expiry page, so `options-desk-back`, See on chart and the
   every-expiry page's Back (`options-chain-page`) return to that chart,
   not `/`, and switching the underlying keeps it. Super Search's
@@ -960,16 +967,9 @@ panels, which a guest is not offered.
   plot; since `4cd1aa2a35` its y labels stand in their own column. Since
   `29300463c8` the desk, the main page and their panels use one fixed
   green and red (`--market-up-ink`, `--market-down-ink`), not the chart
-  theme's candles; the Options panel keeps the theme's pair. Since
-  `9cd72899da` a signed-in desktop account with its flag answers in gets
-  the Options launch window once (until release 4.69.0 took the boot;
-  now only from Settings > Release notes; release 4.65.0,
-  `options-desk-launch-hero`, tabs
-  `options-desk-launch-hero-tab-<strategy|levels|volatility|flow>`,
-  `release-spotlight-options-desk-open-btn` opens the SPY desk,
-  `release-spotlight-options-desk-not-now-btn`), recorded in
-  `localStorage['kiyo.optionsLaunch.seen.v1:<userId>']`; `d6a48d4bcd`
-  redraws its pictures in the page's green and red. Source only
+  theme's candles; the Options panel keeps the theme's pair. The Options
+  launch window is gone (`72e93371a2`; source, 2026-12-27) and release 4.65.0
+  is text only. Source only
   (2026-12-14, `d6a48d4bcd`); all of it needs a signed-in session, and
   the flag for the desk parts.
   Since `5bb4b10984` the desk's chain takes the width its shown columns
@@ -1143,14 +1143,9 @@ panels, which a guest is not offered.
   `screener-all-markets`) a computer with a signed-in account older than a
   week gets one `Screeners are here.` window (`screeners-launch-hero`) with
   `release-spotlight-screeners-open-btn` (the Stocks page) and
-  `release-spotlight-screeners-not-now-btn`; it takes the boot from every
-  older launch, tick charts included. Since release 4.69.0 (`9c8bdac054`)
-  the weekly roundup takes the boot from this window, the ETF window and
-  the Options window in turn, so none of them opens by itself any more;
-  each replays from its Spotlight badge in Settings > Release notes
-  (`bootReplacesOlder`; source, 2026-12-25). Never a guest. Clear
-  `localStorage['kiyo.screenersLaunch.seen.v1:<account id>']` to see it
-  again. Source only (2026-12-22, `38b24349f1`).
+  `release-spotlight-screeners-not-now-btn`; since release 4.69.0
+  (`9c8bdac054`) it no longer opens by itself. Press `release-notes-watch-btn`
+  on 4.68.0 in Settings > Release notes to see it (source, 2026-12-27). Source only (2026-12-22, `38b24349f1`).
 - `rp-screener-futures` (`d4c92d3cc1`, behind `screener-all-markets`)
   `/screener/futures` lists one front-month CME contract per outright
   product (no TAS or BTIC rows since `0207881f27`)
@@ -1435,6 +1430,45 @@ panels, which a guest is not offered.
   read the way the person writes numbers. Source only (2026-12-26, `66d0505d53`),
   `src/utility/dom/typed-number-input.util.ts`. Needs a ticket; read the
   order value and never send.
+
+- `rp-ctrader-ended` (`cb8ef91419`, `b4429d0d51`) cTrader is gone from the
+  app: no connect, ticket, dock, chart lines or broker candles. A browser
+  that had linked it gets one card (`ctrader-end-notice`, `cTrader trading
+  has ended`) with `ctrader-end-notice-open` (`What happened`), which opens
+  `ctrader-end-dialog` (a statement in English in every language, closed by
+  `ctrader-end-dialog-done`, `Got it`). Any close clears what cTrader left on
+  the device, so the card never returns. Source only (2026-12-27, `9ba696da18`),
+  `src/components/ctrader/CTraderEndNotice.vue`. Signed-out recipe: set
+  `localStorage['kiyo.ctrader.session']` to `1`, reload, expect the card,
+  press `What happened`, then `Got it`; expect the key gone and no card after
+  a reload.
+- `rp-moved-trigger` (`246c175287`, `fa1fb5a6ba`, `7c0bfb6011`) a stop or
+  take dragged through the current price is refused before the old order is
+  cancelled (`A <side> trigger of this kind fires <relation> the current
+  price. …`). With no price inside 10 s, or a row that only guesses its side,
+  the venue decides. Source only (2026-12-27, `9ba696da18`), `src/store/hyperliquid-orders.ts`. Signed-in
+  recipe, on a paper account only: place a buy stop, drag it below the
+  price, expect the refusal and the order unchanged.
+- `rp-replay-stop` (`27900a4f1a`) the replay ticket refuses a stop entry the
+  replay's price has already passed (`replay-ticket-trigger`,
+  `replay-ticket-refusal`). Source only (2026-12-27, `9ba696da18`),
+  `src/components/replay/trading/ReplayTradeTicketPanel.vue`. Needs a
+  signed-in session with Paper on.
+- `rp-close-figures` (`ecfa5bf49c`) an amount that can be read two ways says
+  so (`<typed> can mean two numbers. Type <whole> or <decimal>.`), and the
+  close sheet's limit price (`hl-close-limit-px`) moves the realised figure
+  (`hl-close-realised`). Source only (2026-12-27, `9ba696da18`), `src/components/dialogs/HLCloseSheet.vue`.
+  Needs a position; never send.
+- `rp-algo-keep-open` (`6408d4614f`) the algo confirmation's tip
+  (`hl-algo-confirm-keep-open-tip`) and the lost-signer message say an algo's
+  open orders stay live on Hyperliquid when it stops. Source only (2026-12-27, `9ba696da18`),
+  `src/components/dialogs/HLAlgoConfirmDialog.vue`. Needs a trading session;
+  never confirm.
+- `rp-options-bare-link` (`ecfa5bf49c`, `1dbfb9a1ab`) `/options?symbol=SPY`
+  with no venue opens on US options instead of an empty CME page, and the
+  Options Heatmap loads across a half trading day. Source only (2026-12-27, `9ba696da18`),
+  `src/composables/options/desk/useDeskBareLinkVenue.ts`; the half day is
+  from the commit message. Needs a signed-in session.
 
 ## How to get to it (user POV)
 

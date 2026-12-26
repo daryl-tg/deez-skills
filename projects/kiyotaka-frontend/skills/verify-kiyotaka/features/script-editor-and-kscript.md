@@ -8,7 +8,10 @@ the browser kScript engine and the kScript authoring lane are deleted, and
 since `4f7be7723c` (2026-11-01) **a kScript document opens nowhere**: every
 door refuses it with a warning toast (asked for 3 s, shown about 5 s since
 `eac2e5f2fb`, see Gotchas), the read-only viewer and its frozen bar are
-deleted too (source, read on `a4488341f6`). Re-driven 2026-12-18 against
+deleted too (source, read on `a4488341f6`). Source re-read 2026-12-27 on
+`9ba696da18`, not driven: an unpublished script shows in the alert menus with
+the reason it cannot take one (`ks-draft-alert-row`), and the broker pause
+offer left with cTrader. Re-driven 2026-12-18 against
 `e807755591` (`origin/main`, 72 commits past `a3d2fa60f4`), lane `18140`,
 a no-session lane through Aside's REPL: the ticker's
 `tb-editor-toggle-btn` raised `Verify your email to unlock Indicator
@@ -217,10 +220,15 @@ authenticated coverage obligations.
   Resources tab's `Profile run` profiles the open browser script (kit
   `0.125.0`, `54af54be91`; authed, live verification pending).
 - `ks-broker-pause` on a broker chart a script cannot run on, the pause
-  card offers the same instrument elsewhere (`Switch to US100` on a
-  broker's `USTEC`, `Switch to BTCUSDT Perp` on `BTCUSD`) or the works-on
-  list, never an unrelated coin (`145768364a`; needs a cTrader chart,
-  live verification pending).
+  card said which market to switch to (`145768364a`). Removed: it served
+  cTrader charts only, and cTrader is gone (`69b4a850d9`; source,
+  2026-12-27).
+- `ks-draft-alert-row` (`38c204fabe`) a script on the chart that is not
+  published yet shows in the alert menus, disabled, with `Publish the
+  Indicator before adding an alert.` (`alert-add-menu-refused-<overlayId>`).
+  Source only (2026-12-27, `9ba696da18`),
+  `src/utility/chart/alert-overlay-target.util.ts`. Signed in: run an
+  unpublished draft, open the Alerts panel's `+` and read the row.
 
 Guests can open the drawer read-only, but creating a new script requires an
 account and raises the sign-in wall. Do not describe the guest Run button as a
@@ -424,8 +432,8 @@ Preconditions:
   `KScriptLegacyNotice.vue` and its frozen bar (`kscript-frozen-bar` with
   `-copy`, `-port`, `-port-kata`, `-docs` and `-author`), the activity-bar view
   `activity-bar-view-kscript-btn`, `script-explorer-show-kscripts-btn` and
-  `useKscriptView.ts` are deleted; `legacyNoticePort` (`Port to Indicator`) is
-  an orphaned string, and `Port with Kata` survives only in the Indicators
+  `useKscriptView.ts` are deleted; its text left in
+  `4f813bb937`, and `Port with Kata` survives only in the Indicators
   dialog's detail panel and the kScript notice on the Marketplace's Sell
   tab. A kScript document
   now opens nowhere: `openScriptInEditor.ts` (`refuseKscriptSource`),

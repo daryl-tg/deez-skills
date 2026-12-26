@@ -235,5 +235,5 @@ Preconditions:
   for a clean chart.
 - The store keeps its phase private, so the listening pill cannot be forced from
   outside. Proving it needs a real or fake microphone.
-- The guest lane's release spotlight ("wrun is here") covers the top right. Its
-  `Got it` button dismisses it.
+- No release window opens on a guest lane any more ("wrun is here" left in
+  `55cd0f78ce`; source, 2026-12-27).

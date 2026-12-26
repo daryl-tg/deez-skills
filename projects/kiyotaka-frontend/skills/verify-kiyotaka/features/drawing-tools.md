@@ -5,6 +5,10 @@ positions, brush, shapes, arrows, text, emoji and the ruler. A user picks a tool
 clicks the chart to place it, and gets a floating toolbar for colour, width,
 lock, settings and delete. A tool search (the `;` key or the magnifier at the
 top of the toolbar) finds a tool by name.
+Source re-read 2026-12-27 on `origin/main` `9ba696da18` (231 commits past
+`66d0505d53`), not driven (Aside reported a newer CLI again): an undone
+delete stays undone (`dt-undo-slow-delete`); a sloped-line alert keeps its
+limits on both screens (`dt-alert-sloped-locks`).
 Source re-read 2026-12-26 on `origin/main` `66d0505d53` (124 commits past
 `27d9246f9e`), not driven (Aside reported a newer CLI again): a line's price
 label sits beside the live price (`dt-price-label-beside`); the drawing rail
@@ -427,7 +431,7 @@ the cancelled creation, the right-click menu and the magnet.
   engine `1329.161` and `1329.164`,
   `src/utility/chart/known-bar-times.util.ts`). Kill flag
   `drawings-known-bars`, on unless minted off, guests included. Not for
-  24/7 markets, custom sizes, replay or cTrader. Source only (2026-12-09,
+  24/7 markets, custom sizes or replay. Source only (2026-12-09,
   `e86b5bebe9`); a guest can open a US stock chart to try it.
 - `dt-cypher-ratios` a Cypher pattern prints its own leg ratios (B
   against XA, C against XA from X, D against XC) since engine `1329.162`
@@ -474,7 +478,7 @@ the cancelled creation, the right-click menu and the magnet.
   `toolbar-item-ruler-icon-btn` on the docked rail
   (`floating-toolbar-ruler-btn` exists only on the floating toolbar),
   click two points, press Escape, and expect no Ruler and an undimmed
-  chart. Driven 2026-12-23 on `be62323078` (pin `tests/utility/chart/engine-escape-ends-measure.pin.spec.ts`).
+  chart. Driven 2026-12-23 on `be62323078`.
 - `dt-hide-releases-selection` (`d1183880b5`, engine `1329.196`) Hide all
   and Lock all drop the drawings they cover from the selection, so their
   bar and handles go too, and a Forecast prints its dates in the chart's
@@ -517,6 +521,16 @@ the cancelled creation, the right-click menu and the magnet.
   `aria-expanded`). Source only (2026-12-26, `66d0505d53`),
   `src/styles/full-chart-mode.scss`. Guest recipe: enter full chart mode,
   reveal the left rail, open a flyout, move into it, expect the rail to stay.
+
+- `dt-undo-slow-delete` (`8e3bd4a532`) a drawing brought back with Undo
+  stays when the server answers its delete late. Source only (2026-12-27, `9ba696da18`),
+  `src/store/chart.tools-delta-flush.ts`. Needs a signed-in session: a guest
+  saves nothing to a server.
+- `dt-alert-sloped-locks` (`760f1f1b5c`) an alert on a sloped line keeps the
+  same limits on the quick window and on the Alerts form: only the
+  conditions a slope can take (`alert-dialog-op-select-btn`), no change of
+  hours and no second condition. Source only (2026-12-27, `9ba696da18`),
+  `src/composables/alerts/useAlertDraft.ts`. Needs a signed-in session.
 
 ## How to get to it (user POV)
 

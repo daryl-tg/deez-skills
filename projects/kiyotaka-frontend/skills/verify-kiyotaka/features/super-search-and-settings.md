@@ -7,6 +7,11 @@ keyboard shortcuts, performance, language and release notes, and a guest can
 open all four.
 Every guest-walled control raises the same sign-in dialog, and this entry is
 where that shared wall is described.
+Source re-read 2026-12-27 on `origin/main` `9ba696da18` (231 commits past
+`66d0505d53`), not driven (Aside reported a newer CLI again): launch
+windows open from `Watch`, not a badge (`set-notes`); the Black Friday sale
+is gone; pay buttons say `Terms apply.` (`plans-pay-terms`); a clan has a
+bell (`ss-clan-bell`).
 Source re-read 2026-12-26 on `origin/main` `66d0505d53` (124 commits past
 `27d9246f9e`), not driven (Aside reported a newer CLI again): `New dashboard`
 needs a flag and `What's new in wrun` opens the editor's news page
@@ -428,8 +433,12 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
   (2026-12-08); a guest's single tab should read `⌘1` or `Ctrl+1`.
 - `set-lite` the Performance page's Lite charts switch, its chip, and the
   notice a slow device gets when the preset turns itself on.
-- `set-notes` the Release notes page lists versions, and a release's
-  Spotlight badge replays its spotlight. On a computer the selected
+- `set-notes` the Release notes page lists versions, and the selected
+  release's `Watch` button (`release-notes-watch-btn`) opens its launch
+  window. There is no Spotlight badge any more, and only 4.69.0, 4.68.0,
+  4.67.0, 4.66.0 and 4.57.0 have a window, each shown to its own audience
+  (`72e93371a2`); notes older than 90 days leave, so the list ends at 4.38.0
+  or a little after (`26687592ba`; source, 2026-12-27). On a computer the selected
   release's pane starts with the row's title (`2987c6990e`). Since
   `9c8bdac054` the catalog's latest is `4.69.0` (`This week in
   OpenMarket`, 2026-12-24, no audience), so the page should lead with
@@ -678,8 +687,10 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
     rooms, and a plain `/clan/<slug>` visit opens the Lobby** (the Wall when
     the clan offers no Lobby). The left column is the clan's card
     (`social-clans-head`, `-head-members`, and `social-clans-head-more`,
-    whose menu `social-clans-head-menu` holds Invite, Clan settings, Look,
-    Who can post, Copy link and Leave) over a list of places
+    whose menu `social-clans-head-menu` holds Invite, `Edit clan` for those
+    who may, `Look` on a phone or a narrow window only, Who can post for the
+    owner, Copy link, Membership for a paying member, a report row, Leave and
+    Remove clan; source, 2026-12-27) over a list of places
     (`SocialClanNav.vue`): `Rooms` with Lobby and Clan chat, `Clan` with
     Wall, Calls, Trades, Library, Members and Media, and `Personal` with
     Your threads and Bookmarks. Each is
@@ -1070,6 +1081,38 @@ The editor row is covered in [script editor](./script-editor-and-kscript.md)
   (`37b56b0218`). Moving an indicator to another pane reads `Move pane` in
   the footer's Undo (`817cee3e6d`). Source only (2026-12-26, `66d0505d53`).
 
+- `plans-pay-terms` (`ea099a95d4`, `cdd07c997f`) every pay button is followed
+  by `Cancel anytime.` and a `Terms apply.` link to
+  `https://openmarket.xyz/terms`: the plans sheet (`plans-dialog-fine`), the
+  plans pages, the market data bag, Subscriptions and the feeds plans.
+  Source only (2026-12-27, `9ba696da18`), `src/components/common/TermsApplyLink.vue`. Guest recipe: press
+  `nav-plans-door`, read `plans-dialog-fine`, check the link's address, press
+  `Not now`. A no-session lane draws no plans door.
+- `ss-clan-bell` (`0e1619c019`, `1981cd29ab`) a member picks what the clan
+  tells them about: `social-clans-head-bell` (`clan-more-bell` on a narrow
+  window) opens `social-clans-hear-tray`, `Tell me when a member`, with `Makes
+  a call`, `Opens or closes a trade`, `Adds to the Library` and `Posts
+  anything`. Source only (2026-12-27, `9ba696da18`),
+  `src/components/academy/social/clans/board/head/SocialClanHearTray.vue`.
+  Needs a member's session on a test clan; each choice saves at once.
+- `ss-clan-moderate` (`7263cc1da2`, `ecfa5bf49c`, `39599de112`) an owner or
+  moderator can hide a member's wall post (`Hide from the clan`, then `Put it
+  back in the clan`; the row reads `Hidden by the clan`), is asked before a
+  Library section is deleted, and can undo a removal
+  (`social-clan-thing-remove-undo`). Source only (2026-12-27, `9ba696da18`),
+  `src/components/academy/social/row/SocialOmMenu.vue`. Needs a test clan;
+  stop at the question.
+- `ss-clan-1227` smaller Board and clan changes. A shared watchlist shows
+  `Copy from <date>` (`social-clan-copy-line`) and its sharer can press
+  `social-clan-copy-update` (`7263cc1da2`). An invited person can press
+  `social-clan-invitation-decline`; sending an edit to a published
+  article is headed `Update the live article`; a blocked person's page says `You blocked
+  <handle>`; a CME call with no accepted terms reads `social-call-locked`
+  with `social-call-terms-door` (`ecfa5bf49c`). On a phone the Look sheet
+  uploads a clan picture (`social-clans-look-picture-upload`) and a shared
+  layout opens with no try bar (`7cdfd6845b`). Source only (2026-12-27, `9ba696da18`). Needs a signed-in
+  session with the Board; press nothing that writes.
+
 ## How to get to it (user POV)
 
 - Click `Search or ask anything ⌘K` in the top navbar, then type.
@@ -1413,31 +1456,22 @@ DS="document.querySelector('#tc-container-0').__vueParentComponent.setupState"
   `4.56.0 Latest Spotlight Panes on any side. November 18, 2026` (83
   versions). `4.56.0` (`92d1f0f188`) has the audience `pane-sides`, which
   needs the flag on a desktop layout, so with the flag dark nobody gets it.
-  Its spotlight (`PanesLaunchHero`, CTA
-  `release-spotlight-panes-browse-layouts-btn`) opens once per established
-  account (source); a guest never gets a spotlight at boot.
+  Its launch window is gone (`72e93371a2`); a guest never gets one at boot.
   **Driven 2026-11-13 on `963af59de1`:** a guest's page still led with
   `4.53.0 Latest Spotlight The US tape.` and listed no `4.54.0`. `4.54.0`
   (`Alerts on drawings.`, `3b007b5f4f`) has the audience `drawing-alerts`,
   which lists it only for a signed-in session since `06e62c10c2` graduated
-  `drawing-alert-one-click`; a guest never sees it. For a signed-in session its spotlight carries
-  `release-spotlight-drawing-alerts-draw-btn` (`Draw a line`, which arms the
-  trend line tool) and `release-spotlight-drawing-alerts-got-it-btn` (source).
+  `drawing-alert-one-click`; a guest never sees it. Its launch window is
+  gone (`72e93371a2`).
   **Driven 2026-11-06 on `8bcd72f8f5`:** the Super Search row
   `super-search-result-settings:tab:notes-btn` (query `release notes`) opened
   the page with 82 rows, `4.53.0 Latest Spotlight The US tape. November 5,
   2026` first: its audience is `stocks`, and a guest then read `us-equities-full`
-  ON (since `06e62c10c2` the flag is gone and the spotlight is everyone's). A version row's click only selects it. **The spotlight opens from the
-  row's `Spotlight` badge**, which has no testid:
-  `browser click '[data-testid="release-notes-version-4.53.0-btn"] .rn-ver__badge--spotlight'`.
-  It raised the `The US tape.` spotlight (`NEW IN V4.53.0`, `Raw trade
-  streams. Full order flow. Dark pools.`, `Free with a 15-minute delay,
-  real-time for $19 a month`) with `release-spotlight-us-tape-open-btn`
-  (`Open AAPL on Trades`) and `release-spotlight-us-tape-got-it-btn`, closed
-  by `feature-spotlight-close-btn`. `Open AAPL on Trades` closed the spotlight
-  and the settings page and charted POLYGON `AAPL/USD` (tab title `AAPL`). A
-  guest never gets it at boot: the auto-open needs a known account creation
-  date (source).
+  ON (since `06e62c10c2` the flag is gone and the spotlight is everyone's). A version row's click only selects it. **To replay a
+  launch window (source, 2026-12-27):** click
+  `release-notes-version-4.69.0-btn`, then `release-notes-watch-btn`, expect
+  `weekly-roundup`, and close it with `feature-spotlight-close-btn`. The
+  badge and the `4.53.0` window this pass drove are gone.
   Poll for the rows: a nav click made straight after `Meta+/` once left the page
   on Keyboard Shortcuts, and a second open and click switched it within 2 s.
   The `language` row reads `Preferences`; since the design-system round it
@@ -1837,10 +1871,9 @@ DS="document.querySelector('#tc-container-0').__vueParentComponent.setupState"
   (source). Since `9fd6809fe0` a checkout button shows a spinner with
   `aria-busy="true"` and, after 1 s, `Taking you to secure checkout`
   (`BusyLabel.vue`, `CheckoutWaitLine.vue`; the Plus sheet, the bag's Pay
-  and the `/plus` confirm; source, signed-in). Since `62b247cf99` the Black
-  Friday headline reads the public campaign through an anonymous price-list
-  read, so a guest sees the same headline as a member while the campaign is
-  on (source; no sale on the guest page on 2026-11-26).
+  and the `/plus` confirm; source, signed-in). The Black Friday
+  headline and prices are gone for everyone (`80d73b5819`; source,
+  2026-12-27).
 - **`plans-page` moved and rebuilt (`7e88ad6552`, `2bf8b7cd57`,
   `c16023b51a`; driven 2026-11-21 on `92f4a841ef`, a guest JWT).** `open
   /chart/plus?ref=vk` landed on `/chart/plans?ref=vk`: the old address
@@ -1869,20 +1902,16 @@ DS="document.querySelector('#tc-container-0').__vueParentComponent.setupState"
   `console-subscription-faq-q-<n>-btn` rows: `What happens when I
   upgrade?`, `What happens to my charts if I downgrade?`, `Can I switch
   between monthly and yearly?`, `Which markets can AI agents read?` and
-  `Are yearly payments refundable?`. A guest's press on
+  `Are yearly payments refundable?` (now `Can I cancel anytime?`, whose
+  answer says payments already made are not refunded; `cdd07c997f`, source,
+  2026-12-27). A guest's press on
   `console-subscription-stocks-addon-cta-btn` raised the sign-in card
   headed `Purchases` (`guestLoginFeatureId` `billing`) and the bag stayed
   at `0 add-ons`. The words `Max` and `Ultimate` appeared nowhere on a
   guest's page and no `black-friday-*` or sale node was present. **On
-  2026-11-25 (`ec531568de`, a guest JWT) the page still read `Elite
-  charting` and `Yearly` `Save 17%` with `$29/mo` over a struck `$35`, and
-  no `console-subscription-bf-hero`, `[role=timer]` or `-bf-tag` node,
-  although since `d8ace37f9d` the sale draws from the viewer's own quoted
-  offers with no flag (`PlansHeroSale.vue`): the server quoted a guest no
-  Black Friday campaign. A viewer it is quoted to sees the `h1` `Black
-  Friday`, `Up to {N}% off.`, `Ends November 30.`, a `Time left` timer
-  (Days, Hours, Minutes, Seconds), per-plan `-bf-tag` and `-bf-was`, and
-  `Save up to {percent}%` (source).** Gone
+  2026-11-25 (`ec531568de`, a guest JWT) the page read `Elite charting` and
+  `Yearly` `Save 17%` with `$29/mo` over a struck `$35`, and no sale.** The
+  sale code is deleted since (`80d73b5819`). Gone
   from the 2026-11-19 page: `console-subscription-free-bar`,
   `console-subscription-faq-live-link`, the eleven-question list and its
   broker answer (`q-10`). Super Search's `plans` leads with
@@ -1962,8 +1991,7 @@ DS="document.querySelector('#tc-container-0').__vueParentComponent.setupState"
   instead of this card; open the card with `eval
   "<pinia>.get('dialog').openAuthenticationDialog()"`.
 - **Release Notes for a guest (driven 2026-11-14).** The `4.55.0` `Trade with
-  Tradovate.` spotlight (`1a7075d760`, `TradovateLaunchHero`, CTAs
-  `release-spotlight-tradovate-connect-btn` and `-not-now-btn`) is for the
+  Tradovate.` release (`1a7075d760`; text only since `72e93371a2`) is for the
   `ninjatrader` audience (`futures-trading` and `futures-ninjatrader` on), so
   a guest's list still starts at `release-notes-version-4.53.0-btn` (`4.53.0
   Latest Spotlight The US tape.`) with no `4.55.0` row.

@@ -4,6 +4,10 @@ The ticker bar is the chart's primary control strip: the symbol picker, a varian
 chip, quick-interval buttons, the interval chevron, the chart-type picker, and the
 layout picker. Changing any of them re-drives the whole data plane, so each proof
 must show the chart actually reloaded — not just that a menu opened.
+Source re-read 2026-12-27 on `origin/main` `9ba696da18` (231 commits past
+`66d0505d53`), not driven (Aside reported a newer CLI again): published
+government yields draw candles from 1w up (`sym-bond-candles`); the short
+pickers agree (`sym-flat-picker-rows`).
 Source re-read 2026-12-25 on `origin/main` `27d9246f9e` (67 commits past
 `f8c62fa04d`), not driven (Aside reported a newer CLI again): a US stock
 shows its 24 hour volume in the top bar (`tb-stock-volume`); range and tick
@@ -466,8 +470,9 @@ the memecoin rows (signed-in only) and the third interval menu in
   and `tb-bond-value-price-btn`.
   Since `1923d28fa3`, `414ef29f5b` and `e7c8e1ec87` the switch also
   shows on a bond whose own price the server stores and on 78 yields a
-  government publishes once a day; those draw as a line or area, name no
-  bond and carry no benchmark marks. Greece and Thailand have prices
+  government publishes once a day; those draw as a line or area at 1d, name no
+  bond and carry no benchmark marks. Since `a0d137c1c8` they draw as candles
+  at 1w, 1M, 3M and 1Y, made from the published days (`sym-bond-candles`). Greece and Thailand have prices
   (`74706be544`). An alert is refused in Price. Source only
   (2026-12-23): with the `bonds-otc` override this lane's `US10Y` search
   still listed no bond row. Price redraws the candles per 100 of face
@@ -674,22 +679,16 @@ the memecoin rows (signed-in only) and the third interval menu in
   tick size. Refusals are toasts such as `This symbol has no
   listed price step yet, so it has no range sizes.`, `This size needs
   1-second candles. Sign in, or pick a larger size.` and `Tick charts are
-  on crypto, CME futures and US stocks on the Trades feed.` The 4.64.0 launch window `Range
-  charts.` (`release-spotlight-range-charts-try-btn` `Try a range chart`
-  opens the dial at the range row; `-not-now-btn` `Not now`) opens only
-  for a signed-in account with the flag on, never a guest. Since
+  on crypto, CME futures and US stocks on the Trades feed.` The 4.64.0 `Range
+  charts.` launch window is gone (`72e93371a2`). Since
   `0e1a4cbc19` release 4.67.0 `Tick charts.` has its own window
   (`tick-charts-launch-hero`, `Tick charts are here.`, tabs
   `tick-charts-launch-hero-tab-<size>`, buttons
   `release-spotlight-tick-charts-try-btn` `Try a tick chart`, which opens
   the dial at the tick row and picks nothing, and
-  `release-spotlight-tick-charts-not-now-btn`). It opens once by itself on
-  a computer for a signed-in account older than a week with `tick-charts`
-  on, and for those viewers it replaces the older launches at boot; they
-  stay in Release notes. Where `screener-all-markets` is on too, the 4.68.0
-  Screeners window takes the boot instead (`rp-screeners-launch`). Clear
-  `localStorage['kiyo.tickChartsLaunch.seen.v1:<account id>']` to see it
-  again. **Also new on 2026-12-16** (source only, `a3d2fa60f4`): a tick
+  `release-spotlight-tick-charts-not-now-btn`). Since
+  `9c8bdac054` it no longer opens by itself: press `release-notes-watch-btn`
+  on 4.67.0 in Settings > Release notes. **Also new on 2026-12-16** (source only, `a3d2fa60f4`): a tick
   pane keeps `Loading candles…` until its first bars draw
   (`843e3ba7da`); Go to date works on a tick chart, centring a time inside
   the drawn bars, reading stored pages for an older one, and past its
@@ -1096,6 +1095,24 @@ the memecoin rows (signed-in only) and the third interval menu in
   its current choice, on a computer and in the phone's drawer. Source only (2026-12-26, `66d0505d53`),
   `src/components/common/ComboBox.vue`. Check any long
   settings list with a value far down.
+
+- `sym-bond-candles` (`a0d137c1c8`, behind `bonds-otc`) a government yield
+  published once a day draws candles at 1w, 1M, 3M and 1Y, in Yield and in
+  Price; at 1d it stays an area. Footprint, TPO and volume candles stay
+  refused. Source only (2026-12-27, `9ba696da18`), `src/utility/chart/bond-yield-candles.util.ts`. Recipe:
+  with the flag on, open a published yield at 1w and expect candles, then 1d
+  and expect an area; it needs a lane whose flags fetch answers.
+- `sym-flat-picker-rows` (`7c176e50bd`) the short symbol pickers agree: a CME
+  contract is named by its code, an economic series by its short title, no
+  venue list shows Pyth, and an indicator's own market picker (Funding Rate)
+  offers no FRED or Equities. Source only (2026-12-27, `9ba696da18`),
+  `src/composables/symbolSelection/useFlatPicker.ts`. Recipe: add Funding
+  Rate, open its settings, press
+  `indicator-funding-rate-exchange-icon-row-btn` and read the venues; not
+  checked for a guest.
+- `sym-economy-bar-close` (`767dab6e85`) a week or month bar of an economic
+  series closes on its last value where two history loads meet. Source only
+  (2026-12-27, from the guide's own change); no handle.
 
 ## How to get to it (user POV)
 
@@ -1507,7 +1524,7 @@ Preconditions:
   `find testid … click` failed with `covered by` even then. What worked: click
   the trigger until the popover is on screen (take a screenshot), read the
   option's rect, and click its centre with `browser mouse move <x> <y>`,
-  `mouse down`, `mouse up`. Then read `chartStore.plotTypeForChart`. A hover-open
+  `mouse down`, `mouse up`. Then read `chartStore.mergedAllCharts[0].metadata.plotType`. A hover-open
   followed by an immediate `find testid` click did work once (Heikin Ashi), so
   try it first.
 - **Chart-type and layout options are EAGER — wait for the hover peek, not a
@@ -1986,7 +2003,9 @@ Preconditions:
   `Candle` picker (`find text "Line" click --exact`), then switch symbol:
   `metadata[0].plot` read `spline` on BTCUSDT and again on BINANCE.F ETHUSDT.
   Only an economic series or a legacy commodity venue lands on Area, and only
-  leaving one restores candles (source). Put Candle back with `find text
+  leaving one restores candles (source). Since `a0d137c1c8` a published
+  government yield lands on candles while `bonds-otc` is on (source,
+  2026-12-27). Put Candle back with `find text
   "Candle" click --exact`.
 - **Typed intervals are in Super Search.** The comma key opens the palette to
   type one; see [Super Search](./super-search-and-settings.md)
