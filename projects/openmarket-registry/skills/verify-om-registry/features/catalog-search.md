@@ -7,6 +7,13 @@ orders by use and no row carries a usage number: every list is the hand-set Offi
 staff-written rank board of names, then a weekly shuffle keyed by `OM_REGISTRY_RANK_KEY`; New is
 first publish with at most two rows of one publisher per block of 30.
 
+Re-driven 2026-12-27 on openmarket-registry `579e9af6` (the same tree as 2026-12-26; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; lane 18170 with the `mirror`
+key, lanes 18144 and 18146 on one Mongo database): proved for the first time, a platform scope's
+Official row with `official_rank`, publishers new this week last, the `/v1/store/list` parameters
+and refusals, a held half of the store front, the metadata batch's limits, and the board reaching a
+second process. Not driven: test uploads last, a board older than 21 days and `rank=stats` with
+stored stats.
 Re-driven 2026-12-26 on openmarket-registry `579e9af6` (one commit since `364d63cd`; fresh detached
 worktree, Bun 1.3.14; HTTP only, because Aside could not connect and also reported a newer CLI; lane
 18104): proved for the first time, `publisher=platform` and the `rank=on_time` fallback. It
@@ -116,13 +123,14 @@ see [Community](./community.md).
   `latest_published` and `owner_account_id`, and `downloads: 0` with no `boost` on a community row
   (`rowOf` in `src/server/routes/packages.ts`). A `kind=wrun-indicator` row also carries its places,
   never a count: `popular_rank`, `trending_rank` on a row of a live Trending board (and, under
-  `rank=trending`, on the rows after it), `official_rank` on an Official row (from source) and
-  `ranked_in` (`["popular"]`, `["trending"]`) on a row a board lists. `rank=` takes `popular`,
-  `trending` or `new` (`parseStoreRank` in `src/server/rank-order.ts`); `rank=relevance` with a `q`
-  ranks by the word index; `rank=on_time` orders feeds only and reads as `popular` everywhere else;
-  from source, `rank=stats` orders by the stored return (`realized.twr_bp`), rows without one last.
-  Any other value keeps the default order. `publisher=platform` keeps only the rows of platform
-  scopes (none on a lane).
+  `rank=trending`, on the rows after it), `official_rank` on an Official row and `ranked_in`
+  (`["popular"]`, `["trending"]`) on a row a board lists. `rank=` takes `popular`, `trending` or
+  `new` (`parseStoreRank` in `src/server/rank-order.ts`); `rank=relevance` with a `q` ranks by the
+  word index; `rank=on_time` orders feeds only and reads as `popular` everywhere else; from source,
+  `rank=stats` orders by the stored return (`realized.twr_bp`), rows without one last. Any other
+  value keeps the default order. `publisher=platform` keeps only the rows of platform scopes: a lane
+  has one once the mirror door publishes `@om-core/vwap-line`, which reads
+  `"publisher":{"scope":"@om-core","mark":"platform"}` and `"official_rank":1`.
 - `search-paging`: `?limit=1` answers one row, the same `total`, `"limit":1` and a `next_cursor`;
   `&cursor=<next_cursor>` answers the next row. The limit is 50 when absent or not a number, at
   least 1 and at most 1,000.
@@ -133,7 +141,16 @@ see [Community](./community.md).
   (`storeHalfVersion` in `src/server/store-view.ts`). `GET /v1/store/list` answers
   `{"revision","results","total"}`; from source, `revision` is the Unix second of the later of the
   last listing write that touched a public row and the last order change (the rank week's start or
-  the board's write, `orderRevisionSec`). Both hold Indicators only.
+  the board's write, `orderRevisionSec`). Both hold Indicators only. `GET /v1/store/list` takes
+  `rank` (`popular`, `trending`, `new`), `publisher`, `pricing` (`paid`, `free`), `owner` (account
+  ids of 24 hex characters), `scope` (a comma list, or repeated), `limit` (101 answers 200) and
+  `cursor`, and answers `next_cursor` while rows are left. A bad value is refused 400: "rank must be
+  one of popular, trending, new", "pricing must be one of paid, free", "owner must be account ids of
+  24 hex characters", "cursor is not one this route gave". `GET
+  /v1/store/front?official=<version>&community=<version>` with the versions a client already holds
+  answers each unchanged half as `{"version"}` alone.
+- `metadata-batch-limits`: `POST /v1/packages/metadata` takes 1 to 100 targets: 101 answers 400
+  `too_many_targets` ("at most 100 targets per request"), and none answers 400.
 - `rank-board`: `PUT /v1/admin/rank-board` (an admin on `OM_REGISTRY_ADMIN_ACCOUNTS`) with exactly
   `{"week":<W>,"popular":[…],"trending":[…],"paid":[…]}` (`W` a whole number; the run used the
   current `rankWeek`, whole weeks since 2024-01-01T06:00Z, and the door does not compare it, from
@@ -144,12 +161,13 @@ see [Community](./community.md).
   at once: its `popular` names lead `rank=popular` after the Official rows with
   `"ranked_in":["popular"]` and `popular_rank` 1 on a lane with no Official rows, its `trending`
   names are the Trending list after the Official rows, and the summary's `standing.popular.state`
-  reads `listed`. From source: other processes read the board at most once a minute (`BOARD_PULL_MS`
-  in `src/server/board-pull.ts`), a board older than 21 days is ignored (`BOARD_MAX_AGE_MS`), at
-  most 100 names a list, and a name that lists nothing is skipped (`storeLists` in
-  `src/server/rank-order.ts`). `rank=trending` is the board's `trending` rows, then every other row
-  in Popular order (live 2026-12-20: one board name, then the rest), while the store front's
-  Trending tab holds the board's rows only.
+  reads `listed`. A second process on the same Mongo database keeps its old order at first and led
+  with the board's name 62 seconds after the write (live 2026-12-27; `BOARD_PULL_MS` in
+  `src/server/board-pull.ts`). From source: a board older than 21 days is ignored
+  (`BOARD_MAX_AGE_MS`), at most 100 names a list, and a name that lists nothing is skipped
+  (`storeLists` in `src/server/rank-order.ts`). `rank=trending` is the board's `trending` rows, then
+  every other row in Popular order (live 2026-12-20: one board name, then the rest), while the store
+  front's Trending tab holds the board's rows only.
 - `rank-doors`: the rank service's own doors take `x-om-service-key` with a key whose name is on the
   `rank` roster (`OM_REGISTRY_RANK_SERVICE_NAMES`, default `rank`;
   `src/server/routes/rank-door.ts`). Live 2026-12-20: `PUT /v1/internal/rank-board` with the admin
@@ -164,14 +182,15 @@ see [Community](./community.md).
   key off the roster 403 `service_scope`. Both answer 404 under `NODE_ENV=production` (from source).
 - `store-order`: off the board, `popular` and `paid` are the week's keyed shuffle (`shuffled`): one
   row of each publisher per round, publishers in an order keyed by the rank key and week, and
-  publishers whose first public row is from this week after everyone. Test uploads go last only in
-  the Indicator store's lists (`kind=wrun-indicator`: an Indicator whose label score `test` is 0.8
-  or more, `testUploadsOf`); search for any other kind and the Discover pages shuffle with no test
-  rule (from source). Each list has its own label (`store:popular`, `search:<kind|any>`), so one
-  boot orders `rank=popular` with and without `kind` differently. Live 2026-12-20: one key gives
-  one order on every read and on a second boot, a second key another, and each round of four holds
-  one row of each of the four publishers. Official rows lead every list in the
-  hand-set order of `src/server/official-order.json` (`officialOrder`, from source).
+  publishers whose first public row is from this week after everyone (live 2026-12-27: a row the
+  mirror door dated to an earlier year sorts ahead of four publishers new this week). Test uploads
+  go last only in the Indicator store's lists (`kind=wrun-indicator`: an Indicator whose label score
+  `test` is 0.8 or more, `testUploadsOf`); search for any other kind and the Discover pages shuffle
+  with no test rule (from source). Each list has its own label (`store:popular`,
+  `search:<kind|any>`), so one boot orders `rank=popular` with and without `kind` differently. Live
+  2026-12-20: one key gives one order on every read and on a second boot, a second key another, and
+  each round of four holds one row of each of the four publishers. Official rows lead every list in
+  the hand-set order of `src/server/official-order.json` (`officialOrder`, from source).
 - `new-order`: `rank=new` is first publish, newest first, with at most two rows of one publisher
   in each block of 30 before another publisher's row; a third waits for the next block unless only
   that publisher's rows are left (`newOrder`, `NEW_PER_PUBLISHER`). Live: publishing
@@ -241,6 +260,14 @@ Preconditions:
   `PUT $O/v1/internal/rank-board -H 'x-om-service-key: svc-rank'` with the board body (200
   `{"ok":true}`), the same with `svc-other` (403 `service_scope`), and `POST
   $O/v1/internal/rank-facts` with `{"names":["@acme/vol-bands","@nope/missing"]}` (one item).
+- **Second process.** Start two lanes on one Mongo database (README "A Mongo lane") with one rank
+  key, write a board on the first, and read `rank=popular` on the second at once and then every few
+  seconds for 75 seconds.
+- **Platform and older rows.** Boot with `mirror:svc-mirror` in `OM_REGISTRY_SERVICE_KEYS`. `POST
+  $O/v1/internal/mirror/publish` with `x-om-service-key: svc-mirror`, an `x-om-account-id` and the
+  publish form takes `@om-core/vwap-line` as a platform row; the form field `published_at` (an ISO
+  instant; a bad one answers 400) dates a row, which is how a lane gets a publisher that is not new
+  this week. Read `/v1/search?kind=wrun-indicator&publisher=platform` and `rank=popular`.
 - **Card actions.** In Aside, open a page with a `.card .actions` row (the SSO refusal "Sign-in did
   not complete", [Sign-in](./sign-in-and-account.md)) at 1280, 390 and 320 px wide; read each
   `.card .actions .btn`'s `getBoundingClientRect()` and `scrollWidth` against `clientWidth`: one

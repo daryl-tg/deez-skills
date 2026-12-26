@@ -5,6 +5,10 @@ the person opens it signed in, sees which machine and key will publish as their 
 approves or denies. Their Devices page then lists every machine, where each one can be renamed or
 removed. om reads the same list over the API, and anyone can read a device's public key record.
 
+Re-driven 2026-12-27 on openmarket-registry `579e9af6` (the same tree as 2026-12-26; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; lane 18126 with auto-approve,
+on a Mongo store): proved for the first time, `device-refusals`. The devices, their keys and the
+saved watches that name them behave on Mongo as in memory.
 Re-driven 2026-12-26 on openmarket-registry `579e9af6` (one commit since `364d63cd`; fresh detached
 worktree, Bun 1.3.14; HTTP only, because Aside could not connect and also reported a newer CLI; lane
 18126 with auto-approve): proved for the first time, `own-device`.
@@ -87,6 +91,11 @@ not waited for.
 - `own-device`: `DELETE /v1/devices/:id` removes a device over the API. A client names itself with
   `x-om-device-id`; when that is the device being removed the answer is 409 `device_is_caller` ("a
   device may not revoke itself; run om devices revoke from another device"), and it stays.
+- `device-refusals`: an enrollment body without a signer address answers 422 `invalid_enrollment`;
+  renaming or removing a device the account does not have 404 `device_not_found`; a label of 0 or
+  more than 64 characters 422 `invalid_label`; a service key 403 `owner_only`. From source, another
+  account that opens an approval link reads a 404 "No such ask", and one older than ten minutes
+  "This ask expired".
 
 ## How to get to it (user POV)
 

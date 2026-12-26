@@ -14,6 +14,13 @@ its recipe only when the creator ships it. With `OM_REGISTRY_WATCH_PAGE_V2` on (
 every watch pack's page leads with a cover head and two buttons, drops its tabs and action card, and
 folds the developer's facts into Details.
 
+Re-driven 2026-12-27 on openmarket-registry `579e9af6` (the same tree as 2026-12-26; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; lane 18140 with a stand-in for
+the venues, lane 18142 with the relay stub): proved for the first time, `venue-checks`, a Polymarket
+record and its market link, `follow-under-a-pack`, and the provider record on a share's Series
+block. Not driven: the Return and Live chart tabs of a row with a book and a series. A share with
+both was published and took a record, but its row on `/watches` drew the series alone, and this pass
+did not find out why.
 Re-driven 2026-12-25 on openmarket-registry `364d63cd` (14 commits since `3c5d19fc`; fresh detached
 worktree, Bun 1.3.14; because Aside could not connect to its browser, the browser steps ran on
 `agent-browser`; the 2026-12-24 lanes again, and lanes 18192 and 18194): proved for the first time,
@@ -301,6 +308,14 @@ current kind yet." was not reachable (see Gotchas).
   signature · <time> UTC", "Funding payments are not included", a runs table for two runs (Run 1,
   Run 2) and a "Fills N" tab whose rows say how each fill checked ("Not checked" with
   `OM_REGISTRY_TRADING_RECORD_VENUE_CHECKS=off`).
+- `venue-checks`: with the checks on (the default) a real record's fills are looked up at the venue
+  when the record lands. The PUT answers `"checks":{"matches":2,"not_found":0,"unchecked":0}`, and
+  the page's Fills rows read "Matches". A fill the venue once confirmed is not asked about again. A
+  Polymarket fill is checked the same way, and its market links to
+  `https://polymarket.com/market/<slug>`. Refusals: one venue fill cited by two fills, or a proof
+  issued before 2020, 422; a Polymarket wallet the signer does not own 422 `ownership_not_yours`;
+  more than 1,000,000 bytes 413; a service key 403 `owner_only`. From source: a seventeenth record
+  on one package 422, and the 429 and 503.
 - `record-shown`: after a record lands, the panel leads with a headline: "Return since <Mon D>",
   plus ", as of <Mon D> <hh:mm> UTC" when the record is more than ten minutes old, then the signed
   money ("-$10.00", red with a down arrow for a loss) and the percent in brackets without a sign
@@ -465,7 +480,15 @@ current kind yet." was not reachable (see Gotchas).
   every 1 m", Values) and last the full-width "Open on charts". One reading draws as a dot with its
   value and time ("40 %") and no Range row. The trust words for a lagging source are proved in
   [Feeds](./feeds.md).
-- Polymarket records, share links and a paid follower's page: live verification pending.
+- `series-provider`: when the relay's head carries a provider record, the Series facts add "Provider
+  28 check-ins in the last 30 weeks · 2 late · longest silence 9 days" and "Text changes station: 2
+  changes", the rows a feed page shows ([Feeds](./feeds.md) `feed-provider`).
+- `follow-under-a-pack`: installing a pack that follows a private share gives the installer that
+  follow: the install receipt answers `"follows_granted":["@acme/quiet-signal"]`, and their follow
+  read turns 200. The relay asks the same question with its own service key and `x-om-account-id`:
+  the owner and the installer read 200, anyone else 403 `not_entitled`, no account 400, a wrong key
+  401, and an executor's key 403 `service_scope`.
+- Share links and a paid follower's page: live verification pending.
 
 ## How to get to it (user POV)
 
@@ -633,6 +656,11 @@ Preconditions:
 - **`expect`.** Publish a pack whose member is
   `{"spec_version":3,"slug":"ships-through-key-straits","label":"Ships through key straits","sources":[{"kind":"timer","name":"timer","cron":"0 9 * * 1","tz":"UTC"}],"expect":{"timer":{"cadence":"7d","max_age":"8d"}}}`;
   download its tarball and compare the member with what you sent.
+- **Venue checks.** The venues' addresses are fixed in the code, so a lane answers for them: preload
+  a small file with `BUN_OPTIONS="--preload <file>"` that wraps `globalThis.fetch` and answers any
+  `hyperliquid.xyz` or `polymarket.com` address from a JSON file. Build the record with
+  `provenSnapshot` from `test/trading-record-ownership-helpers.ts`, put the same fills in the JSON
+  file, and `PUT` it. Nothing reaches the real venue.
 
 ## Gotchas
 
@@ -688,9 +716,9 @@ Preconditions:
   same account (in another scope) that copies the watch file `btc-dip` answers 409
   `watch_already_published` and names the package that holds it. Give each fixture pack its own
   watch slug, or delete the other package first.
-- From source, not driven: `OM_REGISTRY_TRADING_RECORD_VENUE_CHECKS` is on when unset, so a
-  Polymarket record's PUT asks Gamma for its markets' facts; without network the PUT still
-  succeeds and the page shows the outcome chips without market links.
+- `OM_REGISTRY_TRADING_RECORD_VENUE_CHECKS` is on when unset, so a Polymarket record's PUT asks
+  Gamma for its markets' facts; from source, without network the PUT still succeeds and the page
+  shows the outcome chips without market links.
 - The parts section draws its steps from `parts` only when no recipe member has steps of its own;
   give the composite pack's member no `actions`, or the steps come from the member instead.
 - A page source copied from the haze fixture keeps its `blanks` and `open_sources`; publish it

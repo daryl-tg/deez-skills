@@ -8,6 +8,10 @@ queue. `/seller/:id` and `/buy?scriptId=` redirect to the store pages when the l
 seller's handle. Unknown sellers and listings get HTML 404 pages. A signed-in creator starts or
 resumes Stripe payout onboarding from `/sell`.
 
+Re-driven 2026-12-27 on openmarket-registry `579e9af6` (the same tree as 2026-12-26; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; lane 18180): proved for the
+first time, the purchase count that only the seller reads, and a listing published as a monthly
+subscription.
 Re-driven 2026-12-26 on openmarket-registry `579e9af6` (one commit since `364d63cd`; fresh detached
 worktree, Bun 1.3.14; HTTP only, because Aside could not connect and also reported a newer CLI; lane
 18180 as C3): it corrected what a signed-out visitor meets on the selling pages: a sign-in redirect
@@ -79,10 +83,9 @@ account).
 - `store-listing`: `GET /store/@<handle>/<slug>` reads `…/listings/by-slug` and
   `…/listings/:scriptId/detail`: the title, "by <handle>", the description, "1.0.0 · published
   2026-12-01 · 1 version", the price, "Buy it in OpenMarket Charts", a Versions table and the link
-  "Report this listing". From source, since `805cf4a2` only the listing's seller reads " · 3
+  "Report this listing". Since `805cf4a2` only the listing's seller, signed in, reads " · 3
   purchases" on that line, on this page and the marketplace buy page (`unitsSold` only when
-  `ownListing` in `src/server/routes/commerce.ts`). An unknown slug answers 404 "Listing not
-  found".
+  `ownListing` in `src/server/routes/commerce.ts`). An unknown slug answers 404 "Listing not found".
 - `seller-redirect`: `GET /seller/<24-hex user id>` reads `…/listings?sellerUserId=` and answers
   301 to `/store/@<sellerUsername>` when the listing names one; `GET /buy?scriptId=<id>` answers
   301 to the listing's store page.
@@ -138,7 +141,8 @@ account).
   and words as "Enter a price like 9.99.". A package the seller does not own lands on `/me` with
   nothing done. `pause` and `resume` land with the toasts "Listing paused." and "Listing is live
   again."; a refusal from orange shows its own message. A wrong `csrf` answers 403 "Form not
-  verified", signed out 302 to `/login` (`src/server/routes/commerce.ts`).
+  verified", signed out 302 to `/login` (`src/server/routes/commerce.ts`). With `model=subscription`
+  and an amount of 9.99, orange receives a tier of mode `subscription` at 999 cents.
 - `seller-sale-closed`: `POST /me/promotions/sale` always answers "Sales are managed by the money
   service and are not available in the registry.".
 - `seller-payouts`: `POST /me/payouts/dashboard` answers 303 to the Stripe dashboard link orange

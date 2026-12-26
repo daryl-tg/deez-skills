@@ -6,6 +6,11 @@ reach what they own: their watches and agents, the cover editor for a package's 
 listing editors. Signing out ends the browser session and shows a signed-out page. SSO is the only
 way in: the key door at `/login` was deleted in `34ba4c34`, and a box without SSO has no sign-in.
 
+Re-driven 2026-12-27 on openmarket-registry `579e9af6` (the same tree as 2026-12-26; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; lanes 18170 and 18166, and lane
+18104 with `OM_REGISTRY_GRANT_REVOKE_SWEEP_MS=2000`; lane 18172 for the cover): proved for the first
+time, the revoke sweep's retry, `sign-out-edges`, `safe-next`, the exchange's own limit, a cover's
+caching and limits, and where a terms acceptance says it came from.
 Re-driven 2026-12-26 on openmarket-registry `579e9af6` (one commit since `364d63cd`; fresh detached
 worktree, Bun 1.3.14; HTTP only, because Aside could not connect and also reported a newer CLI;
 lanes 18102 and 18166): proved for the first time, that `/sso` shares the sign-in limit, and the
@@ -128,6 +133,8 @@ pressed; the "My watches" Visibility and Sort comboboxes were left at their defa
   start again."; an orange 500 answers 503 "The sign-in service is temporarily unavailable; try
   again in a moment."; a good ticket with no `__Host-om_registry_sso` cookie answers 400 "This
   sign-in did not start in this browser, or it took longer than ten minutes."
+- `safe-next`: a `next` that leaves the site (`//evil.example`, or one with a backslash) is dropped,
+  and the person lands on `/me`.
 - `login-limit`: after 60 sign-in starts from one address, `/login` answers 429 "Too many sign-in
   attempts" ("The registry is rate-limiting sign-ins right now; try again in a minute.") with
   `retry-after: 60`; another address still gets its redirect. Coming back from the chart app counts
@@ -152,7 +159,10 @@ pressed; the "My watches" Visibility and Sort comboboxes were left at their defa
   <OM_REGISTRY_GRANT_REVOKE_SWEEP_MS, default 60000>ms: follows grants whose revoke did not go
   through)`. The grant refuses to boot beside web tokens: `OM_REGISTRY_SSO_FOLLOWS_GRANT=1 refuses
   OM_REGISTRY_WEB_TOKENS=on: a web token is a bearer the browser holds, and the grant registry keeps
-  every credential server-side` (`src/follows-grant.ts`).
+  every credential server-side` (`src/follows-grant.ts`). While the auth service does not answer a
+  revoke, sign-out still answers 303 and the log reads `follows grant revoke left pending: Error`;
+  the sweep tries again (`grant revoke sweep revoked 0 follows families, 1 left pending`) until it
+  lands (`revoked 1 follows family, 0 left pending`).
 - `account-page`: `/me` is the profile shell with the tab Manage current: `h1.pf-name` with the
   username (or the account id when the session has none), the handle, "N packages" with no
   install count (`factsHtml` in `src/community/people/profile-shell.ts`, from source), "Share
@@ -186,7 +196,16 @@ pressed; the "My watches" Visibility and Sort comboboxes were left at their defa
   `GET …/artwork` (`mode`, `image_url`, `alt`, `updated_at`). A multipart form or another type
   answers 415 `unsupported_artwork`, an unknown artwork or bytes that are not an image 422
   `invalid_artwork`, more than 5 MB 413 `artwork_too_large`, and another account or a service key
-  403 `owner_only` (`putArtwork` in `src/server/routes/artwork.ts`).
+  403 `owner_only` (`putArtwork` in `src/server/routes/artwork.ts`). An `alt` over 300 characters
+  answers 422 `invalid_artwork` ("Describe the image in up to 300 characters."), and so does an
+  image over 16 megapixels.
+- `cover-reads`: `GET /v1/packages/:scope/:name/artwork/image` serves the cover in full, or smaller
+  with `?size=thumb`, `card` or `row`; any other size serves it in full. With the `v` that
+  `image_url` names it is `public, max-age=31536000, immutable`; without one it is `private,
+  no-cache` with an `ETag`, and `If-None-Match` answers 304. `?owner_preview=1` answers 401 to a
+  signed-out reader.
+- `terms-via`: `POST /v1/me/terms` may say where the person accepted in `"via"`: `cli`, `web` or
+  `agent`; another word answers 400, and a service key 403.
 - `agent-listing-editor`: `/me/agents/@scope/name/edit` shows h1 "Edit listing" with "Name",
   "Tagline", "Tags", "What it does", "Save changes" and a "How the card looks now" preview. Saving
   (a POST of `csrf`, `display_name`, `keywords`, `description` and `jobs`) returns to `/me`.
@@ -206,6 +225,8 @@ pressed; the "My watches" Visibility and Sort comboboxes were left at their defa
   lands on `/signed-out` (303): h1 "Signed out", "Your registry session on this browser has
   ended.", links "Sign in again" and "Browse packages". The old session's `/me` then answers 302
   to `/login`.
+- `sign-out-edges`: `POST /logout` with no session answers 303 to `/`, and `/signed-out` opened
+  while signed in goes to `/me`.
 - `web-tokens`: with `OM_REGISTRY_WEB_TOKENS=on` and SSO, `POST /v1/auth/exchange` with
   `{"ticket","verifier"}` (43 base64url characters each) answers
   `{"token","expires_in":3600,"account":{"id","username","internal"}}` (`expires_in` follows
@@ -224,7 +245,9 @@ pressed; the "My watches" Visibility and Sort comboboxes were left at their defa
   replaces the chart app's origin with its own list; a listed origin is echoed only on the preflight
   and on a read that carries a bearer, and every other read, and every page, answers `*`. A web
   token's publishing name is judged on the account's current username ([Publish a
-  package](./publish-a-package.md) `current-username`).
+  package](./publish-a-package.md) `current-username`). The exchange has a limit of its own: after
+  about 300 posts at once from one address it answers 429 `{"error":"rate_limited"}` with
+  `retry-after: 1`.
 
 ## How to get to it (user POV)
 
@@ -332,3 +355,6 @@ Preconditions:
 - Aside's REPL `fetch()` does not share the tab's cookies: start the SSO sign-in by navigating the
   tab to `/login`, not with `fetch`, or `/sso` answers "This sign-in did not start in this
   browser".
+- To hold a revoke, let the stub answer `…/follows/revoke` with an error behind a switch, sign out,
+  wait for two sweeps, then clear the switch. `OM_REGISTRY_GRANT_REVOKE_SWEEP_MS=2000` keeps the
+  wait short.

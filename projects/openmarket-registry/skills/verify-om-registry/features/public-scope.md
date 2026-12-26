@@ -6,6 +6,9 @@ With the community on, the page is the publisher's profile, its packages grouped
 ([Community](./community.md) `profile-by-kind`). A scope that lists a feed also shows a provider block:
 how often its feeds are on time, each feed's reading, and a seal once staff verify the publisher.
 
+Re-driven 2026-12-27 on openmarket-registry `579e9af6` (the same tree as 2026-12-26; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; lane 18170): a package page
+under a platform scope, for the first time.
 Re-driven 2026-12-25 on openmarket-registry `364d63cd` (14 commits since `3c5d19fc`; fresh detached
 worktree, Bun 1.3.14; HTTP and `agent-browser`, because Aside could not connect to its browser;
 lanes 18194 and 18120): package titles on the rows and the 308 from `/@Acme`, both for the first
@@ -101,7 +104,9 @@ package was last driven 2026-12-02; a scope with only an unlisted kind was drive
   holds, while its page answers 404.
 - `scope-platform`: a platform scope (`@om-core`, claimed through the mirror door) carries
   `"publisher":{"scope":"@om-core","mark":"platform"}` in the API, where an ordinary scope has
-  `"mark":null`. Its `/@om-core` page answers 404: platform scopes have no public page.
+  `"mark":null`. Its `/@om-core` page answers 404: platform scopes have no public page. So does a
+  package page under it: `/@om-core/vwap-line` is 404 while `/v1/packages/om-core/vwap-line` answers
+  200.
 - `scope-card`: `GET /v1/scopes/:scope/card.jpg` returns a JPEG, named by the page's `og:image`.
 
 ## How to get to it (user POV)

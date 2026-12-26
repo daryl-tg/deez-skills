@@ -6,6 +6,11 @@ subscriber sets their size and venue address on it, and the provider's runner re
 subscribers and the event log of every change. Nobody else reads a provider's roster, and only the
 provider sees the record's Fees, Subscribers and sample count.
 
+Re-driven 2026-12-27 on openmarket-registry `579e9af6` (the same tree as 2026-12-26; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; lane 18170 with the `om-ledger`
+key and SSO): proved for the first time, `managed-record` with its owner-only rows, `managed-stats`,
+the tarball's contents check and the arm's refusals. It corrected the gotcha about an arm with no
+grant.
 Re-driven 2026-12-26 on openmarket-registry `579e9af6` (one commit since `364d63cd`; fresh detached
 worktree, Bun 1.3.14; HTTP only, because Aside could not connect and also reported a newer CLI;
 lanes 18180 and 18166): proved for the first time, the activation's refusals: a package that is not
@@ -56,12 +61,12 @@ were not driven; the page was read only for its status, not its text.
 
 ## Sub-features
 
-- `managed-publish`: a manifest with `"kind":"managed-strategy"` and a tarball of
-  `om-package.json`, `README.md` and `managed/manifest.json` publishes with 200 on a seed-token
-  lane with no switch of its own. The
-  listing in `managed/manifest.json` carries `mode` (`autopilot`), `provider.id` (the publishing
-  account) and `display_name`, `markets`, `limits`, `fee` and `assumptions`. `GET
-  /v1/packages/:scope/:name` reads `"kind":"managed-strategy"`, and `/@scope/name` answers 200.
+- `managed-publish`: a manifest with `"kind":"managed-strategy"` and a tarball of `om-package.json`,
+  `README.md` and `managed/manifest.json` publishes with 200 on a seed-token lane with no switch of
+  its own. The listing in `managed/manifest.json` carries `mode` (`autopilot`), `provider.id` (the
+  publishing account) and `display_name`, `markets`, `limits`, `fee` and `assumptions`. `GET
+  /v1/packages/:scope/:name` reads `"kind":"managed-strategy"`, and `/@scope/name` answers 200. A
+  tarball with any other file, or with no `README.md`, answers 422 `invalid_managed_strategy`.
 - `managed-activate`: `POST /v1/commerce/managed/activate` with the commerce service key, no
   bearer, and
   `{"package":"@scope/name","member_account_id","order_id","idempotency_key","expires_at":null,"source":"subscription"}`
@@ -69,7 +74,10 @@ were not driven; the page was read only for its status, not its text.
   The package's name is enough; no alias row (`script_id`) is needed.
 - `managed-arm`: `PATCH /v1/packages/:scope/:name/managed/:account` under the subscriber's bearer
   with `{"size_usd":100,"venue_address":"0x<40 hex>"}` answers the row with both set and
-  `"row_version":2`.
+  `"row_version":2`. Refusals: an account with no row on the package 404 `grant_not_found` ("no
+  grant row for account 'acct-other' on @scope/name: grant access first"), a venue address with
+  capitals or a size of 0 400, and a body whose `expected_row_version` is not the current one 409
+  `conflict` with `current_row_version`.
 - `roster`: `GET /v1/roster/:provider` under the provider's bearer answers
   `{"version":1,"cursor","entries":[{"provider_id","package","om_account_id","venue_address","size_usd","state","updated_at","expires_at","last_heartbeat_at","presence_expires_at"}]}`;
   another account answers 403 `forbidden` ("a provider may read only their own roster").
@@ -106,12 +114,16 @@ were not driven; the page was read only for its status, not its text.
   of that time (every 5 seconds; `OM_MANAGED_SWEEP_INTERVAL_MS`), and the events list it with
   `"actor":"system:expiry","reason":"expired"` (`src/managed-sweeper.ts`).
 
-- `managed-record`: from source, live verification pending. Once the ledger has posted stats for
-  the package (`POST /v1/internal/stats/packages`, [Service doors](./service-doors.md)
-  `door-admission`), the package page shows a Model (leader) and Realized (subscribers) table.
-  Only the owner reads the Realized sample count and the Fees and Subscribers rows; anyone else
-  reads "n/a" for samples and no Fees or Subscribers rows (`isOwner` in `src/server.ts`, the
-  `managedStats` table in `src/pages.ts`).
+- `managed-record`: the package page's "Managed execution" section reads "No track record published
+  yet." until the ledger posts stats. Then a table compares "Model (leader)" with "Realized
+  (subscribers)": Return, Coverage, Win rate, Max drawdown and "Calls / samples". Only the signed-in
+  owner reads the Realized sample count ("7") and the rows "Fees excluded $12.50" and "Subscribers
+  n/a 3"; a visitor and another signed-in account read "n/a" for the samples and neither row
+  (`isOwner` in `src/server.ts`, the `managedStats` table in `src/pages.ts`).
+- `managed-stats`: `POST /v1/internal/stats/packages` with the `om-ledger` key and `x-om-account-id`
+  stores the ledger's numbers: 200 `{"ok":true,"written":true}`, and `"written":false` when the same
+  body comes again. An extra field answers 422 `validation` ("Unrecognized key"), an `as_of` more
+  than five minutes ahead 422 `validation`, and an Indicator 409 `not_managed_strategy`.
 
 ## How to get to it (user POV)
 
@@ -149,6 +161,10 @@ Preconditions:
   with `"reason":"refund"` and a fresh key, and one more activation (still `killed`). Then activate
   another account with `expires_at` four seconds ahead and wait 13 seconds. Second view: `GET
   $O/v1/roster/acct-dev/events?since=0` with `dev-token` lists every step.
+- **Record.** Add `om-ledger:svc-ledger` to the service keys and SSO to the lane. Open
+  `/@acme/funding-arb` ("No track record published yet."), post the body `statsBody()` builds in
+  `test/managed-stats.test.ts` with this package's name and an `as_of` in the past, and post it
+  again. Second view: the page signed out, as the owner, and as another signed-in account.
 
 ## Gotchas
 
@@ -156,8 +172,10 @@ Preconditions:
   `provider_mismatch` (`src/managed-strategy.ts`).
 - The activation call needs no bearer; the service key is the caller, and `x-om-account-id` must be
   there (`svc` and `orange-outbox` both work): without it the answer is 400.
-- On 2026-12-06 the provider also granted the subscriber the package (`POST …/grants`) before
-  the arm. On 2026-12-09 the arm answered 200 with no grant before it, so it needs none.
+- On 2026-12-06 the provider also granted the subscriber the package (`POST …/grants`) before the
+  arm. On 2026-12-09 the arm answered 200 with no grant before it, because the activation had
+  already made the row. With neither an activation nor a grant it answers 404 `grant_not_found`
+  (2026-12-27).
 - Activating an Indicator answers 409 `not_managed_strategy` ("… the managed door serves only
   managed-strategy packages"), a deleted package 410 `package_deleted`, and an unknown one 404
   `unknown_package`.

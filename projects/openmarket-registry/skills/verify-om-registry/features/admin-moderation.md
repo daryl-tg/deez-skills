@@ -14,6 +14,12 @@ On a registry with a feeds relay, the package queue also lists the feeds the rel
 the new sold feeds waiting for a look before sale. Staff can then freeze a feed, stop a listing's
 sales, hold a seller's payouts and mark a verified provider.
 
+Re-driven 2026-12-27 on openmarket-registry `579e9af6` (the same tree as 2026-12-26; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; lane 18170 with the
+`pim-moderation` key, lane 18166 with the community, lane 18172 on a Mongo store): proved for the
+first time, `operator-scripts`, a lift by the moderation key, the actor a service names in the
+record, the limits on a note and a sentence, and a freeze refused for a banned account. Not driven:
+the keyboard path, and the purge, import, merge, mirror, claim and artwork scripts.
 Re-driven 2026-12-24 on openmarket-registry `3c5d19fc` (the same tree as 2026-12-23; fresh detached
 worktree, Bun 1.3.14; because Aside could not connect to its browser, the browser steps ran on
 `agent-browser`): proved for the first time, `report-close` over HTTP (lane 18172), "Approve" on a
@@ -169,10 +175,16 @@ review](./scope-review.md).
   `src/server/routes/admin-pages.ts`).
 - `service-suspend`: a moderation service key (`pim-moderation` on the default roster) suspends with
   `PATCH /v1/packages/:scope/:name` `{"moderation_suspended":true,"reason":"…"}`. The owner's
-  `…/summary` then carries `suspended`, `suspension_reason` and `abuse_contact`, and the owner's page
-  shows "Suspended by moderation on Dec 16, 2026. Reason: … Nobody can install or view it. To
+  `…/summary` then carries `suspended`, `suspension_reason` and `abuse_contact`, and the owner's
+  page shows "Suspended by moderation on Dec 16, 2026. Reason: … Nobody can install or view it. To
   appeal, write to <address> with the package name." as a mail link. The address is
   `OM_REGISTRY_ABUSE_CONTACT`, else `abuse@openmarket.xyz` (the default from source).
+  `{"moderation_suspended":false}` with the same key lifts it. The call may name who decided in
+  `x-om-actor-id`, and `/admin/audit` shows that name.
+- `decision-limits`: a note over 2,000 characters or a sentence for installers over 300 answers a
+  400 page "Action refused" and changes nothing. The JSON list takes only `status=new` or `closed`;
+  `GET /v1/admin/reports?status=x` answers 400. On an account's page, freezing one that is already
+  banned answers 409 ("this account is banned; unban it instead").
 - `queue-order`: rows sort rights owner cases first, by answer date (the chip "rights owner · answer
   by <date>"), then by reporters in the last 7 days ("1 · 1 reporter in 7 d"), then by the oldest
   open report (`compareQueueRows` in `src/server/routes/admin-pages.ts`). A report never suspends
@@ -204,6 +216,17 @@ review](./scope-review.md).
   every scope the account owns, and the scope page shows the seal ([Public scope
   page](./public-scope.md) `scope-provider`). It then offers "Update provider mark" and "Remove
   provider mark". An account with no scope answers 404.
+- `operator-scripts`: an operator reads or repairs a registry's database from a checkout with `bun
+  scripts/admin/<script>.ts` (`scripts/admin/README.md`). Every script prints `target database:
+  <name>` first. `recent.ts <N>` lists the last versions with their publisher, `demand.ts` the
+  searches that found nothing, and `census-kinds.ts` the rows by kind. A backfill
+  (`backfill-first-published.ts`, `backfill-managed-subscriptions.ts`, `backfill-agent-sheets.ts`)
+  is a dry run unless it gets `--apply`: `backfill-first-published.ts` says "would set
+  @acme/vol-bands first_published_at=…", then with `--apply` "SET …" and "applied: stamped=1", and a
+  third run finds none missing. A read with no `OM_REGISTRY_MONGO_DB` uses `om-registry` and says
+  so; `--apply` without it exits 2. While `REGISTRY_KSCRIPT_WRITE_FENCE=on`, `--apply` is refused
+  with exit 1. `scripts/rename-stale-scopes.ts` stops unless `OM_REGISTRY_MONGO_URL`,
+  `OM_REGISTRY_PEOPLE_URL` and `OM_VIEWER_KEY` are set.
 - `feed-takedown`: suspending a feed's package also tells the relay `"state":"suspended"`, asks
   orange to stop and refund a sold one (`listings/<listing>/suspension`, `"refundUnused":true`) and
   mails the creator, each its own history row: "orange: suspended, 1 subscription canceled, 2
@@ -387,6 +410,12 @@ Preconditions:
   `listings?pendingReason=staff_review`. Send a `check_held` event, then post each verb to
   `/admin/moderate` with the page's `csrf`, `note`, `back`, the target (`feed`, `listing`,
   `account_id` or `package`) and `reason_shown`. Second view: the stub's log and the history rows.
+- **Operator scripts.** Only against a lane's own throwaway database (README "A Mongo lane"), never
+  a shared one. With packages published on the lane, run `OM_REGISTRY_MONGO_URL=<lane url>
+  OM_REGISTRY_MONGO_DB=<lane db> bun scripts/admin/recent.ts 5` from the driven worktree, then
+  `demand.ts` and `census-kinds.ts`. For the backfill, unset `first_published_at` on one package
+  row, run `backfill-first-published.ts`, the same with `--apply`, and once more. Second view: the
+  package's summary carries `first_published`.
 
 ## Gotchas
 

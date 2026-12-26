@@ -5,6 +5,10 @@ Each sync grants access to the members who hold a mapped role and have linked th
 account, and takes it away when they lose the role or the server is disconnected. Whop connects
 through a company API key instead. On a lane, fixture files stand in for both vendors.
 
+Re-driven 2026-12-27 on openmarket-registry `579e9af6` (the same tree as 2026-12-26; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; lane 18192 with a Whop stand-in
+on 18119 for its API and its OAuth): proved for the first time, `whop-company`, `whop-webhook`,
+`whop-member` and `sync-times`. Not driven: the real Whop, and a live Discord.
 Re-driven 2026-12-26 on openmarket-registry `579e9af6` (one commit since `364d63cd`; fresh detached
 worktree, Bun 1.3.14; HTTP only, because Aside could not connect and also reported a newer CLI; lane
 18180 with the fixtures and 18112 and 18170 for the Whop boots): proved for the first time,
@@ -125,9 +129,23 @@ were not driven.
   configured app is <client id>)` or `… not checked: <reason>`. Live verification pending: the
   Discord base is fixed to `https://discord.com/api/v10`, and a live Discord app also needs the
   orange service key env.
-- Whop company keys, member confirm and webhooks: live verification pending. From source
-  (`src/connectors/whop/oauth.ts`), the member sign-in URL carries a random `nonce`, which Whop
-  requires.
+- `whop-company`: `POST /v1/me/connectors/whop/company` with `{"api_key"}` reads the company with
+  that key and answers a ticket; `POST …/install/confirm` with it answers the connection, and the
+  sharing hub lists the company ("Nightly Co"). The registry then registers a webhook at Whop for
+  the four membership events. The key is in no answer. A key Whop refuses answers 400
+  `whop_key_invalid` ("Whop does not accept this API key"), and one that lacks a right 400
+  `whop_key_permissions` with `"issues":["plan:basic:read"]`.
+- `whop-webhook`: a delivery Whop signed with the webhook's secret answers 200 `{"received":true}`,
+  and the same delivery again says it is a duplicate. A bad signature, or one more than five minutes
+  old, answers 401, and a body over 512 KiB 413.
+- `whop-member`: a member's `…/whop/member/start` gives the Whop sign-in address, with a random
+  `nonce` that Whop requires. The callback answers 302 to the chart app with `?whop_ticket=…`, and
+  the confirm with that ticket answers `{"linked":true}`. The ticket is good once: used again it
+  answers 410 `ticket_invalid`. Another account's confirm answers 403 `account_mismatch` and spends
+  it, so the member's own confirm then reads 410 too.
+- `sync-times`: `GET /v1/me/sharing` shows how often connections sync, `sync_minutes`
+  (`OM_REGISTRY_CONNECTOR_SYNC_INTERVAL_MS`: 120000 reads 2) and `reconcile_hour_utc`
+  (`OM_REGISTRY_CONNECTOR_RECONCILE_HOUR_UTC`).
 
 ## How to get to it (user POV)
 
@@ -169,6 +187,16 @@ Preconditions:
   `other-token`, read `state` from `authorize_url`, and `curl -s -o /dev/null -w '%{redirect_url}'`
   the callback `…/v1/connectors/whop/member/callback?state=<state>&code=x`; repeat with a fresh
   state and `&error=access_denied&error_description=nope`. Read both lines in the lane log.
+- **Whop company and member.** Start a lane as in the boot check with
+  `OM_REGISTRY_WHOP_API_BASE=http://127.0.0.1:<stub port>/api` as well. The stub answers, under
+  `/api`, `GET …/accounts` with `{"data":[{"id":"biz_1","title":"Nightly
+  Co"}],"page_info":{"has_next_page":false,"end_cursor":null}}`, `…/permissions` with a
+  `{"action","granted"}` row for each of `member:basic:read`, `member:email:read`,
+  `plan:basic:read`, `developer:manage_webhook` and `webhook_receive:memberships`, `POST …/webhooks`
+  with `{"id","webhook_secret"}`, and empty pages for plans and memberships; beside it, `/token`
+  with an access token and `/userinfo` with a `sub`. Connect the company, read the secret the stub
+  handed out, sign a membership event with it and post it twice, then once with a bad signature. For
+  the member, start with `other-token`, fetch the callback once, and confirm the ticket.
 - **Disconnect.** `DELETE` the connection; the summary with `other-token` reads 403 again.
 
 ## Gotchas

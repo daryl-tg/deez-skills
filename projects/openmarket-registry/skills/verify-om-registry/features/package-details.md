@@ -9,6 +9,9 @@ disclosure, with no tabs. An agent-plugin is hidden from the public while the co
 No page shows a usage number to anyone: there is no Installs fact, and the summary sends
 `"downloads":null`.
 
+Re-driven 2026-12-27 on openmarket-registry `579e9af6` (the same tree as 2026-12-26; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; lane 18170): proved for the
+first time, the page of a managed strategy.
 Re-driven 2026-12-26 on openmarket-registry `579e9af6` (one commit since `364d63cd`; fresh detached
 worktree, Bun 1.3.14; HTTP only, because Aside could not connect and also reported a newer CLI;
 lanes 18126 and 18166): proved for the first time, `version-page`, and an internal-only agent read
@@ -182,7 +185,10 @@ record](./watch-pack-and-trading-record.md); feeds have [Feeds](./feeds.md).
   `install_accounts` and no `boost`, for the owner and anyone else; a versionless resolve
   (`GET /v1/packages/:scope/:name`) carries no `install_accounts` and counts nothing. A package page
   sends no `server-timing` header.
-- Managed variants: live verification pending.
+- `managed-page`: a managed strategy's page reads "managed strategy" in its head and has a section
+  "Managed execution" with the mode in words ("Autopilot (the provider's Pen executes on your
+  account within the listing's caps)") and the track record ([Managed
+  strategies](./managed-strategies.md) `managed-record`).
 
 ## How to get to it (user POV)
 

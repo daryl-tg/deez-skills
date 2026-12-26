@@ -6,6 +6,9 @@ for review. Clients send the same report as JSON, and each reporter gets a small
 per minute. On a registry with a feeds relay, a creator feed that has no package can be reported too,
 and a rights owner can leave an email and is owed an answer in two working days.
 
+Re-driven 2026-12-27 on openmarket-registry `579e9af6` (the same tree as 2026-12-26; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; lane 18170 with SSO): proved
+for the first time, the page form's repeat and limit, and a bad bearer on the JSON door.
 Re-driven 2026-12-26 on openmarket-registry `579e9af6` (one commit since `364d63cd`; fresh detached
 worktree, Bun 1.3.14; HTTP only, because Aside could not connect and also reported a newer CLI; lane
 18126): proved for the first time, `report-honeypot` and the JSON door's 400 for a broken body and
@@ -91,11 +94,11 @@ proved in [Admin moderation](./admin-moderation.md).
 - `report-sent`: "Report received" and "Thanks. @scope/name is flagged for review; …", with "Back to
   the registry".
 - `report-json`: `POST /v1/packages/:scope/:name/report` with `{"reason","category"?,"details"?}`
-  answers 201
-  `{"ok":true,"id","updated":false}`; the same reporter again answers 200 `"updated":true` with the
-  same id. Reasons are `malware`, `credential-theft`, `spam`, `impersonation`,
-  `copied_licensed_data`, `false_or_misleading`, `personal_data` and `other` (`REPORT_REASONS`); the
-  form still offers the older five.
+  answers 201 `{"ok":true,"id","updated":false}`; the same reporter again answers 200
+  `"updated":true` with the same id. Reasons are `malware`, `credential-theft`, `spam`,
+  `impersonation`, `copied_licensed_data`, `false_or_misleading`, `personal_data` and `other`
+  (`REPORT_REASONS`); the form still offers the older five. From source, `details` past 2,000
+  characters are cut without a word, while a feed report's `text` over 4,000 is refused with 400.
 - `feed-report`: `POST /v1/feed-reports` with exactly
   `{"address":"@scope/name","reason","text","rights_owner"?,"contact_email"?}` answers 201
   `{"ok":true,"id","updated":false}` and a repeat 200. Reasons are `copied_licensed_data`,
@@ -117,11 +120,13 @@ proved in [Admin moderation](./admin-moderation.md).
   one), and "Rights owner report (answer within 2 working days): …" for a new claim, on a repeat
   too. It never names a reporter. A value that is not an http(s) URL stops the boot.
 - `report-limit`: the sixth report from one reporter within a minute answers 429
-  `report_rate_limited` with `retry-after: 60`.
+  `report_rate_limited` with `retry-after: 60`. The page form shares the budget: a repeat reads
+  "Report updated", and the sixth shows a 429 page "Too many reports" with `retry-after: 60`.
 - `report-refused`: a `content-type` other than `application/json` answers 415
   `unsupported_media_type`, a body that does not parse 400 `bad_request` ("the report body is not
   valid JSON"), one over 16 KB 413 `payload_too_large`, an unknown reason or category 400
-  `bad_request`, and an unknown package 404.
+  `bad_request`, and an unknown package 404. A bearer the registry does not know is refused, not
+  treated as signed out: 503 `verifier_not_configured` on a seed-token lane.
 - `report-honeypot`: the page form has a field people do not see, `website`. A post that fills it
   answers 303 to the package page like nothing happened, and stores no report (the
   `upsertOpenReport` count does not move).

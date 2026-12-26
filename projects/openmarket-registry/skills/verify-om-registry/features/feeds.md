@@ -17,6 +17,10 @@ can keep a feed unlisted, and showing it to everyone waits for the relay's check
 feeds in [Admin moderation](./admin-moderation.md) `held-checks`; the relay reports holds through
 [Service doors](./service-doors.md) `feed-events`.
 
+Re-driven 2026-12-27 on openmarket-registry `579e9af6` (the same tree as 2026-12-26; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; lanes 18194 and 18120 on a
+Mongo store): proved for the first time, `feed-manifest-limits`, and a feed on sale that cannot go
+private. Every feed check behaves on Mongo as in memory. Limitations: only stub relays.
 Re-driven 2026-12-26 on openmarket-registry `579e9af6` (one commit since `364d63cd`; fresh detached
 worktree, Bun 1.3.14; HTTP only, because Aside could not connect and also reported a newer CLI; lane
 18194): proved for the first time, `sold-feed-page`.
@@ -103,12 +107,17 @@ one bar drew no chart on the feed page.
 
 ## Sub-features
 
-- `feed-publish`: `POST /v1/publish` with a `live-series` manifest answers 200 when the relay's
-  `GET /api/v2/feeds/{scope}/{name}` answers 200 with `{"owner":"<publisher account>"}`; the
-  registry sends `x-om-service-key` (the `ALERT_TOPICS_SERVICE_KEY`) and `x-om-account-id`. Another
-  owner is 422 `feed_missing` ("the relay does not name this account as the owner of
-  @acme/kl-aqi; …"), and so is a feed the relay does not hold. A title that poses as the platform is
-  422 `display_name_reserved`.
+- `feed-publish`: `POST /v1/publish` with a `live-series` manifest answers 200 when the relay's `GET
+  /api/v2/feeds/{scope}/{name}` answers 200 with `{"owner":"<publisher account>"}`; the registry
+  sends `x-om-service-key` (the `ALERT_TOPICS_SERVICE_KEY`) and `x-om-account-id`. Another owner is
+  422 `feed_missing` ("the relay does not name this account as the owner of @acme/kl-aqi; …"), and
+  so is a feed the relay does not hold. A title that poses as the platform is 422
+  `display_name_reserved`. A relay that fails during a publish answers 422 `feed_missing` too, and
+  the message says what it answered ("(it answered 500)").
+- `feed-manifest-limits`: a feed's manifest is refused with 422 `invalid_manifest` outside these
+  limits: `cadence_s` one of 0, 60, 300, 900, 1800, 3600, 14400, 86400 or 604800 seconds; a title of
+  80 characters; units of 16; 8 markets; 8 values, each with a lower-case key; no `permissions`.
+  `visibility` is `public`, `unlisted` or `private`; `members` is refused.
 - `feed-state`: the FEED table's State row reads `checked 2 hours ago · data as of 29 Nov · source
   lagging` from the head's `received_at`, `last_ts` and `clock_state`; `provider_silent` reads
   `checked 20 days ago · … · provider silent` (`feedTrustWords` in `src/pages.ts`). A feed whose
@@ -154,7 +163,9 @@ one bar drew no chart on the feed page.
   keeps only feeds with a live, priced sale (without the kind it filters nothing). Every order
   leaves out a feed whose head says `"shown":false`, and `total` drops with it.
 - `feed-unlisted`: a manifest may say `"visibility":"unlisted"`. The feed publishes, opens by its
-  address and is in no list; `…/summary` of a feed carries `visibility`.
+  address and is in no list; `…/summary` of a feed carries `visibility`. A feed with a live sale may
+  be unlisted but not private: 409 `sale_live` ("… a private package cannot be bought; pause its
+  listing in OpenMarket Charts first, then make it private (unlisted keeps it on sale)").
 - `feed-show-gate`: making a feed public, by `PATCH /v1/packages/:scope/:name` or by a publish,
   reads the owner's head first (`feedShowGate` in `src/feeds/unlisted-gate.ts`). `check.state`
   `held` answers 409 `feed_check_held`, and from source so does `refused`; `queued` answers the same

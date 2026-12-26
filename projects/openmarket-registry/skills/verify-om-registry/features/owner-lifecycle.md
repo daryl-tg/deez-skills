@@ -7,6 +7,10 @@ Indicator's launch. The owner reads no usage number: an Indicator carries only i
 week's rank board, the same answer every reader gets. Every call is a `/v1` JSON route under
 `authenticate`, so a seed token drives all of it.
 
+Re-driven 2026-12-27 on openmarket-registry `579e9af6` (the same tree as 2026-12-26; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; lane 18170): proved for the
+first time, the `via` of a terms acceptance. The 2026-12-26 lanes passed again, in memory and on a
+Mongo store.
 Re-driven 2026-12-26 on openmarket-registry `579e9af6` (one commit since `364d63cd`; fresh detached
 worktree, Bun 1.3.14; HTTP only, because Aside could not connect and also reported a newer CLI; lane
 18126): proved for the first time, the limits on a yank's advisory.
@@ -108,6 +112,7 @@ page](./watch-pack-and-trading-record.md) and [Community](./community.md).
   `standing.popular.state` to `listed` on the next read, on the same process.
 - `terms-accept`: `POST /v1/me/terms` with `{"version":"<required_version>"}` answers 200
   `{"accepted_version","accepted_at"}`; another version answers 400 `terms_version_mismatch`.
+  `"via"` may say where the person accepted ([Sign-in](./sign-in-and-account.md) `terms-via`).
 - `publish-validate`: `POST /v1/publish/validate` takes the publish form and writes nothing. A
   watch-pack, wrun-indicator, managed-strategy or agent-plugin on a lane that enables it answers
   200 `{"ok":true,"validate_only":true,…,"writes":0}`; an ontology-pack answers 422

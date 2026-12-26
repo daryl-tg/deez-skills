@@ -4,6 +4,10 @@ Static pages explain how the marketplace works and its terms; the terms also rea
 artwork collection is public, and the service reports its health and metrics, including a count and
 a timing of every answer, pages included, by route family.
 
+Re-driven 2026-12-27 on openmarket-registry `579e9af6` (the same tree as 2026-12-26; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; lane 18170 with `METRICS_APP`
+set, and the 2026-12-26 lanes again): proved for the first time, the `app` label following
+`METRICS_APP`.
 Re-driven 2026-12-20 on openmarket-registry `f02f15fd` (fresh detached worktree, Bun 1.3.14; HTTP
 only, because Aside still reported a newer CLI, 2.26.1218.1125 over the installed 2.26.1215.1717;
 lane 18140): `/metrics` with `path="/v1/internal/rank-board"` and `path="/v1/internal/rank-facts"`
@@ -99,7 +103,9 @@ account page](./sign-in-and-account.md).
   `font-src 'self'`. The Watches page's mascot is a `png` and a `gif`. An unknown hash of a css or
   js file falls through to the router's JSON 404, while an unknown woff2, png or gif hash answers an
   empty 404.
-- Every series carries `app="openmarket-registry"` first (from `METRICS_APP`).
+- `metrics-app`: every series carries `app="openmarket-registry"` first, or the name in
+  `METRICS_APP` (`app="nightly-lane"`). The name takes small letters, digits and inner hyphens; an
+  underscore stops the boot.
 
 ## How to get to it (user POV)
 

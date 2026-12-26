@@ -9,6 +9,10 @@ link does not let them back in. The owner also edits the listing's name and desc
 the owner included, learns how many people saw the Indicator: the seen mark is kept for shipped apps
 and counts nothing, and the reach reads are gone.
 
+Re-driven 2026-12-27 on openmarket-registry `579e9af6` (the same tree as 2026-12-26; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; lane 18164, booted with one
+grant long expired): proved for the first time, `access-sweep` removing a row and `member-renew`.
+Not driven: a grants batch row other than `not_found`, since no route writes an alias.
 Re-driven 2026-12-26 on openmarket-registry `579e9af6` (one commit since `364d63cd`; fresh detached
 worktree, Bun 1.3.14; HTTP only, because Aside could not connect and also reported a newer CLI; lane
 18160): proved for the first time, `ask-ignored`.
@@ -158,6 +162,14 @@ another account, no bearer and a missing row. Limitations: groups, personal link
 - `sweep`: `POST …/access/batch` with `{"remove":["id:<account>"],"sweep":true}` takes the access
   away and remembers nothing, so the person may join again. A `sweep` that is not a boolean answers
   400 ("'sweep' must be a boolean").
+- `access-sweep`: about a minute after boot, then once a day, the registry removes Indicator grant
+  rows that expired more than seven days ago and logs `registry: access sweep removed 1 expired
+  grant row(s) (expired before <time>)`. A live grant and one that expired a day ago stay
+  (`src/server/access-sweep.ts`).
+- `member-renew`: `PATCH /v1/groups/<label>/members/<account>` with `{"expires_at":"<date>"}` renews
+  that person (200 `"renewed":true`), and `null` lets them stay for good. An empty body answers 400,
+  a person who is not in the group 404 `member_not_found`, and `GET /v1/groups/events` lists
+  `member-renew`.
 - `clan-share`: `POST …/grants` with `{"subject":{"type":"clan","id":"<24 hex>"}}` answers
   `{"grant":{…,"subject":{"type":"group","id":"clan:<id>"},"subject_label":"Night
   Desk","rights":["discover","install"]}}`. It needs an Indicator published with
@@ -388,6 +400,10 @@ Preconditions:
 - **Run access.** With the package private and no grant:
   `curl -sS -w ' %{http_code}' $O/v1/packages/acme/vol-bands/1.0.0/run-access -H "$H"` reads 204,
   with `$X` 403 `not_entitled`; a public package reads 204 with no bearer, and `acme/no-such` 404.
+- **Access sweep.** On a lane with the `orange` key, activate a grant ([Service
+  doors](./service-doors.md) `pinned-agent-grant`) with `expires_at` in 2020, one that expired
+  yesterday and one with no end, all within a minute of `up`. Two minutes later read the lane log
+  for the sweep's line, and `GET …/grants` as the owner for the two rows that stay.
 
 ## Gotchas
 

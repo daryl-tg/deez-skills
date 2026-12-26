@@ -9,6 +9,11 @@ reports a feed's held checks, refusals, appeals and plan ends through the feed e
 hands a usage count to a service: the catalog's `downloads` is a place, and a receipt carries no
 install count.
 
+Re-driven 2026-12-27 on openmarket-registry `579e9af6` (the same tree as 2026-12-26; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; lanes 18170, 18164 and 18142):
+proved for the first time, `paint-verdict`, `verify-url`, the commerce grants door's chain rule, the
+mirror door's `published_at`, the ledger's stats write, and the service name in the registry's own
+token. Not driven: `OM_REGISTRY_BACKEND_*` read routing and the search indexer's key.
 Re-driven 2026-12-26 on openmarket-registry `579e9af6` (one commit since `364d63cd`; fresh detached
 worktree, Bun 1.3.14; HTTP only, because Aside could not connect and also reported a newer CLI; lane
 18166 with every roster env below set to one other key): proved for the first time, `rosters` and
@@ -187,6 +192,13 @@ agent pin was not driven on its own.
   with their own key and `x-om-account-id`. `POST /v1/internal/mirror/publish` answers 503 with no
   key (the bearer path's `verifier_not_configured`), 403 with another key, and 400 "expected
   multipart/form-data …" with its own.
+- `paint-verdict`: `POST /v1/internal/paint-verdicts` with the `paint-verdict` key,
+  `x-om-account-id` and `{"package","version","verdict"}` answers `{"ok":true,"written":true}`, and
+  the package's reads then carry the verdict. A verdict whose weight does not match its numbers
+  answers 422, a version that is not published 404 `version_not_found`, and another service's key
+  403 `service_scope`. The ledger's stats write is [Managed strategies](./managed-strategies.md)
+  `managed-stats`, and the mirror door's platform row [Catalog and search](./catalog-search.md)
+  `search-api`.
 - `rosters`: each door admits the key names in its own env, a comma list that replaces the default:
   `OM_REGISTRY_FEED_EVENT_SERVICE_NAMES` (`tharamine`), `OM_REGISTRY_CATALOG_SERVICE_NAMES`
   (`orange,tharamine`), `OM_REGISTRY_LEDGER_SERVICE_NAMES` (`om-ledger`, the stats door),
@@ -198,6 +210,17 @@ agent pin was not driven on its own.
   `OM_REGISTRY_SOURCE_SERVICE_NAMES` (`kscript-backend,kscript-alerts`) works the other way: it
   limits those keys to the executor reads, and `GET /v1/me` answers them 403 "scoped to the executor
   read surface".
+- `service-identity`: the token the registry signs for its own calls to orange names it in `sub`,
+  `OM_REGISTRY_ORANGE_SERVICE_NAME` when set (`registry-n1` on a lane that set it).
+  `om_registry_executor_reads_total{app,executor,outcome}` on `/metrics` counts each executor's
+  reads by its key's name (`executor="kscript-backend",outcome="allow"`).
+- `verify-url`: with `OM_REGISTRY_VERIFY_URL` set, an unknown bearer is checked by a request to that
+  URL. `OM_REGISTRY_VERIFY_HEADER` names the header that carries it: with `x-api-key` the verifier
+  receives the bare key there and no `Authorization` header.
+- `grant-chains`: a commerce key that is not `orange` writes grants for an on-chain sale and must
+  name its chain: no chain answers 400 `chain_required`, and one outside
+  `OM_REGISTRY_COMMERCE_GRANT_CHAINS` 403 `chain_not_accepted`; with `solana:mainnet` listed that
+  chain is taken. An entry that is not shaped `solana:<cluster>` stops the boot.
 
 - `pinned-agent-grant`: `POST /v1/commerce/package-grants/activate` with the commerce key and
   `{"package":"@acme/combo-paid","account_id":"acct-other","source":"purchase","expires_at":null,"txn_ref":"ord_n1","idempotency_key":"evt_n1"}`
@@ -267,7 +290,8 @@ agent pin was not driven on its own.
   mails the creator through orange's `creator-notices`. Refusals: no key 401, another service's key
   403 `service_scope`, no account header or an extra key 400, over 16 KB 413. Without
   `FEEDS_RELAY_ORIGIN` the door is 404 (`src/feeds/staff/feed-events.ts`).
-- Sales, managed activation and the other doors' writes: live verification pending.
+- The read routing by `OM_REGISTRY_BACKEND_PACKAGES` and `OM_REGISTRY_BACKEND_SCOPES` (`mongo`,
+  `shadow` or `tharamine`, from source) and the search indexer's key: live verification pending.
 
 ## How to get to it (user POV)
 
@@ -300,6 +324,9 @@ Preconditions:
 - **Admission.** For each door, a bodyless `POST` with no key, then with `svc-orange` and
   `-H 'x-om-account-id: acct-dev'`, then with the door's key, the same account header and
   `-H 'content-type: application/json' -d '{}'`.
+- **Paint verdict.** Publish an Indicator, take a verdict from `test/paint-verdict-door.test.ts`,
+  and post it with `svc-paint`; then with `"version":"9.9.9"` and with `svc-orange`. Second view:
+  `GET /v1/packages/<scope>/<name>`.
 
 - **Distribution.** With `-H 'x-om-service-key: svc-tharamine' -H 'x-om-account-id: acct-dev' -H
   'x-om-distribution-client-id: CLI-acme'`, `PUT` the association, repeat it with `CLI-other`

@@ -4,6 +4,11 @@ A publisher sends a package to the registry with `POST /v1/publish`: a manifest 
 `om-package.json` matches it, under a bearer the registry's verifier accepts. The answer names the
 package's page, and the version is then readable through the API and downloadable as a tarball.
 
+Re-driven 2026-12-27 on openmarket-registry `579e9af6` (the same tree as 2026-12-26; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; lane 18170 with SSO, web tokens
+and the tharamine stub, lane 18164): proved for the first time, `publish-conflicts`, the validate
+and a web session's own publish under a username held in two spellings, the web form's refusals and
+size limit, and a service exempt from the new-name limit. Not driven: the real tharamine.
 Re-driven 2026-12-26 on openmarket-registry `579e9af6` (one commit since `364d63cd`; fresh detached
 worktree, Bun 1.3.14; HTTP only, because Aside could not connect and also reported a newer CLI; lane
 18166 with SSO and web tokens against a tharamine stub that keeps spellings apart, and the
@@ -112,6 +117,13 @@ scope is in [Scope review](./scope-review.md).
 - `publish-ok`: a valid publish answers 200 with `{"name","version","listing_url"}`.
 - `publish-refused`: no bearer, or a bearer the verifier does not know, answers 503
   `verifier_not_configured` when the only verifier is seed tokens.
+- `publish-conflicts`: what a signed-in publisher's own mistake answers. A name and version already
+  there is 409 `version_exists`, with the same bytes too; a new version of another kind 409
+  `package_kind_conflict`; a name one character from an existing one 403 `name_confusable`; a
+  reserved scope 403 `scope_reserved`. The manifest and tarball are judged with 422:
+  `dependencies_not_supported`, `manifest_mismatch`, `invalid_tarball` (not a gzip) and
+  `credentials_detected`, whose `issues` names the file and the kind of key ("README.md:
+  aws_access_key_id") and never the key.
 - `listed-publish`: a wrun-indicator (with `REGISTRY_WRUN_KINDS=on`) publishes and lists; an
   agent-plugin publishes on any lane but stays internal-only while the community is off.
 - `live-share-publish`: a watch pack whose manifest carries a `share` tuple publishes only with a
@@ -143,7 +155,9 @@ scope is in [Scope review](./scope-review.md).
   next new name answers 429 `new_name_limit` with `next_at` and a `retry-after` header.
   `OM_REGISTRY_NEW_NAME_BURST` and `OM_REGISTRY_NEW_NAME_REFILL_MINUTES` set the two numbers, and
   the message names them ("1 at once, then 1 every 2 minutes") and adds "Existing packages take new
-  versions now."
+  versions now." A key named in `OM_REGISTRY_NAME_LIMIT_EXEMPT_SERVICES` is not held to it: with
+  `alt` listed, `svc-alt` published seven new names in a row on a lane where another key's sixth
+  answered 429.
 - `version-limit`: an account lands at most 30 new versions an hour across its existing packages; the
   next answers 429 `version_rate_limit` ("version limit: 30 new versions an hour; the next one is
   accepted at 22:36 UTC") with `next_at` and `retry-after`. The first version of a new name counts
@@ -200,7 +214,9 @@ scope is in [Scope review](./scope-review.md).
   `lunar`; before, it was 403 `scope_not_username`. The first of the two to publish claims it: the
   other then reads 403 `scope_forbidden` ("scope '@orbit' is owned by another account"). An account
   that no longer holds its spelling, or whose lower-case name is now another account's, still reads
-  403 `scope_not_username`.
+  403 `scope_not_username`. `/v1/publish/validate` judges the name the same way (200
+  `"validate_only":true,"writes":0`, or the 403), and so does a web session's own form at
+  `/publish/handoff` (200, and the scope is theirs).
 - `scope-move`: when an account's username changed and its web token names the new one, its next
   publish into the new name moves the whole scope there and answers 201 (any other publish answers
   200). If tharamine does not move the chart links the publish answers 503 `relink_unavailable` and
@@ -209,15 +225,17 @@ scope is in [Scope review](./scope-review.md).
   doors](./service-doors.md) `scope-rename`). With `OM_REGISTRY_PLATFORM_API_URL` set, a key whose
   username the platform cannot give answers 503 `username_unavailable`, and a scope that is not its
   username 403 `scope_not_username`.
-- `web-publish-handoff`: with `OM_REGISTRY_WEB_PUBLISH=on` (a strict word: `on`, `off` or unset;
-  `1` stops the boot) and SSO, `GET /publish/handoff?origin=<chart origin>` shows a signed-in
-  person h1 "Publish an Indicator" ("Open this page from the chart app's Publish button.") with a
-  form of `csrf`, `chart_origin`, `manifest`, a `tarball` file and, while the account owes the
-  marketplace terms, the checkbox `terms_version`. `POST /publish/web` from the registry's own
-  origin answers a result page whose `data-payload` is `{"ok":true,"name","version","url"}`, or
-  `{"ok":false,"error":"<code>: <message>"}` with the HTTP status (403 `terms_required` without
-  the checkbox, 403 `scope_not_username` for a stale minted name). The origins are
-  `OM_REGISTRY_WEB_PUBLISH_ORIGINS`, by default the chart app URL's origin.
+- `web-publish-handoff`: with `OM_REGISTRY_WEB_PUBLISH=on` (a strict word: `on`, `off` or unset; `1`
+  stops the boot) and SSO, `GET /publish/handoff?origin=<chart origin>` shows a signed-in person h1
+  "Publish an Indicator" ("Open this page from the chart app's Publish button.") with a form of
+  `csrf`, `chart_origin`, `manifest`, a `tarball` file and, while the account owes the marketplace
+  terms, the checkbox `terms_version`. `POST /publish/web` from the registry's own origin answers a
+  result page whose `data-payload` is `{"ok":true,"name","version","url"}`, or
+  `{"ok":false,"error":"<code>: <message>"}` with the HTTP status (403 `terms_required` without the
+  checkbox, 403 `scope_not_username` for a stale minted name). The origins are
+  `OM_REGISTRY_WEB_PUBLISH_ORIGINS`, by default the chart app URL's origin. A wrong `csrf` answers a
+  403 page "Form not verified", a post with no `Origin` a 403 page "Request not verified", and a
+  body over 8 MiB a 413 page "Package too large".
 - `execution-fixed`: an Indicator's manifest may say `"execution":"hosted"` (the word is "Protected"
   in messages). One that was ever public (or, from source, unlisted) while running in the browser
   stays there: a later hosted version answers 409 `execution_immutable` with
@@ -355,3 +373,5 @@ Preconditions:
 - A draft under a stale name answers 422 `unsupported_kind` before the name is judged, because
   drafts take only the retired kscript-indicator kind; only the publish and the validate show the
   naming refusal.
+- `credentials_detected` reads the README as well as the manifest: a fixture README with AWS's
+  published example key (`AKIAIOSFODNN7EXAMPLE`) is refused.

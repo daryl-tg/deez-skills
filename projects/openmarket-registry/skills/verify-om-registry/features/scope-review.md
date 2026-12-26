@@ -8,6 +8,11 @@ package gets. An admin approves it, which lists it, or denies it with a sentence
 which takes it down. Approved scopes stay approved; a later version that adds a new one is held
 again.
 
+Re-driven 2026-12-27 on openmarket-registry `579e9af6` (the same tree as 2026-12-26; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; lanes 18144 and 18146 on one
+Mongo database, the second restarted with the switch off): proved for the first time, a hold kept in
+Mongo, read by a second process and still in force with the switch off, and what an admin can do
+then.
 Re-driven 2026-12-26 on openmarket-registry `579e9af6` (one commit since `364d63cd`; fresh detached
 worktree, Bun 1.3.14; HTTP only, because Aside could not connect and also reported a newer CLI; lane
 18176): proved for the first time, `denial-lifted`.
@@ -82,9 +87,11 @@ driven 2026-12-05), the Mongo store and the switch turned off over a stored hold
 
 - `review-switch`: `OM_REGISTRY_SCOPE_REVIEW` is a strict word (`on`, `off` or unset; any other
   value stops the boot). On, the boot log prints `registry: scope review ENABLED
-  (OM_REGISTRY_SCOPE_REVIEW=on)`. From source, not driven: off, no new hold is set, a stored hold
-  still withholds its package, and the admin form's review actions answer an HTML 400 "Unknown
-  action"; the chart's `scopeReview` value sets it on the internal face only.
+  (OM_REGISTRY_SCOPE_REVIEW=on)`. Off, a stored hold still withholds its package (403 `under_review`
+  to a reader, the banner for its owner), but `/admin/reports` has no "Held for review" section and
+  "Approve" posted by hand answers an HTML 400 "Unknown action", so nobody can lift the hold until
+  the switch is on again (see the README product gaps). From source, no new hold is set while it is
+  off, and the chart's `scopeReview` value sets it on the internal face only.
 - `review-scopes`: the reviewed scopes are the ids whose tier floor is `money` or above in
   `@openmarket/contracts/package-scopes`, compared with contracts' `atLeast` (`REVIEW_TIER_FLOOR`):
   `packages:install`, `packages:publish`, `scripts:run`, `secrets:read`, `net:*` (`money`),
@@ -171,6 +178,10 @@ Preconditions:
 - **Not held.** From the signed-in admin page, an `eval` that posts the form fields (`csrf` from
   the page, `package` of an unheld package, `note`, `action=review_approve`) to `/admin/moderate`
   reads 409.
+- **Switch off with a hold stored.** On a Mongo lane (README "A Mongo lane") publish a held package,
+  `$CR down`, and start the lane on the same database with `OM_REGISTRY_SCOPE_REVIEW=off`. Read the
+  package as `other-token` (403 `under_review`), open its page as the owner, and post
+  `action=review_approve` to `/admin/moderate` as the admin (400).
 
 ## Gotchas
 

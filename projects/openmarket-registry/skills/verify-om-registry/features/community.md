@@ -15,6 +15,12 @@ is a Discover page of shelves, the header links Discover, Watches, Agents and In
 `/indicators` lists the Indicators, and a publisher's page is a profile grouped by kind that
 `/saved`, `/following` and `/me` share.
 
+Re-driven 2026-12-27 on openmarket-registry `579e9af6` (the same tree as 2026-12-26; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; lane 18166 with an orange
+answer that carries no follows token, lane 18142, and lane 18172 on a Mongo store): proved for the
+first time, `post-limits`, `report-refusals`, a frozen account's refusal, a follow with no follows
+grant, the 21st saved view, and the engagement rows and rank order on Mongo. Not driven: anything
+only a browser shows.
 Re-driven 2026-12-26 on openmarket-registry `579e9af6` (one commit since `364d63cd`; fresh detached
 worktree, Bun 1.3.14; HTTP only, because Aside could not connect and also reported a newer CLI;
 lanes 18104 and 18194): proved for the first time, `feed-view` and `start-page`, and a feed's
@@ -577,6 +583,8 @@ arrow buttons and the narrow-screen rails were not driven; search v2 and the sea
   `kind=view` with a saved view's `id` answers 303 from `/` to that view
   (`/?catalog=1&kind=wrun-indicator`). `action=create-view` with a `name` saves the view. A wrong
   `kind` or `id` answers 400 "The catalog settings were invalid."
+- `saved-view-limit`: a person keeps 20 saved views; the 21st answers 400 "The catalog settings were
+  invalid. Review the form and try again.".
 - `discussion`: a package page shows h2 "Comments N" (`h2#the-conversation`) and the sort select
   "Sort comments" (Best, New, Top), with no intro line or footnote under them. Signed in, the avatar
   sits beside a one-line textbox "Write a comment" ("Add a comment…") that opens into the box with
@@ -630,10 +638,20 @@ arrow buttons and the narrow-screen rails were not driven; search v2 and the sea
   opens the dialog "Report this comment" with radios "Spam or manipulation", "Harassment or abuse"
   and "Private information" and "Send report". Sending shows "Thanks. A moderator will take a look."
   and the comment joins the community queue ([Admin moderation](./admin-moderation.md)).
+- `report-refusals`: a report that names neither a review nor a comment answers 400 "Choose a review
+  or a comment to report."; one with no known reason 400 "Choose why this needs a look."; an unknown
+  comment 404 "That comment is not here."; and one already taken down 400 "That comment is no longer
+  up.".
+- `post-limits`: a comment holds 10,000 characters and a review 5,000 with a title of 120; one more
+  answers 400 and names the `field`. A post from another site answers 403 `form_not_verified` ("The
+  request did not come from this site."). An account staff froze cannot post or pin: 403
+  `not_allowed`, "Your account cannot post right now: <the moderator's note>".
+- `follow-no-grant`: with the follows grant off, or a session that holds none, "Follow" answers 403
+  "Follows are not available for this sign-in. Sign out and sign in again to follow people here.".
 - The 21st pin, drag reordering, and the Watches page's back restore and the live numbers' flash:
   live verification pending. So are the `pinned` and `profile` click sources, a prerendered page's
-  beacon, the header pill's slide, the shuffle under a second `OM_REGISTRY_RANK_KEY`, and the Mongo
-  engagement store.
+  beacon, the header pill's slide, and the shuffle under a second `OM_REGISTRY_RANK_KEY`. The
+  engagement rows and counters behave on a Mongo store as in memory (2026-12-27).
 
 ## How to get to it (user POV)
 
@@ -910,3 +928,5 @@ Preconditions:
   `match[]={namespace="user-service", pod=~"openmarket-registry.*"}` lists a new ReplicaSet within
   about 25 minutes of the main pipeline's `task manifest Production`. A 3-day `query_range` times
   out; ask for one hour at a time.
+- Saving a view needs the current settings revision: read it from the previous answer's
+  `state.preferences.revision`, or the save is refused before the limit is.

@@ -5,6 +5,11 @@ up. Each saved watch is a versioned record: a create, then updates that name the
 change, then a delete that leaves a tombstone. Each account also has one stable salt that its om
 clients share. Both are the account's own: no other account can read them.
 
+Re-driven 2026-12-27 on openmarket-registry `579e9af6` (the same tree as 2026-12-26; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; lane 18170, lane 18126 on a
+Mongo store, with a public https share origin): proved for the first time, `forget-all`, the
+refusals of a bad id, `If-Match`, label and action, and the salt refused to a service key. It
+corrected which answers carry `generation`.
 Re-driven 2026-12-24 on openmarket-registry `3c5d19fc` (the same tree as 2026-12-23; fresh detached
 worktree, Bun 1.3.14; HTTP; lane 18172): proved for the first time `next_since`, with 501 saved
 watches.
@@ -61,18 +66,28 @@ the 413 size limits and the list's `since` paging were not driven.
 
 - `watch-salt`: `GET /v1/account/watch-salt` answers `{"salt":"<64 hex>"}`, the same value on every
   read for one account and a different one for another. No bearer answers 503 on a seed-token lane.
-- `saved-create`: `PUT /v1/saved-watches/:id` with `{"body":"<watch JSON as a string>","editor_label"}`
-  and no `If-Match` answers `{"record":{…,"revision":1,…},"generation":0}`. The body must be a
-  spec-version-3 watch whose `id` is the path's, with no `enabled` or `updated_at` at its top.
-  Another create over the same id answers 409 `saved_watch_changed` with the stored record.
+  A service key answers 403 `owner_only`.
+- `saved-create`: `PUT /v1/saved-watches/:id` with `{"body":"<watch JSON as a
+  string>","editor_label"}` and no `If-Match` answers
+  `{"record":{…,"revision":1,…},"generation":0}`. The body must be a spec-version-3 watch whose `id`
+  is the path's, with no `enabled` or `updated_at` at its top. Another create over the same id
+  answers 409 `saved_watch_changed` with the stored record. An id that is not a watch id answers 400
+  `invalid_watch_id`. An `editor_label` over 64 characters answers 422 `saved_watch_invalid`, and so
+  does an action with `"enabled":true` ("… and no local consent"): a saved watch never carries a
+  machine's own arming.
 - `saved-read`: `GET /v1/saved-watches/:id` answers the record with its `body`;
   `GET /v1/saved-watches?since=0` answers `{"records":[…],"revision","generation"}` without bodies.
   Another account gets 404 `not_found` and an empty list.
 - `saved-update`: the same `PUT` with `If-Match: <revision>` updates and raises the revision; a
   stale `If-Match` answers 409 `saved_watch_changed`. A body whose `id` is not the path's answers
-  422 `saved_watch_invalid`.
-- `saved-delete`: `DELETE /v1/saved-watches/:id` with the current `If-Match` answers 204; the
-  record stays with `deleted_at` set and a new revision. A stale `If-Match` answers 409.
+  422 `saved_watch_invalid`. An `If-Match` that is not a revision answers 400 `invalid_if_match`.
+- `saved-delete`: `DELETE /v1/saved-watches/:id` with the current `If-Match` answers 204; the record
+  stays with `deleted_at` set and a new revision. A stale `If-Match` answers 409. A `DELETE` with no
+  `If-Match` answers 400 `invalid_if_match`.
+- `forget-all`: `DELETE /v1/saved-watches`, with no id, removes every saved watch of the account for
+  good. It answers 204 with the new number in a `generation` header; the list is then empty and
+  reads the raised `generation` (0, then 1), and a record read answers 404. Another account's
+  watches stay. A service key answers 403 `owner_only`.
 - `credential-scan`: a watch whose text holds a key answers 422 `saved_watch_holds_a_secret` ("the
   saved watch looks like it holds a key") with `"matches":[{"entry":"morning-watch",
   "kind":"aws_access_key_id"}]`. The answer never repeats the key, and nothing is stored.
@@ -89,6 +104,9 @@ the 413 size limits and the list's `since` paging were not driven.
 - `runs-on`: `PUT /v1/saved-watches/:id/runs-on` with `{"device_id":"<12 hex>","running":true}`
   answers `{"runs_on":["<device>"],"generation":0}`, and `false` takes it off. A device the account
   has not enrolled answers 404 `device_not_found`, a malformed id 422 `saved_watch_runs_on_invalid`.
+  A watch the account has not saved answers 404 `not_found` ("no live saved watch with this id"). On
+  a lane with no https share origin the door answers 503 `registry_origin_unavailable`, as the
+  device doors do ([Devices](./devices.md)).
 
 ## How to get to it (user POV)
 
@@ -122,6 +140,10 @@ Preconditions:
   `-H 'x-om-account-id: acct-dev'` instead: 403 `owner_only`.
 - **Delete.** `DELETE` with `If-Match: <current revision>` (204). Second view: the list shows the
   record with `deleted_at`.
+- **Forget all.** Create two watches with `dev-token` and one with `other-token`, then `curl -sS -i
+  -X DELETE $O/v1/saved-watches -H 'authorization: Bearer dev-token'` (204, header `generation: 1`).
+  Second view: `GET /v1/saved-watches?since=0` with each token. Do it last: nothing brings the
+  watches back.
 
 ## Gotchas
 
@@ -134,4 +156,6 @@ Preconditions:
   is not a watch of the path's id answers the same code with a longer message that names the spec
   version.
 - A delete is a tombstone, so the record read still answers it; check `deleted_at`.
-- Every answer, errors included, carries the list's `generation`.
+- `generation` is not on every answer. The list, a create, an update, a 409 and the 404 of `runs-on`
+  carry it in the body, and a 204 carries it only as a header; the 400, 401, 403, 413 and 422
+  refusals carry none (corrected 2026-12-27).
