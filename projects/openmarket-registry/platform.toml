@@ -1,0 +1,38 @@
+path = "~/Gitlab/openmarket-registry"
+branch = "main"
+review = "gitlab.com/openmarketxyz/js-backend/openmarket-registry"
+shared = [
+  '^CHANGELOG\.md$',
+  '^package\.json$',
+  '^bun\.lock$',
+  '^src/server\.ts$',
+  '^src/pages\.ts$',
+  'wrun-envelope-corpus/expected\.json',
+]
+high = [
+  "src/**",
+  "**/AGENTS.md",
+  "**/CLAUDE.md",
+  "skills/**",
+  ".gitlab-ci.yml",
+  "ci/**",
+  "charts/**",
+  "Dockerfile",
+  "**/package.json",
+  "**/bun.lock",
+  "bunfig.toml",
+  "tsconfig*.json",
+  "biome.json",
+  "scripts/**",
+  "patches/**",
+  "renovate.json",
+  "Taskfile.yaml",
+  ".gitmodules",
+]
+spread = "src/*"
+importer_limit = 20
+source_suffixes = [".ts", ".tsx"]
+suppressions = ["@ts-expect-error", "@ts-ignore", "biome-ignore", "eslint-disable"]
+largest = 10
+largest_exclude = ['\.generated\.', '/fixtures/']
+ratchets = []

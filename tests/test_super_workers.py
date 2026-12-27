@@ -12,10 +12,11 @@ from io import StringIO
 from pathlib import Path
 from unittest import mock
 
-from deezlib import cli
+from deezlib import cli, platform
 from deezlib.superclanker import config, workers
 from deezlib.superclanker import sweep as sweeping
 from deezlib.superclanker.domain import Ticket, trigger_id
+from deezlib.superclanker.sources import platform as platform_source
 from deezlib.superclanker.sources import terminal
 from deezlib.superclanker.store import Store, SuperError
 
@@ -24,6 +25,10 @@ FAKE = Path(__file__).with_name("fake_claude.py")
 UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$")
 SLUG = "fix-readme-typo"
 BUG_FIX = HUB / "skills" / "clanker-mode" / "playbooks" / "bug-fix.md"
+PLATFORM_RULE = HUB / "skills" / "super-clanker" / "references" / "rules" / "platform.md"
+RESETS = 1796832000
+UNDER = platform.Usage(0.50, RESETS)
+OVER = platform.Usage(0.92, RESETS)
 
 
 def section(text, heading):
@@ -588,6 +593,174 @@ class WorkersTest(unittest.TestCase):
         self.assertRegex(accepted[1], rf"^report r_[0-9a-f]{{10}} waiting on {assignment_id} pushed to the router\n$")
         (report,) = self.reports(assignment_id)
         self.assertEqual((report["kind"], report["question"]), ("waiting", "push the branch?"))
+
+    def report_as(self, env, assignment_id):
+        with mock.patch.dict(os.environ, env):
+            if "DEEZ_SUPER_ASSIGNMENT" not in env:
+                os.environ.pop("DEEZ_SUPER_ASSIGNMENT", None)
+            return self.deez("report", assignment_id, "--kind", "ready", "--text", "done", "--evidence", "/x")
+
+    def test_only_the_worker_on_an_assignment_files_its_report(self):
+        _trigger, _ticket, mine = self.dispatch()
+        _again, _other_ticket, other = self.dispatch("another", "another-one", thread="other")
+
+        router = self.report_as({"DEEZ_SUPER_ROUTER": "1"}, mine)
+        elsewhere = self.report_as({"DEEZ_SUPER_ROUTER": "1", "DEEZ_SUPER_ASSIGNMENT": other}, mine)
+        own = self.report_as({"DEEZ_SUPER_ROUTER": "1", "DEEZ_SUPER_ASSIGNMENT": mine}, mine)
+        operator = self.report_as({}, other)
+
+        for refused in (router, elsewhere):
+            self.assertEqual(refused[0], 2)
+            self.assertEqual(refused[1], "")
+            self.assertEqual(refused[2].count("\n"), 1)
+            self.assertIn(mine, refused[2])
+        self.assertEqual((own[0], operator[0]), (0, 0))
+        self.assertEqual([report["kind"] for report in self.reports(mine)], ["ready"])
+        self.assertEqual([report["kind"] for report in self.reports(other)], ["ready"])
+
+    def test_a_launched_worker_carries_its_own_assignment(self):
+        _trigger, _ticket_id, assignment_id = self.dispatch()
+        os.environ["DEEZ_SUPER_ASSIGNMENT"] = "a_0000000000"
+        spawned = []
+
+        def popen(argv, **kwargs):
+            spawned.append(kwargs["env"])
+            return mock.Mock(pid=4242, **{"poll.return_value": 0})
+
+        workers.launch(self.store, config.load(self.root), assignment_id, HUB, self.root, popen=popen)
+
+        (env,) = spawned
+        self.assertEqual((env["DEEZ_SUPER_ROUTER"], env["DEEZ_SUPER_ASSIGNMENT"]), ("1", assignment_id))
+
+    def test_a_resumed_worker_still_files_its_own_report(self):
+        _trigger, ticket_id, assignment_id = self.dispatch()
+        self.run_turn(assignment_id, "REPORT waiting which README?")
+        workers.reap(self.store, self.root)
+        self.store.add_input(ticket_id, "note", "the one in docs/")
+        os.environ["FAKE_CLAUDE_SCRIPT"] = (
+            f"deez super-clanker report {assignment_id} --kind progress --text resumed > /dev/null"
+        )
+
+        self.finish(workers.resume(self.store, config.load(self.root), assignment_id, HUB, self.root).pid)
+
+        self.assertIn(("progress", "resumed"), [(r["kind"], r["text"]) for r in self.reports(assignment_id)])
+
+    def platform_ticket(self):
+        rule = self.root / "policy" / "rules" / "platform.md"
+        rule.parent.mkdir(parents=True, exist_ok=True)
+        rule.write_text(
+            re.sub(r"(?m)^mode: \S+$", "mode: auto", PLATFORM_RULE.read_text(encoding="utf-8")), encoding="utf-8",
+        )
+        trigger, _receipt = platform_source.ask(self.store, "Platform tick", UNDER)
+        code, out, err = self.deez("dispatch", trigger.id, "--slug", "platform-run", "--rule", "platform")
+        self.assertEqual(code, 0, err)
+        ticket_id = re.search(r"ticket (k_[0-9a-f]{10})", out).group(1)
+        return ticket_id, self.store.assignment_for(ticket_id).id
+
+    def assert_held_for_budget(self, ticket_id, call, spawned_before):
+        with self.assertRaisesRegex(SuperError, "90%"):
+            call()
+
+        self.assertEqual(len(self.argvs()), spawned_before)
+        self.assertEqual(self.store.show(ticket_id)["state"], "ended")
+        latest = self.store.assignment_for(ticket_id).id
+        newest = self.reports(latest)[-1] if self.reports(latest) else None
+        held = [t for t in self.pushed(ticket_id) if "budget" in t.text]
+        self.assertTrue(held, "the Router got no report of the hold")
+        self.assertEqual(held[-1].text.count("\n"), 0)
+        self.assertIn("90%", held[-1].text)
+        self.assertIsNotNone(newest)
+
+    def test_a_platform_launch_over_budget_starts_nothing_and_says_why(self):
+        ticket_id, assignment_id = self.platform_ticket()
+
+        self.assert_held_for_budget(ticket_id, lambda: workers.launch(
+            self.store, config.load(self.root), assignment_id, HUB, self.root, usage=lambda: OVER,
+        ), 0)
+
+    def test_a_platform_launch_whose_usage_is_unknown_starts_nothing(self):
+        ticket_id, assignment_id = self.platform_ticket()
+
+        def unknown():
+            raise platform.PlatformError("usage probe failed: offline")
+
+        with self.assertRaisesRegex(SuperError, "usage unknown"):
+            workers.launch(self.store, config.load(self.root), assignment_id, HUB, self.root, usage=unknown)
+        self.assertEqual(self.argvs(), [])
+
+    def test_a_platform_launch_under_budget_starts_and_a_plain_ticket_never_probes(self):
+        _ticket_id, assignment_id = self.platform_ticket()
+        _trigger, _plain, plain = self.dispatch("tidy the changelog", "tidy-changelog", thread="other")
+
+        def never():
+            raise AssertionError("probed a plain ticket")
+
+        for started in (
+            workers.launch(self.store, config.load(self.root), assignment_id, HUB, self.root, usage=lambda: UNDER),
+            workers.launch(self.store, config.load(self.root), plain, HUB, self.root, usage=never),
+        ):
+            self.finish(started.pid)
+
+        self.assertEqual(len(self.argvs()), 2)
+
+    def test_a_platform_resume_over_budget_starts_no_turn(self):
+        ticket_id, assignment_id = self.platform_ticket()
+        os.environ["FAKE_CLAUDE_RESULT"] = "REPORT waiting which area?"
+        started = workers.launch(
+            self.store, config.load(self.root), assignment_id, HUB, self.root, usage=lambda: UNDER,
+        )
+        self.finish(started.pid)
+        workers.reap(self.store, self.root)
+        self.store.add_input(ticket_id, "note", "the runner")
+
+        self.assert_held_for_budget(ticket_id, lambda: workers.resume(
+            self.store, config.load(self.root), assignment_id, HUB, self.root, usage=lambda: OVER,
+        ), 1)
+
+    def test_a_platform_revive_over_budget_starts_no_turn(self):
+        ticket_id, assignment_id = self.platform_ticket()
+        os.environ["FAKE_CLAUDE_RESULT"] = "REPORT ready review open"
+        started = workers.launch(
+            self.store, config.load(self.root), assignment_id, HUB, self.root, usage=lambda: UNDER,
+        )
+        self.finish(started.pid)
+        workers.reap(self.store, self.root)
+        followup, _receipt = platform_source.ask(self.store, "follow-up")
+        self.store.add_input(ticket_id, "trigger", followup.id)
+
+        self.assert_held_for_budget(ticket_id, lambda: workers.revive(
+            self.store, config.load(self.root), ticket_id, HUB, self.root, usage=lambda: OVER,
+        ), 1)
+
+    def test_a_platform_retry_over_budget_starts_no_turn(self):
+        ticket_id, _assignment_id = self.platform_ticket()
+        self.assertEqual(self.deez("retry", ticket_id)[0], 0)
+        fresh = self.store.assignment_for(ticket_id).id
+
+        self.assert_held_for_budget(ticket_id, lambda: workers.launch(
+            self.store, config.load(self.root), fresh, HUB, self.root, usage=lambda: OVER,
+        ), 0)
+
+    def test_the_daemon_pass_holds_a_platform_launch_once_and_never_probes_again(self):
+        _ticket_id, _assignment_id = self.platform_ticket()
+        probes = []
+
+        def over():
+            probes.append(True)
+            return OVER
+
+        def launch(*args):
+            return workers.launch(*args, usage=over)
+
+        from deezlib.superclanker import daemon
+
+        first = daemon.one_pass(self.store, config.load(self.root), self.root, HUB, launch=launch,
+                                wake=lambda *a: None, close_reviews=lambda _s: ([], []))
+        daemon.one_pass(self.store, config.load(self.root), self.root, HUB, launch=launch,
+                        wake=lambda *a: None, close_reviews=lambda _s: ([], []))
+
+        self.assertEqual((first.launched, len(probes), self.argvs()), (0, 1, []))
+        self.assertTrue(any("budget" in error for error in first.errors))
 
     def test_cli_verbs_launch_deliver_reap_and_kill(self):
         repo = self.repo()

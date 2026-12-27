@@ -1,6 +1,7 @@
 import json
 import re
 import subprocess
+from dataclasses import dataclass
 from datetime import datetime, timezone
 
 REVIEW_URL = re.compile(r"https?://[^\s)\]>'\"`]+/(?:pull|merge_requests)/\d+")
@@ -35,15 +36,19 @@ def _command(url):
     return ["gh", "pr", "view", url, "--json", "state,headRefOid", "-q", '.state + " " + .headRefOid']
 
 
-def review_status(url, run=subprocess.run):
-    argv = _command(url)
+def _forge_read(url, argv, run):
     try:
         done = run(argv, capture_output=True, text=True, timeout=FORGE_TIMEOUT_SECONDS)
     except (OSError, subprocess.SubprocessError) as exc:
         raise ReviewError(f"{url}: {argv[0]} failed: {exc}") from exc
     if done.returncode != 0:
         raise ReviewError(f"{url}: {argv[0]} exit {done.returncode}: {(done.stderr or '').strip()[-200:]}")
-    raw = (done.stdout or "").strip()
+    return (done.stdout or "").strip()
+
+
+def review_status(url, run=subprocess.run):
+    argv = _command(url)
+    raw = _forge_read(url, argv, run)
     if argv[0] == "glab":
         try:
             found = json.loads(raw)
@@ -58,12 +63,52 @@ class ReviewError(Exception):
     pass
 
 
-def merge(url, auto=False, run=None):
+OPEN_STATES = ("open", "opened")
+
+
+@dataclass(frozen=True)
+class ReviewFacts:
+    state: str
+    head: str | None
+    head_branch: str | None
+    base_branch: str | None
+    cross_repository: bool
+
+    @property
+    def open(self):
+        return self.state in OPEN_STATES
+
+
+def review_facts(url, run=subprocess.run):
+    gitlab = "/merge_requests/" in url
+    argv = (
+        ["glab", "mr", "view", *_gitlab(url), "-F", "json"] if gitlab else
+        ["gh", "pr", "view", url, "--json", "state,headRefOid,headRefName,baseRefName,isCrossRepository"]
+    )
+    raw = _forge_read(url, argv, run)
+    try:
+        found = json.loads(raw)
+        keys = ("sha", "source_branch", "target_branch") if gitlab else ("headRefOid", "headRefName", "baseRefName")
+        head, head_branch, base_branch = (found.get(key) or None for key in keys)
+        source, target = found.get("source_project_id"), found.get("target_project_id")
+        cross = (source is None or source != target) if gitlab else found.get("isCrossRepository") is not False
+        return ReviewFacts(str(found.get("state", "")).lower(), head, head_branch, base_branch, cross)
+    except (ValueError, AttributeError) as exc:
+        raise ReviewError(f"{url}: {argv[0]} gave no review facts") from exc
+
+
+def merge(url, auto=False, run=None, head=None):
     run = run or subprocess.run
     if "/merge_requests/" in url:
-        argv = ["glab", "mr", "merge", *_gitlab(url), "--squash", "--yes", "--auto-merge" if auto else "--auto-merge=false"]
+        argv = [
+            "glab", "mr", "merge", *_gitlab(url), "--squash", "--yes",
+            "--auto-merge" if auto else "--auto-merge=false", *(["--sha", head] if head else []),
+        ]
     else:
-        argv = ["gh", "pr", "merge", url, "--squash", *(["--auto"] if auto else [])]
+        argv = [
+            "gh", "pr", "merge", url, "--squash", *(["--auto"] if auto else []),
+            *(["--match-head-commit", head] if head else []),
+        ]
     try:
         done = run(argv, capture_output=True, text=True, timeout=FORGE_TIMEOUT_SECONDS)
     except (OSError, subprocess.SubprocessError) as exc:
