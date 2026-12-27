@@ -23,6 +23,11 @@ REGISTRY_LANE_PORT=18120 $CR up        # another slot in 18097-18197; metrics on
 OM_REGISTRY_STATIC_TOKENS='{"dev-token":{"account_id":"acct-dev","tier":"pro"}}' $CR up   # a lane that accepts publishes
 ```
 
+Every lane needs `OM_REGISTRY_RANK_KEY=$(openssl rand -base64 32)` in the environment of `up`: with the
+public face on, the registry refuses to boot without it (`OM_REGISTRY_RANK_KEY is required while the
+public face is on`). A lane that takes watch packs also needs the env in
+[Watch pack page and trading record](./features/watch-pack-and-trading-record.md).
+
 `up` runs `bun src/main.ts` with `PORT`, `METRICS_PORT`, `OM_REGISTRY_HOST=127.0.0.1` and
 `OM_REGISTRY_PUBLIC_URL` set, stores the PID and log under `artifacts/` as
 `.registry-<port>.pid` and `.registry-<port>.log`, and waits for `GET /v1/health`. It refuses an
