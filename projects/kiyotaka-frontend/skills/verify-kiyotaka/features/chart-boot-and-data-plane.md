@@ -3,6 +3,12 @@
 Opening `/chart/` mounts the chart engine, starts the Web Worker that owns every
 websocket, and draws candles for the last-used symbol. Every other proof in this
 map depends on this one working, so verify it first and never assume it.
+Source re-read 2026-12-28 on `origin/main` `51adabb614` (81 commits past
+`9ba696da18`), not driven (Aside reported a newer CLI again): every
+desktop browser on the public site can open a day-old release
+(`boot-held-version`); a hung live dial gets a backup (`boot-live-redial`);
+gold, forex pairs and some indices say when they are closed
+(`boot-known-hours`); the engine pin is `1329.249`.
 Source re-read 2026-12-27 on `origin/main` `9ba696da18` (231 commits past
 `66d0505d53`), not driven (Aside reported a newer CLI again): the page
 dials `/v3` only and the `/v2` wire is gone (see Gotchas); the down page
@@ -869,7 +875,12 @@ s). NOT driven: the process-suspend lane and a real machine sleep.
   dropped (`dfefe8bc6d`, `src/services/live-feed.service.ts`). No string;
   the debug ring rows are `socket:silence-kill`, `livefeed-socket-redial`
   and `livefeed-slow-recovery`. Source only (2026-12-09); it needs the
-  `qa/socket-kill` rig, which a verifier does not start.
+  `qa/socket-kill` rig, which a verifier does not start. A dial still
+  connecting at 5 s now also tries a second address, for crypto
+  (`26b05e8862`, `9635214a70`) and for stocks, options, bonds, forex and CFD
+  prices (`9e94e43a16`, `6bc9436515`). Source only (2026-12-28, `51adabb614`). Turn either off for a
+  comparison with `localStorage['kiyo:debug:live-dial-race']` or
+  `localStorage['kiyo:debug:gate-dial-race']` = `0`.
 - `boot-sessions-strip` (`b9d1aee772`) the footer's market sessions strip
   (`session-strip-chip-btn`, its card `session-hover-card`, and
   `session-strip-hide-btn`) is on for markets that open and close and off
@@ -889,12 +900,16 @@ s). NOT driven: the process-suspend lane and a real machine sleep.
   Source only (2026-12-26, `66d0505d53`). Signed-out recipe: turn on `Last day change`, go to
   a past date, expect the cell to be empty.
 
-- `boot-held-version` (`016b7a9188`) one desktop browser in five can open
-  the release it already holds, up to a day old, from the device. Then
+- `boot-held-version` (`016b7a9188`; every desktop browser since
+  `ea080c5a38`, the plain `/chart/` link included) on the public site a
+  signed-out or ordinary account can open the release it already holds, up to
+  a day old, from the device; an internal role never does. Then
   `window.__kiyoBuildId` is behind the deployed commit: read
   `window.__kiyoHeldVersion.held` first when you check which build
-  production serves. Source only (2026-12-27, `9ba696da18`), `src/utility/boot/held-version.leaf.ts`. Never on
-  a dev lane: it needs a built site with a service worker.
+  production serves. Where the app says its own version is too old, a normal
+  reload now brings the newest (`811516fc45`). Source only (2026-12-28, `51adabb614`),
+  `src/utility/boot/held-version.leaf.ts`. Never on a dev lane or a site you
+  build yourself: it holds a version only on the public production host.
 - `boot-cme-holiday` (`f8b6199698`) CME products read closed on New Year's
   Day, Good Friday and Christmas Day (`market-closure-note`), and a saved CME
   or stock chart paints from the device at once that day. Source only (2026-12-27, `9ba696da18`),
@@ -908,6 +923,28 @@ s). NOT driven: the process-suspend lane and a real machine sleep.
 - `boot-unsent-edit` (`007711c4f1`) a slow reload no longer leaves the page
   behind its own unsent layout edit, so no false `workspace-save-banner`.
   Source only (2026-12-27, `9ba696da18`), `src/store/workspace.ts`. Needs a signed-in session.
+- `boot-known-hours` (`212a29486a`) gold and silver, the main currency pairs
+  and some indices now say when they are shut, as stocks do: `Closed` and
+  `Reopens <time>` in `market-closure-note`, on the symbol button
+  (`tb-session-glyph`, `chart-session-glyph`) and in a watchlist row's tip
+  (`watchlist-closed-tooltip-line`). A market whose hours nobody has read
+  says nothing. Source only (2026-12-28, `51adabb614`), `src/utility/chart/known-market-hours.util.ts`.
+  Signed-out recipe: chart FX_OTC `EUR/USD` on a weekend, or `XAU/USD` between
+  17:00 and 18:00 New York on a weekday, and read the note. Indices need
+  the `indices-otc` venue and broker CFDs the `cfd-otc` flag.
+- `boot-tpo-older-sessions` (`f0c3e857f6`) a Time Price Opportunity chart on
+  a short interval keeps loading older sessions as you pan left, past where
+  its candles end. Source only (2026-12-28, `51adabb614`), `src/utility/chart/tpo-chart-history.util.ts`. Needs
+  a signed-in session: a guest's pick stops at the wall.
+- `boot-reads-ask-again` (`373548a5a5`, `81ccf2bba4`) a background read that
+  failed at the start (flags, plan, inbox, referrals, watchlist flags, the
+  Wrapped banner) is asked again until the server answers, with no reload.
+  Source only (2026-12-28, `51adabb614`), `src/utility/boot/ask-until-answered.util.ts`. Mostly signed in:
+  block the API, load, unblock, and expect the data.
+- `boot-bell-after-candles` (`412ff5a934`) on a chart page the inbox and the
+  referrals load after the candles, and a press on `notification-bell` before
+  then asks at once. Source only (2026-12-28, `51adabb614`). Needs a signed-in session: reload, press the bell
+  straight away, expect rows in `notification-popover`.
 
 ## How to get to it (user POV)
 

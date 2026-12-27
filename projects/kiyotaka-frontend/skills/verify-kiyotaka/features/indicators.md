@@ -5,6 +5,12 @@ an engine-drawn legend carrying a settings button, a visibility toggle, a close
 button, and a loading spinner. Overlays are either native (heatmap, volume, open
 interest) or script-backed (TypeScript Indicators; kScript rows are retired and
 leave the chart at restore).
+Source re-read 2026-12-28 on `origin/main` `51adabb614` (81 commits past
+`9ba696da18`), not driven (Aside reported a newer CLI again): an author's
+Stats and Feedback pages are rebuilt (`ind-author-stats`); lower panes keep
+their order (`ind-pane-order`); an exact name leads the search
+(`ind-search-exact`); `lean-scripts` and `lean-memory` are on for every
+browser now (see the README's baseline).
 Source re-read 2026-12-27 on `origin/main` `9ba696da18` (231 commits past
 `66d0505d53`), not driven (Aside reported a newer CLI again): `Show on`
 takes custom intervals and `Only` means one interval (`ind-show-on-exact`);
@@ -700,8 +706,17 @@ indicators were not driven.
   (`profile-indicator-stats`), in Super Search and on own rows
   (`indicator-stats-<slug>`) opens private numbers and readers' feedback in
   two tabs (`indicator-author-tab-<stats|feedback>`, title
-  `indicator-author-title`). Source only (2026-12-25, `27d9246f9e`),
+  `indicator-author-title`). Rebuilt in `5a2a6c613b`: Stats
+  (`indicator-author-report`) leads with a large count of people
+  (`indicator-author-count`), then a daily line (`indicator-author-plot`) and
+  `Latest feedback` (`indicator-author-latest`). The `...` menu
+  (`indicator-author-more`) holds `View in library` and `Weekly update`.
+  Feedback is a list (`indicator-feedback-inbox`) filtered by
+  `indicator-feedback-filter-<option>`, and a row opens its conversation
+  (`indicator-author-conversation`). The account's own Official Indicators
+  show Stats too (`f2b4f16f13`). Source only (2026-12-28, `51adabb614`),
   `src/components/dialogs/indicator-dialog-v2/author/IndicatorAuthorScreens.vue`.
+  Read only: a reply reaches a real person.
 - `ind-table-looks` (`0e1b514b61`) a script can style a whole table with one
   word: `clear`, `ladder`, `heat` or `profile`. A table that names none now
   draws as Clear, so an older script's table looks different with no edit.
@@ -739,6 +754,29 @@ indicators were not driven.
   (`24796e94b5`), and a stuck or double-counted footprint column on a US
   stock's Trades chart is repaired (`88f4aa3b0f`, `c07352083f`). Source only
   (2026-12-27); the footprint part is from the commit messages.
+- `ind-pane-order` (`c924d7e28d`, `02d1b41126`) after a reload lower panes
+  come back in the order they were added, and a script's own panes stay where
+  the pane arrows put them. Source only (2026-12-28, `51adabb614`), read from
+  `docs/features/chart/rowless-pane-heights.md`. Needs a chart that is saved:
+  add two lower Indicators, move one, reload, compare the order.
+- `ind-search-exact` (`a239c7abdb`) in the Indicators search, a community
+  Indicator typed by its exact name is the first Community row, and near
+  misses come after. Source only (2026-12-28, `51adabb614`), `src/composables/chart/useIndicatorCatalogV2.ts`.
+  Needs the registry.
+- `ind-official-language` (`6db999e8ae`) official Indicators' descriptions
+  follow the chosen language; their names stay English. Source only (2026-12-28, `51adabb614`),
+  `src/utility/wrun/official-description.util.ts`. Recipe: change the
+  language, open an official Indicator's page, read the description.
+- `ind-retry-download` (`f7ea03186e`) `Retry` on an Indicator whose package
+  never downloaded now loads it; before, nothing happened. Source only (2026-12-28, `51adabb614`),
+  `src/utility/wrun/wrun-user-rerun.util.ts`. Block the package request, load
+  a chart that has a community Indicator, unblock, press `Retry`.
+- `ind-legend-saved-colour` (`1ef9adfac6`) after a reload in a gradient theme
+  on a light chart, VWAP's legend value keeps a readable colour instead of
+  white. Source only (2026-12-28, `51adabb614`), `src/utility/chart/saved-gradient.util.ts`.
+- `ind-alert-now` (`f62b1ac493`) with the chart moved back in time, the alert
+  suggestions no longer show an old value as `now <value>`. Source only (2026-12-28, `51adabb614`),
+  `src/utility/alert/sentence/chart-lines.ts`. Needs a signed-in session.
 
 ## How to get to it (user POV)
 

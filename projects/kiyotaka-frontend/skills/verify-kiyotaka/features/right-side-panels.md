@@ -5,6 +5,11 @@ panels to the right of the chart: Orderbook, the Tape with its docked
 Liquidations, Alerts, Objects, the ETF screener, the heatmap switch and Options,
 among others. Some open for a guest and some stop at the sign-in wall, and a
 panel can open with no data when the backend has none. Created 2026-10-27.
+Source re-read 2026-12-28 on `origin/main` `51adabb614` (81 commits past
+`9ba696da18`), not driven (Aside reported a newer CLI again): the close
+sheet puts a complaint under its own field (`rp-close-notes`); Paper says why
+a shut market has no price (`rp-paper-no-price`); desktop futures use the
+shared ticket and panel, and phones keep their own (`rp-futures-phone`).
 Source re-read 2026-12-27 on `origin/main` `9ba696da18` (231 commits past
 `66d0505d53`), not driven (Aside reported a newer CLI again): cTrader
 has ended (`rp-ctrader-ended`), so the cTrader notes below are history; a
@@ -1469,6 +1474,31 @@ panels, which a guest is not offered.
   Options Heatmap loads across a half trading day. Source only (2026-12-27, `9ba696da18`),
   `src/composables/options/desk/useDeskBareLinkVenue.ts`; the half day is
   from the commit message. Needs a signed-in session.
+- `rp-close-notes` (`39759c1cea`) the close sheet says what is wrong with a
+  number under that number's own field: the size (`hl-close-size-note`) or
+  the price (`hl-close-price-note`). `hl-close-note` keeps only what blocks
+  the whole sheet. Source only (2026-12-28, `51adabb614`), `src/components/dialogs/HLCloseSheet.vue`. Needs a
+  position (Paper will do): type an amount that reads two ways and never send.
+- `rp-paper-no-price` (`348b598011`) on a shut market the Paper ticket says
+  `No market price for <coin>: the market is closed.` (`hl-ticket-hold`). Source only (2026-12-28, `51adabb614`),
+  `src/components/hyperliquid/trade/HLTradeTicketPanel.vue`. Needs a
+  signed-in session with Paper on and a closed market.
+- `rp-futures-phone` (`f1df78862f`) the futures-only desktop ticket, account
+  panel and confirm cards are gone: a computer uses the shared `hl-` ticket
+  and panel. A phone or tablet keeps its own look, with `futures-trade-ticket`,
+  `futures-positions`, `futures-orders`, `futures-fills` and
+  `futures-balances`. Source only (2026-12-28, `51adabb614`), `src/components/futures/phone/`. Needs
+  `futures-trading` and a connected futures account.
+- `rp-broker-unlisted` (`89f6c86775`) when Rithmic or NinjaTrader does not
+  send a list, the panel says so (`Rithmic did not list this account's
+  positions.`) instead of showing none. Source only (2026-12-28, `51adabb614`),
+  `src/utility/trading/broker-unlisted.util.ts`. Cannot be forced from the
+  app.
+- `rp-order-lines-hold` (`fbfb067963`, `743aa5ceb6`, `fbb690aae0`,
+  `99152265e6`) a dragged order or TP/SL line stays where it was dropped, a
+  confirmed change goes out even if another chart is pressed next, and a
+  Paper stop can be moved while its market is shut. Read from the commit
+  messages and docs (2026-12-28). Needs a signed-in session: use Paper only.
 
 ## How to get to it (user POV)
 

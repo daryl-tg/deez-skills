@@ -5,6 +5,11 @@ positions, brush, shapes, arrows, text, emoji and the ruler. A user picks a tool
 clicks the chart to place it, and gets a floating toolbar for colour, width,
 lock, settings and delete. A tool search (the `;` key or the magnifier at the
 top of the toolbar) finds a tool by name.
+Source re-read 2026-12-28 on `origin/main` `51adabb614` (81 commits past
+`9ba696da18`), not driven (Aside reported a newer CLI again): a mouse wheel
+click deletes a drawing (`dt-wheel-click-delete`). `1m` has no quick
+interval button now, so a step below that presses
+`tb-interval-pinned-1m-btn` goes through the interval dial.
 Source re-read 2026-12-27 on `origin/main` `9ba696da18` (231 commits past
 `66d0505d53`), not driven (Aside reported a newer CLI again): an undone
 delete stays undone (`dt-undo-slow-delete`); a sloped-line alert keeps its
@@ -531,6 +536,16 @@ the cancelled creation, the right-click menu and the magnet.
   conditions a slope can take (`alert-dialog-op-select-btn`), no change of
   hours and no second condition. Source only (2026-12-27, `9ba696da18`),
   `src/composables/alerts/useAlertDraft.ts`. Needs a signed-in session.
+- `dt-wheel-click-delete` (`b7a4e16361`) a click of the mouse wheel (the
+  middle button) on a drawing deletes it: press and release on the same
+  drawing, no more than 4 px apart. It is one Undo step, and a drawing with
+  alerts asks first. Locked drawings stay, and so does everything while Lock
+  all or Hide all is on, a tool is in hand or a text editor is open. With
+  several selected only the one under the pointer goes. There is no setting
+  and no row in Keyboard shortcuts. Source only (2026-12-28, `51adabb614`),
+  `src/composables/chart/useMiddleClickDelete.ts`. Signed-out recipe: place a
+  Horizontal Line, wheel-click it, expect it gone, press Undo, lock it,
+  wheel-click again, expect it to stay.
 
 ## How to get to it (user POV)
 

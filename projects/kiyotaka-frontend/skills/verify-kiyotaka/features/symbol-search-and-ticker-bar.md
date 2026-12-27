@@ -4,6 +4,11 @@ The ticker bar is the chart's primary control strip: the symbol picker, a varian
 chip, quick-interval buttons, the interval chevron, the chart-type picker, and the
 layout picker. Changing any of them re-drives the whole data plane, so each proof
 must show the chart actually reloaded — not just that a menu opened.
+Source re-read 2026-12-28 on `origin/main` `51adabb614` (81 commits past
+`9ba696da18`), not driven (Aside reported a newer CLI again): a guest and a
+new account start with the `5m`, `15m` and `1h` buttons, so `1m` has no
+quick button (`int-starting-row`); a press can light its button before the
+chart changes (`int-press-first`).
 Source re-read 2026-12-27 on `origin/main` `9ba696da18` (231 commits past
 `66d0505d53`), not driven (Aside reported a newer CLI again): published
 government yields draw candles from 1w up (`sym-bond-candles`); the short
@@ -1113,6 +1118,18 @@ the memecoin rows (signed-in only) and the third interval menu in
 - `sym-economy-bar-close` (`767dab6e85`) a week or month bar of an economic
   series closes on its last value where two history loads meet. Source only
   (2026-12-27, from the guide's own change); no handle.
+- `int-starting-row` (`d21b2f239b`, `1e4173fab6`) a guest and a new account
+  start with three interval buttons, `5m`, `15m` and `1h`, and the chart opens
+  on `1h`. An account that already had a list keeps it, and its next load on
+  the same device paints that list at once. Source only (2026-12-28, `51adabb614`),
+  `src/utility/chart/favorite-intervals.util.ts`. Signed-out recipe: clear the
+  site data, load, and list `[data-testid^=tb-interval-pinned-]`.
+- `int-press-first` (`51adabb614`) a press on an interval, a watchlist row or a
+  search result shows its answer first (the button lights with `is-active`,
+  the row is marked, search closes) and the chart switches a frame later. One
+  browser in five has it. Source only (2026-12-28, `51adabb614`), `src/utility/chart/press-first.util.ts`. Pin
+  the side (README, Baseline preconditions) and read the interval in a later
+  call, never in the same `eval` as the press.
 
 ## How to get to it (user POV)
 
@@ -1243,7 +1260,11 @@ Preconditions:
   change with an empty chart is a failed switch.
 - **Interval.** Run `./control-kiyotaka browser find role button click --name "1h"`
   for a quick button, or drive the pinned testids directly —
-  `tb-interval-pinned-1h-btn` and `tb-interval-pinned-1m-btn` both exist. For the full list use `button "Interval"` — that is the
+  a guest has `tb-interval-pinned-5m-btn`, `-15m-btn` and `-1h-btn` since
+  `d21b2f239b` (source, 2026-12-28). There is no `1m` quick button any more: open
+  `tb-interval-chevron-btn` and press `tb-interval-option-1m-btn`. Older dated
+  notes in this map that press `tb-interval-pinned-1m-btn` need the same
+  change. For the full list use `button "Interval"` — that is the
   chevron, and interval binds hover-open to the chevron only, so a snapshot after
   a plain click on the label proves nothing.
   **The chevron opens the speed dial (driven 2026-11-16 on `6bfc742bc8`;
@@ -1256,14 +1277,15 @@ Preconditions:
   name) beside a `tb-interval-favorite-<interval>-btn` star. There are no
   `tb-interval-section-*` heads or toggles any more (only the phone sheet keeps
   `tb-interval-mobile-section-*`). `tb-interval-option-4h-btn` closed the
-  dial, gave `4h` (389 bars) and added `4h` to the quick buttons beside `1m`
-  and `1h`.
+  dial, gave `4h` (389 bars) and added `4h` to the quick buttons (then `1m`
+  and `1h`; now `5m`, `15m` and `1h`, source, 2026-12-28).
   **Stars at rest (`3c29470121`; driven 2026-11-25 on `ec531568de`).** The
   star (`tb-interval-favorite-<interval>-btn`, no `aria-label`, `aria-pressed`
   says starred) of a favourite shows at rest; the rest are hidden until the
   cell is hovered. A guest's dial read
   `[...document.querySelectorAll('[data-testid^=tb-interval-favorite-]')].map(b=>[b.dataset.testid,b.getAttribute('aria-pressed'),getComputedStyle(b).opacity])`
-  as `1m` and `1h` pressed at opacity `1` and the other fourteen at `0`. A
+  as `1m` and `1h` pressed at opacity `1` and the other fourteen at `0` (since
+  `d21b2f239b` expect `5m`, `15m` and `1h` pressed; source, 2026-12-28). A
   click on `tb-interval-favorite-4h-btn` raised the sign-in card headed
   `Favorites` (`guestLoginFeatureId` `favorites`) and left `4h` unstarred:
   a guest's star is a wall, not a toggle. **Since `4d40aec14c` (driven
@@ -1444,7 +1466,8 @@ Preconditions:
   2. **Width-fold**, the ladder in `src/composables/chart/useTickerBarFit.ts`,
      which sheds further rungs as the bar narrows.
 
-  Driven live at `1440 900` on 2026-10-27 (guest), the complete bar was:
+  Driven live at `1440 900` on 2026-10-27 (guest), the complete bar was as
+  below; the pinned intervals are `5m`, `15m` and `1h` now (source, 2026-12-28):
 
   ```
   tb-symbol-info-btn         tb-interval-pinned-1m-btn  tb-interval-pinned-1h-btn
@@ -1826,7 +1849,7 @@ Preconditions:
   session whose dial carries those sizes. **Do not switch the interval
   from `eval`:** `chartStore.updateInterval('10m', 0)` left the pane
   empty, and so did a later `updateInterval('1h', 0)`; the `1m` and `1h`
-  quick buttons brought the candles back.
+  quick buttons brought the candles back (`1m` is in the dial only now).
 - **`sym-cfd` (driven 2026-12-03 on `9bee4fa4a1`, a no-session lane).**
   Set `localStorage['kiyo.flag-overrides']` to `{"cfd-otc":true}` and
   reload (`$pinia._s.get('feature-flags').isOn('cfd-otc')` read `true`).
@@ -2127,8 +2150,9 @@ Preconditions:
   Two details a recipe trips on. The free multichart limit is **1 for a guest**,
   so every entry above one chart already renders `locked` before the click — but
   that is no longer absolute: under `free-tier-v2` a signed-in free account can
-  reach 16, and the flag reads off for guests only because a guest never fetches
-  it. And the 1x1 matrix
+  reach 16. The flag reads off for a guest unless the server lists it as a
+  public launch flag (`guest-launch-flags` in the Super Search guide; source,
+  2026-12-28). And the 1x1 matrix
   cell (`tb-layout-matrix-cell-0-0-btn`) is the one allowed cell: from the default
   single-chart guest boot it raises **nothing at all** — no wall, no dialog,
   `guestLoginFeatureId` stays `null` — because the layout it selects is the one

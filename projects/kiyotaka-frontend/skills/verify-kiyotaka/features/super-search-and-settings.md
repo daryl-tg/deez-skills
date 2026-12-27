@@ -7,6 +7,11 @@ keyboard shortcuts, performance, language and release notes, and a guest can
 open all four.
 Every guest-walled control raises the same sign-in dialog, and this entry is
 where that shared wall is described.
+Source re-read 2026-12-28 on `origin/main` `51adabb614` (81 commits past
+`9ba696da18`), not driven (Aside reported a newer CLI again): Telegram can be
+connected and posted to (`connect-telegram`, `share-telegram`, dark behind
+`telegram-bot`); a launch flag can reach a signed-out visitor
+(`guest-launch-flags`).
 Source re-read 2026-12-27 on `origin/main` `9ba696da18` (231 commits past
 `66d0505d53`), not driven (Aside reported a newer CLI again): launch
 windows open from `Watch`, not a badge (`set-notes`); the Black Friday sale
@@ -795,8 +800,9 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
   (`post-to-discord-row`), the screenshot dialog
   (`screenshot-post-discord-btn`), the layout settings menu
   (`workspace-settings-menu-post-discord`), the active tab's menu and Super
-  Search (`post-to-discord`). Source only (2026-12-24,
-  `src/components/dialogs/share/PostToDiscord.vue`). A real post reaches
+  Search (`post-to-discord`). Source only (re-read 2026-12-28,
+  `src/components/dialogs/share/PostToChat.vue`, shared with Telegram since
+  `3ee7d834e0`). A real post reaches
   other people: verify only up to the channel picker.
 - `connect-discord` (`754f2671d2`, no flag on the page) `/connect/discord`
   is where the Discord bot's Connect button lands. Signed out it goes to
@@ -808,6 +814,37 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
   `connect-discord-retry`). `/desktop/sign/discord` redirects to it. Source
   only (2026-12-24, `src/pages/connect/discord.page.vue`). Signed-out
   recipe: open `/chart/connect/discord` and expect the sign-in page.
+- `connect-telegram` (`3ee7d834e0`) `/connect/telegram` links the OpenMarket
+  bot on Telegram to the account. Signed out it goes to the sign-in and back.
+  Signed in with `telegram-bot` off it says `Telegram isn't available right
+  now. Try again later.` With the flag on it names the account, lists what
+  the bot can and can never do, and offers `Open Telegram`
+  (`connect-telegram-open`) and Cancel (`connect-telegram-cancel`); the page's
+  state is in its wrapper, `connect-telegram-<state>`. Source only (2026-12-28, `51adabb614`),
+  `src/pages/connect/telegram.page.vue`. Signed-out recipe: open
+  `/chart/connect/telegram` and expect the sign-in page. Signed in, stop
+  before `Open Telegram`: it makes a private link to the account.
+- `connections-telegram` (`3ee7d834e0`, dark behind `telegram-bot`) Settings >
+  Connections has a Telegram row (`connections-telegram-card`) with Connect
+  (`connections-telegram-connect-btn`), and Disconnect
+  (`connections-telegram-disconnect-btn`) asks first. Source only (2026-12-28, `51adabb614`),
+  `src/pages/settings/Connections.vue`. Needs a signed-in session.
+- `share-telegram` (`3ee7d834e0`, dark behind `telegram-bot`) `Post to
+  Telegram` sends a saved chart you own to a group. Its doors match
+  Discord's: `post-to-telegram-row`, `screenshot-post-telegram-btn`,
+  `workspace-settings-menu-post-telegram`, the active tab's menu and Super
+  Search (`post-to-telegram`). With no account linked it offers Connect; with
+  no group it says `Add the bot to a group, use it there once, then come
+  back.` Source only (2026-12-28, `51adabb614`), `src/components/dialogs/share/PostToChat.vue`. A real post
+  reaches other people: verify only up to the group picker.
+- `guest-launch-flags` (`dc37aee901`) once its first chart has painted, a
+  page with a guest token asks the server which launch flags are public and
+  keeps the ones that are on, so a launched feature can appear a moment after
+  load. Before this a guest had only the build's own table. A `true` in
+  `kiyo.flag-overrides` still wins on a dev lane. Source only (2026-12-28, `51adabb614`),
+  `src/store/feature-flags.ts` (`askGuestLaunchFlags`). Which flags the server
+  lists is not in this repo. Recipe: with a guest token, watch for the request
+  to `/feature-flags/public` after the candles.
 - `auth-return` a sign-in return flag in the address (`?oauth=true`,
   `?twofa=true`) is spent from the address on arrival; `?twofa=true` opens the
   authenticator-code step.
@@ -992,9 +1029,12 @@ The editor row is covered in [script editor](./script-editor-and-kscript.md)
   then `Integrations`: `See what they do` (`connections-integrations-more`),
   `Add to server` on Discord (`connections-discord-add-btn`) and the Claude
   and ChatGPT row (`connections-agents-connect-btn`, behind the agent
-  gates). A guest goes to the website's page, which is `Page not found` for
-  anyone without the flag. With the flag off all three are as before. Source
-  only (2026-12-25, `27d9246f9e`),
+  gates). With `telegram-bot` on too, the group adds a Telegram row with `Add
+  to group` (`connections-telegram-add-btn`); that row shows under Discord
+  even with `integrations` off (`3ee7d834e0`). A guest goes to the website's
+  page, which was `Page not found` for anyone without the flag. The menu row
+  can now reach a real guest when the server lists the flag as public
+  (`guest-launch-flags`). Source only (2026-12-28, `51adabb614`),
   `src/utility/integrations/integrations.util.ts`. Recipe: set
   `kiyo.flag-overrides` to `{"integrations":true}`, open Products, expect
   the row; do not press Add to server.
@@ -1112,6 +1152,29 @@ The editor row is covered in [script editor](./script-editor-and-kscript.md)
   uploads a clan picture (`social-clans-look-picture-upload`) and a shared
   layout opens with no try bar (`7cdfd6845b`). Source only (2026-12-27, `9ba696da18`). Needs a signed-in
   session with the Board; press nothing that writes.
+- `ss-clan-chat-wait` (`bb05fd79e6`) a clan, Lobby or Global message sent too
+  fast says why it was not sent and counts down to when it can go
+  (`social-messages-wait-<threadId>`), with Send disabled. Source only (2026-12-28, `51adabb614`),
+  `src/components/academy/social/messages/`. Needs a signed-in session;
+  those messages are real, so use a test clan.
+- `ss-clan-library-news` (`4c2e30ad58`) the clan Library's first page says
+  `Update available` to the person who shared a watchlist that has since
+  changed (`social-clan-copy-news`), and shared stocks read `NVDA`, not
+  `NVDA/USD`. Source only (2026-12-28, `51adabb614`),
+  `src/components/academy/social/clans/board/thing/SocialClanCopyLine.vue`.
+  Needs a signed-in member with a shared watchlist.
+- `ss-call-size` (`a60dd29e69`) the call maker opens on the candle size of the
+  chart it was started from. Source only (2026-12-28, `51adabb614`), `docs/features/academy/social-cards.md`.
+  Signed-in recipe: from a `4h` chart start a call and expect
+  `social-call-maker-size-4h` selected; do not post.
+- `ss-board-from-article` (`cd43461649`) on a phone, Board in the bottom menu
+  opens the Board from an article, and coming back from the chart returns to
+  the place you left. Source only (2026-12-28, `51adabb614`), `src/components/mobile/MobileBottomTabBar.vue`.
+  Needs the Board on a phone width.
+- `set-theme-saved-background` (`7e0e524653`) a theme saved in Gray or Cream
+  keeps the chart background picked in it after Reset. Source only (2026-12-28, `51adabb614`),
+  `src/constants/chart.theme.ts`. Needs a signed-in session: pick a
+  background, `Save as theme…`, Reset, pick the theme again.
 
 ## How to get to it (user POV)
 

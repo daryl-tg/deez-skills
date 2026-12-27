@@ -8,7 +8,9 @@ the browser kScript engine and the kScript authoring lane are deleted, and
 since `4f7be7723c` (2026-11-01) **a kScript document opens nowhere**: every
 door refuses it with a warning toast (asked for 3 s, shown about 5 s since
 `eac2e5f2fb`, see Gotchas), the read-only viewer and its frozen bar are
-deleted too (source, read on `a4488341f6`). Source re-read 2026-12-27 on
+deleted too (source, read on `a4488341f6`). Source re-read
+2026-12-28 on `51adabb614`, not driven: an AI agent can write and backtest a strategy
+(`ks-agent-draft`). Source re-read 2026-12-27 on
 `9ba696da18`, not driven: an unpublished script shows in the alert menus with
 the reason it cannot take one (`ks-draft-alert-row`), and the broker pause
 offer left with cTrader. Re-driven 2026-12-18 against
@@ -253,8 +255,11 @@ silent no-op without first identifying the current tab and source-delivery state
   (`kscript-agent-draft-row`) reads `<agent> is writing`, then `<agent>
   finished. Version <n>`, with stop, allow and close
   (`kscript-agent-draft-stop`, `kscript-agent-draft-allow`,
-  `kscript-agent-draft-close`). Source only (2026-12-25, `27d9246f9e`),
-  `src/components/scriptEditor/shell/AgentDraftRow.vue`. Needs a signed-in,
+  `kscript-agent-draft-close`). Since `0f3d40e53f` it can write and backtest a
+  strategy too: the row can read `Loading candles`, and the Strategy Tester
+  opens on a new strategy. Source only (2026-12-28, `51adabb614`),
+  `src/components/scriptEditor/shell/AgentDraftRow.vue`; the tester part is
+  from `docs/features/collab/agent-indicator-draft.md`. Needs a signed-in,
   verified session on a computer and a connected agent.
 - `ks-news` (`70400d8c9b`) a coloured `New in wrun` tab
   (`kscript-news-tab`) stands before the script tabs. Pressing it covers the
