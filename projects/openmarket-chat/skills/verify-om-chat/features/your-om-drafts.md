@@ -8,6 +8,8 @@
 - Preparing and sending a new conversation preserves the composed text; returning to an older session restores its draft.
 - Private drafts remain in memory, outside durable composer storage.
 - **Delete a chat** (`AgentSessionRail.tsx:560`): a chat's **More options** → **Delete chat** asks "Delete Research B?" with its message count, then removes it.
+- **Rename a chat** (`AgentSessionRail.tsx:806`): double-click its row, type, then press Enter. **Rename** in the row's **⋯** menu does not work; see Gotchas.
+- **Delete several chats** (`AgentSessionRail.tsx:648`): Cmd-click or Shift-click rows. From two on, "2 selected" and **Delete** appear above the list.
 - **Edit and resend** (`AgentPane.tsx:1223`, `[data-agent-edit-resend]`): puts a message you sent back into the om composer.
 
 ## How to get to it (user POV)
@@ -44,6 +46,27 @@ with the chat's id went out and only **Research A** was left
 (`n1225-om-chat-delete`). `[data-agent-edit-resend]` handed "Research A
 conversation" to `stageAgentComposerDraft` (`n1225-om-chat-delete-resend`).
 
+### On a real daemon: replies, rename, delete, earlier messages (added 2026-12-28)
+
+Bring up the lane in README.md / "Drive the fixtures on a real, isolated daemon", open
+`?view=agent&alerts=quiet&omSessions=daemon`, and read results back from
+`GET /chat/conversations` and `GET /chat/history`. `/rooms/` only.
+
+- **Reply** (`n1228g-om-session-real`): the model's answer streams in, is stored, and
+  is still there on a fresh page.
+- **Rename a chat** (`n1228p-rename-dblclick-real`): double-click the row. Enter saved
+  "Night desk" on the daemon; Escape discards.
+- **Delete chat** (`n1228l-rename-delete-real`): "Deleting it removes 4 messages and its
+  transcript." The row and the daemon's record both go.
+- **Delete several** (`n1228z-bulk-delete`): two Cmd-clicked rows read "2 selected".
+  **Delete** asks "Delete 2 chats?" and "This permanently removes 2 transcripts."; the
+  daemon then listed two fewer. A row is a `div[role=button].om-session-row`.
+- **Earlier messages** (`n1228w-history-paging`): a chat opens on its newest 120
+  messages. **Earlier messages** loads the rest. When that request fails, the button
+  stays and pressing it again works.
+- **A dropped connection** (`n1228w-dropped-stream-resumes`): the app asks for the same
+  turn again and shows the whole answer once.
+
 ## Gotchas
 
 - This fixture seeds session selection and captures sends locally. It proves composer ownership and the real UI transitions; it does not prove daemon conversation persistence, model execution, or remote delivery.
@@ -52,6 +75,13 @@ conversation" to `stageAgentComposerDraft` (`n1225-om-chat-delete-resend`).
 - Private `om:` drafts deliberately do not persist across reload. Test session switches within one app instance; public room/DM/topic draft persistence follows a separate contract.
 - New-session preparation changes the active session before sending. Its draft owner must remain stable through that async transition.
 - Read both draft storage identity and conversation transition identity when diagnosing carry. Fixing only one leaves either shared storage or a textbox that never swaps.
+- **Product gap: Rename in the ⋯ menu never works** (2026-12-28, `cf5cf18f`). The name
+  box opens and closes within about 80 ms. The closing menu gives the focus to the
+  message box (`lib/ui-focus.ts:335-346`, `restoreFrom`), because the button that opened
+  it is gone while the row is being edited, and losing the focus saves the unchanged
+  name (`AgentSessionRail.tsx:811-818`). Real clicks show it with `omSessions=daemon`
+  and `=drafts` (`n1228o-rename-stack`, `n1228o-rename-drafts`). Do not record a menu
+  rename as working because the box appeared.
 - **The fixture's New session path is stale.** The landing's first send calls
   `session.startNewOmSession()` (`ChatPane.tsx`, `prepareSend`; since
   `758ba4dd`), but the `omSessions=drafts` seed binds only `createOmSession`
@@ -62,7 +92,9 @@ conversation" to `stageAgentComposerDraft` (`n1225-om-chat-delete-resend`).
 
 ### Verification record
 
-**Last verified:** 2026-12-27 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-26 apart from random values, dates and timing. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261227/r1/`.
+**Last verified:** 2026-12-28 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New on `/rooms/`, against a real, isolated om daemon: stored replies, rename by double-click, delete one and several, earlier messages, a dropped connection, and the menu **Rename** fault (`n1228g`, `n1228l`, `n1228o`, `n1228p`, `n1228w`, `n1228z`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-27 apart from random values, dates and timing. **Limitations:** the model behind the daemon was a local stand-in, and there was no account or relay. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261228/r1/`.
+
+**Previous record:** 2026-12-27 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-26 apart from random values, dates and timing. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261227/r1/`.
 
 **Previous record:** 2026-12-26 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-25 apart from random values, dates and timing. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261226/r1/`.
 

@@ -115,6 +115,29 @@ The fixture passes no `imports`, so its own **Import** door shows no file contro
   cannot be edited (`:1290`, `:1300`). **Review agent** sends `imports/stage`.
   Adding a packaged agent was not driven.
 
+### On a real daemon: create, try, add and talk to a chat agent (added 2026-12-28)
+
+`/rooms/`, on the lane in README.md / "Drive the fixtures on a real, isolated daemon",
+with the stand-in model connected first. Open `shell-fixture.html?view=agents`; its
+**New agent** reaches the real creator when a daemon answers.
+
+- **Create** (`n1228p-create-blank-real`, `n1228q-agent-add-try`): **New agent** → **Chat
+  agent** → **Start blank** → **Continue**. With no questions filled in, **Review
+  agent** says "Add exactly 3 questions to try…". Once reviewed, **Try** shows the model's reply, and **Add** puts the agent
+  in `roster/instances` on the daemon.
+- **Talk to it** (`n1228w-agent-page-chat`): open it and write in its message box. The
+  reply shows, the daemon stores the thread, and it is there on a fresh page.
+- **Card menu** (`n1228w-routing-and-review`, `n1228x-card-check-words`): **Check
+  routing** ran nine checks and said "Routes correctly 0%", which is right for a model
+  that gives every question the same answer. **Review what it learned** said "No new
+  changes to review." **Review replies first** was not in this menu.
+- **Import** (`n1228w-import-claude-agent`): a Claude Markdown file reads "Ready for
+  owner review" from the daemon's own check. It was not added.
+- **Product gap: templates the daemon does not have.** The picker always offers Explain
+  and four others (`RosterCreateForm.tsx:78`). On this daemon, run from source with no
+  packages installed, **Review agent** then answered "No installed package declares
+  template explain; known: blank." Not checked on an installed om.
+
 ## Gotchas
 
 - The ordinary source fixture still lacks authenticated creator/catalog prerequisites. Its apparent reachability is not full creator verification. The earlier a0916a25 route-only record remains historical, superseded for daemon-backed claims by the explicit account-lane receipts above.
@@ -137,7 +160,9 @@ The fixture passes no `imports`, so its own **Import** door shows no file contro
 
 ### Verification record
 
-**Last verified:** 2026-12-27 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New on `/rooms/`: import an OpenMarket package (`n1227a-roster-import-package`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-26 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261227/r1/`.
+**Last verified:** 2026-12-28 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New on `/rooms/`, against a real, isolated om daemon: create, try, add and talk to a chat agent, its card checks, and a Claude Markdown import (`n1228p`, `n1228q`, `n1228w`, `n1228x`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-27 apart from random values, dates and timing. **Limitations:** the model behind the daemon was a local stand-in, and there was no account or relay. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261228/r1/`.
+
+**Previous record:** 2026-12-27 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New on `/rooms/`: import an OpenMarket package (`n1227a-roster-import-package`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-26 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261227/r1/`.
 
 **Previous record:** 2026-12-26 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New on `/rooms/`: import an agent from a file (`n1226-roster-import-claude`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-25 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261226/r1/`.
 

@@ -741,12 +741,18 @@ open `shell-fixture.html?view=agent&g1=spacer&alerts=quiet` (a real
 `n1217-compact-*` in `run-artifacts/vomc-tools/steps-n1217.txt`. A bare
 `/compact` needs Enter twice: the first one completes the list.
 
+On a real daemon (2026-12-28, `/rooms/`, `n1228z-compact`), `AgentThread.compact` on a
+six-question chat left the line "Compacted 10 messages into 1 summary", and the
+messages stay readable on a fresh page. The daemon accepts a summary only with its own
+five headings. A model that answers anything else gives "Couldn't compact: the model's
+summary failed. Nothing changed. Run /compact again." (`n1228y-bulk-delete`).
+
 Driven 2026-12-17: every row above on `/rooms/` (an armed chat, not a roster one), with the request body (`kind`,
 `contextId` or `expectConversation`, and `keep` only when text follows); the
 list, the hidden-while-away state, the lane and the toast on `/chat/` too, where
 a lane reads "Couldn't reach your om." and sends nothing. `/reset` in the om
 conversation clears the rows and posts `/chat/reset`. The daemon's summary
-itself was not driven. **Product gap (2026-12-17):** while the request runs, the
+itself was driven on 2026-12-28 (above). **Product gap (2026-12-17):** while the request runs, the
 box is empty and nothing on screen says om is working; with a six-second answer
 the pane looked idle until the line appeared.
 
@@ -2058,7 +2064,9 @@ reader of the owner record; the unit test covers it.
 
 ### Verification record
 
-**Last verified:** 2026-12-27 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-26 apart from random values, dates and timing. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261227/r1/`.
+**Last verified:** 2026-12-28 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New on `/rooms/`, against a real, isolated om daemon: the `/compact` summary and its refusal (`n1228y-bulk-delete`, `n1228z-compact`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-27 apart from random values, dates and timing. **Limitations:** the model behind the daemon was a local stand-in, and there was no account or relay. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261228/r1/`.
+
+**Previous record:** 2026-12-27 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-26 apart from random values, dates and timing. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261227/r1/`.
 
 **Previous record:** 2026-12-26 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New: the staged document card, Shift+Tab to the newest message and the letter tiles in the unsearched picker on both hosts; a sealed send that needs its key restored on `/rooms/` (`n1226-composer-*`, `n1226-picker-letter-tiles-order`, `n1226-sealed-restore`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-25 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261226/r1/`.
 

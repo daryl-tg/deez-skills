@@ -1,6 +1,6 @@
 # Self-hosted model servers in OM Settings
 
-*On main since 2026-11-20 as a beta: MR !294 merged as `d0086d12`. Re-driven on main (`84e88e56`) on 2026-11-21 against a scripted daemon: the page, its rows, the connect form and its refusals are proved there; the daemon's own answers are not. See the fixture recipe and the verification record below.*
+*On main since 2026-11-20 as a beta: MR !294 merged as `d0086d12`. Re-driven on main (`84e88e56`) on 2026-11-21 against a scripted daemon: the page, its rows, the connect form and its refusals are proved there. The daemon's own check and connect were proved on main (`cf5cf18f`) on 2026-12-28; its window floor and judge check were not. See the two lane recipes and the verification record below.*
 
 *Verified: 2026-11-18 to 2026-11-20 on branch `daryl/own-model-settings` (final head `f4415024`). r6 drove the `Beta` chip beside `SELF-HOSTED SERVERS` and the `self-hosted · beta · this machine` review hint. The daemon half is PR #2605 in openmarket-internal, also not on main. Driven on `/rooms/` through the dev pair (daemon 18152, vite 18154) against llama-server on 9931, a fake LocalAI on 8080, a judge proxy on 18153, a prose-only fake on 18155 and a vLLM-shaped 32k fake on 18157. Rounds r1 to r4 ran at their own GUI commits; r5 ran at `cd5c7c93`, before a rebase with no change to these files. Driven: the Self-hosted servers section with Running and Not running rows, Connect making llama.cpp active, connection rows with `Use` and `Active`, `Current model` naming the server, the `Review model` row saving the self-hosted judge after a real check (also through a judge that took 30 s: `Applying` at 32 s, saved at 45 s), the warning under the row when the judge server is down, the `Another server` form with the 32k server's window and fix rows, and focus moving to `Server address` on Add and back to Add on Cancel. Galleries `http://127.0.0.1:8098/own-model/r1/` to `r6/`. Not driven: real Ollama, LM Studio or vLLM servers, the `Copy` button's clipboard write, and the WiringCard's link into this section. The daemon side is [self-hosted-models.md](../../../../openmarket-internal/skills/verify-om/features/self-hosted-models.md) in the om map.*
 
@@ -154,6 +154,21 @@ The stub proves what the page does with an answer. It does not prove the
 daemon's probe, its window floor, the judge check behind `Apply`, or which
 servers a real machine lists.
 
+### On a real daemon, with a stand-in model server (added 2026-12-28)
+
+`n1228b-model-none`, `n1228c-model-connect` and `n1228d-model-connect-real`, `/rooms/`, on the lane in README.md /
+"Drive the fixtures on a real, isolated daemon". Open `?view=settings&settingsPage=om`.
+
+- With nothing running, Ollama, LM Studio, llama.cpp and vLLM read "Not running", each
+  with **Copy**.
+- **Add another server**, `http://127.0.0.1:9/v1`, **Check**: "Nothing answered at
+  http://127.0.0.1:9/v1".
+- `http://127.0.0.1:18197/v1`, **Check**: the model list holds `nightly-8b`. **Connect**
+  closes the form and moves the focus to the new row. **Current model** reads
+  "Self-hosted server · nightly-8b", one row is **Active**, and a note says "Skipped:
+  web search needs a hosted model (connect one with om init)".
+- `model/get` and `model/connections` on the daemon name the same model.
+
 ### What to check
 
 - With llama-server on 9931 and a LocalAI fake on 8080, the section lists both as running, then Ollama, LM Studio and vLLM as not running with their start commands (`gui-self-hosted.png`).
@@ -173,7 +188,9 @@ servers a real machine lists.
 
 ### Verification record
 
-**Last verified:** 2026-12-27 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-26 apart from random values, dates and timing. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261227/r1/`.
+**Last verified:** 2026-12-28 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New on `/rooms/`, against a real, isolated om daemon: the server list, an address that does not answer, and connecting a model (`n1228b-model-none`, `n1228c-model-connect`, `n1228d-model-connect-real`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-27 apart from random values, dates and timing. **Limitations:** the model behind the daemon was a local stand-in, and there was no account or relay. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261228/r1/`.
+
+**Previous record:** 2026-12-27 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-26 apart from random values, dates and timing. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261227/r1/`.
 
 **Previous record:** 2026-12-26 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-25 apart from random values, dates and timing. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261226/r1/`.
 

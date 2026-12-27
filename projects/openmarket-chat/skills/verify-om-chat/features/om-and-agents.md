@@ -831,6 +831,10 @@ Driven 2026-12-17 on `/chat/` with `mode = "away"` and a `remoteControl` stub
 
 ### A dropped om reply is picked back up (added 2026-12-22)
 
+The resume also ran against a real daemon on 2026-12-28
+(`n1228w-dropped-stream-resumes`, `/rooms/`): one `POST turn`, one `GET turn?turnId=…`,
+and the whole answer once.
+
 Since `08013b6d` a reply survives a lost connection, a reload or a session
 switch. The daemon names the turn in a `turn.accepted` frame; the browser
 remembers it in `sessionStorage` under `om.chat.turn.open:<thread>` and asks
@@ -1302,6 +1306,29 @@ scripted; no daemon took part.
   `n1227a-installed-agents-empty`, `-projects-unavailable`,
   `-repo-requests-and-settings-fail`.
 
+### OM Settings on a real daemon (added 2026-12-28)
+
+`/rooms/`, on the lane in README.md / "Drive the fixtures on a real, isolated daemon".
+
+- **Webhooks** (`n1228c-webhook-life`, `n1228s-webhook-edit-refuse`): **Send test** reads
+  "Test delivered" and the receiver got it. Editing with the address left blank ("Leave
+  blank to keep the stored URL") saves and keeps the webhook as the default. A loopback
+  address is refused: "Webhook URL target is blocked by OpenMarket's network guard."
+- **Shared daily ceiling** (`n1228q-ceiling`, `n1228r-ceiling-reopen`). **Product gaps,
+  with no venue paired:** Enter and then Tab saves the same amount twice, and after
+  reopening the page the box is blank, although the daemon accepted the save. The page
+  compares with, and draws, what `venue/list` returns, and that is empty for an
+  unpaired venue (`OmSettingsSurface.tsx:604-636`, `:1152`).
+- **Approval mode** (`n1228t-approval-mode-real`): the app's own
+  `ChatSession.setApprovalMode` moved the daemon from ask to auto and back, with its
+  toasts. The **Act without asking** switch is not proved here: the shell fixture stubs
+  the calls behind it.
+- **Connect Codex** (`n1228q-codex-connect-real`) shows the daemon's raw words "foreign
+  home" on this lane, because its home is not `~/.openmarket`. Nothing was written to
+  the operator's Codex or Claude settings.
+- **Voice** and **Away** on a new om (`n1228i-voice-away-look`): "Choose a voice first"
+  and "Away needs your voice before it can reply."
+
 ### When OM Settings, Away or an agent page says no (added 2026-12-27)
 
 Driven 2026-12-27 from `steps-n1227b.txt`, with scripted daemon answers.
@@ -1498,7 +1525,9 @@ agent-browser open "$(control-om-chat url 'tools/visual/shell-fixture.html?view=
 # click the LAST .agent-mention[data-handle=debugger]: the card reads "debugger AGENT agent", no door
 ```
 
-**Last verified:** 2026-12-27 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New: refused agent work, Plans, OM Settings and Away starts on `/rooms/`; the setup card on both hosts; why an approved argue update stays listed (`n1227a-*`, `n1227b-om-*`, `n1227b-away-start-refused`, `n1227b-agent-page-gone`, `n1227b-wiring-card-states`, `n1227f-older-work-retry`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-26 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261227/r1/`.
+**Last verified:** 2026-12-28 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New on `/rooms/`, against a real, isolated om daemon: OM Settings webhooks, the shared daily ceiling, the approval mode and **Connect Codex** (`n1228c`, `n1228q` to `n1228t`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-27 apart from random values, dates and timing. **Limitations:** the model behind the daemon was a local stand-in, and there was no account or relay. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261228/r1/`.
+
+**Previous record:** 2026-12-27 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New: refused agent work, Plans, OM Settings and Away starts on `/rooms/`; the setup card on both hosts; why an approved argue update stays listed (`n1227a-*`, `n1227b-om-*`, `n1227b-away-start-refused`, `n1227b-agent-page-gone`, `n1227b-wiring-card-states`, `n1227f-older-work-retry`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-26 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261227/r1/`.
 
 **Previous record:** 2026-12-26 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New: Away's paused conversations, row labels and setup blockers on `/rooms/`; agent exceptions, channel agents, deleting a bound om chat, the server catalog, rejecting a Plan and a project's advanced settings (`n1226-away-*`, `n1226-exception-revive`, `n1226-channel-agents`, `n1226-delete-bound-chats`, `n1226-catalog-*`, `n1226-plan-reject`, `n1226-project-advanced`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-25 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261226/r1/`.
 

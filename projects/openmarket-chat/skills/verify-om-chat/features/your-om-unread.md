@@ -19,6 +19,15 @@ Run doctor on an assigned source lane. Serve the candidate through an isolated d
 
 Seed distinct conversations, keep one selected, and append an assistant reply to another through the daemon process so its conversation_updated event reaches the browser. Verify `[data-om-conversation-id] [data-om-session-unread]`, then select the row by its full accessible name. Verify the reply appears and the dot clears. With Watches open, append to the selected conversation and verify the dot remains. Select a different conversation and reload to prove persistence. Repeat selection at 390px via Open om conversations; append while the drawer covers the selected chat and verify unread remains. Save paired screenshots/accessibility snapshots and the authoritative list response.
 
+**Driven on a real daemon 2026-12-28** (`n1228l-unread-behind-watches`, `/rooms/`;
+the lane is in README.md / "Drive the fixtures on a real, isolated daemon"). With
+**Watches** open, a reply from the model made the conversation's row read ", unread"
+with its dot, and `GET /chat/conversations` agreed. The daemon still said unread after a
+fresh page showing something else, and opening the conversation cleared the dot and the
+daemon's flag. The daemon
+refuses a turn for a conversation that is not the active one, so on this lane put
+Watches in front instead of selecting another chat.
+
 ## Gotchas
 
 - The old global thread boolean misses cold sessions. Updated timestamps count renames and user messages; they are not read cursors.
@@ -32,7 +41,9 @@ Seed distinct conversations, keep one selected, and append an assistant reply to
 
 ### Verification record
 
-**Last verified:** 2026-12-27 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-26 apart from random values, dates and timing. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261227/r1/`.
+**Last verified:** 2026-12-28 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New on `/rooms/`, against a real, isolated om daemon: unread behind the open Watches page (`n1228l-unread-behind-watches`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-27 apart from random values, dates and timing. **Limitations:** the model behind the daemon was a local stand-in, and there was no account or relay. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261228/r1/`.
+
+**Previous record:** 2026-12-27 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-26 apart from random values, dates and timing. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261227/r1/`.
 
 **Previous record:** 2026-12-26 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-25 apart from random values, dates and timing. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261226/r1/`.
 
