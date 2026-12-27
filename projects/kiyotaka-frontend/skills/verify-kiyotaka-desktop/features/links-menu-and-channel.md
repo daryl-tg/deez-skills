@@ -69,7 +69,7 @@ by unit tests only.
   page's rule is a prefix, so every address under `/chart/desktop/sign` leaves too: Connect Discord uses
   `/chart/desktop/sign/discord` for that (`754f2671d2`). Live 2026-12-24 on `f8c62fa04d` (scratch drive on production): a
   `window.open` and an in-page navigation to it each logged `desktop: external` and left the window on `/chart/`, while
-  `/chart/connect/discord` stayed in the window. The same again every night to 2026-12-27, `9ba696da18`.
+  `/chart/connect/discord` stayed in the window. The same again every night to 2026-12-28, `237cbe6499`.
 - `links-website-doors` the chart's doors to the website and the docs leave for the system browser, with the window left on
   the chart. Super Search "What's new in wrun" (`super-search-result-featureCommands:wrun-whats-new-btn`, `79a239fa46`)
   opens `https://openmarket.xyz/wrun/reference/release-notes` for a guest. Since `70400d8c9b` (on production as `efcb7c160b`)
@@ -77,13 +77,15 @@ by unit tests only.
   whose "Learn more" links (`wrun-news-learn-<anchor>`, `wrun-news-earlier`) are the ones that leave; that page is
   source-read only (2026-12-26). The Integrations door
   opens `https://openmarket.xyz/integrations` for a guest, and Settings > Connections has "Add to server"
-  (`https://openmarket.xyz/discord/add`, `src/utility/integrations/integrations.util.ts`, flag `integrations`). Live
-  every night from 2026-12-25, `27d9246f9e`, to 2026-12-27, `9ba696da18` (scratch drive on production as a guest): the search row pressed with Enter, and the two Integrations
+  (`https://openmarket.xyz/discord/add`, `src/utility/integrations/integrations.util.ts`, flag `integrations`). Since
+  `dc37aee901` (`main` only) the server can turn that flag on for guests too, a moment after the first chart paint
+  (`askGuestLaunchFlags`), so the row can appear in a guest's Products menu with no release. Live
+  every night from 2026-12-25, `27d9246f9e`, to 2026-12-28, `237cbe6499` (scratch drive on production as a guest): the search row pressed with Enter, and the two Integrations
   addresses by `window.open`; each logged `desktop: external`. The Integrations rows themselves were not pressed: the
   flag reads off for a guest unless minted.
 - `links-visual-frame` a dashboard's custom visual (the author's own HTML in a locked frame,
   `src/dashboards/visual/visual-document.ts`) cannot leave the window or reach the browser. The shell guards only the top
-  page's navigations, so the frame's own sandbox and policy hold it. Live every night from 2026-12-25, `27d9246f9e`, to 2026-12-27, `9ba696da18` (scratch drive on
+  page's navigations, so the frame's own sandbox and policy hold it. Live every night from 2026-12-25, `27d9246f9e`, to 2026-12-28, `237cbe6499` (scratch drive on
   production): the product's own `visualProbe()` text, wrapped as the app wraps it, read "blocked" for `fetch`, an image,
   `parent.document`, `localStorage`, `window.open` and `top.location`; its Leave button left the frame at `about:blank`,
   nothing reached `openExternal`, and the chart stayed. A real dashboard needs a signed-in account with the flag
@@ -92,8 +94,19 @@ by unit tests only.
   happened" (`ctrader-end-notice`, `src/components/ctrader/CTraderEndNotice.vue`, since `cb8ef91419`, on production). It
   opens a statement (`ctrader-end-dialog`) whose two links leave for the system browser with the chart in place; Got it
   or the X removes every `kiyo.ctrader` key, and the card does not come back. A profile with no cTrader mark never sees
-  it. Live 2026-12-27 on `9ba696da18` (scratch drive on production `5ada96d143`, the mark `kiyo.ctrader.session` written by
+  it. Live 2026-12-27 on `9ba696da18` and 2026-12-28 on `237cbe6499` (scratch drive on production, the mark `kiyo.ctrader.session` written by
   hand; a profile that really linked cTrader was not available).
+- `links-telegram` Connect Telegram needs no address of its own in the shell, unlike Discord: the link is finished in
+  Telegram, so the window starts it and goes on asking (`src/composables/useTelegramConnection.ts`, `3ee7d834e0`, on
+  `main` only; contract `docs/features/account/telegram-connect.md`). The press opens the one-time `https://t.me/...`
+  address in the system browser and asks for no empty tab. "Add to group" in Settings, Connections
+  (`connections-telegram-add-btn`) opens `https://openmarket.xyz/telegram/add`, and `/chart/connect/telegram`, where the bot's own
+  Connect button lands, is a `/chart/` page, so it stays in the window (source-read). The shell's half is live 2026-12-28 on `237cbe6499` (scratch drive on production
+  `731f963d9c`, made-up addresses, 5 of 5): a `window.open` and a new-tab link to `t.me` and the add address each logged
+  `desktop: external` with the chart in place, and an empty tab was refused. "Back to Telegram" on the connect page
+  (`connect-telegram-back`) is a same-tab link, and a link like it raised the 4 s blank (`links-refused-blank`). `useTelegramConnection.spec.ts` holds
+  the address against the shell's own link policy and passed on `51adabb614`. The real press, the wait, the page's states and Post
+  to Telegram are live verification pending: they need a signed-in account with the flag `telegram-bot`.
 - `links-article-guest` **a public article opened in the shell by a guest leaves a dead page behind (product gap).** Since `e2bd17140c`
   (on production as `e2aed1abfe`) an article or Collection address (`/chart/home/article/<id>`, `/chart/home/collection/<id>`)
   opens `ArticleGuestPage.vue` for anyone without Home. When the server says the article is not public, and for every
@@ -101,15 +114,15 @@ by unit tests only.
   public the page sends itself to `https://openmarket.xyz/api/v1/share/article/<id>/-`. The shell opens that in the system
   browser and keeps the window where it is, so the page blanks for the 4 s below and then reads "Loading the article" with
   no button and no bar for as long as it was watched (12 s). View's Return to OpenMarket and Back each led back to the
-  priced chart. Live 2026-12-26 on `66d0505d53` and 2026-12-27 on `9ba696da18` (scratch drive on production as a guest, the server's
+  priced chart. Live every night from 2026-12-26, `66d0505d53`, to 2026-12-28, `237cbe6499` (scratch drive on production as a guest, the server's
   `card.json` answer stubbed both ways, a made-up id). A real public article, and a signed-in account without the Home flag, were not driven.
 - `links-refused-blank` **a refused in-page navigation blanks the page for four seconds (product gap).** When the page
   itself goes to an address the shell sends out (`location.href`, `location.assign`, a same-tab anchor), the web app's
   unload veil (`index.html`, `kiyotaka-unloading` on `<html>`, set on `beforeunload`) covers the page in its plain
   background, and since the page never leaves, only the veil's 4 s timer takes it off. A `window.open` raises no veil.
-  Live 2026-12-27 on `9ba696da18` (scratch drive on production): 4005 ms for `location.href` and 4001 ms for an anchor, none for
-  `window.open` (4001 to 4010 ms from 2026-12-24 to 2026-12-26); the chart was back after it. Who does it without asking for the shell, source-read: the Sharing window's
-  Connect Discord (`useVendorConnection.ts`, `FirstRunPage.vue`), the public article above (`links-article-guest`, live), the marketplace's redirect checkout
+  Live 2026-12-28 on `237cbe6499` (scratch drive on production): 4024 ms for `location.href` and 4002 ms for an anchor, none for
+  `window.open` (4001 to 4010 ms from 2026-12-24 to 2026-12-27); the chart was back after it. Who does it without asking for the shell, source-read: the Sharing window's
+  Connect Discord (`useVendorConnection.ts`, `FirstRunPage.vue`), Back to Telegram on the connect page (`links-telegram`), the public article above (`links-article-guest`, live), the marketplace's redirect checkout
   (`EmbeddedCheckoutDialog.vue`), and Connect Discord in Settings on a chart older than `754f2671d2`.
 - `links-signin-routes` the auth-v2 sign-in routes stay in the window; Google and X sign-in started by the page leave
   for the browser (see [browser sign-in](./browser-signin-and-checkout.md)).
@@ -120,7 +133,8 @@ by unit tests only.
   on 2026-11-21 on `92f4a841ef`, a scratch drive read the View menu's item ids from the running shell: `back`, `forward`, `home`, `reload`,
   `force-reload`, `reset-zoom`, `zoom-in`, `zoom-out` and `fullscreen`; it clicked none of them. On 2026-12-16 on
   `435636987f` a scratch drive clicked them on a stub page: `reload` and `force-reload` each asked the server once more
-  (the second with `cache-control: no-cache`), `zoom-in` and `zoom-out` moved the page's zoom level by 0.5 and
+  (the second with `cache-control: no-cache`; on the real chart `reload` can open a version kept on the device and only
+  `force-reload` takes the newest, see [launch](./shell-launch-and-window.md) `launch-held-version`), `zoom-in` and `zoom-out` moved the page's zoom level by 0.5 and
   `reset-zoom` took it back to 0. `fullscreen` was not clicked.
 - `menu-history` View, Back (Cmd+[ or Alt+Left), Forward and Return to OpenMarket, plus mouse side buttons on Windows
   and Linux. Live 2026-12-16 on `435636987f` (scratch drive on production, the items clicked from the main process):
@@ -190,7 +204,7 @@ Preconditions:
   `navigationStayedOnChart`, `navigationOpenedInBrowser`, `windowOpenDocs`, `windowOpenSign`,
   `windowOpenChartInPlace`, `updateCheckSkippedUnpackaged`, `darwinStaysOpenWithNoWindow`,
   `darwinSecondInstanceReopens` and `darwinActivateReopens`. It saves `unit-02-external-link.png`.
-- **Known red since 2026-10-27 (last 2026-12-27, `9ba696da18`, 63 s at its canvas wait, the scratch mirror 15 of 15 in 64 s on its first run; 2026-12-24, `f8c62fa04d`, 67 s at its canvas wait, `launch.mjs:102`, before the overlay step, the scratch mirror 15 of 15 in 63 s on its first run; 2026-12-23, `be62323078`, 66 s at its canvas wait, before the overlay step, the scratch mirror 15 of 15 in 63 s on its first run; 2026-12-22, `38b24349f1`, 67 s at its canvas wait, `launch.mjs:102`, before the overlay step, the scratch mirror that closes the tip by `ink-tutorial-close` 15 of 15 in 74 s on its first run; 2026-12-21, `bf2f6b1f7b`, 64 s on its own at its canvas wait, `launch.mjs:102`, before the overlay step, the scratch mirror that closes the tip by `ink-tutorial-close` 15 of 15 in 66 s on its first run; 2026-12-20, `05209501ae`, 65 s on its own at its canvas wait, the scratch mirror 15 of 15 in 67 s on its fourth run, after three red runs that still clicked the retired "Got it"; 2026-12-19, `1933c0df9f`, 67 s on its own at its canvas wait, `launch.mjs:102`, before the overlay step, the looping scratch mirror 15 of 15 in 37 s on its first run; 2026-12-18, `e807755591`, 62 s on its own at its canvas wait, `launch.mjs:102`, before the overlay step, the scratch mirror 15 of 15 in 31 s on its second run; 2026-12-17, `a3d2fa60f4`, 67 s on its own at `launch.mjs:237`, the scratch mirror 15 of 15 in 40 s the same night; 2026-12-16, `435636987f`, 64 s on its own at `launch.mjs:237`; 2026-12-15, `5bb4b10984`, 76 s on its own at `launch.mjs:237`; 2026-12-14, `d6a48d4bcd`, 176 s for the call at `launch.mjs:237`, after `window`; 2026-12-13, `597a708095`, 953 s at `launch.mjs:237`, after `window`; 2026-12-12, `18619218fb`, 65 s; 2026-12-11, `61e5181b22`, 64 s; 2026-12-10, `a73b7098c5`, 63 s; the scratch mirror not repeated).** On 2026-12-20, `05209501ae`, it went red again at its canvas wait (`launch.mjs:102`, 65 s on its own), and the scratch mirror passed 15 of 15 in 67 s only on its fourth run, once it closed the tip with `ink-tutorial-close` (see Driving). The scenario clicks a "Got it" button the tip has not shown on a computer since 2026-12-17, then clicks `chart-watermark-link`.
+- **Known red since 2026-10-27 (last 2026-12-28, `237cbe6499`, 66 s at its canvas wait, the scratch mirror 15 of 15 in 72 s on its first run; 2026-12-24, `f8c62fa04d`, 67 s at its canvas wait, `launch.mjs:102`, before the overlay step, the scratch mirror 15 of 15 in 63 s on its first run; 2026-12-23, `be62323078`, 66 s at its canvas wait, before the overlay step, the scratch mirror 15 of 15 in 63 s on its first run; 2026-12-22, `38b24349f1`, 67 s at its canvas wait, `launch.mjs:102`, before the overlay step, the scratch mirror that closes the tip by `ink-tutorial-close` 15 of 15 in 74 s on its first run; 2026-12-21, `bf2f6b1f7b`, 64 s on its own at its canvas wait, `launch.mjs:102`, before the overlay step, the scratch mirror that closes the tip by `ink-tutorial-close` 15 of 15 in 66 s on its first run; 2026-12-20, `05209501ae`, 65 s on its own at its canvas wait, the scratch mirror 15 of 15 in 67 s on its fourth run, after three red runs that still clicked the retired "Got it"; 2026-12-19, `1933c0df9f`, 67 s on its own at its canvas wait, `launch.mjs:102`, before the overlay step, the looping scratch mirror 15 of 15 in 37 s on its first run; 2026-12-18, `e807755591`, 62 s on its own at its canvas wait, `launch.mjs:102`, before the overlay step, the scratch mirror 15 of 15 in 31 s on its second run; 2026-12-17, `a3d2fa60f4`, 67 s on its own at `launch.mjs:237`, the scratch mirror 15 of 15 in 40 s the same night; 2026-12-16, `435636987f`, 64 s on its own at `launch.mjs:237`; 2026-12-15, `5bb4b10984`, 76 s on its own at `launch.mjs:237`; 2026-12-14, `d6a48d4bcd`, 176 s for the call at `launch.mjs:237`, after `window`; 2026-12-13, `597a708095`, 953 s at `launch.mjs:237`, after `window`; 2026-12-12, `18619218fb`, 65 s; 2026-12-11, `61e5181b22`, 64 s; 2026-12-10, `a73b7098c5`, 63 s; the scratch mirror not repeated).** On 2026-12-20, `05209501ae`, it went red again at its canvas wait (`launch.mjs:102`, 65 s on its own), and the scratch mirror passed 15 of 15 in 67 s only on its fourth run, once it closed the tip with `ink-tutorial-close` (see Driving). The scenario clicks a "Got it" button the tip has not shown on a computer since 2026-12-17, then clicks `chart-watermark-link`.
   A `.dialog-overlay` (the guest signup prompt, `guest-signup-modal-close-btn`) intercepts the click and Playwright times out after 30 s at
   `launch.mjs:237` (`:234` until the leave lane's lines went in above it), so no summary prints. The throw ends the whole `run launch` call: a scenario before `links` in the same call prints no summary and one after it never runs (2026-12-14, `window links leave`), so give `links` its own call. Until the lane dismisses that dialog, report every links sub-feature as
   pending and quote the timeout. The parity sweep closes the same prompt itself.
@@ -240,7 +254,7 @@ Preconditions:
   that it stays; then `window.open('https://openmarket.xyz/pricing', '_blank')` and
   `window.location.href = 'https://openmarket.xyz/pricing?from=nav'` must each reach the recorder. The door shows for a
   guest and for an account with no plan. It passed 2026-12-22 on `38b24349f1` with the
-  older `plans-menu`, and the dialog steps passed 2026-12-23 on `be62323078`, 2026-12-24 on `f8c62fa04d`, 2026-12-25 on `27d9246f9e`, 2026-12-26 on `66d0505d53` and 2026-12-27 on `9ba696da18`, all on the locked
+  older `plans-menu`, and the dialog steps passed 2026-12-23 on `be62323078`, 2026-12-24 on `f8c62fa04d`, 2026-12-25 on `27d9246f9e`, 2026-12-26 on `66d0505d53`, 2026-12-27 on `9ba696da18` and 2026-12-28 on `237cbe6499`, all on the locked
   console. Close both guest overlays inside the same loop that presses the door: on 2026-12-24 a script that gave up
   after 10 quiet seconds met the signup prompt late, and one that closed only the prompt met the drawing tip after it. It proves the shell's half only; the root form in a browser tab is the
   web app's own check.
@@ -249,7 +263,13 @@ Preconditions:
   `window.open('/chart/desktop/sign/discord', '_blank', 'noopener,noreferrer')` must reach the `openExternal` recorder
   with no class change; `window.location.href = '/chart/desktop/sign/discord'` must reach it too, and the class comes on
   and goes off about 4 s later. Take a frame only after that: one taken inside the 4 s is a plain white or black page.
-  Both halves passed every night from 2026-12-24, `f8c62fa04d`, to 2026-12-27, `9ba696da18`.
+  Both halves passed every night from 2026-12-24, `f8c62fa04d`, to 2026-12-28, `237cbe6499`.
+- **The Telegram addresses (no lane; a scratch script).** Launch as the scratch drive above does, on production, and wait
+  for a priced title. `window.open` a made-up `https://t.me/<name>?start=<text>`, then append a link to the page and press
+  it three times: that address and `https://openmarket.xyz/telegram/add` with `target="_blank"`, and
+  `https://t.me/<name>` with no target. Pass `noWaitAfter: true` to the click: Playwright otherwise waits for the
+  navigation the shell cancelled and times out. Each has to reach the recorder with the URL unchanged, and the last one raises
+  `kiyotaka-unloading` until its 4 s timer. 17 s.
 - **Guest article page (no lane; a scratch script).** Launch as the scratch drive above does, on production. Stub the
   server's answer with `page.context().route('**/share/article/*/card.json*', ...)`: a `404` for an article that is not
   public, `200` with `{"id":"<the same 24 hex digits>"}` for a public one. `window.open('/chart/home/article/<id>', '_blank')`
@@ -262,7 +282,7 @@ Preconditions:
   Close a guest overlay that covers it, press `ctrader-end-notice-open`, then `ctrader-end-dialog-announcement` and
   `ctrader-end-dialog-tradingview`: the recorder gets two addresses and the URL does not change. Press
   `ctrader-end-dialog-done`: no `ctrader` key is left in `localStorage`, and a reload shows no card. It passed 6 of 6 on
-  2026-12-27 on `9ba696da18` in 19 s.
+  2026-12-27 on `9ba696da18` and 2026-12-28 on `237cbe6499` in 19 s.
 - **Website doors and the locked frame (no lane; a scratch script).** Launch as the scratch drive above does, on
   production, and close both guest overlays. Press `global-nav-search-btn`, fill `super-search-input` with "what's new in
   wrun", wait for the row and press Enter: the recorder gets the release-notes address and the URL does not change. For
@@ -270,7 +290,7 @@ Preconditions:
   imports), write `visualShell(visualDocument(visualProbe(), words), 'https://openmarket.xyz')` to a file, and append an
   `<iframe sandbox="allow-scripts" referrerpolicy="no-referrer">` with that `srcdoc` to the chart page. Read `#report` in
   the inner frame: every line but the last three has to say blocked. Then click `#leave` there and read the recorder, the
-  page URL and the frame list. Both passed every night from 2026-12-25, `27d9246f9e`, to 2026-12-27, `9ba696da18`, in about 25 s. Press the row as a
+  page URL and the frame list. Both passed every night from 2026-12-25, `27d9246f9e`, to 2026-12-28, `237cbe6499`, in about 25 s. Press the row as a
   guest: signed in, it opens the script editor's page and sends nothing out.
 - **Empty tab and fund page (no lane; a scratch script).** Launch as the scratch drive above does, on production, and
   close the guest signup prompt. Evaluate `window.open('', '_blank') === null` and

@@ -12,9 +12,9 @@ registers, and the offline and online events fire. A download saves to Downloads
 prompt. A same-origin `/chart/` `window.open` lands in the window, signed in. The product contract is the web repo's
 `docs/features/desktop/desktop-shell.md#electron-gaps`, and the lane is `desktop/tools/verify/gaps.mjs`.
 
-Last driven 2026-12-27 on product tree `9ba696da18` (`origin/main`, 208 commits after `66d0505d53`; `desktop/` unchanged), on the dev lane with the console locked and the lane's
-REST backend unresolved: all 16 guest rows passed in both hosts in one 156 s run beside a sweep group (load about 15 on
-10 cores). The `keys-*` rows were not named on the lock. On 2026-12-26 (`66d0505d53`) the same 16 took two runs: with three
+Last driven 2026-12-28 on product tree `237cbe6499` (`origin/main`, 8 commits after `9ba696da18`; `desktop/` unchanged there and, but for its README, at that night's tip `51adabb614`), on the dev lane with the console locked and the lane's
+REST backend unresolved: all 16 guest rows passed in both hosts in one 130 s run beside a sweep group (load about 13 on
+10 cores), as on 2026-12-27. The `keys-*` rows were not named on the lock. On 2026-12-26 (`66d0505d53`) the same 16 took two runs: with three
 other packaged groups beside it (load 21 to 24) `clipboard-text-read` read an error and `gesture-copy-timestamp` and
 `gesture-ruler` read `gap`, and those three passed alone minutes later. A `gap` from an overloaded run is not a shell
 finding: run the row again on its own first. `GAPS_REUSE_PACKAGE=1` skips the pack (2026-12-25, 143 s);
