@@ -1,5 +1,7 @@
 # Local reads and discovery
 
+*Driven 2026-12-28 (nightly), tree `afc721de1` (origin/main, v0.513.0+internal), source CLI, builds only: Volume Profile & Value Area after #3116 (`wrun-value-area`). Not re-driven: the other reads, except `om tenors` (still 500). Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261228/r1/` (`cli/15-value-area.txt`).*
+
 *Driven 2026-12-27 (nightly), tree `5a3056f21` (origin/main, v0.513.0+internal), source CLI, builds only: Delta Bubbles Pro from its port fixture, `wrun_trades_unit_pair` and `wrun_style_unnamed` (first live proof of both refusals). Not re-driven: the other reads. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261227/r1/` (`wrun/`).*
 
 *Driven 2026-12-26 (nightly), the kit words of scaffolds 136 and 137 and the alert merge only, tree `f0a3a766d` (origin/main, v0.513.0+internal), source CLI: 14 `wrun build` runs. Not re-driven: the other reads. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261226/r1/` (`wrun/`).*
@@ -165,6 +167,9 @@ bundled constants. None needs an account or a model.
   candle, or a `candles.cells` stream with no `bars` or `bars` short of the
   window. The warning names the input, the class and its window, and the repair.
 - Local series authoring (`om series create|list|show|delete`) and the marketplace listing refusals of `om series publish --price|--stop-sales|--resume-sales|--free` (#2240), the plan table (`om upgrade --show`, `om usage plans`) and the sealed-secrets reads and doors (`GET /secrets/status`, `/secrets/devices`, `/secrets/link/pending`; `om secrets status|devices`), with the refusals of the link and reset doors.
+- `wrun-value-area` (#3116, live 2026-12-28, build only): `wrun create @om-core/volume-profile-value-area <dir> --template volume-profile-value-area`, `wrun build` and `wrun validate` exit 0. The package reads `volume_profile`, takes five settings (`window`, `value_area`, `rows`, `heat_days`, `market_zone`) and has the metrics `poc`, `vah` and `val`.
+  - The build warns: at most 91.5 MB when a chart adds it (1h on a US stock) against a 1 MB limit, allowed `under its named exception`; `Market check: not run on any market`; no output an alert can watch.
+  - #3116 says it does a tenth of the work for the same answer. Neither the speed nor the values were measured.
 
 ## How to get to it (user POV)
 

@@ -1,5 +1,7 @@
 # Watch archive and the auto-archive sweep
 
+*Re-driven 2026-12-28 (nightly), tree `afc721de1` (origin/main, v0.513.0+internal), guest lane on 18120 through `bootstrap.internal.ts` (PR #24's wrapper, a decoy `HOME`): archive, `list --archived`, the refused `remove`, `unarchive` to paused, and the refusal for a watch another one reads. No drift. Source line numbers refreshed. Not driven: the sweep. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261228/r1/` (`cli/16-source.txt`).*
+
 *Re-driven 2026-12-23 (nightly), tree `442ad7834` (origin/main, v0.512.0+internal), guest lane on 18125 through `bootstrap.internal.ts`: the recipe without `probe-finished`, no drift (`archived 1, refused 1 (probe-upstream: watch_has_consumers)`, the held notice, `list --archived`, the mixed archive exit 1, `remove` exit 2, `unarchive`). Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261223/r1/` (`cli/k0-*` to `cli/k5-*`, `cli/l1-*` to `cli/l5-*`)*
 
 *Re-driven 2026-12-13 (nightly), tree `2586b9c4fb` (origin/main, v0.511.0+internal), guest lane on 18160 through `bootstrap.internal.ts` (PR #24's wrapper). `watch archive wa-a wa-b` archived `wa-b` and refused `wa-a` (`Not archived wa-a: read by wa-c`, `Fix: archive or edit wa-c first`, exit 1); `watch list --archived` (text `wa-b  wa-b  inbound  archived 2026-12-12 · by you` and JSON `reason: manual`); `watch remove wa-b --yes` exit 2 (`not removed: it is archived`); `watch unarchive wa-b` (`Unarchived wa-b: paused`, `Resume: om watch resume wa-b`); `--yes` is an unknown option; `config get watch.auto_archive` (`unset (default: on)`). No drift. Not re-driven: the sweep, the paper-desk refusal. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261213/r1/` (`cli/wa*`).*
@@ -16,7 +18,7 @@
 
 *Re-driven 2026-11-11 (nightly), tree `0ad4768f66` (origin/main, v0.494.0), guest lane on 18181, booted with no guest 429. `watch archive` (`Undo: om watch unarchive <id>`), `watch list --archived` (`archived 2026-11-11 · by you`), `watch unarchive` (`paused`, with the resume line). The `watch-archive` lane read `ok` on `/healthz`. Not re-driven: the sweep. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261111/r1/`.*
 
-*Re-driven 2026-11-10 (nightly), tree `c9bc93a355` (origin/main, v0.493.1), guest lane on 18143. `watch archive lane-quiet` (`Archived lane-quiet (lane-quiet)`, `Undo: om watch unarchive <id>`), `watch list --archived` (`lane-quiet  lane-quiet  inbound  archived 2026-11-09 · by you`), `watch remove` on it exits 2 `not removed: it is archived`, `watch unarchive` (`Unarchived lane-quiet: paused`, `Resume: om watch resume lane-quiet`), then remove. The list's reason word for a manual archive is `by you` (`ARCHIVE_REASON_WORDS`, `cmd/watch-verbs.ts:3552`; JSON keeps `reason: manual`); the map said `manual`. The sweep is not driven. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261110/r1/` (`cli/wa-*.txt`).*
+*Re-driven 2026-11-10 (nightly), tree `c9bc93a355` (origin/main, v0.493.1), guest lane on 18143. `watch archive lane-quiet` (`Archived lane-quiet (lane-quiet)`, `Undo: om watch unarchive <id>`), `watch list --archived` (`lane-quiet  lane-quiet  inbound  archived 2026-11-09 · by you`), `watch remove` on it exits 2 `not removed: it is archived`, `watch unarchive` (`Unarchived lane-quiet: paused`, `Resume: om watch resume lane-quiet`), then remove. The list's reason word for a manual archive is `by you` (`ARCHIVE_REASON_WORDS`, `cmd/watch-verbs.ts:4540`; JSON keeps `reason: manual`); the map said `manual`. The sweep is not driven. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261110/r1/` (`cli/wa-*.txt`).*
 
 *Re-driven 2026-11-09 (scheduled maintenance), tree `0d3d29cd27` (origin/main, v0.493.0), bare lane on 18145 (dummy `OM_API_KEY`, dead service URLs) with a scripted fake model on 18144. `watch archive lane-probe` (`Archived … Undo: om watch unarchive <id>`), `watch list --archived` (`archived 2026-11-09 · by you`), `watch unarchive lane-probe` (`Unarchived lane-probe: paused`). `watch archive` takes no `--yes` (`unknown option`). The reboot sweep was not re-driven. Evidence: `http://127.0.0.1:8098/verify-om-maint-20261109/r1/`.*
 
@@ -48,8 +50,11 @@ off.
   <name>' is the desk watch of a paper account that still exists` / `Fix: close
   the desk first` (driven 2026-11-16). Source also refuses a published watch
   (`watch_published`, `unpublish it first`) and one shared to a room
-  (`watch_shared_to_room`, `unshare it first`) (`actions/watch/archive.ts:70-125`;
+  (`watch_shared_to_room`, `unshare it first`) (`actions/watch/archive.ts:64-119`;
   not driven).
+- `held` on an archived row names paper lots the pause left standing, and lines
+  for real-money exposure left open (`actions/watch/archive.ts:121-127`, source
+  2026-12-28).
 - `unarchive`: `watch unarchive <id>` answers `Unarchived <id>: paused` and
   `Resume: om watch resume <id>`.
 - `list`: `watch list --archived` prints `<id>  <label>  <kinds>  archived

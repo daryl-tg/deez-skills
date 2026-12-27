@@ -1,5 +1,7 @@
 # Text om over iMessage (Mac only)
 
+*Source check 2026-12-28 (nightly): still not on main; the branch `daryl/imessage-channel` is at `e0a6f7b1a`, rewritten since the commit driven below. Not re-driven.*
+
 *Verified in part: 2026-12-22, branch `daryl/imessage-channel` commit `9d645e7db` (not on main), bare lane on 18120 with a stand-in imsg and a fake model on 18121. The real imsg 0.22.1 was driven as far as its missing Full Disk Access. Pending: a real grant, the Automation prompt and a phone round trip.*
 
 `om setup imessage` installs imsg, waits for Full Disk Access, pairs with a code the user texts to themselves, then delivers watch updates and answers in that chat.

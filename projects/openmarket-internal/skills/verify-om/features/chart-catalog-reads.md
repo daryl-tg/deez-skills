@@ -1,5 +1,7 @@
 # Chart catalog reads
 
+*Re-driven in part 2026-12-28 (nightly), tree `afc721de1` (origin/main, v0.513.0+internal), guest lane on 18120 through `bootstrap.internal.ts` (PR #24's wrapper, a decoy `HOME`), no drift: `chart indicator schema rsi --keys period`, `indicator_unknown`, an unknown drawing tool, and `no_active_workspace` on a push. Added from source: a series push refused because the watch's data is off. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261228/r1/` (`cli/16-source.txt`).*
+
 *Re-driven 2026-12-22 (nightly), tree `84ba691c6` (origin/main, v0.512.0+internal), guest lane on 18120 through `bootstrap.internal.ts` (PR #24's wrapper, a decoy `HOME`). The catalogue recipe with no drift, and the first live refusals of `chart-push-market` (#3036). A stamped push was not driven: it needs a chart workspace. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261222/r1/` (`cli/50-*` to `cli/58-*`, `cli/c*`).*
 
 *Re-driven 2026-12-13 (nightly), tree `2586b9c4fb` (origin/main, v0.511.0+internal), guest lane on 18160 through `bootstrap.internal.ts` (PR #24's wrapper). `indicator schema rsi` (`target.kind` `stock`, `@om-core/rsi` 0.1.1, `period` int default 14) and with `--keys period`; `nonsense` exit 2 `indicator_unknown`; `TECHNICAL_SCRIPT --sub-type RSI` (`target.kind` `script`); `TECHNICAL_SCRIPT` alone exit 2 `invalid_arguments`; `@om-core/rsi` exit 2 `kind_retired`; `EMA --sub-type RSI` exit 2 `stock_indicator_subtype` (`subType does not apply to the stock indicator 'EMA': om draws it as its own series.`); `indicator list --query rsi` (`scriptSubTypes` `["RSI"]`, packages); `drawing schema DisjointChannel` (`anchorCount` 3); `chart status` `workspaces: []`. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261213/r1/` (`cli/cc*`).*
@@ -93,6 +95,7 @@ chart verbs that change a workspace, which need a human's GUI chart tab.
   Items on another market no longer use up the pane's slots, and a relay that
   refuses the new fields gets the push without them (source,
   `runner/collab/pushed-market.ts`, `runner/collab/bridge.ts`).
+- `chart-push-data-off` (source 2026-12-28): `chart series push` from a watch whose data is off is refused `chart_data_off` (`actions/collab/series-push.ts:447`). `om watch data <watch> [on|off]` reads and switches it; on a guest home `on` answers `Chart: not added, no chart sign-in (om login)` (live).
 
 ## How to get to it (user POV)
 

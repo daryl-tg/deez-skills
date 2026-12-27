@@ -16,7 +16,7 @@ A sentence that points at the person's own data ("my watchlist", "my open positi
 
 ## How to get to it (user POV)
 
-In `om chat`, ask for a watch on something you hold or keep in om without naming it. The approval card shows a `From: <where> (N)` row under the subjects. A reference om cannot read comes back as a sentence with the fix; nothing is built on the literal phrase.
+In `om chat`, ask for a watch on something you hold or keep in om without naming it. The approval card shows a `From: <where> (N)` row under the subjects. It also says whether the watch's data and events are on (`DATA`, `EVENTS`; `agent/channels/order-approval.ts:996-1012`, source 2026-12-28). A reference om cannot read comes back as a sentence with the fix; nothing is built on the literal phrase.
 
 ## Driving it with control-om
 
