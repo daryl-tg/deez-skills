@@ -8,6 +8,9 @@ queue. `/seller/:id` and `/buy?scriptId=` redirect to the store pages when the l
 seller's handle. Unknown sellers and listings get HTML 404 pages. A signed-in creator starts or
 resumes Stripe payout onboarding from `/sell`.
 
+Re-driven 2026-12-28 on openmarket-registry `0547318a` (three commits since `579e9af6`; fresh
+detached worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; the 2026-12-27 lanes):
+the same scope again. With a switch off, `/sell` now answers a browser with an HTML 404 page.
 Re-driven 2026-12-27 on openmarket-registry `579e9af6` (the same tree as 2026-12-26; fresh detached
 worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; lane 18180): proved for the
 first time, the purchase count that only the seller reads, and a listing published as a monthly
@@ -234,8 +237,8 @@ Preconditions:
   reads; a stub that answers 500 shows the error page instead.
 - `OM_COMMERCE=1` also changes `/me`, which then reads the seller's status, scripts, listings, sales
   and purchases from orange. A scripts row without `access` fails that read (from source).
-- `/sell` answers the JSON 404 only while a switch is off; signed out with both on it redirects to
-  the sign-in.
+- `/sell` answers 404 ("Page not found" to a browser, JSON to plain `curl`) only while a switch is
+  off; signed out with both on it redirects to the sign-in.
 - The confirm dialogs are CSS `:target` modals with no script. A click on the backdrop in Aside's
   REPL did not close one; Cancel (a link to the card or `#`) is not yet proved.
 - The seller's own listing page shows "N purchases"; read it as another account to see the line

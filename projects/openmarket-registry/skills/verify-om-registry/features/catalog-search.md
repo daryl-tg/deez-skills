@@ -7,6 +7,10 @@ orders by use and no row carries a usage number: every list is the hand-set Offi
 staff-written rank board of names, then a weekly shuffle keyed by `OM_REGISTRY_RANK_KEY`; New is
 first publish with at most two rows of one publisher per block of 30.
 
+Re-driven 2026-12-28 on openmarket-registry `0547318a` (three commits since `579e9af6`; fresh
+detached worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; lane 18170 with an
+internal person's web token, lanes 18144 and 18146 on one Mongo database): proved for the first
+time, `rank=stats` with stored stats and a board older than 21 days. Not driven: test uploads last.
 Re-driven 2026-12-27 on openmarket-registry `579e9af6` (the same tree as 2026-12-26; fresh detached
 worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; lane 18170 with the `mirror`
 key, lanes 18144 and 18146 on one Mongo database): proved for the first time, a platform scope's
@@ -126,11 +130,13 @@ see [Community](./community.md).
   `rank=trending`, on the rows after it), `official_rank` on an Official row and `ranked_in`
   (`["popular"]`, `["trending"]`) on a row a board lists. `rank=` takes `popular`, `trending` or
   `new` (`parseStoreRank` in `src/server/rank-order.ts`); `rank=relevance` with a `q` ranks by the
-  word index; `rank=on_time` orders feeds only and reads as `popular` everywhere else; from source,
-  `rank=stats` orders by the stored return (`realized.twr_bp`), rows without one last. Any other
-  value keeps the default order. `publisher=platform` keeps only the rows of platform scopes: a lane
-  has one once the mirror door publishes `@om-core/vwap-line`, which reads
-  `"publisher":{"scope":"@om-core","mark":"platform"}` and `"official_rank":1`.
+  word index; `rank=on_time` orders feeds only and reads as `popular` everywhere else; `rank=stats`
+  orders by the stored return (`realized.twr_bp`), rows without one last (live 2026-12-28 with
+  `kind=managed-strategy` and an internal person's web token: 900, 90, 40, -70, then none; a
+  visitor's search lists no managed strategy at all). Any other value keeps the default order.
+  `publisher=platform` keeps only the rows of platform scopes: a lane has one once the mirror door
+  publishes `@om-core/vwap-line`, which reads `"publisher":{"scope":"@om-core","mark":"platform"}`
+  and `"official_rank":1`.
 - `search-paging`: `?limit=1` answers one row, the same `total`, `"limit":1` and a `next_cursor`;
   `&cursor=<next_cursor>` answers the next row. The limit is 50 when absent or not a number, at
   least 1 and at most 1,000.
@@ -163,8 +169,10 @@ see [Community](./community.md).
   names are the Trending list after the Official rows, and the summary's `standing.popular.state`
   reads `listed`. A second process on the same Mongo database keeps its old order at first and led
   with the board's name 62 seconds after the write (live 2026-12-27; `BOARD_PULL_MS` in
-  `src/server/board-pull.ts`). From source: a board older than 21 days is ignored
-  (`BOARD_MAX_AGE_MS`), at most 100 names a list, and a name that lists nothing is skipped
+  `src/server/board-pull.ts`). A board older than 21 days is ignored: with its `stored_at` moved
+  back 22 days in Mongo, both processes went back to the natural order (live 2026-12-28;
+  `BOARD_MAX_AGE_MS`). The first read after the minute can still show the held board; the next is
+  fresh. From source: at most 100 names a list, and a name that lists nothing is skipped
   (`storeLists` in `src/server/rank-order.ts`). `rank=trending` is the board's `trending` rows, then
   every other row in Popular order (live 2026-12-20: one board name, then the rest), while the store
   front's Trending tab holds the board's rows only.

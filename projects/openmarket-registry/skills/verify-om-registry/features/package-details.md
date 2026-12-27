@@ -9,6 +9,10 @@ disclosure, with no tabs. An agent-plugin is hidden from the public while the co
 No page shows a usage number to anyone: there is no Installs fact, and the summary sends
 `"downloads":null`.
 
+Re-driven 2026-12-28 on openmarket-registry `0547318a` (three commits since `579e9af6`; fresh
+detached worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; the 2026-12-27 lanes
+and lane 18112): the same scope again. It corrected what a browser reads at a missing or hidden
+package or version: an HTML 404 page.
 Re-driven 2026-12-27 on openmarket-registry `579e9af6` (the same tree as 2026-12-26; fresh detached
 worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; lane 18170): proved for the
 first time, the page of a managed strategy.
@@ -127,7 +131,7 @@ record](./watch-pack-and-trading-record.md); feeds have [Feeds](./feeds.md).
   and `/v1/packages/Acme/…` and `/embed/@Acme/…` answer 404.
 - `version-page`: `/@scope/name@1.0.0` opens the page of that one version, titled
   `@scope/name@1.0.0`. A version that does not exist (`@9.9.9`) or is not a version (`@abc`) answers
-  the JSON 404.
+  404, "Page not found" to a browser.
 - `indicator-page`: an Indicator's page has h1 `h1.wp` with its display name (not `@scope/name`),
   the line `p.pk-draws` ("Draws over price · 2 lines, 2 settings", or "Draws in a lower pane · …"),
   "Open on chart" (an `a.pk-btn` to the chart app when `OM_REGISTRY_CHART_APP_URL` is set, else a
@@ -254,5 +258,7 @@ Preconditions:
 - `find role link --name "Report"` without `--exact` matches the footer's "Report abuse".
 - Fetch the package page anonymously before the share card: `card.jpg` answers 404 until a page
   render records the card's facts (`createShareCards` in `src/share-card/serve.ts`).
-- A missing or hidden package page answers a JSON error body (`application/json`), not an HTML
-  page, so a browser shows `{"error":{"code":"not_found",…}}` and there is no `main` to read.
+- A missing or hidden package page answers a browser with the HTML page "Page not found" and plain
+  `curl` with the JSON body `{"error":{"code":"not_found",…}}`. The page is the same for both cases,
+  so it does not prove which one you hit ([Marketplace pages](./marketplace-pages-and-artwork.md)
+  `not-found-page`).

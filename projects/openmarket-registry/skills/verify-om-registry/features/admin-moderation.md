@@ -14,6 +14,9 @@ On a registry with a feeds relay, the package queue also lists the feeds the rel
 the new sold feeds waiting for a look before sale. Staff can then freeze a feed, stop a listing's
 sales, hold a seller's payouts and mark a verified provider.
 
+Re-driven 2026-12-28 on openmarket-registry `0547318a` (three commits since `579e9af6`; fresh
+detached worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; the 2026-12-27 lanes):
+the same scope again, and proved for the first time, a rank board too old to count.
 Re-driven 2026-12-27 on openmarket-registry `579e9af6` (the same tree as 2026-12-26; fresh detached
 worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; lane 18170 with the
 `pim-moderation` key, lane 18166 with the community, lane 18172 on a Mongo store): proved for the
@@ -432,5 +435,6 @@ Preconditions:
 - The queue reads the lane's memory, so it empties when the lane stops.
 - The board door needs no community or commerce env, only the admin roster; the lane itself needs
   `OM_REGISTRY_RANK_KEY` to boot. From source: without `OM_REGISTRY_MONGO_URL` the board lives in
-  the process (`MemoryRankBoardStore`), so a restart starts with no board, and a board stored more
-  than 21 days ago is ignored (`BOARD_MAX_AGE_MS` in `src/server/rank-order.ts`).
+  the process (`MemoryRankBoardStore`), so a restart starts with no board. A board stored more
+  than 21 days ago is ignored (live 2026-12-28 on a Mongo lane; `BOARD_MAX_AGE_MS` in
+  `src/server/rank-order.ts`).

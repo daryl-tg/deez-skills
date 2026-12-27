@@ -4,6 +4,9 @@ Static pages explain how the marketplace works and its terms; the terms also rea
 artwork collection is public, and the service reports its health and metrics, including a count and
 a timing of every answer, pages included, by route family.
 
+Re-driven 2026-12-28 on openmarket-registry `0547318a` (three commits since `579e9af6`; fresh
+detached worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; lanes 18118 and
+18120): the 2026-12-27 scope again, and proved for the first time, `not-found-page`.
 Re-driven 2026-12-27 on openmarket-registry `579e9af6` (the same tree as 2026-12-26; fresh detached
 worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; lane 18170 with `METRICS_APP`
 set, and the 2026-12-26 lanes again): proved for the first time, the `app` label following
@@ -94,15 +97,26 @@ account page](./sign-in-and-account.md).
 - `registry-counters`: since `805cf4a2` there is no `om_registry_installs_total` and no
   `om_registry_package_seen_total` (live); `/metrics` carries no install or seen-mark series. The
   engagement counters stay ([Community](./community.md) `engagement`).
-- `static-assets`: the hashed `/static/<kind>-<16 hex>.<kind>` files answer before the router with
-  a year-long immutable cache and the hash as `ETag` (`serveAsset` in `src/server/assets.ts`). The
-  kinds are `css` and `js` (the bundles every page links, precompressed: `content-encoding: gzip`
-  or `zstd` for a client that accepts it), and `woff2`, `png` and `gif`, served as is with
-  `font/woff2`, `image/png` and `image/gif`. Every page's CSS carries an `@font-face` for "Inter"
-  at `/static/woff2-<hash>.woff2` and sets the body font to Inter, and every page's CSP holds
-  `font-src 'self'`. The Watches page's mascot is a `png` and a `gif`. An unknown hash of a css or
-  js file falls through to the router's JSON 404, while an unknown woff2, png or gif hash answers an
-  empty 404.
+- `static-assets`: the hashed `/static/<kind>-<16 hex>.<kind>` files answer before the router with a
+  year-long immutable cache and the hash as `ETag` (`serveAsset` in `src/server/assets.ts`). The
+  kinds are `css` and `js` (the bundles every page links, precompressed: `content-encoding: gzip` or
+  `zstd` for a client that accepts it), and `woff2`, `png` and `gif`, served as is with
+  `font/woff2`, `image/png` and `image/gif`. Every page's CSS carries an `@font-face` for "Inter" at
+  `/static/woff2-<hash>.woff2` and sets the body font to Inter, and every page's CSP holds `font-src
+  'self'`. The Watches page's mascot is a `png` and a `gif`. An unknown hash of a css or js file
+  falls through to the router's 404 (`not-found-page`), while an unknown woff2, png or gif hash
+  answers an empty 404.
+- `not-found-page`: a `GET` whose `accept` holds `text/html`, at an address with nothing to show,
+  answers 404 with an HTML page: h1 "Page not found", "There is no public page at this address." The
+  same page answers a missing package, a package the reader may not open, a page switched off by an
+  env (`/watches`, `/agents`, `/indicators`, `/guide`, `/sell`, `/login` without SSO), an `/admin`
+  page for anyone off the roster, and an unknown `/static` file, so it never says whether a name
+  exists. `/@name` with no public package reads "Nothing published here", "There are no public
+  packages under @nobody. A person's profile is in the chart app.", with the links "Look for
+  @nobody" (to `<chart app>/@nobody`) and "Back to the registry"; without
+  `OM_REGISTRY_CHART_APP_URL` it is the plain page. A request with no HTML in `accept`, a POST, and
+  every path under `/v1` and `/tarballs` keep the JSON body. A deleted package keeps its own 410
+  page and a suspended one its 403 page (`pageMiss` in `src/server.ts`).
 - `metrics-app`: every series carries `app="openmarket-registry"` first, or the name in
   `METRICS_APP` (`app="nightly-lane"`). The name takes small letters, digits and inner hyphens; an
   underscore stops the boot.
@@ -141,6 +155,10 @@ Preconditions:
   home page's HTML and fetch each with `-H 'accept-encoding: br, gzip'`: 200, `text/css` or
   `text/javascript`, `content-encoding: gzip` and `cache-control: public, max-age=31536000,
   immutable`. `/static/nope.css` answers 404. Metrics count them under `path="/static/:file"`.
+- **Missing pages.** `curl -sS -i -H 'accept: text/html' $O/@acme/nope` (404, `text/html`), the same
+  without the header (404, `application/json`), and `$O/v1/packages/acme/nope` with it (JSON still).
+  Then `$O/@nobody` on a lane with `OM_REGISTRY_CHART_APP_URL` and on one without. `diff` the page
+  of a private package with the page of a name nobody holds: no difference.
 
 ## Gotchas
 

@@ -8,6 +8,10 @@ package gets. An admin approves it, which lists it, or denies it with a sentence
 which takes it down. Approved scopes stay approved; a later version that adds a new one is held
 again.
 
+Re-driven 2026-12-28 on openmarket-registry `0547318a` (three commits since `579e9af6`; fresh
+detached worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; the 2026-12-27 lanes):
+the same scope again. It corrected what a stranger's browser reads at a held package: the same HTML
+404 page as a missing one.
 Re-driven 2026-12-27 on openmarket-registry `579e9af6` (the same tree as 2026-12-26; fresh detached
 worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; lanes 18144 and 18146 on one
 Mongo database, the second restarted with the switch off): proved for the first time, a hold kept in
@@ -163,9 +167,9 @@ Preconditions:
   `-H 'authorization: Bearer other-token'` (403) and `dev-token` (200); repeat for `…/1.0.0` and
   `/tarballs/acme/sweep-trader/1.0.0.tgz`. `GET /v1/search?kind=agent-plugin` leaves it out.
   `diff <(curl -s $O/@acme/sweep-trader) <(curl -s $O/@acme/no-such)` is empty.
-- **Banner.** Sign in as `dev-token` with `next=/@acme/sweep-trader`; `snapshot -c` shows the
-  status text "Under review: …". Save the pair. Signed in as `other-token`, the page is the JSON
-  404.
+- **Banner.** Sign in as `dev-token` with `next=/@acme/sweep-trader`; `snapshot -c` shows the status
+  text "Under review: …". Save the pair. Signed in as `other-token`, the page is 404 "Page not
+  found".
 - **Queue and approve.** `$CR browser open $O/admin/reports`, save the pair, fill the first row's
   "note for the record" by its ref and click its "Approve". Second view: the anonymous read
   answers 200, search names it, and `/admin/audit` lists `review_approve`.
@@ -192,7 +196,8 @@ Preconditions:
 - "Deny and take down" sits in the same form as "Approve", and the form's "note for the record"
   is required. A deny with only the sentence filled is stopped by the browser and nothing is
   recorded; fill both.
-- The held package's page 404 is the same JSON body an unknown package gets, not an HTML page.
+- The held package's page 404 is the one an unknown package gets: "Page not found" to a browser, the
+  same JSON body to a caller that does not ask for HTML. Neither says that the package exists.
 - From source (`reviewHoldAfter` in `src/server.ts`), a hold is per package, not per version: a
   standing hold keeps its scopes and adds each new version's unapproved ones.
 - Engine fixtures need `OM_REGISTRY_ENGINE_BUNDLE=on` ([Publish a package](./publish-a-package.md)

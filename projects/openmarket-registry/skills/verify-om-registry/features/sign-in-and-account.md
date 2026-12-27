@@ -6,6 +6,9 @@ reach what they own: their watches and agents, the cover editor for a package's 
 listing editors. Signing out ends the browser session and shows a signed-out page. SSO is the only
 way in: the key door at `/login` was deleted in `34ba4c34`, and a box without SSO has no sign-in.
 
+Re-driven 2026-12-28 on openmarket-registry `0547318a` (three commits since `579e9af6`; fresh
+detached worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; the 2026-12-27 lanes):
+the same scope again. Without SSO, `/login` and `/me` now answer a browser with an HTML 404 page.
 Re-driven 2026-12-27 on openmarket-registry `579e9af6` (the same tree as 2026-12-26; fresh detached
 worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; lanes 18170 and 18166, and lane
 18104 with `OM_REGISTRY_GRANT_REVOKE_SWEEP_MS=2000`; lane 18172 for the cover): proved for the first
@@ -109,11 +112,11 @@ pressed; the "My watches" Visibility and Sort comboboxes were left at their defa
 
 ## Sub-features
 
-- `key-door-removed`: there is no key form. `OM_REGISTRY_KEY_LOGIN=1` is ignored (the lane boots
-  and logs no `key sign-in door` line), `POST /login` answers the JSON 404 `not_found`, and a
-  browser that still holds `__Host-om_registry_key` gets it cleared (`Max-Age=0`) on its next
-  sign-in. Without `OM_REGISTRY_SSO` the header shows no "Sign in", and `/login` and `/me` answer
-  404.
+- `key-door-removed`: there is no key form. `OM_REGISTRY_KEY_LOGIN=1` is ignored (the lane boots and
+  logs no `key sign-in door` line), `POST /login` answers the JSON 404 `not_found`, and a browser
+  that still holds `__Host-om_registry_key` gets it cleared (`Max-Age=0`) on its next sign-in.
+  Without `OM_REGISTRY_SSO` the header shows no "Sign in", and `/login` and `/me` answer 404, "Page
+  not found" to a browser.
 - `sso-sign-in`: with `OM_REGISTRY_SSO=1` (and its all-or-none config, which now includes
   `OM_REGISTRY_PUBLIC_URL`; the wrapper sets it), the header shows "Sign in". `/login?next=/me`
   answers 303 to `<chart app>/registry-sso?challenge=<43 chars>&registry=<the registry's origin>`

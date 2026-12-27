@@ -7,6 +7,10 @@ account is not let in at all unless the registry allows guest publishing. A four
 internal-only mode, hides the public face: the site reads "Coming soon" and search is empty, while
 exact-name reads and publishing stay open.
 
+Re-driven 2026-12-28 on openmarket-registry `0547318a` (three commits since `579e9af6`; fresh
+detached worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; the 2026-12-27 lanes):
+the same scope again. In internal-only mode a hidden address now answers a browser with an HTML 404
+page.
 Re-driven 2026-12-26 on openmarket-registry `579e9af6` (one commit since `364d63cd`; fresh detached
 worktree, Bun 1.3.14; HTTP only, because Aside could not connect and also reported a newer CLI; lane
 18180 with `OM_BLOCKED_COUNTRIES=KP`, lane 18164 with internal-only mode, web tokens and
@@ -113,7 +117,7 @@ terms gate's checkbox on the browser forms, `OM_BLOCKED_REGIONS` set by hand, an
   the exact read of an agent while the community is off ([Package details](./package-details.md)
   `internal-only`). Even an internal viewer sees Indicators only. From source, sign-in, `/me` and
   `/sell` stay open. The switch is a strict word: `on`, `off` or unset; anything else stops the
-  boot.
+  boot. Each of those page 404s is the HTML page "Page not found" to a browser (live 2026-12-28).
 - `guest-tier`: while `OM_REGISTRY_ALLOW_GUEST_PUBLISH` is not `1`, a seed token with
   `"tier":"guest"` answers 401 `unauthorized` ("a valid bearer token is required") on every route
   that needs a bearer, `GET /v1/me` as well as a publish: the verifier drops it (`src/auth.ts`).

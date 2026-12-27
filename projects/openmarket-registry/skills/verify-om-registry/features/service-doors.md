@@ -9,6 +9,11 @@ reports a feed's held checks, refusals, appeals and plan ends through the feed e
 hands a usage count to a service: the catalog's `downloads` is a place, and a receipt carries no
 install count.
 
+Re-driven 2026-12-28 on openmarket-registry `0547318a` (three commits since `579e9af6`; fresh
+detached worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; lane 18112 for the
+catalog; lanes 18098 and 18136 for the read backends): proved for the first time, the catalog's fall
+back to an older version, the governed venues in an `exchanges` list, and `read-backends`. Not
+driven: the search indexer's key and a real tharamine read.
 Re-driven 2026-12-27 on openmarket-registry `579e9af6` (the same tree as 2026-12-26; fresh detached
 worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; lanes 18170, 18164 and 18142):
 proved for the first time, `paint-verdict`, `verify-url`, the commerce grants door's chain rule, the
@@ -126,20 +131,26 @@ agent pin was not driven on its own.
 ## Sub-features
 
 - `enterprise-catalog`: `GET /v1/internal/enterprise/wrun/catalog` with `x-om-service-key` of a
-  catalog service and `x-om-enterprise-context: {"kind":"enterprise","clientId","site","groups":["<site>:<clientId>:all"]}`
-  answers `{"results":[…]}`: each public Indicator's `package`, version, kind, `displayName`,
-  visibility, `sha256`, `wasmSha256` and `wrunMetadata`, with `access`, `support`, `eligibility`,
-  `downloads`, `publisher` and `updatedAt`. From source, `downloads` is never a count: it is the
-  row's place counted from the bottom of the week's order (`catalogOrdinals` in `src/server.ts`),
-  and the `sort=downloads` cursor keeps its shape. No key answers 401 `service_key_invalid`; a key
-  off the catalog roster answers 403 `service_scope`; an account header beside the context answers
-  400 ("account and Enterprise contexts are mutually exclusive"); a group outside the tenant
-  answers 400 "invalid Enterprise context".
+  catalog service and `x-om-enterprise-context:
+  {"kind":"enterprise","clientId","site","groups":["<site>:<clientId>:all"]}` answers
+  `{"results":[…]}`: each public Indicator's `package`, version, kind, `displayName`, visibility,
+  `sha256`, `wasmSha256` and `wrunMetadata`, with `access`, `support`, `eligibility`, `downloads`,
+  `publisher` and `updatedAt`. From source, `downloads` is never a count: it is the row's place
+  counted from the bottom of the week's order (`catalogOrdinals` in `src/server.ts`), and the
+  `sort=downloads` cursor keeps its shape. No key answers 401 `service_key_invalid`; a key off the
+  catalog roster answers 403 `service_scope`; an account header beside the context answers 400
+  ("account and Enterprise contexts are mutually exclusive"); a group outside the tenant answers 400
+  "invalid Enterprise context". When the newest version cannot run hosted, the row shows the newest
+  older version that can (`1.1.0` for a package whose `2.0.0` is refused), with `q` and
+  `sort=downloads` too; a yanked version is passed over, and when none runs the newest stays,
+  `unsupported`. The one-version read still answers `2.0.0`. An Indicator that reads a governed
+  venue is left out, also when an input's `exchanges` list names it (`cme`, any case): its
+  one-version read and tarball answer 404 here, while the public read answers 200.
 - `enterprise-scope`: an `x-om-enterprise-context` header on a route outside the WRun reads, such as
   `GET /v1/search`, answers 403 `service_scope` ("Enterprise context is scoped to WRun reads").
 - `catalog-support`: each catalog row carries `support`, the hosted support envelope for the
-  selected pair (`hosted-domain-wrun24-v1` executor, `titan-domain-wrun24-v1` renderer, since
-  `f4fa01dd`). Its `decision.state` is `context_required` with no refusals at 2, 257 and 1,024
+  selected pair (`hosted-domain-wrun26-v1` executor, `titan-domain-wrun26-v1` renderer, since
+  `93a3753c`). Its `decision.state` is `context_required` with no refusals at 2, 257 and 1,024
   settings, the publish gate's own cap; the wrun22 pair refused past 256. A plot 64 wide reads
   `context_required`, one 65 wide `unsupported` with `SUPPORT_LIMIT_EXCEEDED` at `lineWidth`. `GET
   /v1/internal/enterprise/wrun/packages/:scope/:name/:version` with the same headers answers one row
@@ -290,8 +301,13 @@ agent pin was not driven on its own.
   mails the creator through orange's `creator-notices`. Refusals: no key 401, another service's key
   403 `service_scope`, no account header or an extra key 400, over 16 KB 413. Without
   `FEEDS_RELAY_ORIGIN` the door is 404 (`src/feeds/staff/feed-events.ts`).
-- The read routing by `OM_REGISTRY_BACKEND_PACKAGES` and `OM_REGISTRY_BACKEND_SCOPES` (`mongo`,
-  `shadow` or `tharamine`, from source) and the search indexer's key: live verification pending.
+- `read-backends`: `OM_REGISTRY_BACKEND_PACKAGES` and `OM_REGISTRY_BACKEND_SCOPES` take `mongo` (the
+  default), `shadow` or `tharamine`; another value stops the boot, and so does `shadow` with no
+  `THARAMINE_READ_URL` and door key. A good boot logs `registry: read backends = packages:shadow
+  scopes:shadow aliases:mongo`. Against a stub that lacks the package route, `shadow` still answers
+  from the registry's own store (404 `not_found` for an unknown name) and `tharamine` answers 503
+  `read_unavailable`. A read the other service does answer, and the search indexer's key: live
+  verification pending.
 
 ## How to get to it (user POV)
 
@@ -316,7 +332,11 @@ Preconditions:
   and 1,024 settings (`makeWrunMetadata({outputs, params})`; the caps fixtures in [Publish a
   package](./publish-a-package.md) with these outputs), and one with a plot 65 wide. Read each row's
   `support.decision` from the catalog (its `limit` is at most 50): the four read `context_required`
-  and the wide one `unsupported` at `lineWidth`.
+  and the wide one `unsupported` at `lineWidth`. Give the wide sheet a package name of its own:
+  published as a newer version of one that runs, it is hidden by the older version.
+- **Fall back.** Publish `@acme/<name>` 1.0.0 that runs, then 2.0.0 with an `option-contract` input
+  with `host_fill`. The catalog row reads `1.0.0` and `context_required`;
+  `…/wrun/packages/acme/<name>/2.0.0` still reads 2.0.0.
 - **Entitlement.** `curl -sS $O/v1/packages/acme/<name>/1.0.0/entitlement -H 'x-om-service-key: svc-orange' -H 'x-om-account-id: acct-other'`
   on a public row (200 `"allow":true`) and a private one (403), then as `acct-dev` on the private
   one (200 `"subjects":["owner"]`).

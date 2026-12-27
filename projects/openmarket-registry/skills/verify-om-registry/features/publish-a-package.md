@@ -4,6 +4,11 @@ A publisher sends a package to the registry with `POST /v1/publish`: a manifest 
 `om-package.json` matches it, under a bearer the registry's verifier accepts. The answer names the
 package's page, and the version is then readable through the API and downloadable as a tarball.
 
+Re-driven 2026-12-28 on openmarket-registry `0547318a` (three commits since `579e9af6`; fresh
+detached worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; lane 18112 beside the
+2026-12-27 lanes; `@openmarket/sdk` 0.515.0 and `@openmarket/contracts` 5.99.0 taken from their
+source commit, because the host's npm login had expired): proved for the first time, `many-read` and
+`module-read`. Not driven: the real tharamine.
 Re-driven 2026-12-27 on openmarket-registry `579e9af6` (the same tree as 2026-12-26; fresh detached
 worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; lane 18170 with SSO, web tokens
 and the tharamine stub, lane 18164): proved for the first time, `publish-conflicts`, the validate
@@ -181,12 +186,30 @@ scope is in [Scope review](./scope-review.md).
   board lists it, the same for the owner and another account. `POST /v1/packages/metadata` with
   `{"targets":[{"package","version"}]}` answers `{"results":[…],"errors":[]}` with the same summary,
   also with no `install_accounts`.
-- `version-read`: `GET …/:version` returns the manifest, tarball, sha and yank fields;
-  `GET …/:version/source` answers 404 `source_not_available` for a version with no inline source.
+- `version-read`: `GET …/:version` returns the manifest, tarball, sha and yank fields; `GET
+  …/:version/source` answers 404 `source_not_available` for a version with no inline source. An
+  Indicator that runs in the browser also carries
+  `"runtime":{"module_url":"<tarball_url>?part=module","sha256"}`, a private, unlisted, priced or
+  yanked one too; a hosted one, another kind, a summary and an Enterprise read carry none.
 - `alias-read`: `GET /v1/aliases/:alias` answers 404 for a name no migration minted.
+- `many-read`: `GET /v1/packages/many?of=@scope/name@1.0.0&of=@scope/name` answers up to 32 version
+  or summary reads at once, as `application/x-ndjson`. Each read is two lines in the order asked,
+  `{"of","status"}` and then the body, byte for byte what the single anonymous read answers. It
+  opens nothing to anyone: with the owner's bearer or a service key a private package still reads as
+  a stranger sees it. A refusal stays in its own row (404, 410 `package_deleted`, 403 `suspended`,
+  400 `bad_package_name` for `@latest` or a malformed name) and makes the whole answer `no-store`.
+  An `of` given twice is answered once. None answers 400 `bad_request`, 33 answers 400
+  `too_many_targets`, an Enterprise context 403 `service_scope`, and a POST 404. A watch pack's row
+  leaves out `pointed_at_by`, which the single summary keeps (`src/server/routes/packages-many.ts`).
 - `tarball-download`: `GET /tarballs/:scope/:name/:version.tgz` returns the tarball as published. It
   answers 404 when the version has no row, even if the file exists, and when the file is missing or
-  the path has no `.tgz`.
+  the path has no `.tgz`. The bytes of a priced or hosted-only package answer `private, no-store`.
+- `module-read`: the tarball's address with `?part=module` answers a browser Indicator's WebAssembly
+  module alone, `application/wasm`, whose sha256 is the record's `runtime.sha256`. The reader is
+  judged as for the archive: each open, unlisted, private, priced, hosted, deleted, yanked and
+  suspended case answered the same status, error and `cache-control` as the plain tarball. A package
+  with no such module answers 404 `module_unavailable` ("… take the archive"), an Enterprise read
+  404, and any other `part` value the whole archive.
 
 - `priced-publish`: a manifest with `pricing` (`{"model":"one-time","one_time_usd":5}` or
   `{"model":"subscription","monthly_usd":9}`) publishes a priced watch pack with 200 on a lane with
@@ -272,6 +295,14 @@ Preconditions:
   and as another account (add `other-token` to the lane's seed tokens).
 - **Download.** `curl -sS -o got.tgz http://127.0.0.1:<port>/tarballs/acme/btc-dip-alerts/1.0.0.tgz`
   answers 200, and `tar -tzf got.tgz` lists `om-package.json`.
+- **Many reads.** `curl -sS
+  "$O/v1/packages/many?of=@acme/btc-dip-alerts@1.0.0&of=@acme/btc-dip-alerts&of=@acme/nope"` prints
+  six lines. Compare each second line with the single read, then repeat with a private package and
+  its owner's bearer: the row stays refused.
+- **Module alone.** Publish a browser Indicator, read `runtime` from
+  `$O/v1/packages/acme/<name>/1.0.0`, then `curl -sS -o m.wasm
+  "$O/tarballs/acme/<name>/1.0.0.tgz?part=module"` and compare `shasum -a 256 m.wasm` with
+  `runtime.sha256`. Repeat on a watch pack (404 `module_unavailable`).
 - **Second view.** `curl -fsS http://127.0.0.1:<port+1>/metrics | grep '^om_registry_publishes_total'`
   shows `om_registry_publishes_total{app="openmarket-registry",kind="ontology-pack"} 1`.
 - **A listed Indicator.** Restart the lane with `REGISTRY_WRUN_KINDS=on`. From the driven worktree

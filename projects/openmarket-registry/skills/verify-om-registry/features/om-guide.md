@@ -9,6 +9,10 @@ and the releases at `/guide/whats-new`, with the launch write-up "From watching 
 at `/guide/whats-new/from-watching-to-doing`. The guide exists only where `OM_REGISTRY_GUIDE` is on;
 elsewhere every `/guide` path answers 404 and the header has no Guide link.
 
+Re-driven 2026-12-28 on openmarket-registry `0547318a` (three commits since `579e9af6`; fresh
+detached worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; lanes 18104 and 18172
+with the guide, 18118 without): the 2026-12-27 scope again. It corrected what a browser reads at a
+guide address that does not exist, now a page and no longer JSON.
 Re-driven 2026-12-23 on openmarket-registry `3c5d19fc` (the same guide as `f06ed00d`; fresh detached
 worktree, Bun 1.3.14; lane 18172; because Aside's daemon listened but answered nothing, the browser
 steps ran on `agent-browser`): the index's "New" link to the releases, "Read the post" to the moved
@@ -93,8 +97,9 @@ proved by the button's "Copied" and by `pbpaste` on the same machine.
 
 ## Sub-features
 
-- `guide-off`: without the flag, every `/guide` path answers 404
-  with the JSON body `{"error":{"code":"not_found",…}}`, and the home page holds no `/guide` link.
+- `guide-off`: without the flag, every `/guide` path answers 404: a browser reads the HTML page
+  "Page not found", and a caller that does not ask for HTML the JSON body
+  `{"error":{"code":"not_found",…}}`. The home page holds no `/guide` link.
 - `guide-link`: with the flag, the header gains the link "Guide". With the community off it sits
   in the header's actions after the "Search packages" box (the page's own "Search packages" form
   follows in snapshot order; re-read 2026-12-15 on `7ddf6303`). With the community on there is no
@@ -133,10 +138,11 @@ proved by the button's "Copied" and by `pbpaste` on the same machine.
 - `guide-chapter`: the chapters `/guide/01-what-om-is`, `02-bring-your-own-data`,
   `03-watches-and-ai-steps`, `04-om-and-ai`, `05-share-it` and `06-groks-computer`, plus
   `/guide/reference` and `/guide/for-your-agent`, answer 200; `/guide/nope` and `/guide/a/b` answer
-  the JSON 404. A chapter page has h1 with its title, h2 sections ("How it works", "What you'll see
-  in the video", "Do it yourself", "Commands" in chapter 1, then "Recipes from this chapter"), and
-  the navigations "Guide chapters", "On this page" and "More of the guide". Chapters 1 to 6 carry a
-  `<video controls>` with a poster; `reference` and `for-your-agent` carry none.
+  404 (a page to a browser, JSON to plain `curl`). A chapter page has h1 with its title, h2 sections
+  ("How it works", "What you'll see in the video", "Do it yourself", "Commands" in chapter 1, then
+  "Recipes from this chapter"), and the navigations "Guide chapters", "On this page" and "More of
+  the guide". Chapters 1 to 6 carry a `<video controls>` with a poster; `reference` and
+  `for-your-agent` carry none.
 - `guide-features`: `/guide/watch-features`, h1 "What watches can do", one `li.guide-entry` per
   entry of `GUIDE_FEATURES` under h2 "Bring data in", "On the chart", "Act on it", "Hear about it"
   and "Share it". `#chart-events` shows `om watch events <watch> on`, "Updated <date>" linking to
@@ -180,10 +186,10 @@ proved by the button's "Copied" and by `pbpaste` on the same machine.
   <AI>" buttons (since !341, three "Copy the prompt for <AI>" and three "Copy
   for <AI>"). "Copy the prompt" turns to "Copied" with the class `is-done`, as on the index.
 - `guide-watches`: "Keep going" lists real watches as links to `/@dboon333/<name>` with the name,
-  the address, one line and brand chips ("Weather kit @dboon333/weather-kit UV, rain, …"). The
-  list is fixed in `src/guide/watches.ts` (`GUIDE_WATCHES`); the page reads no store, so on a lane
-  each link answers the JSON 404 until a package of that name is published, and then lands on its
-  package page.
+  the address, one line and brand chips ("Weather kit @dboon333/weather-kit UV, rain, …"). The list
+  is fixed in `src/guide/watches.ts` (`GUIDE_WATCHES`); the page reads no store, so on a lane each
+  link answers the HTML page "Page not found" (404) until a package of that name is published, and
+  then lands on its package page.
 - `guide-pager`: "More of the guide" links the next chapter. On chapter 1 the snapshot names the
   link "NEXT Bring your own data" (the label is uppercase on screen), to
   `/guide/02-bring-your-own-data`.
@@ -206,7 +212,7 @@ proved by the button's "Copied" and by `pbpaste` on the same machine.
   `content-range: bytes 0-99/<size>`, `bytes=-100` the last 100 bytes; a range past the end answers
   416 with `content-range: bytes */<size>`. An `If-Range` that names an old `etag` still answers 206
   (a known gap: see the [README](./README.md)). A name outside the list,
-  or a path with three segments after `media`, answers the JSON 404.
+  or a path with three segments after `media`, answers 404.
 - `guide-metrics`: the request series count `path="/guide"`, `"/guide/:page"`,
   `"/guide/whats-new/:post"` (from source, `src/server/request-metrics.ts`),
   `"/guide/cookbook"`, `"/guide/cookbook/:recipe"`, `"/guide/media/:file"` and
@@ -301,7 +307,8 @@ Preconditions:
   scope on the lane; publish it with its own watch slug, because a watch already published in
   another package of the account is refused (see
   [Watch pack page and trading record](./watch-pack-and-trading-record.md)).
-- The off state answers JSON, not an HTML page, like every other unknown path.
+- The off state answers a browser with a page and plain `curl` with JSON, like every other unknown
+  path. To read the page with `curl`, send `-H 'accept: text/html'`.
 - The harness browser denies clipboard reads, so prove a copy by the button's feedback, not by
   reading the clipboard back. On 2026-12-03 it denied writes too: an `eval` of
   `navigator.clipboard.writeText("x")` rejected with `NotAllowedError`, and every copy control

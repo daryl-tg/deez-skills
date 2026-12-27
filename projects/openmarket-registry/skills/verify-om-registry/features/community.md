@@ -15,6 +15,10 @@ is a Discover page of shelves, the header links Discover, Watches, Agents and In
 `/indicators` lists the Indicators, and a publisher's page is a profile grouped by kind that
 `/saved`, `/following` and `/me` share.
 
+Re-driven 2026-12-28 on openmarket-registry `0547318a` (three commits since `579e9af6`; fresh
+detached worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; lanes 18118 and
+18142): the 2026-12-27 scope again, and proved for the first time, the "Return" and "Live chart"
+tabs of a row and the Topics rail without publisher names.
 Re-driven 2026-12-27 on openmarket-registry `579e9af6` (the same tree as 2026-12-26; fresh detached
 worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; lane 18166 with an orange
 answer that carries no follows token, lane 18142, and lane 18172 on a Mongo store): proved for the
@@ -383,15 +387,16 @@ arrow buttons and the narrow-screen rails were not driven; search v2 and the sea
   keyed by `OM_REGISTRY_RANK_KEY` and the rank week, and publishers whose first public row is from
   this week after everyone (`shuffled` in `src/server/rank-order.ts`, from source; the same
   function's key and rounds are live on `/v1/search`, [Catalog and search](./catalog-search.md)
-  `store-order`). Unlike the Indicator store, `/watches` passes no test-upload rule
-  (`shufflePlaces` in `src/community/discover/index.ts` calls `shuffled` without one). No
-  engagement or install count moves it; two reads give the same order (live). The right
-  complementary "Around the watches" holds only "Authors to follow"; the "Popular this week"
-  box is gone. Authors to follow lists up to six authors, the most watches first, then by handle
-  (`authorsOf` in `src/community/discover/watches-rail.ts`), never the signed-in viewer's own
-  scope, each the author's picture or letter, the link "@scope", "N watches", a Follow control
-  ("Sign in to follow @scope" when signed out) and a whole-row link "Open @scope". There is no keys
-  legend.
+  `store-order`). Unlike the Indicator store, `/watches` passes no test-upload rule (`shufflePlaces`
+  in `src/community/discover/index.ts` calls `shuffled` without one). No engagement or install count
+  moves it; two reads give the same order (live). The right complementary "Around the watches" holds
+  only "Authors to follow"; the "Popular this week" box is gone. Authors to follow lists up to six
+  authors, the most watches first, then by handle (`authorsOf` in
+  `src/community/discover/watches-rail.ts`), never the signed-in viewer's own scope, each the
+  author's picture or letter, the link "@scope", "N watches", a Follow control ("Sign in to follow
+  @scope" when signed out) and a whole-row link "Open @scope". There is no keys legend. Topics leave
+  out a keyword that is a publisher's own handle (`acme`, `@rival`) and one that a single watch
+  carries (live 2026-12-28: "macro 2" and "solana 2" alone).
 - `watches-views`: every tab, sort link, Browse and Topics row and "See every watch" button carries
   `data-ws-view`. With the script, a click fetches the view and swaps the stream, the navigation
   and the empty state in the same document (the section is `aria-busy` meanwhile, and the mascot
@@ -435,14 +440,16 @@ arrow buttons and the narrow-screen rails were not driven; search v2 and the sea
   newest alert lines ("2h ago Upbit notice number 7") with "+ 3 more" after three (`watchPostHtml`
   in `src/community/discover/watches-page.ts`); one that names a feed shows a chart card with the
   chip "Open in charts" to `<chart app>/new?symbol=OM:feed:<scope>/<name>` (only with
-  `OM_REGISTRY_CHART_APP_URL`); from source, a book with a series shows the tabs "Return" and "Live
-  chart". Hovering a handle for about 0.4 s shows the profile card `div.ws-pcard.is-shown`: the
-  picture, the follow control, the name ("bobby"), "@scope", "Publishes watches on <keywords>." and
-  "N watches", with no install count (`data-author-installs` is gone; live: "rival @rival Publishes
-  watches on alerts, btc. 2 watches" with Follow); Escape hides it. Signed out the control is the
-  link "Sign in to follow @scope"; signed in it is the button "Follow @scope" (the row's own control
-  stays hidden, `data-ws-follow-for`). From source, coming back to `/watches` restores the loaded
-  rows and the scroll position (`om-ws-kept` in `sessionStorage`).
+  `OM_REGISTRY_CHART_APP_URL`); a row with a paper book that has a closed trade and a feed shows the
+  tabs "Return" ("+0.10%", P&L, Win, Trades) and "Live chart", in the served page up to a minute
+  after the record lands (live 2026-12-28; the switch between them was not pressed). Hovering a
+  handle for about 0.4 s shows the profile card `div.ws-pcard.is-shown`: the picture, the follow
+  control, the name ("bobby"), "@scope", "Publishes watches on <keywords>." and "N watches", with no
+  install count (`data-author-installs` is gone; live: "rival @rival Publishes watches on alerts,
+  btc. 2 watches" with Follow); Escape hides it. Signed out the control is the link "Sign in to
+  follow @scope"; signed in it is the button "Follow @scope" (the row's own control stays hidden,
+  `data-ws-follow-for`). From source, coming back to `/watches` restores the loaded rows and the
+  scroll position (`om-ws-kept` in `sessionStorage`).
 - `watches-paging`: without the script the last row is followed by the link "Keep exploring" to
   `/watches?after=<sort key>:<@scope/name>` (for Popular minus the watch's place in the shuffle, a
   whole number at or below 0, `after=-7%3A%40<scope>%2F<name>` after the eighth row; for Active the

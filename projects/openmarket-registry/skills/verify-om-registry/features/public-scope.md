@@ -6,6 +6,10 @@ With the community on, the page is the publisher's profile, its packages grouped
 ([Community](./community.md) `profile-by-kind`). A scope that lists a feed also shows a provider block:
 how often its feeds are on time, each feed's reading, and a seal once staff verify the publisher.
 
+Re-driven 2026-12-28 on openmarket-registry `0547318a` (three commits since `579e9af6`; fresh
+detached worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; the 2026-12-27 lanes
+and lane 18112): the same scope again. It corrected the 404 of an unclaimed scope and of a platform
+scope, now an HTML page to a browser.
 Re-driven 2026-12-27 on openmarket-registry `579e9af6` (the same tree as 2026-12-26; fresh detached
 worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; lane 18170): a package page
 under a platform scope, for the first time.
@@ -101,12 +105,14 @@ package was last driven 2026-12-02; a scope with only an unlisted kind was drive
   (`src/feeds/provider-page.ts`, `provider-facts.ts`). With the community on the page has no
   `section.pv`: the community's profile answers `/@scope` first. The API's `provider` stays.
 - `scope-unclaimed`: the API answers 200 `{"scope":"nobody","claimed":false}` for a name nobody
-  holds, while its page answers 404.
+  holds, while its page answers 404: "Nothing published here" with the link "Look for @nobody" to
+  the chart app's profile page, or the plain "Page not found" without `OM_REGISTRY_CHART_APP_URL`.
 - `scope-platform`: a platform scope (`@om-core`, claimed through the mirror door) carries
   `"publisher":{"scope":"@om-core","mark":"platform"}` in the API, where an ordinary scope has
-  `"mark":null`. Its `/@om-core` page answers 404: platform scopes have no public page. So does a
-  package page under it: `/@om-core/vwap-line` is 404 while `/v1/packages/om-core/vwap-line` answers
-  200.
+  `"mark":null`. Its `/@om-core` page answers 404: platform scopes have no public page, and with a
+  chart app set that page says "There are no public packages under @om-core", which is not so (a
+  known gap: see the [README](./README.md)). So does a package page under it: `/@om-core/vwap-line`
+  is 404 while `/v1/packages/om-core/vwap-line` answers 200.
 - `scope-card`: `GET /v1/scopes/:scope/card.jpg` returns a JPEG, named by the page's `og:image`.
 
 ## How to get to it (user POV)
@@ -142,4 +148,4 @@ Preconditions:
 - With the community off, the scope page counts listed kinds only, so an ontology-pack-only scope
   reads "0 public packages" while the package page's author card reads "1 package". Publish a listed
   kind to prove rows.
-- A scope nobody claimed answers a JSON 404, not an HTML page.
+- A scope nobody claimed answers a browser with an HTML 404 page and plain `curl` with JSON.

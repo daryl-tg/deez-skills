@@ -14,6 +14,11 @@ its recipe only when the creator ships it. With `OM_REGISTRY_WATCH_PAGE_V2` on (
 every watch pack's page leads with a cover head and two buttons, drops its tabs and action card, and
 folds the developer's facts into Details.
 
+Re-driven 2026-12-28 on openmarket-registry `0547318a` (three commits since `579e9af6`; fresh
+detached worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; the 2026-12-27 lanes,
+18142 with the relay stub): proved for the first time, the seventeenth record's refusal and a row on
+`/watches` with both the Return and Live chart tabs. The 2026-12-27 pass saw the series alone
+because its record had no closed trade and was read within a minute.
 Re-driven 2026-12-27 on openmarket-registry `579e9af6` (the same tree as 2026-12-26; fresh detached
 worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; lane 18140 with a stand-in for
 the venues, lane 18142 with the relay stub): proved for the first time, `venue-checks`, a Polymarket
@@ -314,8 +319,9 @@ current kind yet." was not reachable (see Gotchas).
   Polymarket fill is checked the same way, and its market links to
   `https://polymarket.com/market/<slug>`. Refusals: one venue fill cited by two fills, or a proof
   issued before 2020, 422; a Polymarket wallet the signer does not own 422 `ownership_not_yours`;
-  more than 1,000,000 bytes 413; a service key 403 `owner_only`. From source: a seventeenth record
-  on one package 422, and the 429 and 503.
+  more than 1,000,000 bytes 413; a service key 403 `owner_only`. A seventeenth record on one package
+  answers 422 `trading_record_limit` ("a package shows at most 16 trading records"), while replacing
+  one of the sixteen answers 200. From source: the 429 and 503.
 - `record-shown`: after a record lands, the panel leads with a headline: "Return since <Mon D>",
   plus ", as of <Mon D> <hh:mm> UTC" when the record is more than ten minutes old, then the signed
   money ("-$10.00", red with a down arrow for a loss) and the percent in brackets without a sign
