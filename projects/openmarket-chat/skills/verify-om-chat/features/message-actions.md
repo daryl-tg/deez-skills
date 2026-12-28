@@ -312,28 +312,27 @@ The People-pane menu, mounted alone at the bottom right corner
 viewport), opened above and left of the cursor and stayed on screen on both
 hosts (2026-12-16, `n1216-menu-edge-flip`).
 
-### The **Agent** flyout by keyboard (added 2026-11-07)
+### The **Agent** flyout by keyboard (added 2026-11-07, fixed 2026-12-29)
 
-Since `30129c57`, Enter, Space or ArrowRight on a submenu row is meant to open
-its flyout with focus on the first enabled row, and ArrowLeft or Escape inside
-the flyout to close it back onto the row (`ContextMenu.tsx:437-452`,
-`:168-173`). Open **More** on `msg-ops-104`, press ArrowDown until
+Enter, Space or ArrowRight on a submenu row opens its flyout and puts focus on
+the first enabled row. ArrowLeft or Escape inside the flyout closes it back
+onto the row (`ContextMenu.tsx:437-452`, `:168-173`). Open **More** on
+`msg-ops-104`, move the mouse away, press ArrowDown until
 `document.activeElement` is **Agent** (`data-submenu-index="11"`), then press
-Enter. Driven 2026-11-07 on both hosts: the flyout mounts (`aria-expanded="true"`,
-4 entries) but focus stays on **Agent**, so a further ArrowDown moves within
-the root menu and the flyout's ArrowLeft/Escape path cannot be reached.
-ArrowRight behaves the same. That is recorded as a product gap, not a recipe
-fault; prove the flyout by focus position, not by its mount.
+ArrowRight. Prove the flyout by focus position, not by its mount.
 
-Re-driven 2026-11-08 on both hosts with `HTMLElement.prototype.focus` wrapped
-by an `eval` before the key press. ArrowRight mounts the flyout about 18 ms
-later, and the flyout's effect does call `focus()` on **Copy for Agent**, but
-at that moment the flyout's computed `visibility` is still `hidden`. Chromium
-refuses to focus a hidden element, so no `focusin` fires. Which rule still
-hides it was not traced: `ContextMenu.tsx:195` hides the flyout until it is
-measured, and the effect waits on that same `pos.measured`. A manual `focus()` on the same
-row a moment later lands. `test/context-menu-submenu.test.ts:110-116` asserts
-the focus under happy-dom, which does not enforce `visibility`, so it passes.
+Live on both hosts 2026-12-29 (`n1218b-agent-flyout-keyboard-focus`): focus
+lands on the first enabled row (**Copy for Agent** on `/rooms/`, **Mark for
+agent** on `/chat/`), and ArrowLeft returns it to **Agent**.
+
+This was a recorded product gap from 2026-11-07 to 2026-12-28: the flyout
+opened but focus stayed on **Agent**, because `focus()` ran while the flyout
+was still `visibility: hidden`. The same block run side by side shows the old
+result on `cf5cf18f` and the new one on `d311d7da`. The likely cause is the
+base rule `transition-property: none` that `eb26e93e` added to `styles.css`:
+before it, a `visibility` written now read back old for a frame.
+`test/context-menu-submenu.test.ts:110-116` runs under happy-dom, which does
+not enforce `visibility`, so it passed throughout.
 
 ### Forward, through the session-capture shim (added 2026-11-09)
 
@@ -540,14 +539,6 @@ phase: "idle", error: null}`, opens the `topic-draft` right panel and emits
 this message", `MessageRow.tsx:1743`) and shows only when
 `session.todos.modeFor(space) === "records"` (`:1739`).
 
-### The Agent flyout by keyboard, re-driven (added 2026-12-18)
-
-Both hosts, in Aside (`n1218b-agent-flyout-keyboard-focus`): with the mouse
-moved away, the **More** menu open and **Agent** focused (`data-submenu-index`
-11), ArrowRight opens the flyout and it is visible, but focus stays on
-**Agent**. Source now waits for the flyout to be measured before focusing its
-first row (`ContextMenu.tsx:164-173`), and the gap still shows.
-
 ### Forwarded text carries no live links (added 2026-12-18)
 
 `composeForwardedMessage` (`lib/forward.ts`) run as a module on both hosts
@@ -616,7 +607,9 @@ previews; removing one leaves "✦ 1 marked"; Send handed over
 
 ## Verification record
 
-**Last verified:** 2026-12-28 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New on `/rooms/`: **Edit Message** from a message menu keeps the cursor in the edit box, in a room and in a DM (`n1228y-edit-room-*`, `n1228v-edit-dm-focus`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-27 apart from random values, dates and timing. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261228/r1/`.
+**Last verified:** 2026-12-29 (nightly maintenance). **Product commit:** `d311d7da` (GitLab origin/main; rooms-client 0.131.0, built from its release commit; seven commits past the previous record). **Scope:** New on both hosts: ArrowRight on **Agent** moves focus into its flyout and ArrowLeft returns it, compared side by side with `cf5cf18f` (`n1218b-agent-flyout-keyboard-focus`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-28 apart from random values, dates, timing and the changes this guide now describes. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261229/r1/`.
+
+**Previous record:** 2026-12-28 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New on `/rooms/`: **Edit Message** from a message menu keeps the cursor in the edit box, in a room and in a DM (`n1228y-edit-room-*`, `n1228v-edit-dm-focus`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-27 apart from random values, dates and timing. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261228/r1/`.
 
 **Previous record:** 2026-12-27 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New: **P** on a message row (`n1227j-row-p-profile`, both hosts). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-26 apart from random values, dates and timing. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261227/r1/`.
 

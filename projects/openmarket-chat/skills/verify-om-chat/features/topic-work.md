@@ -90,6 +90,10 @@ Recipes: `run-artifacts/vomc-tools/steps-n1229b.txt`, `n1229f-board-arrival`,
   in these runs. The 7 day close is the server's work and is not proved.
 - A board row for a deleted or merged topic ("This topic is not available any
   more", `TopicBoard.tsx:298-317`) was not driven.
+- A column row's actions button only takes a click after the pointer is over the
+  row, and only when the row's group is unfolded. Hover the row first.
+- `[aria-label^='Resolve ']` also matches a button on each column row. Scope the
+  resolve dialog's selectors to `[role=dialog]`.
 
 ### Verification record
 

@@ -77,8 +77,8 @@ topics. The most-driven surface in the app and the cheapest one to prove.
 - **Categories** (since `8c286fa9`, `12f1ea24`): stored order, drag or
   **Move to...** › **Move up** / **Move down** (a move that cannot apply is
   left out, and a lone category has no **Move to...** row), and **Mark as
-  alert category** / **Unmark alert category**, including from **Create
-  Category**. These need manage-server rights. See Categories: order, move and
+  alert category**, including from **Create Category**. A marked category
+  leaves the list. These need manage-server rights. See Categories: order, move and
   alert mark below.
 - **Focus** nests every topic that needs you under its channel (`235ed08e`).
 - Reopening a chat whose new messages land late brings the earliest new one
@@ -493,12 +493,10 @@ agent-browser find role menuitem click --name "Category"
 - Escape backs out one level at a time and refocuses the row that opened it:
   from the category flyout focus returns to **Category**, then to **Move
   to...** with the root menu still open. ArrowLeft does the same.
-- Keyboard opening is a product gap on the rendered page: ArrowRight or Enter
-  on **Move to...** opens the flyout but focus stays on **Move to...**; a
-  second press moves it to **Category**. `focus()` is called on **Category**
-  while the flyout is still `visibility: hidden` (seen by wrapping
-  `HTMLElement.prototype.focus`), so the browser refuses it.
-  `packages/chat-ui/test/ui/context-menu-flyout-keys.test.tsx` passes in happy-dom.
+- ArrowRight on **Move to...** opens the flyout with focus on **Category**, a
+  second ArrowRight opens its list with focus on the first category (**Desk**),
+  and ArrowLeft steps back. Live on `/rooms/` 2026-12-29 (`d2-moveto-keys`).
+  Until `eb26e93e` focus stayed on **Move to...**, a recorded product gap.
 - `/chat/` lists the same flyout (**Category**, **Move up**, **Move down**);
   its `reorderChannel` is inert, so only the offer is provable there.
 - At 390×844 (`?alerts=quiet&channels=groups`, then the **Spaces** tab) the
@@ -1193,8 +1191,15 @@ manage-server rights can do three things:
   the first category has no **Move up**, the last no **Move down**, and a lone
   category has no **Move to...** row. A move puts focus back on the header and
   announces **Moved category X to position N of M** (`:3944`);
-- use **Mark as alert category** or **Unmark alert category**, still its own
-  row.
+- use **Mark as alert category**, still its own row. Since `4ed7d8e1` a marked
+  category leaves the list, so its header menu goes with it. Bring it back with
+  **Show in the sidebar** on the server's Alerts page (see
+  [alerts.md](alerts.md)). **Unmark alert category** (`Sidebar.tsx:6199`) shows
+  only where the category is still drawn in the list.
+
+In the categories scene **Testing** is the alert category. The list is **Desk**,
+**Research** and **Unsorted**, so **Research** now offers only **Move up** (live
+on `/rooms/` 2026-12-29, `d1128-category-menu-rows`).
 
 **Create Category** gains an **Alert category** checkbox, with the hint "Shows
 the alert mark and how many of its channels are ringing." (`Modals.tsx:213-226`).
@@ -1345,7 +1350,8 @@ Driven 2026-11-28 on both hosts (`/rooms/` with `?channels=categories`,
   whole server." **Save** is disabled and **Private category** is off.
 - With one synced and one own-list room, it reads "1 channel follows this
   category and takes this list. 1 channel has its own list and keeps it."
-  (`/rooms/`, **Testing**, with the **traders** role listed).
+  (`/rooms/`, with the **traders** role listed; on **Testing** until
+  `4ed7d8e1` took it off the list, on **Research** 2026-12-29).
 - Turning **Private** on lists **kyle @kyle YOU** under **MEMBERS · 1** and
   enables **Save**. **Save** sends `PATCH /spaces/s1/categories/access` with
   `{"name":"Desk","allowedRoleIds":null,"allowedUserIds":["u1"]}`, toasts
@@ -2100,7 +2106,9 @@ on `/chat/`. The rest of `/chat/` was not driven.
 
 ### Verification record
 
-**Last verified:** 2026-12-28 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-27 apart from random values, dates and timing. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261228/r1/`.
+**Last verified:** 2026-12-29 (nightly maintenance). **Product commit:** `d311d7da` (GitLab origin/main; rooms-client 0.131.0, built from its release commit; seven commits past the previous record). **Scope:** New: **Unsorted**, the **Quiet topics** list, recents in the quick switcher and topic rows (`n1229-unsorted-heading`, `n1229-quiet-door-list`, `n1229-switcher-*`, `n1229-topic-rows-find-a-topic`), and keyboard focus inside **Move to...** (`d2-moveto-keys`, `/rooms/`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-28 apart from random values, dates, timing and the changes this guide now describes. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261229/r1/`.
+
+**Previous record:** 2026-12-28 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-27 apart from random values, dates and timing. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261228/r1/`.
 
 **Previous record:** 2026-12-27 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New: refused follow and the remembered Quiet topics toggle on both hosts, refused Add people and Reopen on `/rooms/`; Alt+Up and Alt+Down on `/chat/`, and the Alt+Up fault from an empty message box on both hosts (`n1227i-topic-follow-refused`, `n1227d-topic-*`, `n1227d-quiet-toggle-persists`, `n1227o-channel-keys-focus`, `n1227q-alt-up-edits-last`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-26 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261227/r1/`.
 

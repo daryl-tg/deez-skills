@@ -115,12 +115,18 @@ Typing "zz" calls `rank("zz", …)` and shows what it returns, even an option
 whose label does not contain "zz". The Projects pickers that use this were not
 driven.
 
-### A menu opened low, re-driven (added 2026-12-18)
+### A menu opened low (added 2026-12-18, fixed 2026-12-29)
 
-A `MenuSelect` mounted at `top: 850px` with 14 options and `autoOpen`, both
-hosts in Aside (`n1218b-menuselect-low-above`): the menu sits at 855–1157
-against a trigger at 873 on a 900 px viewport, so it is still off-screen. A
-window `resize` re-seats it at 567–869, above the trigger. The gap is unchanged.
+Mount a `MenuSelect` at `top: 850px` with 14 options and `autoOpen`
+(`n1218b-menuselect-low-above`). On a 900 px viewport the menu opens above its
+trigger at once: 567 to 869, against a trigger at 873. A window `resize` does
+not move it. Live on both hosts 2026-12-29.
+
+From 2026-11-08 to 2026-12-28 this was a product gap: the menu opened at 855 to
+1157, partly off-screen, until a `resize`. The same block still shows that on
+`cf5cf18f`. The likely cause of the fix is the base rule `transition-property:
+none` from `eb26e93e`, which also fixed the **Agent** flyout (see
+[message-actions.md](message-actions.md)).
 
 ## Gotchas
 
@@ -145,7 +151,9 @@ window `resize` re-seats it at 567–869, above the trigger. The gap is unchange
 
 ### Verification record
 
-**Last verified:** 2026-12-28 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-27 apart from random values, dates and timing. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261228/r1/`.
+**Last verified:** 2026-12-29 (nightly maintenance). **Product commit:** `d311d7da` (GitLab origin/main; rooms-client 0.131.0, built from its release commit; seven commits past the previous record). **Scope:** New on both hosts: a menu opened low opens above its trigger, compared side by side with `cf5cf18f` (`n1218b-menuselect-low-above`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-28 apart from random values, dates, timing and the changes this guide now describes. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261229/r1/`.
+
+**Previous record:** 2026-12-28 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-27 apart from random values, dates and timing. **Limitations:** unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261228/r1/`.
 
 **Previous record:** 2026-12-27 (nightly maintenance). **Product commit:** `cf5cf18f` (GitLab origin/main; rooms-client 0.127.0; no commits past the previous record). **Scope:** New on both hosts: the real pickers on a ticket page (`n1227n-ticket-pickers`). The full scripted re-drive on agent-browser (`run-artifacts/vomc-tools/run.py`; `/rooms/` 18191 and 18192, `/chat/` 18193 and 18194, openscape 18195): this guide's blocks matched 2026-12-26 apart from random values, dates and timing. **Limitations:** the new steps ran on recorded stubs, not a store or daemon. Otherwise unchanged from the previous record. Evidence: `http://127.0.0.1:8098/vomc-nightly-20261227/r1/`.
 
