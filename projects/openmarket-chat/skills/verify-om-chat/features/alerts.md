@@ -14,7 +14,7 @@ in [settings-and-appearance.md](settings-and-appearance.md).
 - **No channel-header beacon since `dc6a9a47`** (2026-10-01). `ChatPane.tsx`
   stopped mounting `AlertsBeacon`; the file survives only for the board's
   `BOARD_WIDTH`. A channel with a live alert feed gets an **Alerts** door on
-  the right-edge dock instead (`RightPanels.tsx:234-257`, gated by
+  the right-edge dock instead (`RightPanels.tsx:237-260`, gated by
   `rightSlotTabsFor`), and the sidebar carries the ringing count. The fixture's
   `#ops` has no live feed, so its dock shows Library, Bookmarks, Members and
   Pins only, until `alerts.hasLiveFeedFor` is seeded (see "Convert to alerts is
@@ -31,7 +31,9 @@ in [settings-and-appearance.md](settings-and-appearance.md).
   feed with a 30-day series adds 30 bars (**daily trigger counts, 30 days**,
   each titled like "Oct 18 · 1") and reads "67% answered · 3 open · 4m to
   ack". With no series the chart is absent and the line reads **3 open**.
-- **Alert card** in the tape (`AlertMessageRow.tsx`), in card design B since
+- **Alert card** in the tape (`AlertMessageRow.tsx`; an alert a person raised in a
+  red-alerts channel draws another card, see
+  [red-alerts-and-deploy-log.md](red-alerts-and-deploy-log.md)), in card design B since
   `158ea9dd`. The card shows a state pill, a meta line, the title, a summary
   under the title (`[data-alert-summary]`, `:805`), a description with **Show
   more**, the kv grid and the link labels. Its verbs depend on its state:
@@ -62,10 +64,10 @@ in [settings-and-appearance.md](settings-and-appearance.md).
   `lib/alerts-card.ts:169`). It is rebuilt by `prometheusGraphLink`
   (`lib/alerts-source-link.ts:156`): one Graph panel per rule condition, the
   fired pod first, each with its threshold line, centred on the fire time.
-- **Feed chips in the channel header** (`5dcb1a7d`): an alert channel's header
-  holds a group named **Alert feeds**, one chip per feed named like
-  "store-5xx, 3 firing: open the Alerts tab" (`AlertStrip.tsx:181-194`, mounted
-  at `ChatPane.tsx:1372`).
+- **Feed chips in the channel header** (`5dcb1a7d`): an alert channel's header,
+  except in a red-alerts channel, holds a group named **Alert feeds**, one chip per feed named like
+  "store-5xx, 3 firing: open the Alerts tab" (`AlertStrip.tsx:194-207`, mounted
+  at `ChatPane.tsx:1376`).
 - **No Notes since `6945438c`.** The header Notes line, the create and convert
   forms' **Notes** box (`AlertNotesField`), `notesForSave`, and the store's
   `notesForRoom` and `loadRoomNotes` are all gone. A Ring feed saves the
@@ -77,21 +79,24 @@ in [settings-and-appearance.md](settings-and-appearance.md).
   topic in the header".
 - **Feed sub-row and alert categories** (since `335c4304`): a feed channel
   keeps its own category and shows a `store-5xx` sub-row (the `· check pods`
-  action line is gone since `6945438c`). A
-  category marked as an alert category shows a mark and **N ringing** while
-  expanded. The derived **Alerts** group is retired.
+  action line is gone since `6945438c`). Since
+  `4ed7d8e1` a category marked as an alert category leaves the list, and the
+  **Alerts** row above the list stands for it.
+- **A server's Alerts page** (`4ed7d8e1`, `AlertsPage.tsx:655-1199`): the
+  **Alerts** row opens it. See its section below.
 - **Ring/Log from channel settings** (`68b52c02`, `9547c3aa`): on a
   channel's **Webhooks** page, a row bound to a feed offers **Switch to Log**
   or **Switch to Ring...** beside its ALERT FEED chip. Live on both hosts with
   an init script; see [settings-and-appearance.md](settings-and-appearance.md),
   "A webhook's Ring/Log switch".
-- Creating a feed (`AlertCreateDialog.tsx`) and the full alerts home
+- Creating a feed (`AlertCreateDialog.tsx`) and the all-servers alerts home
   (`#/alerts`, `AlertsPage.tsx`) have no fixture route. Both are driven as mounts:
   Create and convert a feed, and The Alerts page, mounted alone.
 
 ## How to get to it (user POV)
 
-A feed fires and a strip appears across the top of the app naming it. You
+A feed fires and a strip appears across the top of the app naming it (not for a
+red-alerts channel, which has its own bar). You
 click **I'm on it** to claim it, or **Open** to read it. In a channel with a
 live feed, the **Alerts** door on the right-edge dock opens that channel's
 alerts, and the board lists every feed so you can open one or start a new
@@ -110,8 +115,8 @@ agent-browser open "$(control-om-chat url 'tools/visual/fixture.html?surface=ale
 | Route | State |
 |---|---|
 | `shell-fixture.html?view=room` | Strip firing: `.alert-strip-text` reads `store-5xx` (it read `store-5xx · check pods` until `6945438c`) |
-| `shell-fixture.html?view=room&alerts=board` | The board dialog open and pinned (`shell-fixture.tsx:1652-1660`) |
-| `shell-fixture.html?view=room&alerts=amber` | A second strip state (`tools/visual/shell-fixture.tsx:1664-1665`) |
+| `shell-fixture.html?view=room&alerts=board` | The board dialog open and pinned (`shell-fixture.tsx:1662-1670`) |
+| `shell-fixture.html?view=room&alerts=amber` | A second strip state (`tools/visual/shell-fixture.tsx:1674-1675`) |
 | `shell-fixture.html?view=room&alerts=quiet` | No strip: use this for every non-alert proof |
 | `fixture.html?surface=alert-card` | The alert card gallery: an open Firing card with **I'm on it**, **Silence**, **More actions** and **Graph in Prometheus**; Logged and grouped cards with only **More actions**. Since `5d5a936e` a card's fields sit on one line (see "Card fields on one line") |
 | `shell-fixture.html?policy=off&alerts=board` | `ChatPane`'s own tape, with the header feed chips. Both hosts mount it with no init script since `6945438c` (checked 2026-12-02) |
@@ -127,7 +132,7 @@ The virtual **Alerts** group is gone. `om.chat.alertsGroupAuto` and
 `[data-alerts-group]` no longer exist. A channel with a live feed now stays in
 the category it is filed in. It carries its feed as a sub-row under the channel
 (`alertsRowForRoom`, `lib/alerts-group.ts:83`, rendered at
-`packages/chat-ui/src/components/Sidebar.tsx:4722-4730`).
+`packages/chat-ui/src/components/Sidebar.tsx:5354-5362`).
 
 To check the sub-row, open `shell-fixture.html?view=room&alerts=board`. On
 **both** hosts, `#ops` under **category Desk, 5 channels** carries
@@ -138,20 +143,45 @@ the header reads **DESK** and **1 ringing**. Since `fbd77281` the count never wr
 only `feeds.length > 0`. Under `alerts=quiet` there is no sub-row.
 
 A category can also be marked as an **alert category** (`alert: true` in the
-space's stored `categories`). It then shows `.category-alerts-mark` and its
-ringing count even while expanded (`Sidebar.tsx:4956-4962`, `:4978-4991`). A
-plain category shows counts only when collapsed. You mark one from the category
-header menu (**Mark as alert category**), or with the **Alert category** box in
-**Create Category**. The recipe, with the stubs that make it reachable, is in
+space's stored `categories`), from the category header menu (**Mark as alert
+category**) or with the **Alert category** box in **Create Category**. Since
+`4ed7d8e1` its header and channels then leave the list for the **Alerts** row. The
+old mark and count on the header are drawn only where the server's Alerts page
+cannot open (`Sidebar.tsx:5568`). The stubs are in
 [channel-and-topic-navigation.md](channel-and-topic-navigation.md), "Categories:
-order, move and alert mark". On both hosts, marking **Desk** writes
-`{name:"Desk",alert:true}` and paints the mark. The header then reads **DESK**
-and **1 ringing** while expanded. Driven 2026-11-19.
+order, move and alert mark".
+
+### A server's Alerts page (added 2026-12-29)
+
+`4ed7d8e1`, `AlertsPage.tsx:655-1199`, `lib/alerts-page-model.ts`,
+`steps-n1229d.txt`, `/rooms/`. Route `#/alerts/<server id>`, on `/chat/`
+`/chat/alerts/<server id>`. Open it from the **Alerts** row
+(`[data-alerts-row]`) in `?view=room&alerts=quiet&channels=categories`. The
+fixture's `openAlerts` drops the server id, so make it set
+`{kind: "alerts", spaceId: id}` first.
+
+- The head reads "2 channels · all quiet" or "2 channels · 1 ringing". Systems on
+  the left are the alert categories (**All 2**, **Testing 2**).
+- Sections: **Needs someone** and **Quiet**, among others. **I'm on it** that the
+  server refuses comes back with the reason in the row.
+- **Find an alert channel** unfolds the match; no match reads "No alerts found".
+- A system's menu holds **New channel here** and **Show in the sidebar**, which
+  brings the category back to the list.
+- When the alerts cannot be read: "Alerts didn't load" with **Try again**, "Feed
+  counts unavailable", and the channels still listed.
+- On a phone it is a page under **Spaces**, with **Back to Spaces**.
+- **Known gap: the row and its page can disagree.** The row counts only channels in
+  alert categories. The page counts every alert channel of the server. With a feed
+  ringing outside an alert category the row says "Alerts, quiet" and the page it
+  opens says "1 ringing" (`Sidebar.tsx:4022-4028`, `lib/alerts-page-model.ts:96-99`,
+  `n1229f-alerts-row-vs-page`).
+- Snoozed, Tuning and Unanswered sections, and the stale and capped notices, were
+  not driven.
 
 ### The board's feed peek (added 2026-11-16)
 
-Both fixtures stub `seriesFor: () => null` (`tools/visual/shell-fixture.tsx:1687`,
-`apps/cloud/tools/visual/shell-fixture.tsx:563`), so the bare board shows the
+Both fixtures stub `seriesFor: () => null` (`tools/visual/shell-fixture.tsx:1697`,
+`apps/cloud/tools/visual/shell-fixture.tsx:566`), so the bare board shows the
 chart-less peek. `alertsStub` is a plain object, so the session-capture shim
 from [message-actions.md](message-actions.md) can replace the method:
 
@@ -211,14 +241,14 @@ no live, non-archived alert feed. The gate is `convertToAlertsOffered`
 (`packages/chat-ui/src/lib/convert-to-alerts.ts:34`), which reads
 `session.alerts.hasLiveFeedFor(room)`. It applies to three menus: the channel
 title menu, the header **More channel actions** `…`
-(`ChannelHeaderMenus.tsx:215-218`) and the sidebar row menu
-(`Sidebar.tsx:5357-5360`). A channel whose feeds are all archived is offered it
+(`ChannelHeaderMenus.tsx:216-219`) and the sidebar row menu
+(`Sidebar.tsx:5950-5953`). A channel whose feeds are all archived is offered it
 again. The hosted session has no alerts store, so the entry never shows there
 in the product.
 
 Neither fixture's `alertsStub` defines `hasLiveFeedFor`
-(`tools/visual/shell-fixture.tsx:1647`; cloud
-`apps/cloud/tools/visual/shell-fixture.tsx:535`), so by default the fixtures
+(`tools/visual/shell-fixture.tsx:1657`; cloud
+`apps/cloud/tools/visual/shell-fixture.tsx:538`), so by default the fixtures
 offer **Convert to alerts...** everywhere, `#ops` included. Seed the live feed
 through the session-capture shim ([README.md](README.md), "Seed spelled-out keys with the session-capture shim"):
 
@@ -348,7 +378,7 @@ scripted answer, `n1217-silence-api`): a `POST` to the trigger's `/silence` with
 ### Hide the ringing strip (added 2026-12-17)
 
 The strip at the top of a channel with a ringing alert has a × named **Dismiss this
-strip**. It opens a menu with two choices (`AlertStrip.tsx:81-174`):
+strip**. It opens a menu with two choices (`AlertStrip.tsx:94-187`):
 
 - **Dismiss until it fires again** hides the strip here; the alert stays open for
   everyone. It comes back when that feed fires again (`om.chat.alertStripDismissed`).
@@ -412,7 +442,7 @@ onto two or more at 200 px. The description is clamped with **Show more**
 
 ### The Alerts page, mounted alone (added 2026-12-26)
 
-`AlertsPage.tsx:70-130`, `:255-475`, `n1226-alerts-page`, both hosts, over a stand-in
+`AlertsPage.tsx:119-293`, `:394-583`, `n1226-alerts-page`, both hosts, over a stand-in
 alert store. It groups feeds as **Needs you**, **Quiet** and **Log feeds**; **By
 channel** regroups them under each channel. **Filter feeds** with no match reads "No
 feed matches that filter." **How alerts work** explains Ring and Log. When the read
@@ -421,7 +451,7 @@ refreshes. The route `#/alerts` still has no fixture view.
 
 ### When claiming an alert fails (added 2026-12-27)
 
-`AlertStrip.tsx:71`, `Shell.tsx:962`, `n1227d-claim-refused`, `/rooms/`. The strip shows
+`AlertStrip.tsx:84`, `Shell.tsx:991`, `n1227d-claim-refused`, `/rooms/`. The strip shows
 the reason, or "Claiming failed. Try again." when there is none, and its button works
 again. The Alt+O chord toasts "Claiming failed: …" instead.
 
@@ -448,9 +478,8 @@ Try again." **Mark all fixed** asks "Mark all 2 cards fixed?"; a partial result 
 - **I'm on it** on the strip changes nothing in the fixture, and **New alert...**
   opens no create dialog. Both are fixture no-ops. Prove the controls render;
   claiming and creating need a daemon lane. Live verification pending.
-- `#/alerts` has no fixture `?view=`. Mount the page instead (The Alerts page,
-  mounted alone).
-  Live verification pending.
+- `#/alerts` (all servers) has no fixture `?view=`. Mount the page instead (The
+  Alerts page, mounted alone). One server's page opens from its **Alerts** row.
 - Without `alerts=quiet` the strip shifts every surface below it. That is why
   the other guides add it.
 - **The shell fixtures style alerts since `27156df5`.** They load
@@ -460,9 +489,9 @@ Try again." **Mark all fixed** asks "Mark all 2 cards fixed?"; a partial result 
   the strip and board as unstyled text; do not compare against them.
 - **`?panel=alerts` reads "Alerts could not load" on both hosts** (corrected
   2026-12-16). It is the
-  channel's Alerts tab (`AlertsPanel.tsx`, mounted at `RightPanels.tsx:452-462`
+  channel's Alerts tab (`AlertsPanel.tsx`, mounted at `RightPanels.tsx:455-465`
   and opened in the product by `session.openAlertsTab`). The fixture's
-  plain-object `alertsStub` (`shell-fixture.tsx:1647`) lacks members the
+  plain-object `alertsStub` (`shell-fixture.tsx:1657`) lacks members the
   panel reads, among them `feedViewClaimed`, `selectedFeedId`,
   `setSelectedFeed`, `tapeFeedFilter` and `setTapeFeedFilter`. Which one throws
   first was not isolated. Until `5dcb1a7d` made the tab a lazy surface this

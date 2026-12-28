@@ -129,8 +129,8 @@ page makes; no real store has accepted one yet. See [Gotchas](#gotchas).
   `#ops`, **Deleted channel**, **Private channel** (no channel name is known) or
   `#ops (archived)`. The table's CHANNEL column uses the same names.
 - **Channel panel** (`ChannelTodosPanel.tsx`, mounted by `RightPanels.tsx` when
-  `rightPanel === "todos"` and the server is on Projects, `RightPanels.tsx:450-451`;
-  the lazy surface is named `Tickets`, `lazy-surfaces.tsx:245-248`). Off
+  `rightPanel === "todos"` and the server is on Projects, `RightPanels.tsx:453-454`;
+  the lazy surface is named `Tickets`, `lazy-surfaces.tsx:308-311`). Off
   Projects `panel=todos` opens nothing: since `05df35a7` there is no legacy
   to-dos panel to fall back to (driven 2026-11-15 on both hosts). It is the
   `complementary` region **Tickets in #ops**, with **New ticket in #ops** and
@@ -152,7 +152,7 @@ page makes; no real store has accepted one yet. See [Gotchas](#gotchas).
   with the title kept; **Discard** closes it and shows the list (driven
   2026-11-24, `/rooms/`, `panel=todos`).
 - **Message menu entry.** In records mode a message's **More** menu lists
-  **Ticket** (aria "Make a ticket from this message", `MessageRow.tsx:1668-1680`),
+  **Ticket** (aria "Make a ticket from this message", `MessageRow.tsx:1734-1746`),
   and the hover toolbar shows the same button (`[data-add-todo]`). Off Projects
   there is no promote at all; see [message-actions.md](message-actions.md).
 - **Projects switch** (`ProjectsSettings.tsx:70-190`; `b29feb5a`, `8d2014cc`).
@@ -167,11 +167,11 @@ page makes; no real store has accepted one yet. See [Gotchas](#gotchas).
   On a Projects server, a post that is only a marker (`!todo X`, `!claim`,
   `!done`…) and was posted at or after `TODO_EPOCH_MS` (2026-08-04,
   `lib/todo-markers.ts:11`) but before the server switched to Projects reads
-  as a one-line link to its ticket (`isTodoLinkShaped`, `MessageRow.tsx:341-351`;
+  as a one-line link to its ticket (`isTodoLinkShaped`, `MessageRow.tsx:344-354`;
   the cutoff is `Date.parse(switchedAt)`, `marker-links.ts:37`). The ticket is
   the `!todo` post's own seq, or the reply's `inReplyTo` for other verbs
   (`marker-links.ts:94-101`). A ticket the viewer cannot see reads "a ticket"
-  with `is-dead-ref`. `!unassign` and `!edit` draw nothing (`MessageRow.tsx:1219`).
+  with `is-dead-ref`. `!unassign` and `!edit` draw nothing (`MessageRow.tsx:1240`).
   Off Projects every marker stays literal text.
 - **Whole-server people in the pickers** (`components/projects/people-picks.ts`).
   Before anything is typed the Assignee list offers the ticket's own people

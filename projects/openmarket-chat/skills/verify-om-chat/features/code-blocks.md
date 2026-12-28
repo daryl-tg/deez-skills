@@ -32,8 +32,8 @@ however long the line is.
 
 The default `#ops` tape seeds one block: dax's
 `om alert list --room ops --since 24h` (`msg-ops-106`;
-`tools/visual/shell-fixture.tsx:1118`, and
-`apps/cloud/tools/visual/shell-fixture.tsx:346` on `/chat/`). To prove wrapping,
+`tools/visual/shell-fixture.tsx:1126`, and
+`apps/cloud/tools/visual/shell-fixture.tsx:349` on `/chat/`). To prove wrapping,
 send a long unbroken line from the composer, because no seed has one.
 
 Both shell fixtures load `code-block.css` through `src/app-styles.ts` since

@@ -19,7 +19,7 @@ interaction end to end.
 
   **Eighteen is fixture truth, not app truth.** The Agents group gains an
   **OM Settings** row (id `om`) only when the caller supplies `omPage`.
-  `Shell.tsx:4620` always does, so the **running app shows nineteen**;
+  `Shell.tsx:4654` always does, so the **running app shows nineteen**;
   `settings-fixture.tsx` does not, so this lane shows eighteen. Both were
   counted on 2026-11-22: 18 buttons in `nav` **Settings navigation** on
   `settings-fixture.html?host=user&page=account`, and 19 in the dialog opened
@@ -61,13 +61,13 @@ interaction end to end.
   server's emojis"), and hides it below version 8 (`RolesEditor.tsx:481`). There is **no Access
   page on the server host** — Access is a channel page.
 - Channel settings: Overview, Access, Webhooks, Moderation, Danger — gated by
-  the viewer's role (`ChannelSettings.tsx:730-744`). Overview has no to-do
+  the viewer's role (`ChannelSettings.tsx:807-821`). Overview has no to-do
   control: `83b02ee4` retired the channel's "To-do widgets" dial and the
   per-viewer override with the legacy board (driven 2026-11-15 on both hosts:
   `host=channel&page=overview&perms=owner` shows **Overview**, **Topics** and
   **Channel index**, and no to-do text). Overview's **Channel Topic** box holds
-  1000 characters since `7f94e6af` (`ChannelSettings.tsx:828`; it was 256).
-  It seeds from the channel's topic (`session.channelTopic`, `:148`) and a save
+  1000 characters since `7f94e6af` (`ChannelSettings.tsx:905`; it was 256).
+  It seeds from the channel's topic (`session.channelTopic`, `:171`) and a save
   sends `topic` only when it changed (`overviewPatch`, `9f5d15d9`; unit-tested).
   The topic shows under the channel's name in the header: see
   [channel-and-topic-navigation.md](channel-and-topic-navigation.md).
@@ -245,7 +245,7 @@ agent-browser find role tab      click --name "Direct message"   # preview toggl
 ### Shortcuts modal, Log Out confirm, invite link (added 2026-10-27)
 
 - **Shortcuts modal:** on any shell route, press `Meta+/` (mod is Meta on macOS). It opens dialog **Grammar & shortcuts**, which **Close shortcuts** dismisses. Both `/rooms/` and `/chat/` were driven. `Control+/` did not open it on `/chat/`, so use Meta.
-- **Log Out:** `shell-fixture.html?view=settings&alerts=quiet` → button **Log Out** (`--exact`) opens alertdialog **Log Out**, reading "Are you sure you want to log out?", over the **Settings** dialog. Driven on both hosts. Confirming is a no-op (`onLogout={() => {}}`, `shell-fixture.tsx:5422`), so real logout stays pending.
+- **Log Out:** `shell-fixture.html?view=settings&alerts=quiet` → button **Log Out** (`--exact`) opens alertdialog **Log Out**, reading "Are you sure you want to log out?", over the **Settings** dialog. Driven on both hosts. Confirming is a no-op (`onLogout={() => {}}`, `shell-fixture.tsx:5460`), so real logout stays pending.
 - **Invite link:** `shell-fixture.html?view=server-settings&settingsPage=invites&alerts=quiet` → **Create invite link** opens dialog **Invite link settings**, with expiry and max-uses controls. Creating a link is INERT. The inbound `InviteLanding` has no harness (it is mounted only by `src/App.tsx:738`).
 
 Verified 2026-10-27 at `6c15b0fb` (maintenance pass, fixture lane). Evidence: `http://127.0.0.1:8098/verify-om-chat-maint-20261027/r1/` (frames 22-23, 31, 40-41).
@@ -318,7 +318,7 @@ A right-click menu row shows the reason under its label, stays focusable, is
 Open `shell-fixture.html?view=settings&alerts=quiet` (user) or
 `?view=server-settings&alerts=quiet` (server, space "Macro Lab"), then click the
 page's nav button. `?settingsPage=<id>` lands on a page directly
-(`shell-fixture.tsx:3127-3132`; the `/chat/` fixture reads the same param). Ids:
+(`shell-fixture.tsx:3136-3141`; the `/chat/` fixture reads the same param). Ids:
 `privacy`, `secrets`, `notifications`, `audio`, `accessibility`, `docs`,
 `draft-recovery`, `agent-guide`, `library-guide`, `apps-guide`,
 `slash-commands`, `moderation-guide`; server `overview`, `roles`, `members`,
@@ -372,7 +372,7 @@ manage the server or ticket labels (`settings/ServerSettings.tsx:236-239`,
 verification pending.
 
 There is no server **Access** page. Access is a channel page
-(`ChannelSettings.tsx:736`), reached only through
+(`ChannelSettings.tsx:813`), reached only through
 `settings-fixture.html?host=channel&perms=owner`. Toggles and saves on these
 pages call unstubbed session methods, so only the bodies are proved, not their
 effects. Since `4b377801` the Access page's card (the Private switch, roles
@@ -387,7 +387,7 @@ Verified 2026-10-29 at `cdfb1b0f` (scheduled maintenance, both hosts). Evidence:
 
 Since `4b377801` (rooms-client 0.126.0) a channel's **Access** page says
 whether the channel follows its category's access list
-(`ChannelSettings.tsx:548`, `:1009-1044`). The line shows only when the
+(`ChannelSettings.tsx:625`, `:1140-1175`). The line shows only when the
 channel sits in a category, its access is `"space"`, and the store sends a
 boolean `accessSynced`. A store that leaves `accessSynced` out shows no line.
 
@@ -395,14 +395,14 @@ boolean `accessSynced`. A store that leaves `accessSynced` out shows no line.
   permissions apply here. Changing this channel's own list stops the sync."
 - Not synced: "Not synced with category X", then "This channel keeps its own
   list. Syncing replaces it with the category's.", and a **Sync with
-  category** button (`[data-category-sync-button]`, `:1036`). It is disabled
+  category** button (`[data-category-sync-button]`, `:1167`). It is disabled
   without manage-room, and while the page is busy, saving or has unsaved
   access edits.
 - **Sync with category** asks first: **Sync with X?**, "This channel's own
   access list is replaced by the X category's list, and it follows later
   changes to that list. If the category has no list, the channel opens to
   every member of this server.", confirmed by **Sync with category**
-  (`:576-581`). The sync calls `syncChannelToCategory`
+  (`:653-658`). The sync calls `syncChannelToCategory`
   (`lib/category-access.ts:69`), re-reads the channel's access and toasts
   **Synced with X**.
 
@@ -443,7 +443,7 @@ viewer without manage-room, and a real store's `accessSynced`.
 ### A channel's Topics setting (added 2026-12-17)
 
 Channel settings → **Overview** has a **Topics** choice: **Chat only**, **Chat +
-Topics** or **Topics only** (`ChannelSettings.tsx:66-82`, `:859-886`). The first
+Topics** or **Topics only** (`ChannelSettings.tsx:69-85`, `:936-1017`). The first
 two save at once. **Topics only** first asks "Make #bitcoin topics-only?": older
 messages outside topics are hidden, not deleted, and come back if you switch
 back; new messages must go in a topic; it changes the channel for everyone.
@@ -583,7 +583,7 @@ wearable** (Santa hat, Reindeer antlers, Elf hat, Snow beanie, Party hat).
 
 - A press marks the tile at once, disables all 14 while it saves, and calls
   `updateWearable(slug)`. A refused save puts the old pick back.
-- The save is `POST /users/profile {"wearable":"crown"}` (`lib/session.ts:23637`).
+- The save is `POST /users/profile {"wearable":"crown"}` (`lib/session.ts:23751`).
   A refusal toasts "Wearable not saved: …" and changes no face.
 - Every face carries its profile's pick as `[data-avatar-face][data-wearable]`,
   and CSS draws it. In an overlapping stack or a group collage only the first
@@ -723,7 +723,7 @@ feedback** card (`settings/UserSettings.tsx:2077-2102`) with four switches:
 **GOAT bleat**. On a fresh lane the three sound switches read
 `aria-checked="true"` and reduced motion reads `false`. `find role switch click
 --name "Resolve sound"` turns it off and writes `om.chat.resolveSound=false`
-to `localStorage` (`lib/prefs.ts:567`); assert the key, not only the switch.
+to `localStorage` (`lib/prefs.ts:563`); assert the key, not only the switch.
 **GOAT ceremony sound** and **GOAT bleat** write `om.chat.goatSoundEnabled`
 and `om.chat.goatBleatEnabled` the same way (`lib/goat-ceremony.ts:9-10`).
 Switching them shows the save receipt **Saved · just now**
@@ -1284,7 +1284,7 @@ the accepted path. The real accept needs auth and a relay.
 - **Notifications crashes the shell fixture's whole User settings surface.**
   `ChannelStripRow` calls `alerts.stripEnabled()` (`NotificationSettings.tsx:607`),
   and neither fixture's plain-object `alertsStub` has it
-  (`shell-fixture.tsx:1647`, `apps/cloud/tools/visual/shell-fixture.tsx:535`).
+  (`shell-fixture.tsx:1657`, `apps/cloud/tools/visual/shell-fixture.tsx:538`).
   `LazySurfaceGate` then swaps the entire dialog, nav included, for **User
   settings could not load** / **Try again**. Any further page click finds no
   button, and **Try again** returns to My Account. Reload before driving the
@@ -1327,7 +1327,7 @@ the accepted path. The real accept needs auth and a relay.
   `dataset.accent` is always undefined and an assertion on it always fails.
 - Changing the theme mid-run changes every later screenshot. Capture the frames
   that need dark **before** you flip, or reopen with `?theme=` and start clean.
-- **Two Appearance extras exist only in the shell.** `Shell.tsx:4618` passes
+- **Two Appearance extras exist only in the shell.** `Shell.tsx:4652` passes
   `appearanceExtras` only when `session.mode === "home"`, and today that is the
   **"Open World chat"** group with a **"Chat pane font size"** range, 12–24px
   (`WorldChatPreferences.tsx`, `#world-chat-font-size`). `settings-fixture.tsx`

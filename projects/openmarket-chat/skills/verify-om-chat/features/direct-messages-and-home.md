@@ -10,9 +10,9 @@ conversation, and the friends surfaces that feed it.
 - The DM list with per-conversation unread counts and presence.
 - **The DM hover peek** (`DmPeekPopover.tsx`, from `Sidebar.tsx`). Hovering a
   DM row opens a preview of the conversation. An empty one reads "No
-  messages yet. Say something." (`:166`). A failed fetch with no live
-  conversation to fall back on reads "Couldn't load this preview." (`:154-156`;
-  the live fallback is `session.dmFor`, `:50`). Both driven 2026-11-29 on both
+  messages yet. Say something." (`:202`). A failed fetch with no live
+  conversation to fall back on reads "Couldn't load this preview." (`:190-192`;
+  the live fallback is `session.dmFor`, `:51`). Both driven 2026-11-29 on both
   hosts.
 - One direct or group DM conversation: header, tape, composer, and group
   members panel.
@@ -38,8 +38,8 @@ conversation, and the friends surfaces that feed it.
 - Inbox and message search openers — **mobile only**, see Gotchas.
 - Edit a group DM's name and picture, and add a mutual connection to it (`RenameGroupDmModal.tsx`, `AddGroupMemberModal.tsx`). Since `5607d23e` any member who may rename can also set or remove a group picture, which `GroupFaces` draws on the DM list row, the conversation header and the rail tile instead of the stacked member faces; with no picture, or a picture that fails to load, the stacked faces stay. Since `4b6f42b4` the dialog has three doors: the group's title in the conversation header, **Edit group settings** in the group's sidebar row menu, and **Edit group settings** in its Members panel. A 1:1 row has no such item.
 - **Typing indicator**: "ana is typing..." above a DM composer (needs an `ephemeral` stub; `dmTyping=peer` is stale).
-- **Change Name** (`NameEditModal`, `Modals.tsx:825`, mounted at `Shell.tsx:4854`): your display name everywhere, or a nickname in one server, with **Save** and **Clear nickname** (**Clear name** for the everywhere scope, `Modals.tsx:1027`).
-- **Emoji in the DM tape** (`c21a22f6`, `46a36074`, `f1b152fc`): an emoji-only DM line draws at 48 px (`.jumbo-emoji` on the body, `dm-jumbo` on the row), and emoji beside text draw at the channel's 1.375 ratio through `.msg-emoji-text` (`ChatPane.tsx:3846`, `:4399`; `styles.css:3666`). Wrapped DM lines no longer get an extra emoji margin. Driven 2026-12-02 on `/rooms/` only (`tape=dm-emoji` and `tape=emoji-text` are root-fixture seeds): `?view=dm&dm=ana&tape=dm-emoji&serverEmojis=16` gives emoji-only rows with `dm-jumbo` and a 48 px font; `tape=emoji-text` gives text rows with `msg-emoji-text` and `--letter-tile-scale` 1.375, and with the relay stub's pictures a DM emoji is 22 px with a `-2.1px` top margin at 14 px text, where the channel's is 24 px and `-2.25px` at 15 px: the same 0.15 em, no DM-only margin. See [composer-and-sending.md](composer-and-sending.md), "Emoji size".
+- **Change Name** (`NameEditModal`, `Modals.tsx:825`, mounted at `Shell.tsx:4888`): your display name everywhere, or a nickname in one server, with **Save** and **Clear nickname** (**Clear name** for the everywhere scope, `Modals.tsx:1027`).
+- **Emoji in the DM tape** (`c21a22f6`, `46a36074`, `f1b152fc`): an emoji-only DM line draws at 48 px (`.jumbo-emoji` on the body, `dm-jumbo` on the row), and emoji beside text draw at the channel's 1.375 ratio through `.msg-emoji-text` (`ChatPane.tsx:3878`, `:4431`; `styles.css:3675`). Wrapped DM lines no longer get an extra emoji margin. Driven 2026-12-02 on `/rooms/` only (`tape=dm-emoji` and `tape=emoji-text` are root-fixture seeds): `?view=dm&dm=ana&tape=dm-emoji&serverEmojis=16` gives emoji-only rows with `dm-jumbo` and a 48 px font; `tape=emoji-text` gives text rows with `msg-emoji-text` and `--letter-tile-scale` 1.375, and with the relay stub's pictures a DM emoji is 22 px with a `-2.1px` top margin at 14 px text, where the channel's is 24 px and `-2.25px` at 15 px: the same 0.15 em, no DM-only margin. See [composer-and-sending.md](composer-and-sending.md), "Emoji size".
 - **Copy Message Link** on a DM message and following a DM message link: see [message-actions.md](message-actions.md) and [channel-and-topic-navigation.md](channel-and-topic-navigation.md).
 
 ## How to get to it (user POV)
@@ -102,8 +102,8 @@ agent-browser find role button click --name "save"
 agent-browser eval 'document.documentElement.dataset.fixtureMermaidEdit'
 ```
 
-The last command returns the literal `dm-saved` (`shell-fixture.tsx:4264`); a
-channel edit writes `channel-saved` to the same key (`:4240`). There is no
+The last command returns the literal `dm-saved` (`shell-fixture.tsx:4278`); a
+channel edit writes `channel-saved` to the same key (`:4254`). There is no
 `fixtureDmEdit` key, and the value carries no conversation or message id.
 Measured at `f7d7c987`. `More` only appears while the row is hovered, so mark
 the row first, then hover it:
@@ -158,11 +158,11 @@ seeded presence state — a good second observation alongside the route.
 
 ### Group DM name, picture and add (added 2026-10-27; picture since `5607d23e`)
 
-The `/rooms/` shell fixture seeds a group DM named **OM chatters**, owned by the viewer `u1` (`shell-fixture.tsx:2437-2443`).
+The `/rooms/` shell fixture seeds a group DM named **OM chatters**, owned by the viewer `u1` (`shell-fixture.tsx:2452-2458`).
 
 ```bash
 agent-browser open "$(control-om-chat url 'tools/visual/shell-fixture.html?view=dm&dm=OM%20chatters&alerts=quiet')"
-agent-browser find title "Edit group name and picture" click   # header button (ChatPane.tsx:1092); dialog "Edit group"
+agent-browser find title "Edit group name and picture" click   # header button (ChatPane.tsx:1096); dialog "Edit group"
 agent-browser snapshot -i -c                             # well "Set group picture", textbox "Group name", "Save", "Cancel"
 agent-browser upload '[data-group-picture] input[type=file]' <image>   # well -> "Change group picture", "Remove picture" appears
 agent-browser open "$(control-om-chat url 'tools/visual/shell-fixture.html?view=dm&dm=OM%20chatters&alerts=quiet&panel=members')"
@@ -171,7 +171,7 @@ agent-browser find role button click --name "Add someone"   # dialog "Add to gro
 
 `addGroupDmMember` and rename resolve to INERT no-ops, so a name save proves nothing. The dialog was **Rename group** until `5607d23e`; a `find title "Rename group"` now misses.
 
-**Group picture.** Each face cluster is `.group-faces` with `data-faces="picture"` or the member count (`data-faces="2"` for OM chatters). The fixture's `session.groupIcons` stub (`shell-fixture.tsx:4035-4046`) keeps the picture locally, because there is no relay:
+**Group picture.** Each face cluster is `.group-faces` with `data-faces="picture"` or the member count (`data-faces="2"` for OM chatters). The fixture's `session.groupIcons` stub (`shell-fixture.tsx:4049-4060`) keeps the picture locally, because there is no relay:
 
 - Choosing a file previews it in the well (`img.icon-well-img`, a `blob:` URL). **Save** closes the dialog and the header cluster switches to `data-faces="picture"`; the DM list row and the rail tile keep the stacked faces until the next load, because the stub does not notify the list. That is a fixture limit, not the product.
 - **Remove picture** then **Save** puts the header back to `data-faces="2"`.
@@ -182,13 +182,13 @@ Driven 2026-11-04 at `ce14d4ba` on `/rooms/` (`gdm-01` to `gdm-05`). The `/chat/
 
 **Three doors, one dialog (since `4b6f42b4`; driven 2026-11-22 on `/rooms/`).**
 The dialog renders in one place only, `GroupSettingsHost`
-(`GroupSettingsHost.tsx`, mounted once at `Shell.tsx:4750`), and every door
+(`GroupSettingsHost.tsx`, mounted once at `Shell.tsx:4784`), and every door
 calls `openGroupSettings` (`lib/group-settings.ts:47`):
 
-- **The header title** (`ChatPane.tsx:1089-1097`), as above. It opens **Edit
+- **The header title** (`ChatPane.tsx:1093-1101`), as above. It opens **Edit
   group** with **Group name** holding `OM chatters`, the picture well
   (**CHANGE**), **Save** and **Cancel**. Escape closes it.
-- **The sidebar row menu** (`Sidebar.tsx:5865`). Open the group row's menu and
+- **The sidebar row menu** (`Sidebar.tsx:6468`). Open the group row's menu and
   pick **Edit group settings**. The app opens the group first and then the
   dialog (`openGroupSettingsFromRow`, `lib/group-settings.ts:57`), so the route
   changes to the group. This is the only door that navigates. An unnamed group
@@ -222,7 +222,7 @@ three doors is reachable there.
 **Members across the phone breakpoint (added 2026-11-07).** Since `442aec46`
 the wide layout records its conversation too, so narrowing a window does not
 count as opening a new one: Members open there stays open
-(`Shell.tsx:2023-2041`). A member's menu or profile, and a confirm opened from
+(`Shell.tsx:2053-2071`). A member's menu or profile, and a confirm opened from
 the panel, return focus into Members rather than the composer (`lib/ui-focus.ts`,
 `GroupMemberList.tsx:130`). Open `?view=dm&dm=OM%20chatters&panel=members` at
 1440×900, then `agent-browser set viewport 700 900`: driven 2026-11-07 on
@@ -235,8 +235,8 @@ seeded panel never opens. That is the phone default above, not a fault.
 
 ### New DM, Create or join a server, Getting started (added 2026-10-28)
 
-- **New DM:** on `shell-fixture.html?view=home&alerts=quiet`, button **New DM** (`HomeHub.tsx:747`) opens a dialog named **New Message**. It has textbox **Search connections** and the four seeded connections ana, dax, mira and rho (`NewMessageModal.tsx:250`). Shell mounts `NewMessageModal` (`Shell.tsx:4513`); the old `NewDmModal` was deleted in `228c35f9`. The sidebar DMS header `+` (**New message**, `Sidebar.tsx:4162`) opens the same **New Message** dialog, and Escape returns focus to the `+`. It lives in the DMS group, which the sidebar shows on `?view=dm` and `?view=home`, not on `?view=room`. Driven on both hosts 2026-10-29. Starting the DM needs the daemon-pair lane.
-- **Create or join a server:** the rail button **Create or join a server** (`Shell.tsx:4185`) opens a dialog named **Create or Join a Server**, with **Create a server** and **Join with invite link** (`Modals.tsx:129-170`). **Create a server** moves to **Create your server**, with **Server name**, **Back** and **Create server**. Creating a server, and the channel, topic and doc modals, were not driven.
+- **New DM:** on `shell-fixture.html?view=home&alerts=quiet`, button **New DM** (`HomeHub.tsx:747`) opens a dialog named **New Message**. It has textbox **Search connections** and the four seeded connections ana, dax, mira and rho (`NewMessageModal.tsx:250`). Shell mounts `NewMessageModal` (`Shell.tsx:4547`); the old `NewDmModal` was deleted in `228c35f9`. The sidebar DMS header `+` (**New message**, `Sidebar.tsx:4722`) opens the same **New Message** dialog, and Escape returns focus to the `+`. It lives in the DMS group, which the sidebar shows on `?view=dm` and `?view=home`, not on `?view=room`. Driven on both hosts 2026-10-29. Starting the DM needs the daemon-pair lane.
+- **Create or join a server:** the rail button **Create or join a server** (`Shell.tsx:4217`) opens a dialog named **Create or Join a Server**, with **Create a server** and **Join with invite link** (`Modals.tsx:129-170`). **Create a server** moves to **Create your server**, with **Server name**, **Back** and **Create server**. Creating a server, and the channel, topic and doc modals, were not driven.
 - **Getting started checklist:** the checklist shows only for an enrolled account or a first-run candidate with zero spaces and zero DMs (`HomeHub.tsx:621-625`, `:284`), and the fixture always has spaces. Seed it in the browser before loading Home:
 
   ```bash
@@ -254,22 +254,22 @@ Verified 2026-10-28 at `2dd7aad1` on `/rooms/` and `/chat/` (nightly maintenance
 
 ### Create Category name prompt (added 2026-10-28)
 
-On `shell-fixture.html?view=room&alerts=quiet`, open the sidebar server header button **Thanefield Capital**. Its menu lists Read, Mute, Invite, Server Settings, Create Channel, **Create Category**, Server Library, Open World, Clean up topics (`/rooms/` only), Notification Settings, the mute durations, Leave Server and Copy server ID. **Create Category** (`ServerMenu.tsx:38`) opens `NamePromptModal` (`Modals.tsx:173`) as a dialog named **Create Category**, with the hint "Shows as a separator in the sidebar…", focus in the **Category name** input and a **Create Category** button. Escape closes it. Submitting calls `createCategory` (`Sidebar.tsx:2442`, `:5937`). Since `12f1ea24`, a viewer who can arrange categories also sees an **Alert category** checkbox. With the category stubs from [channel-and-topic-navigation.md](channel-and-topic-navigation.md) (Categories: order, move and alert mark), submitting `Pager` with the box ticked adds an empty **category Pager, empty** header and holds `{"s1":["Pager"]}` in `om.chat.pendingAlertCategories` (both hosts, 2026-11-19). Without the stubs the box is absent, and the submit is still not driven. Find the header button by its text: there are two **Thanefield Capital** buttons, and the sidebar one is the last. `NameEditModal` opens only from `session.openNameEditPrompt` (**Change Name** on your own user menu). The fixture leaves that unstubbed, with `nameEditPrompt: null` (`shell-fixture.tsx:3755`), so seed it instead (next section). `DisplayNameAskModal` needs `profileReady()`, which the fixture stubs to false; mount it alone instead (Pick a display name).
+On `shell-fixture.html?view=room&alerts=quiet`, open the sidebar server header button **Thanefield Capital**. Its menu lists Read, Mute, Invite, Server Settings, Create Channel, **Create Category**, Server Library, Open World, Clean up topics (`/rooms/` only), Notification Settings, the mute durations, Leave Server and Copy server ID. **Create Category** (`ServerMenu.tsx:38`) opens `NamePromptModal` (`Modals.tsx:173`) as a dialog named **Create Category**, with the hint "Shows as a separator in the sidebar…", focus in the **Category name** input and a **Create Category** button. Escape closes it. Submitting calls `createCategory` (`Sidebar.tsx:2757`, `:6540`). Since `12f1ea24`, a viewer who can arrange categories also sees an **Alert category** checkbox. With the category stubs from [channel-and-topic-navigation.md](channel-and-topic-navigation.md) (Categories: order, move and alert mark), submitting `Pager` with the box ticked adds an empty **category Pager, empty** header and holds `{"s1":["Pager"]}` in `om.chat.pendingAlertCategories` (both hosts, 2026-11-19). Without the stubs the box is absent, and the submit is still not driven. Find the header button by its text: there are two **Thanefield Capital** buttons, and the sidebar one is the last. `NameEditModal` opens only from `session.openNameEditPrompt` (**Change Name** on your own user menu). The fixture leaves that unstubbed, with `nameEditPrompt: null` (`shell-fixture.tsx:3764`), so seed it instead (next section). `DisplayNameAskModal` needs `profileReady()`, which the fixture stubs to false; mount it alone instead (Pick a display name).
 
 Verified 2026-10-28 at `07f7d04c` on `/rooms/` and `/chat/` (scheduled maintenance, fixture lane). Evidence: `http://127.0.0.1:8098/verify-om-chat-maint-20261028/r1/` (`*-create-category-name-prompt.png`).
 
-The sidebar's own **Create channel** button (`Sidebar.tsx:4333`, shown because the fixture stubs `spaceActionVisible` true) opens the same dialog as the server menu's **Create Channel**: **Create channel**, with the textbox **Channel name**, a private-channel checkbox and a **Create channel** submit. Escape closes it. Driven 2026-11-08 on `/rooms/` and `/chat/`. The Library panel's **New doc** is not reachable: it calls `session.requestNewDoc` (`LibraryPanel.tsx:1440`), which neither shell fixture stubs (`newDocRequest: null`, `shell-fixture.tsx:4323`), so no dialog opens.
+The sidebar's own **Create channel** button (`Sidebar.tsx:4961`, shown because the fixture stubs `spaceActionVisible` true) opens the same dialog as the server menu's **Create Channel**: **Create channel**, with the textbox **Channel name**, a private-channel checkbox and a **Create channel** submit. Escape closes it. Driven 2026-11-08 on `/rooms/` and `/chat/`. The Library panel's **New doc** is not reachable: it calls `session.requestNewDoc` (`LibraryPanel.tsx:1440`), which neither shell fixture stubs (`newDocRequest: null`, `shell-fixture.tsx:4337`), so no dialog opens.
 
 ### DM row menu (added 2026-10-31)
 
 On `shell-fixture.html?view=dm&alerts=quiet`, dispatch a `contextmenu` event
 on the `.channel-row-identity` of **Direct message with ana, 2 unread**
-(`Sidebar.tsx:5750-5912`). The handler sits on the row (`Sidebar.tsx:2632`),
+(`Sidebar.tsx:6353-6515`). The handler sits on the row (`Sidebar.tsx:2947`),
 so an event dispatched on the `treeitem` itself, with the row's own `clientX`
 and `clientY`, opens the menu too (driven 2026-11-22; an earlier note here
 said a parent row element opens nothing). On `/rooms/` the
 three 1:1 rows share `data-row-key="dm-user:u-ana"`, because the fixture's
-`dmPeerUserId` answers `u-ana` for everyone (`shell-fixture.tsx:3962`), so
+`dmPeerUserId` answers `u-ana` for everyone (`shell-fixture.tsx:3971`), so
 select a 1:1 row by its accessible name there; `/chat/` keys them `u-ana`,
 `u-dax` and `u-mira`. The menu opens with an
 identity header (**ana**, a `menuitem` named **Open ana's profile**), a quick bar holding the **Mute** tile (since
@@ -309,7 +309,7 @@ above.
 ### Message request banner (added 2026-11-22)
 
 A DM from someone you have not accepted shows a strip above the composer
-(`DmRequestBanner`, `ChatPane.tsx:5437-5496`, mounted at `:1208-1212`):
+(`DmRequestBanner`, `ChatPane.tsx:5469-5528`, mounted at `:1212-1216`):
 "**<name>** wants to message you. Replying, reacting, or pinning accepts the
 request." with **Accept**, **Ignore** and **Decline**, plus **Report** and
 **Block** when the conversation knows the peer's user id. After an accept the
@@ -333,7 +333,7 @@ accepted** above its composer: the fixtures leave that predicate out and the
 inert stand-in answers truthy. It is a fixture artefact, not a state. The accept is the stub above, not
 the relay's; **Ignore** (`closeDm`) and **Decline** were not pressed. The report
 dialog ("Report @handle" with **Harassment**, **Spam or scam**, **Other** and
-**Also block**, `lib/session.ts:11495-11535`) is not wired by either fixture:
+**Also block**, `lib/session.ts:11631-11671`) is not wired by either fixture:
 `openDmReportDialog` falls to the inert stand-in. **Report** renders once
 `peerUserId` is set, and by source a press then opens nothing. [profiles.md](profiles.md) ("Report a
 person") points it at the product's own dialog code; driven that way
@@ -348,11 +348,11 @@ peer (`n1216-dm-request-strip`). The verbs are recorded, not run.
 
 ### Message requests row (added 2026-11-01)
 
-`?requests=N` (`shell-fixture.tsx:3423-3434`, 0–9) knocks N strangers onto
+`?requests=N` (`shell-fixture.tsx:3432-3443`, 0–9) knocks N strangers onto
 the pinned **Message requests** row above the DMs. On
 `shell-fixture.html?view=dm&requests=3&alerts=quiet` the sidebar shows a
-`treeitem` named **3 message requests** (`Sidebar.tsx:4094`); clicking it
-changes nothing (`openMessageRequests`, `lib/session.ts:36059`, is unstubbed,
+`treeitem` named **3 message requests** (`Sidebar.tsx:4654`); clicking it
+changes nothing (`openMessageRequests`, `lib/session.ts:36201`, is unstubbed,
 so the click resolves to `INERT`), and the hash stays `#/dm/ana`. The
 Connections **Requests** tab's **Messages 0** tab (`FriendsPane.tsx:1171`) is
 the other door and renders **No message requests waiting.** without the seed.
@@ -366,19 +366,19 @@ Since `4cd3434f` the Home headline caps its count: `formatUnreadCount`
 grouped number up to 99 and the literal **99+** past it, and `HomeHub.tsx:694`
 wraps only the number in `<b>`. The fixture lane reaches it through the rail
 seed: `shell-fixture.html?view=home&alerts=quiet&rail=counts` seeds the **vex**
-DM at 120 unread (`shell-fixture.tsx:2188`), and the `h1` reads
+DM at 120 unread (`shell-fixture.tsx:2203`), and the `h1` reads
 **99+ unread across 4 conversations.** (driven 2026-11-02 on `/rooms/`). The
 same seed leaves the DM treeitem named **Direct message with vex, 120 unread**
 while its `.rail-badge` reads **99+**: the row label does not go through the
 formatter, only the pill and the headline do. No channel or topic seed exceeds
 99 (`channels=many` tops out at 20), so the sidebar channel label's
-**, 99+ unread** form (`Sidebar.tsx:2943`) is source-only here.
+**, 99+ unread** form (`Sidebar.tsx:3365`) is source-only here.
 
 ### Typing indicator in a DM (added 2026-11-09)
 
 `?view=dm&dmTyping=peer` no longer shows anything: the fixture writes `typing`
 onto `DmState`, but the strip reads `session.ephemeral.typistsFor(...)`
-(`Composer.tsx:1631`), which neither fixture stubs. Driven without a stub, the
+(`Composer.tsx:1667`), which neither fixture stubs. Driven without a stub, the
 DM shows no typing line. Seed `ephemeral` instead:
 
 ```bash
@@ -397,7 +397,7 @@ agent-browser open "$(control-om-chat url 'tools/visual/shell-fixture.html?view=
 
 With the session-capture shim from [message-actions.md](message-actions.md),
 assign the prompt directly. The shape is `{spaceId, userId, username,
-initialScope}` (`lib/session.ts:5205`):
+initialScope}` (`lib/session.ts:5305`):
 
 ```bash
 agent-browser open "$(control-om-chat url 'tools/visual/shell-fixture.html?view=room&alerts=quiet')"
@@ -474,10 +474,10 @@ right-click `[role=treeitem][aria-label^="Direct message with"]`. Both hosts
 ### Add to Desk and Remove from Desk from the DM row menu (added 2026-12-19)
 
 The Desk is not a session key. It is `Sidebar` state loaded from localStorage
-`om.chat.desk` (`Sidebar.tsx:2324`, `lib/desk.ts`) and re-read on the window
+`om.chat.desk` (`Sidebar.tsx:2639`, `lib/desk.ts`) and re-read on the window
 event `om-chat-prefs-armed`. The menu reads it on every open: `isOnDesk` on the
 row's `dm-user:<peerUserId>` key gives **Remove from Desk**, otherwise **Add to
-Desk** (`Sidebar.tsx:2335`). Pressing it runs `toggleDesk`, which saves the new
+Desk** (`Sidebar.tsx:2650`). Pressing it runs `toggleDesk`, which saves the new
 list to `om.chat.desk`.
 
 Two fixture stubs are needed on both hosts, through the shim, before the first
@@ -485,7 +485,7 @@ right-click:
 
 - `__om.dmClosed = () => false`. Neither fixture defines `dmClosed`, so its
   truthy INERT answer makes the Desk section skip every desked DM
-  (`Sidebar.tsx:3876`), and the DMS list subtracts it too. The row then
+  (`Sidebar.tsx:4436`), and the DMS list subtracts it too. The row then
   vanishes and the next right-click lands on another DM. That was the 2026-12-18
   "menu did not flip" reading on `/chat/`: a fixture gap, not a product bug.
 - `__om.dmPeerUserId = (u) => ({ana: "u-ana", dax: "u-dax", mira: "u-mira"})[u]`.
@@ -615,7 +615,7 @@ Both hosts, `steps-n1227c.txt`.
 - **Follow someone** (`FriendsPane.tsx:125`, `:1650-1665`, `n1227c-follow-refused`): an
   unknown name reads "Hm, didn't work. Double check that the username is correct."
   Any other refusal shows its own words.
-- **No permission to message** (`Composer.tsx:1520-1537`, `:5067`,
+- **No permission to message** (`Composer.tsx:1556-1573`, `:5239`,
   `n1227c-dm-cannot-message`): the composer is replaced by "You can't message @bob
   right now", with no text box. Seed `relationshipFor` to answer `canMessage: "no"`.
 
@@ -647,7 +647,7 @@ Both hosts, `steps-n1227c.txt`.
   predicts `?tab=pending` lands on `#/connections/pending`, and it does not.
   The cause is a **fixture stub**: `openFriends` there is written
   `openFriends: () => navigate({ kind: "friends", tab: "online" })`
-  (`tools/visual/shell-fixture.tsx:3984`) — no parameter, hardcoded tab, unlike
+  (`tools/visual/shell-fixture.tsx:3993`) — no parameter, hardcoded tab, unlike
   the real `ChatSession.openFriends`, which honours its argument. Boot seeds the
   hash, routing parses it back, the parsed view differs in shape from the raw
   fixture view for every id except `requests` and `blocked`, so navigation

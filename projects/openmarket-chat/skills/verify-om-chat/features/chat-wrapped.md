@@ -12,7 +12,7 @@ seasonal: every door shows only on the viewer's local dates 22 December 2026 to
     named **Dismiss Chat Wrapped** (`components/wrapped/ChatWrappedBanner.tsx`)
   - a **Your 2026 Chat Wrapped** card on Settings → **My Account**, which closes
     Settings first (`settings/UserSettings.tsx:696`)
-  - `/wrapped` (`lib/session.ts:41263`), which out of season only toasts "Chat
+  - `/wrapped` (`lib/session.ts:41406`), which out of season only toasts "Chat
     Wrapped is only around over the new year."
 - **The banner shows once per account, on every device** (`e1fca44e`). Dismissing
   it, or watching from any door, writes two keys: `om.chat.wrapped2026` = `seen`

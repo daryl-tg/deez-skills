@@ -155,7 +155,7 @@ Escape there finds no **Sort** button afterwards (product gap, reported
 ### Cmd+F opens channel search (added 2026-11-09)
 
 From the page body, `press Meta+f` focuses the combobox **Search #<channel>**
-(`Shell.tsx:791`). Escape closes it.
+(`Shell.tsx:820`). Escape closes it.
 
 Since `9db9ac06` and `a5354f9d` (source and unit tests only, `lib/search-query.ts`,
 `lib/search-seam.ts`; `packages/chat-ui/test/search/query.test.ts`):
@@ -186,7 +186,7 @@ before you click it, or you close it. The canned results do not change.
 
 ### A message link in the quick switcher (added 2026-12-26)
 
-`QuickSwitcher.tsx:415-450`, `n1226-switcher-message-link`, `/rooms/`, with
+`QuickSwitcher.tsx:639-674`, `n1226-switcher-message-link`, `/rooms/`, with
 `?view=room&switcher=open`. Pasting `om://msg/ops/3` offers "Jump to message 3 in …",
 and Enter opens `ops` and then jumps to 3. If the room cannot open, the toast is
 "That channel isn't available, or couldn't be opened." and nothing jumps.

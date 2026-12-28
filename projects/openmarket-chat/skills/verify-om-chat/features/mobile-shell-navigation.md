@@ -97,7 +97,7 @@ conversation** (not a takeover) still needs the same stub plus the rail.
   through the shell.
 - **`[data-mobile-detail]` does not cover every detail.** It is set only for
   `room`, `dm`, `world`, `todos` (the Projects page) and `todo` (a ticket;
-  `mobileConversation`, `packages/chat-ui/src/components/Shell.tsx:480-490`; `todos` and
+  `mobileConversation`, `packages/chat-ui/src/components/Shell.tsx:486-497`; `todos` and
   `todo` read back at 390×844 on both hosts, 2026-12-27, `n1227o-mobile-projects-detail`
   and `n1227e-mobile-detail-projects`). Library notes and settings open through a
   different full-screen path marked `[data-mobile-takeover]`. Four files set

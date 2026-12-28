@@ -4,17 +4,17 @@ The app-level notices that are not about a message: the "a newer build is
 ready" toast, the one-time ceremony that asks you to save your sealed
 recovery code, and the desktop toasts shown while OM Chat cannot reach its
 local service. The update toast is `UpdateNotice.tsx`, mounted at
-`packages/chat-ui/src/components/Shell.tsx:4390`. The ceremony is
-`RecoveryCeremonyDialog.tsx`, mounted at `Shell.tsx:4825-4839`. The connection
-toasts come from `recoverConnection` in `Shell.tsx:2779-2819`.
+`packages/chat-ui/src/components/Shell.tsx:4424`. The ceremony is
+`RecoveryCeremonyDialog.tsx`, mounted at `Shell.tsx:4859-4873`. The connection
+toasts come from `recoverConnection` in `Shell.tsx:2812-2852`.
 
 ## Sub-features
 
 - **New version available** (`UpdateNotice.tsx:58-60`): a newer stamped
   bundle sits behind this origin. **Reload** reloads the page. Shell seeds the
   stamp from `staleBundleStamp` and subscribes to `subscribeToBundleStale`
-  (`Shell.tsx:2858-2859`). Since `ed82906a` a failed lazy `import()`
-  (`vite:preloadError`, `Shell.tsx:2874`) or a surface that throws
+  (`Shell.tsx:2891-2892`). Since `ed82906a` a failed lazy `import()`
+  (`vite:preloadError`, `Shell.tsx:2907`) or a surface that throws
   (`LazySurface.tsx:248`) asks the origin at once through
   `checkForNewerBundle` (`src/lib/update-check.ts:109`,
   `apps/cloud/src/lib/update-check.ts:100`), so the toast can rise with no
@@ -30,7 +30,7 @@ toasts come from `recoverConnection` in `Shell.tsx:2779-2819`.
   OM Chat** and appends the updated sentence when stale; no fixture seeds it.
 - **Update ready** (`UpdateNotice.tsx:42-44`): a service worker is waiting.
   **Restart** posts `{type:"SKIP_WAITING"}` to it (`src/lib/pwa.ts:59`). This
-  toast wins when both are present. Shell subscribes at `Shell.tsx:1508`.
+  toast wins when both are present. Shell subscribes at `Shell.tsx:1538`.
 - **Dismiss update notice** (`UpdateNotice.tsx:85-86`, title "Dismiss until
   the next update") remembers both the worker and the stamp in module memory
   (`:35-38`). A new stamp or a new worker raises the toast again.
@@ -40,11 +40,11 @@ toasts come from `recoverConnection` in `Shell.tsx:2779-2819`.
   in `[data-recovery-code]` and offers **Remind me later**, **Copy** and **I
   saved it**. Focus starts on **Copy** (`initialFocusRef`, `:42`), and a held
   Enter is swallowed (`:24-31`). **Copy** toasts "Recovery code copied"
-  (`Shell.tsx:4831`). **I saved it** resolves `"saved"`; **Remind me later**
+  (`Shell.tsx:4865`). **I saved it** resolves `"saved"`; **Remind me later**
   resolves `"later"`, which raises the reminder with **Save it now** and
-  **Dismiss recovery reminder** (`Shell.tsx:4347-4386`).
+  **Dismiss recovery reminder** (`Shell.tsx:4381-4420`).
 - **What starts the ceremony**: `session.noteSealedActivity({justSent:true})`
-  (`session.ts:8770`) reads the secrets status, mints a code when none is
+  (`session.ts:8885`) reads the secrets status, mints a code when none is
   saved, then sets `recoveryCodePending` and `recoveryCeremony`.
 - **"Chat is unavailable"** (hosted `/chat/` only): the full-page screen when
   boot fails, with **Return to chart**.
@@ -54,13 +54,13 @@ toasts come from `recoverConnection` in `Shell.tsx:2779-2819`.
     `protocol-update-required` (`lib/desktop-connection-failure.ts:53-54`), a
     shell on a local UI (`usingLocalUi`) first falls back to its bundled
     interface through `requestBundledUiFallback()`, with no toast
-    (`Shell.tsx:2780-2787`). Any other shell shows the toast "OM Chat is checking for the signed update needed to reconnect"
-    and `requestUpdateAction("checkNow")` (`Shell.tsx:2788-2789`).
+    (`Shell.tsx:2813-2820`). Any other shell shows the toast "OM Chat is checking for the signed update needed to reconnect"
+    and `requestUpdateAction("checkNow")` (`Shell.tsx:2821-2822`).
   - Otherwise `requestDaemonRecovery` runs with reason `transport-terminal`
-    (failed) or `transport-reconnecting` (`:2797-2798`). If it throws: "OM Chat
-    could not check its local service. It will keep trying." (`:2811`).
+    (failed) or `transport-reconnecting` (`:2830-2831`). If it throws: "OM Chat
+    could not check its local service. It will keep trying." (`:2844`).
   - The effect fires at once when the connection is `failed` and after 8 s
-    otherwise (`:2820-2824`).
+    otherwise (`:2853-2857`).
 
 ## How to get to it (user POV)
 

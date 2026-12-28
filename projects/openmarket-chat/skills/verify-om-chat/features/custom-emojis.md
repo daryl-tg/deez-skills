@@ -109,7 +109,7 @@ behind a flag. Drawing them in messages and reactions was never gated.
   "and N others" (`[data-reaction-more]`, `ReactionRow.tsx:938-948`; only when
   the count is above the four preview names), carries the same heading. A
   Unicode chip's card keeps its one-line "👍 N reactions" heading. A server emoji draws bigger in a chip, at `--reaction-picture`
-  (`max(20px, 1.15em)`; 16 px on your own chip; `styles.css:5401`, `:19324`,
+  (`max(20px, 1.15em)`; 16 px on your own chip; `styles.css:5410`, `:19184`,
   `f72bacbc`). Custom
   reactions play no scene (`lib/reaction-scenes.ts:286-287`).
 - **Picker** (`EmojiPicker.tsx`, `CustomEmojiSections.tsx`). Each server with
@@ -135,7 +135,7 @@ behind a flag. Drawing them in messages and reactions was never gated.
   from the box puts `:name:` in `text/plain` and the links in
   `application/x-openmarket-draft`; pasting that payload binds the emojis again
   (`lib/custom-emoji/copy.ts`, `lib/composer-clipboard.ts:10`; `d957b125`). The
-  edit box uses the same candidates and drawing (`InlineMessageEditor.tsx:843`).
+  edit box uses the same candidates and drawing (`InlineMessageEditor.tsx:861`).
   In a long edit the `:` list opens beside the caret's line, not off the box's
   edge (`bf35e635`; [message-editing.md](message-editing.md), "The completion
   list beside the caret").
@@ -265,16 +265,16 @@ Driven 2026-12-01:
 agent-browser open "$(control-om-chat url 'tools/visual/shell-fixture.html?view=room&alerts=quiet&tape=custom-emoji&serverEmojis=4')"
 ```
 
-`tape=custom-emoji` (`tools/visual/shell-fixture.tsx:1353`) seeds rows that
+`tape=custom-emoji` (`tools/visual/shell-fixture.tsx:1361`) seeds rows that
 mix custom emojis, Unicode, an unknown id, a raw token, a code span and a
-spoiler, plus four reaction chips. `serverEmojis=<n>` (`:2853`) fills the
+spoiler, plus four reaction chips. `serverEmojis=<n>` (`:2862`) fills the
 directory with ids `aaaaaaaaaaaaaaaaaaaaaaa1`… named `party-blob`, `wave`,
 `smile-blob`, `fire`, then `emoji-N`. Ids 5 and 6 are deliberately not in the
 list. With `tape=custom-emoji` the fixture also answers `fetchReactors`. Since
-`f72bacbc` more seeds exist, all `/rooms/` only: `tape=emoji-text` (`:1402`,
+`f72bacbc` more seeds exist, all `/rooms/` only: `tape=emoji-text` (`:1410`,
 emoji beside text in the channel and every DM), `tape=emoji-reactions`
-(`:1459`, server emoji chips beside Unicode; needs `serverEmojis=16`),
-`tape=dm-emoji` (`:2233`, emoji-only DM rows), and `emojiRelay` (`:2907`), which
+(`:1467`, server emoji chips beside Unicode; needs `serverEmojis=16`),
+`tape=dm-emoji` (`:2248`, emoji-only DM rows), and `emojiRelay` (`:2916`), which
 binds the real `bindCustomEmojis` against `${origin}/emoji-relay`.
 
 **Pictures and the origin card** need `emojiRelay` plus the init script

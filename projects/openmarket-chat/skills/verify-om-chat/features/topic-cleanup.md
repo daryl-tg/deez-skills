@@ -7,7 +7,8 @@ started resolve job alive after the sheet closes.
 ## Sub-features
 
 - The **Clean up topics** server-menu action, available only in daemon builds
-  outside away mode (`topic-sweep-gate.ts:15`).
+  outside away mode (`topic-sweep-gate.ts:15`). The topic column has a second door:
+  **Clean up** on its **No message for 30 days** group (`TopicColumn.tsx:422-431`).
 - Candidate loading in batches of ten (`TopicCleanupSheet.tsx:21`), with the
   `Topics read` progressbar and `Reading topics · N of M` status.
 - Candidate groups: **Looks finished**, **Still active**, and **Not sorted**;
@@ -22,7 +23,7 @@ started resolve job alive after the sheet closes.
 
 ## How to get to it (user POV)
 
-Open the server header menu (the **Thanefield Capital** button above the channel list) and choose **Clean up topics**. Review the grouped
+Open the server header menu (the **Thanefield Capital** button above the channel list) and choose **Clean up topics**, or open a channel's topics and press **Clean up** beside **No message for 30 days**. Review the grouped
 quiet topics, select finished ones, and resolve them. You can close the sheet
 while a started cleanup continues.
 
@@ -35,10 +36,10 @@ Run `control-om-chat doctor` before opening the fixture. The source fixture has
 tools/visual/shell-fixture.html?view=room&alerts=quiet&quiet=on
 ```
 
-The entry is on the **server header menu**, not the channel header's **More
+The main entry is on the **server header menu**, not the channel header's **More
 channel actions** (earlier passes looked there and recorded an absence that
 was never the gate). On `/rooms/` the root host's `daemonFeatures` is true, so
-`Sidebar.tsx:5244` renders **Clean up topics** between **Open World** and
+`Sidebar.tsx:5864` renders **Clean up topics** between **Open World** and
 **Notification Settings**:
 
 ```bash
@@ -76,18 +77,13 @@ opened (`n1216-cleanup-groups`).
 ## Gotchas
 
 - `quiet=on` seeds the quiet followed topics the sheet lists and the bottom-rail
-  button **Quiet topics 20** (`shell-fixture.tsx:2768-2782`; `showQuiet=1` also
-  seeds the shown state). Pressing the button flips `aria-pressed` and shows the
-  hidden rows (the sidebar's level-2 treeitems went 15 → 35 on 2026-11-22 and 2026-11-02; 14 → 30 on 2026-10-31);
-  read the attribute after the re-render, not in the click's own tick.
-- **The Quiet topics toggle now persists across reloads** (`47cb13bf`): it
-  writes the synced pref `om.chat.sidebarQuietTopics` (`"1"` while shown, key
-  absent while hidden; `lib/prefs.ts`, `lib/quiet-topics.ts`). The shell
-  fixture swaps `session.quietTopics` for a plain object that never reads or
-  writes the pref (`shell-fixture.tsx:2774-2781`), so a reload there cannot
-  prove it. Use a real session: press **Quiet topics N**
-  (`[data-quiet-topics-row]`, `aria-pressed`), read the key, reload. Source
-  discovery 2026-10-30; live verification pending.
+  button **Quiet topics 20** (`shell-fixture.tsx:2782-2791`). `showQuiet=1` is
+  gone. Since `4ed7d8e1` the button swaps the channel list for a **Quiet topics**
+  list of 20 rows under five channel names, with a close button. It does not add
+  rows to the tree any more.
+- The list is not remembered. The synced preference `om.chat.sidebarQuietTopics`
+  was removed. After a reload the channel list is back (2026-12-29,
+  `n1229-quiet-door-list`).
 - The fixture's sweep stub (`document.documentElement.dataset.fixtureTopicSweep`)
   is reachable on `/rooms/` through the server menu; **Resolve N topics** sets it
   to the selected count. It records the start of a sweep, not a resolve: no

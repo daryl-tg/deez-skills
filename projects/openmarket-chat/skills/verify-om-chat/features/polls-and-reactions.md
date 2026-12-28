@@ -63,7 +63,7 @@ who reacted.
   `span.letter-tile[data-letter=L][role=img]` named **regional indicator L**,
   blue (`rgb(59, 136, 195)`, `--letter-tile-bg`), with the real 🇱 kept as its
   text so copy still yields the character (`lib/letter-tile.ts:39-51`,
-  `styles.css:9730-9751`). It renders in the picker cell, the reaction chip
+  `styles.css:9739-9760`). It renders in the picker cell, the reaction chip
   (`.chip-glyph`), the reactors header, the `:` autocomplete row and message
   text (see [composer-and-sending.md](composer-and-sending.md)).
 - **Reaction scenes** (`afabb11c`). When a visible chip's count rises, a scene
@@ -93,7 +93,7 @@ who reacted.
 - Reactions under to-do update events (`d919f889`) exist in source and unit
   tests (`packages/chat-ui/test/todo/event-reaction*.test.tsx`), but no fixture
   seeds a to-do event. Live verification pending.
-- A vote on a poll in a topic's older message reads and patches the row its lane holds, not only the channel window's (`57781089`; `lib/session.ts:31622`, `:31629`, `:31942`). Source and unit tests only; the shared helpers were driven on 2026-12-09 ([message-editing.md](message-editing.md), "Editing a topic's older message").
+- A vote on a poll in a topic's older message reads and patches the row its lane holds, not only the channel window's (`57781089`; `lib/session.ts:31756`, `:31763`, `:32076`). Source and unit tests only; the shared helpers were driven on 2026-12-09 ([message-editing.md](message-editing.md), "Editing a topic's older message").
 
 ## How to get to it (user POV)
 
@@ -274,7 +274,7 @@ Mounted alone, both hosts (`steps-n1226d.txt`, `-e`).
   shell.** The gallery supplies `fetchReactors`; the shell fixture leaves it to
   the INERT proxy, so a Reactions dialog there would show every emoji as
   unavailable. The exceptions are `tape=custom-emoji` and `tape=emoji-reactions`
-  (`shell-fixture.tsx:4565`), which supply their own `fetchReactors` (ana, dax,
+  (`shell-fixture.tsx:4579`), which supply their own `fetchReactors` (ana, dax,
   mira; see [custom-emojis.md](custom-emojis.md)).
 
 ### A letter tile as a reaction (added 2026-11-25)

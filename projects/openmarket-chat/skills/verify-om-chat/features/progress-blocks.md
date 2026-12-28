@@ -31,8 +31,8 @@ it.
   running. Only the footer says so: the row keeps `data-state="running"`, its
   0% bar and its counts. The footer also reads "Updated just now",
   "N min ago", "N h ago" or "N d ago" from the message's edit time, or its post
-  time (`progress-block.ts:119-126`, `MessageRow.tsx:321-322`).
-- **Only message rows draw bars** (`MessageRow.tsx:2654`, `:2719`). Documents
+  time (`progress-block.ts:119-126`, `MessageRow.tsx:324-325`).
+- **Only message rows draw bars** (`MessageRow.tsx:2726`, `:2791`). Documents
   keep the code block (`Markdown.tsx:3728`). Per the repo's
   `docs/feature-map/progress-block.md`, the pins panel, reply previews, the
   forward dialog and the composer also keep it (source only).

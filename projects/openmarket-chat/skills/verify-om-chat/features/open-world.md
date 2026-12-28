@@ -55,7 +55,7 @@ fixture cannot reach.
   (measured at `f7d7c987`).
 - A **"Open World chat"** group in Settings → Appearance with a **"Chat pane
   font size"** range, 12–24px (`WorldChatPreferences.tsx`), mounted only for a
-  home session (`Shell.tsx:4618`; lazy import at `:252`). Reach it through
+  home session (`Shell.tsx:4652`; lazy import at `:257`). Reach it through
   `shell-fixture.html?view=settings&settingsPage=appearance`, not
   `settings-fixture.html`; see
   [settings-and-appearance.md](settings-and-appearance.md).
@@ -269,7 +269,7 @@ template for its waits.
 ### Occupancy on the sidebar row (added 2026-11-09)
 
 The Open World sidebar row shows a walker count from `session.worldPresenceFor`
-(`Sidebar.tsx:4034-4065`). Neither shell fixture stubs it, and only `/rooms/`
+(`Sidebar.tsx:4594-4625`). Neither shell fixture stubs it, and only `/rooms/`
 mounts the row (`daemonFeatures` is false on `/chat/`). Seed it with an
 `Object.prototype` stub beside the people stub:
 
@@ -282,7 +282,7 @@ agent-browser open "$(control-om-chat url 'tools/visual/shell-fixture.html?view=
 # -> [data-testid=world-presence-count] with aria-label "3 walking" and text "3"
 ```
 
-The server's rail tile says it too (`Shell.tsx:3294-3299`), on both hosts: hovering
+The server's rail tile says it too (`Shell.tsx:3327-3332`), on both hosts: hovering
 `[data-server-id=s1]` shows the tooltip "Thanefield Capital · 3 walking", and just
 the server's name when nobody is walking (`n1217-rail-tooltip-and-peek`,
 2026-12-17; seed `__om.worldPresenceFor` through the shim).

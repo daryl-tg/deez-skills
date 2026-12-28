@@ -47,7 +47,7 @@ present in this lane; Archive is the newest. **`?lens=agents` renders on both
 hosts since `e7c375ce`.** It crashed on `/rooms/` through 2026-11-03 ("Your
 Library could not load", `TypeError … reading 'tone'` in `LibraryPersonaCard`):
 the shell fixture never stubs `session.libraryDaemon`, so the autofill proxy
-answers `INERT` (`shell-fixture.tsx:3251-3256`), `LibraryView.tsx:6969` takes the
+answers `INERT` (`shell-fixture.tsx:3260-3265`), `LibraryView.tsx:6969` takes the
 `ready` branch, and `personaStatusPresentation` matched no state. It now has a
 `default` branch, "Unknown status" (`LibraryView.tsx:6164-6196`), and the
 production client no longer rejects unlisted states (`src/lib/om-daemon.ts:1465`
@@ -64,7 +64,7 @@ Archive renders `data-home-library-archive` (`LibraryView.tsx:8725`) with an
 "Archived" heading, a **Refresh** button, and per-row **Restore** buttons on
 `data-home-archived-doc={docId}` (`:8775`).
 - Import a folder into Your Library (`ImportFolderModal.tsx`; `homeImport=open`). The conversation To-dos panel is gone: `05df35a7` deleted `TodosPanel.tsx`, and a channel's right panel now offers only the Projects tickets panel ([projects.md](projects.md) / Channel panel).
-- **Canvas docs** (`CanvasPane.tsx`, passed as `renderCanvasBody` at `Shell.tsx:636`, `:692`, `:703`): a doc whose path ends in `.excalidraw` opens as an Excalidraw canvas in the doc pane instead of the Markdown editor (`lib/canvas-doc-kind.ts:68`).
+- **Canvas docs** (`CanvasPane.tsx`, passed as `renderCanvasBody` at `Shell.tsx:665`, `:721`, `:732`): a doc whose path ends in `.excalidraw` opens as an Excalidraw canvas in the doc pane instead of the Markdown editor (`lib/canvas-doc-kind.ts:68`).
 - **Drag a note into a folder** on the full page's tree (`onDragOver={onTreeDragOver}`, `LibraryView.tsx:3445`; the drop ends in `moveTreeItem`, `:2242-2265`, which calls `session.moveDoc`).
 - **Bulk move**: two or more selected notes raise a `toolbar` named **N notes selected** with **Move N notes to folder** (`LibraryView.tsx:3390-3409`), which opens `BulkDocMoveModal` (`Modals.tsx:243`, mounted at `LibraryView.tsx:4017-4025`). A note already in the target folder is left alone (`planTreeDocMoves`, `lib/doc-tree-selection.ts:93-112`).
 
@@ -108,7 +108,7 @@ agent-browser open "$(control-om-chat url \
   'tools/visual/shell-fixture.html?view=room&alerts=quiet&panel=library&scope=server')"
 ```
 
-`?scope=server` selects the server tab at boot (`shell-fixture.tsx:230`). A
+`?scope=server` selects the server tab at boot (`shell-fixture.tsx:238`). A
 five-observation proof, each step verified live on lane 18116:
 
 ```bash
@@ -140,16 +140,16 @@ and call it broken; assert on `data-library-presentation`.
 
 Other seeding routes confirmed present in the fixture: `?docs=500` (a
 509-note corpus with one template, `Templates/Meeting.md`, on `/rooms/` only;
-1337 is its random seed; `shell-fixture.tsx:285`), `?list=flat` (**not sticky** — it
+1337 is its random seed; `shell-fixture.tsx:293`), `?list=flat` (**not sticky** — it
 writes `localStorage["om.chat.libraryList"]` and the `else` branch at
-`:134-135` removes it, so the next load without the parameter clears it;
+`:142-143` removes it, so the next load without the parameter clears it;
 measured live: `flat`, then `null`), `?note=long|wrapped`, and
-`?libraryState=error` (`:5042`, applied only while the active view is library).
+`?libraryState=error` (`:5056`, applied only while the active view is library).
 
 ### Import folder and the library to-dos lens (added 2026-10-27)
 
-- **Import folder:** `shell-fixture.html?view=home&alerts=quiet&homeImport=open` opens dialog **Import folder into Your Library** on `/rooms/`. On `/chat/` the same URL showed no dialog. `import=<phase>` (`shell-fixture.tsx:4994`) seeds later phases, which were not driven.
-- **No conversation To-dos panel.** `05df35a7` removed it, its cached skeleton, the promote popover and the create dialog. The shell's `?panel=todos` mounts the lazy surface `Tickets` (`lazy-surfaces.tsx:245-248`) only on a Projects server (`RightPanels.tsx:450-451`). On a bare fixture it opens nothing: no aside, and no "could not load" text. With the Projects stub it is the **Tickets in #ops** panel. Both were driven 2026-11-15 on both hosts. The gallery's `fixture.html?surface=conversation-qol` now shows only the `#product-feedback` conversation, with no to-dos tab and no **Add a to-do** (driven 2026-11-15, both hosts).
+- **Import folder:** `shell-fixture.html?view=home&alerts=quiet&homeImport=open` opens dialog **Import folder into Your Library** on `/rooms/`. On `/chat/` the same URL showed no dialog. `import=<phase>` (`shell-fixture.tsx:5008`) seeds later phases, which were not driven.
+- **No conversation To-dos panel.** `05df35a7` removed it, its cached skeleton, the promote popover and the create dialog. The shell's `?panel=todos` mounts the lazy surface `Tickets` (`lazy-surfaces.tsx:308-311`) only on a Projects server (`RightPanels.tsx:453-454`). On a bare fixture it opens nothing: no aside, and no "could not load" text. With the Projects stub it is the **Tickets in #ops** panel. Both were driven 2026-11-15 on both hosts. The gallery's `fixture.html?surface=conversation-qol` now shows only the `#product-feedback` conversation, with no to-dos tab and no **Add a to-do** (driven 2026-11-15, both hosts).
 
 - **Library to-dos lens per host:** `?view=library&lens=todos` routes to `#/library/todos` on `/rooms/`, where the **Todos** heading reads **2 open** and lists "Review the launch checklist" and "Share the customer notes" (driven 2026-11-15). Since `f6a1c31b` the count is the open tasks the lens lists. On `/chat/` it routes to `/chat/library/todos` and shows the cloud fixture's own seed instead: a **Todos** heading with **1 open** beside it and "Share the customer notes". The two read as "Todos · 1 open" on screen but are separate text nodes, so `innerText.includes("Todos · 1 open")` is false; assert "1 open" and "Share the customer notes" (re-measured 2026-11-02 on `/chat/`). Both seeds are fine; assert the right one for each host.
 
@@ -160,7 +160,7 @@ Verified 2026-10-27 at `6c15b0fb` (maintenance pass, fixture lane). Evidence: `h
 On `shell-fixture.html?view=room&alerts=quiet&panel=library&scope=server`,
 right-click the **runbook.md** treeitem in the library panel, or focus it and
 press the ContextMenu key (`LibraryPanel.tsx:699`, `:1197`). Either one opens
-`DocContextMenu` (`DocContextMenu.tsx`, mounted at `Shell.tsx:4672-4678`), a
+`DocContextMenu` (`DocContextMenu.tsx`, mounted at `Shell.tsx:4706-4712`), a
 `menu` with no accessible name and 12 items: Open, Open in floating window,
 Edit, History, Share..., Copy link, Export as Markdown..., Copy path, Move /
 rename, Make read-only, Archive and Delete. Escape closes it. The full page's
@@ -169,9 +169,9 @@ rename, Make read-only, Archive and Delete. Escape closes it. The full page's
 
 The verbs are not proved: `setDocReadOnly` and `setDocRestriction` are
 unstubbed. The `/chat/` fixture stubs `openDocMenu` as a no-op
-(`apps/cloud/tools/visual/shell-fixture.tsx:2394`), so no menu opens there.
+(`apps/cloud/tools/visual/shell-fixture.tsx:2399`), so no menu opens there.
 The **Set topic index...** picker (`DocIndexPicker.tsx`) has no fixture route
-(`docIndexPicker: null`, `shell-fixture.tsx:4979`).
+(`docIndexPicker: null`, `shell-fixture.tsx:4993`).
 
 Verified 2026-10-29 at `cdfb1b0f` (scheduled maintenance; menu on `/rooms/`, absence on `/chat/`). Evidence: `http://127.0.0.1:8098/verify-om-chat-maint-20261029/r1/` (`doc-menu-*`).
 
@@ -196,7 +196,7 @@ Driven 2026-11-08: the row on `/rooms/`, its absence on `/chat/`.
 The full page's **Today's note ⌘D** button (`[data-library-action="daily-note"]`
 with `data-daily-note-day` set to the local day, `LibraryView.tsx:3226-3234`;
 the add menu lists it as **Daily note**, `:3762`, `:4133`; the `d` key at
-`:1771`) calls `session.openDailyNote()` (`:1602`; `lib/session.ts:36963`),
+`:1771`) calls `session.openDailyNote()` (`:1602`; `lib/session.ts:37105`),
 which the fixture never stubs. On `?view=library&alerts=quiet` the button is
 there with `data-daily-note-day="2026-11-01"`, and clicking it opens nothing:
 no doc pane, no `.library-daily-note` section (`LibraryView.tsx:6541`), no toast, hash still
@@ -233,7 +233,7 @@ Drawing and saving are not proved.
 
 Three fixture seeds render doc-pane states that no other guide covers. Each needs
 `doc=server`: `docState` and `docMode` do nothing without it
-(`shell-fixture.tsx:404-470`), and `doc=journal` cannot reconcile because the
+(`shell-fixture.tsx:412-478`), and `doc=journal` cannot reconcile because the
 conflict model is built against the server doc.
 
 | Route (`shell-fixture.html?view=room&alerts=quiet&doc=server&…`) | What renders |
@@ -247,7 +247,7 @@ conflict model is built against the server doc.
 driven. No fixture seed opens an agent's doc **proposal** in the doc pane
 (`DocProposalInlineReview.tsx:248`, "Review <author>'s proposal for <path>"),
 so the inline review remains live verification pending. The Agents lens does
-seed two proposals (`shell-fixture.tsx:4648-4675`): on
+seed two proposals (`shell-fixture.tsx:4662-4689`): on
 `?view=library&lens=agents` the lens tab's badge reads **2** (driven
 2026-11-22 on `/rooms/`). The Needs-you review door for a library edit is in
 [om-and-agents.md](om-and-agents.md).
@@ -301,7 +301,7 @@ hide what **Retry** does. Driven 2026-11-22 at `4b6f42b4` on `/rooms/`. The
 answers are the stub's: the daemon's real query, its refusal texts, the eight
 block cap and the 60 s refresh were not driven. `/chat/` was not driven (the
 cloud fixture sets `libraryDaemon: null`,
-`apps/cloud/tools/visual/shell-fixture.tsx:2442`).
+`apps/cloud/tools/visual/shell-fixture.tsx:2447`).
 
 **A ready answer with no rows (added 2026-11-29).** Same route and shim.
 Answer `{status:"ready",title:"Open tasks",asOf:<now>,columns:[{key:"t",label:"Task"}],rows:[]}`
@@ -370,10 +370,10 @@ agent-browser eval "$D"                                   # mode "view", editor 
 Send ex commands one key at a time with `press`. `agent-browser keyboard type
 ":w"` inserts the literal text into the document, because it bypasses the Vim
 keymap, even in normal mode. `:w` cannot be proved here. The fixture's
-`session.docs` stub (`shell-fixture.tsx:4753-4829`) has no `publish` method, so
+`session.docs` stub (`shell-fixture.tsx:4767-4843`) has no `publish` method, so
 `:w`, like the **Publish** button, calls a method that does not exist. Driven,
 Publish stayed enabled and `fixtureDocDirty` stayed `true`. (The
-"Fixture publish is not configured" stub at `:5110` belongs to the checkpoint
+"Fixture publish is not configured" stub at `:5124` belongs to the checkpoint
 restore store, not to this pane.)
 
 ## Doc reader select-all
@@ -560,16 +560,16 @@ Journal/2026/2026-08-07.md**, and no peek after Escape. The excerpt is the stub'
 
 An agent's reply that cites a doc can be filed into the roster wiki. **File
 this** opens **File this answer** (`RosterWikiFileDialog`, mounted at
-`MessageRow.tsx:3496`). Only the message context menu offers it: right-click
+`MessageRow.tsx:3574`). Only the message context menu offers it: right-click
 on desktop, long-press on touch. Those doors call `onOpenMenu`
-(`MessageRow.tsx:2175`), which loads the roster menu module. The hover
-toolbar's **More** (`title="More"`, `MessageRow.tsx:3076`, `:3283`) opens the
+(`MessageRow.tsx:2243`), which loads the roster menu module. The hover
+toolbar's **More** (`title="More"`, `MessageRow.tsx:3154`, `:3361`) opens the
 menu without loading it, so that menu holds none of **File this**, **Always do
 this** or **Why did it say that?** (17 items against the context menu's 20).
 That is reported as a product gap. Drive the context menu.
 
 The item needs all of these (`roster/message-menu.ts:7`,
-`MessageRow.tsx:213-259`, `roster/reply-actions.ts:53`):
+`MessageRow.tsx:216-262`, `roster/reply-actions.ts:53`):
 
 - roster support from `/healthz`, with `roster.capabilities.schemaVersions.records`
   at least 1 and `operations` holding `vault.wiki.file` and `vault.wiki-writers`;
@@ -908,7 +908,7 @@ Driven 2026-12-26 on both hosts (`steps-n1226a.txt`, `-f`). The session methods 
 recorded stubs; nothing reached a store.
 
 - **The import dialog** (`DocImportModal.tsx:189-345`, opened from
-  `Shell.tsx:1573`; `n1226-doc-import-dialog`, `n1226-doc-import-refused`): seed
+  `Shell.tsx:1603`; `n1226-doc-import-dialog`, `n1226-doc-import-refused`): seed
   `__om.docImportRequest` and `consumeDocImportRequest`. A real `.csv` converts in
   the page and shows **Preview**, **This channel** or **Server library**, and
   **Also attach the original file to this message**; **Stage for message** hands

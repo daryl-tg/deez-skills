@@ -3,7 +3,7 @@
 The **News** view: stories the operator's news watches have fired, plus filing
 one into a room so it rides the next message. Source:
 `packages/chat-ui/src/components/NewsHomePane.tsx`, mounted by
-`ChatPane.tsx:887-893` when `session.active.kind === "news"`; the composer chip
+`ChatPane.tsx:889-895` when `session.active.kind === "news"`; the composer chip
 is `NewsStagedChip` in `NewsCard.tsx`.
 
 ## Sub-features
@@ -21,14 +21,14 @@ is `NewsStagedChip` in `NewsCard.tsx`.
   attached story** (`NewsCard.tsx:153`).
 - **Related story suggestion** in the composer (**Attach**, **Dismiss story
   suggestion**), from `session.news.matchDraft`. Not reachable: see Gotchas.
-- The rail's **News** feature (`Shell.tsx:2560-2571`) and the `news` key
-  binding (`:933`) exist only when `session.news.supported === true`, which
+- The rail's **News** feature (`Shell.tsx:2593-2604`) and the `news` key
+  binding (`:962`) exist only when `session.news.supported === true`, which
   needs a daemon news plane behind the origin.
 - **A stalled first read retries once.** `NewsStore.shellPainted()` runs the
   first read after an idle moment. If it threw and news is still not
   supported, one retry runs `NEWS_BOOT_RETRY_MS` (30 s) later
   (`packages/chat-ui/src/lib/news.ts:232`, `:351-364`). Until then the rail
-  icon (`Shell.tsx:3050`, `:3202-3215`) and the Home **Today** module
+  icon (`Shell.tsx:3083`, `:3235-3248`) and the Home **Today** module
   (`NewsTodayModule`, `NewsHomePane.tsx:1044-1053`) stay hidden.
 
 ## How to get to it (user POV)
@@ -44,7 +44,7 @@ later.
 Neither fixture can reach the view on its own. `#/news` calls
 `session.openNews()`, which neither fixture defines, and the fixture `news`
 store is an inert plain object with `supported: false`
-(`tools/visual/shell-fixture.tsx:3495-3509`). There is no `?view=news`. With the
+(`tools/visual/shell-fixture.tsx:3504-3518`). There is no `?view=news`. With the
 people stub and the session-capture shim from
 [message-actions.md](message-actions.md), replace the `news` store and point
 `active` at the view. Keep the original `active` descriptor so you can return
@@ -118,7 +118,7 @@ Not proved: the rail **News** icon and its badge after the retry (see
 Gotchas); the daemon door's deadline that turns a stall into a throw, which
 needs a daemon-served rig. `/chat/` cannot show news at all: the hosted
 session answers every news read with `null`
-(`packages/chat-ui/src/lib/session.ts:4119-4126`).
+(`packages/chat-ui/src/lib/session.ts:4217-4224`).
 
 ### The Daily brief and Read to here (added 2026-12-26)
 

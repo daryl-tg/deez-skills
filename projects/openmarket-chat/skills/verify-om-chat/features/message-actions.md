@@ -13,15 +13,15 @@ covered in the README inventory and [polls-and-reactions.md](polls-and-reactions
   topic**, **Make a ticket from this message** (a Projects server only) and
   **More**. Every button is named by `title` only. There is no to-do promote
   any more: `05df35a7` removed **Add to Channel To-dos** with the legacy board.
-- **Message menu** (`MessageRow.tsx:3314-3495`). Opened by a right-click on
+- **Message menu** (`MessageRow.tsx:3392-3573`). Opened by a right-click on
   kyle's `#ops` row it lists 18 items off Projects (19 on a Projects server,
   where **Make a ticket from this message** follows **Turn into topic...**):
   four quick reactions, **Add Reaction**, **Reply**, **Turn into topic...**, **Forward**,
   **Edit Message**, **Copy Text**, **Copy Message Link**, **Bookmark
-  Message**, **Save to Your Library** (`:3403`), **Pin Message**, **Mark
-  Unread**, **Agent**, **Delete Message** and **Copy Message ID** (`:3485`). Opened from the hover
+  Message**, **Save to Your Library** (`:3481`), **Pin Message**, **Mark
+  Unread**, **Agent**, **Delete Message** and **Copy Message ID** (`:3563`). Opened from the hover
   toolbar's **More** it lists the same entries: the tile row (`MenuQuickBar`,
-  `:3319-3323`, with the four recent emoji above it) is unconditional, so the
+  `:3397-3401`, with the four recent emoji above it) is unconditional, so the
   quick tiles sit in the menu whether or not the toolbar is showing (measured
   2026-11-02 on both hosts, by a real click and by `eval`). The 11-entry
   reading recorded on 2026-10-31 and 2026-11-01 did not reproduce; read the
@@ -31,9 +31,9 @@ covered in the README inventory and [polls-and-reactions.md](polls-and-reactions
   (`[data-reply-glyph="image|video|file"]`, `role="img"` named **Image
   attached**, **Video attached** or **File attached**; the first attachment
   picks, a held one draws the paperclip). It shows on the room quote line and
-  bubble quote (`ReplyQuote`, `MessageRow.tsx:4010-4174`), the DM quotes
-  (`ChatPane.tsx:3857-3872`) and the composer's **Replying to** strip
-  (`Composer.tsx:6388-6397`). A text-less poll is quoted as italic
+  bubble quote (`ReplyQuote`, `MessageRow.tsx:4088-4252`), the DM quotes
+  (`ChatPane.tsx:3889-3904`) and the composer's **Replying to** strip
+  (`Composer.tsx:6593-6602`). A text-less poll is quoted as italic
   "Poll: <question>" with an `aria-hidden` poll glyph, a poll with text keeps
   the text and adds `role="img"` **Poll**, and a quote with nothing nameable
   reads "Click to see message" (`lib/attachment-quote-hint.ts`,
@@ -45,11 +45,11 @@ covered in the README inventory and [polls-and-reactions.md](polls-and-reactions
   keeps its side as lazy rows land (`shared/ui/Popover.tsx`,
   `useMenuPosition`). The same placement serves the sidebar, channel, topic,
   user and People-pane menus and the **Agent** flyout.
-- **Agent submenu** (`MessageRow.tsx:2091-2142`): **Copy for Agent**, **Mark
+- **Agent submenu** (`MessageRow.tsx:2157-2208`): **Copy for Agent**, **Mark
   for agent** or **Unmark for agent** for this message (⌥M is a separate
   chord for the newest message, `lib/keymap.ts:182-185`), **Ask about this...** and **Capture to doc from here**.
   **Copy for Agent** and **Copy for Agent (since here)** need the host's
-  `daemonFeatures` (`MessageRow.tsx:2096`, `:2104`; `d3aebbb5`): true on
+  `daemonFeatures` (`MessageRow.tsx:2162`, `:2170`; `d3aebbb5`): true on
   `/rooms/` (`src/lib/session-host.ts:3`), false on `/chat/`
   (`apps/cloud/src/lib/session-host.ts:3`). So on `/chat/` the flyout reads
   **Mark for agent**, **Ask about this...** and **Capture to doc from here**
@@ -63,23 +63,23 @@ covered in the README inventory and [polls-and-reactions.md](polls-and-reactions
   message: four quick reactions, **Add Reaction**, **Copy Text**, **Reply**,
   **Mark Unread**, **Forward**, **Pin Message**, **Edit Message**, **Delete
   Message**, **Copy Message Link** and **Copy Message ID**. **Copy Message
-  Link** is new in `463424a8` (`ChatPane.tsx:5008`): it copies
+  Link** is new in `463424a8` (`ChatPane.tsx:5040`): it copies
   `https://openmarket.xyz/chat/dms/<conversationId>/msg/<messageId>`, a link
   that names the conversation, not a username, so it works for everyone in a
   1:1 or group (driven 2026-12-02 on both hosts with `init/clip.js`:
   `https://openmarket.xyz/chat/dms/c1/msg/m2`). Following one is in
   [channel-and-topic-navigation.md](channel-and-topic-navigation.md). The DM
   flat layout's Shift toolbar also gains a **Copy Message Link** button
-  (`title="Copy Message Link"`, `:4670-4685`); on the fixture's default DM
+  (`title="Copy Message Link"`, `:4702-4717`); on the fixture's default DM
   layout no such button was found with Shift held, so it is source only.
-- **Remove Link Previews** (`MessageRow.tsx:3462`) shows only on a message
+- **Remove Link Previews** (`MessageRow.tsx:3540`) shows only on a message
   with `unfurls`, which no fixture seeds.
 - **Forward** from the message menu opens **Forward message** with a **Comment** box (needs the session-capture shim; see the Forward section).
-- **Keys on a focused row** (`lib/message-keyboard.ts:12-30`, `MessageRow.tsx:1973-2015`):
+- **Keys on a focused row** (`lib/message-keyboard.ts:12-30`, `MessageRow.tsx:2041-2095`):
   ArrowUp/ArrowDown walk the rows, **R** replies, **E** edits your own
   message, **Delete** asks to delete it (Shift+Delete asks too; only Shift held on
   the toolbar's trash button or the menu item skips the confirm,
-  `MessageRow.tsx:2017`, `:3271`, `:3478`),
+  `MessageRow.tsx:2083`, `:3349`, `:3556`),
   **+** or **=** opens the emoji picker, **M** opens the message menu, **P**
   opens the author's profile card and **Enter** opens the row's first link or
   image. Alt, Ctrl or Meta held turns them off.
@@ -91,10 +91,10 @@ covered in the README inventory and [polls-and-reactions.md](polls-and-reactions
 - **Nothing renders for an attachment still being scanned**
   (`ScanState.tsx:31`, `MediaGallery.tsx:1328`): `ScanPendingCard` returns
   `null`, so the row keeps its text and shows no placeholder and no Retry.
-- **@role pill → role popover** (`MessageRow.tsx:2498-2512`, `RolePopover.tsx`,
-  `Shell.tsx:4727`): clicking a role mention opens **<Role> role members**
+- **@role pill → role popover** (`MessageRow.tsx:2567-2581`, `RolePopover.tsx`,
+  `Shell.tsx:4761`): clicking a role mention opens **<Role> role members**
   with "<Role> — <n>" and one row per known holder.
-- **Actions reach a topic's older messages** (`57781089`). Edit, a checklist tick, delete, pin, link-preview removal and quote read the row from the channel window or, for a topic row the window no longer holds, from the topic's lane, and an optimistic change or its rollback lands on that copy (`lib/topic-lane.ts:97`, `:118`; `lib/session.ts:31257`, `:31292`, `:31330`, `:32996`). The two helpers and the edit path were driven at the method level on 2026-12-09 ([message-editing.md](message-editing.md), "Editing a topic's older message"); delete, pin and link previews on a lane row are source and unit tests only.
+- **Actions reach a topic's older messages** (`57781089`). Edit, a checklist tick, delete, pin, link-preview removal and quote read the row from the channel window or, for a topic row the window no longer holds, from the topic's lane, and an optimistic change or its rollback lands on that copy (`lib/topic-lane.ts:97`, `:118`; `lib/session.ts:31391`, `:31426`, `:31464`, `:33130`). The two helpers and the edit path were driven at the method level on 2026-12-09 ([message-editing.md](message-editing.md), "Editing a topic's older message"); delete, pin and link previews on a lane row are source and unit tests only.
 
 ## How to get to it (user POV)
 
@@ -144,7 +144,7 @@ The DM path is `?view=dm&dm=ana&alerts=quiet`: hover `#dm-msg-m2`, then click
 
 Open `shell-fixture.html?view=room&alerts=quiet&reply=1`. The composer shows
 the reply strip **Replying to dax** with a **Cancel reply** button
-(`Composer.tsx:6411`; the fixture seeds seq 103, `shell-fixture.tsx:3116`).
+(`Composer.tsx:6616`; the fixture seeds seq 103, `shell-fixture.tsx:3125`).
 Scroll `#msg-ops-104` into view, hover it, and click
 `#msg-ops-104 .msg-toolbar button[title="Reply"]`: the strip retargets to
 **Replying to kyle: @ana the alert fired twice last night …** and the composer
@@ -158,16 +158,16 @@ retest…`) carries the same glyph. On `/rooms/`, `&lateImage=1` gives
 `#msg-ops-101` an image, and its quote ends in **Image attached**. Driven on
 both hosts at `c19e2f70`.
 
-**Turn into topic** (`[data-turn-into-topic]`, `MessageRow.tsx:3188`) calls
+**Turn into topic** (`[data-turn-into-topic]`, `MessageRow.tsx:3266`) calls
 `session.openTopicDraft`, which the shell fixture leaves unstubbed, so it
 resolves to `INERT` and nothing opens: no aside, no dialog, no route change.
 Prove the offer (the button renders by `title`) and leave the effect pending.
 The quick reactions **React 👍 / 🔥 / 😂** were not pressed.
 
 The only promote left is the Projects ticket. On a server whose tickets run in
-records mode, the toolbar button (`[data-add-todo]`, `MessageRow.tsx:3201`) and
+records mode, the toolbar button (`[data-add-todo]`, `MessageRow.tsx:3279`) and
 the menu entry read **Ticket**, with aria and title "Make a ticket from this
-message" (`MessageRow.tsx:1668-1680`), for any member of the server, a
+message" (`MessageRow.tsx:1734-1746`), for any member of the server, a
 read-only channel included (`08dea2dd`); a visitor to a public channel sees
 neither. The entry also needs a sent row in a channel with a space, and a row
 that is not itself a to-do marker. Everywhere else there is no promote at all:
@@ -183,7 +183,7 @@ this message" with the stub.
 **Hold Shift (2026-12-17, both hosts, `n1217-shift-toolbar`).** With Shift held over
 a channel message the bar swaps to **Copy Text**, **Copy Message Link**, **Mark
 Unread**, **Pin Message**, **Delete Message** and **More**; letting go brings
-**Reply** and the reactions back (`MessageRow.tsx:3209-3290`). Pin shows only if you
+**Reply** and the reactions back (`MessageRow.tsx:3287-3368`). Pin shows only if you
 may pin or the message is yours, Delete only if it is yours or you may delete. A
 Delete pressed with the mouse while Shift is held skips the question; from the
 keyboard it always asks (source). Bubbles layout draws no bar.
@@ -198,9 +198,9 @@ and never an app account. A link to anyone else leaves **Unassigned**, and
 nothing is searched. The title drops the link and a polite lead-in, so
 "`om://user/<nova> could you rerun the job`" becomes **Rerun the job**.
 
-The toolbar button calls `session.openTodoPromote` (`MessageRow.tsx:3202`),
-and both fixtures spell out `todoPromote: null` (`tools/visual/shell-fixture.tsx:3779`,
-cloud `:1646`), so the click opens nothing until the shim stubs it. The
+The toolbar button calls `session.openTodoPromote` (`MessageRow.tsx:3280`),
+and both fixtures spell out `todoPromote: null` (`tools/visual/shell-fixture.tsx:3788`,
+cloud `:1656`), so the click opens nothing until the shim stubs it. The
 fixture also leaves `isAppAccount` out, so the autofill proxy answers a truthy
 `INERT` and every person reads as an app account until it is stubbed too:
 
@@ -230,7 +230,7 @@ above plus `, cc om://role/admin` it read `@nova could you rerun the job, cc @ad
 
 `MessageTouchRow` (`MessageTouchRow.tsx:41-145`) spreads `useRowTouch`'s
 pointer handlers onto every `[data-message-row]` that is not pending
-(`MessageRow.tsx:2165`), and those handlers act only on `pointerType ===
+(`MessageRow.tsx:2233`), and those handlers act only on `pointerType ===
 "touch"` (`lib/touch.ts:108-200`). There is no coarse-pointer or
 `maxTouchPoints` gate, so a synthetic `PointerEvent` with `pointerType:
 "touch"` drives both gestures, **provided the dispatches are paced**: React
@@ -253,7 +253,7 @@ agent-browser eval '(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));cons
 
 Past `SWIPE_COMMIT_PX` (56) the pull gains resistance (70 → 60.9), and the
 release past the commit calls `session.setReplyTarget`, which the fixture
-implements (`shell-fixture.tsx:4162`). A long press is `pointerdown`, a 700 ms
+implements (`shell-fixture.tsx:4176`). A long press is `pointerdown`, a 700 ms
 wait, `pointerup` on the same row: it opens the row menu as a sheet,
 `div.msg-sheet[role=menu][data-mobile-sheet]` behind `.msg-sheet-backdrop`,
 21 menu items for `msg-ops-104` (22 until `05df35a7` removed the to-do entry;
@@ -497,8 +497,8 @@ Stack role members**.
 
 Since `b3544ca4` a Markdown task in a message ticks wherever the row offers
 **Edit**: your own message, saved (not pending), not deleted, with its rendered
-text equal to the stored text (`MessageRow.tsx:2641-2653`; DM rows through
-`ChatPane.tsx:3380`). The marker is then `span.task-list-marker[role=checkbox]`
+text equal to the stored text (`MessageRow.tsx:2713-2725`; DM rows through
+`ChatPane.tsx:3412`). The marker is then `span.task-list-marker[role=checkbox]`
 with `aria-checked`, `tabindex="0"`, `data-task-line` and the task's text as
 its name (`Markdown.tsx:2369-2382`). A click, Enter or Space flips exactly
 that line (`components/message-ticks.tsx:30-60`; a line inside a fence never
@@ -521,7 +521,7 @@ focus "Ping the desk", press Enter, press Enter -> true, then false; focus stays
 ```
 
 **Space** ticks the box too, but then focus moves to the composer: Shell's
-just-start-typing handler (`Shell.tsx:1163-1197`) hands any one-character key
+just-start-typing handler (`Shell.tsx:1191-1225`) hands any one-character key
 pressed outside an editable field to the composer. Enter keeps focus because
 it is not one character. That is a product gap, reported 2026-11-24. Driven
 2026-11-24 at `9c697d6e` on `/rooms/`. Not driven: the DM tick (the fixture's
@@ -537,8 +537,8 @@ topic...** calls it a second time (the argument was not read). The real `ChatSes
 on a small context, sets `topicDraft` to `{room, anchorSeq, generation: 1,
 phase: "idle", error: null}`, opens the `topic-draft` right panel and emits
 `shell`. The ticket verb is now labelled **Ticket** (aria "Make a ticket from
-this message", `MessageRow.tsx:1677`) and shows only when
-`session.todos.modeFor(space) === "records"` (`:1673`).
+this message", `MessageRow.tsx:1743`) and shows only when
+`session.todos.modeFor(space) === "records"` (`:1739`).
 
 ### The Agent flyout by keyboard, re-driven (added 2026-12-18)
 
@@ -559,7 +559,7 @@ The dialog's send is still inert in the fixture.
 ### Delete a message and the files it links (added 2026-12-24)
 
 When a message links library docs that you may manage, **Delete Message** asks
-which to remove (`MessageRow.tsx:469-523`): **Delete message only**, or **Delete
+which to remove (`MessageRow.tsx:472-526`): **Delete message only**, or **Delete
 message and remove linked file “plans/basis.md” from Library**. The second also
 archives each linked doc.
 
@@ -579,7 +579,7 @@ pending.
 
 ### Act on the messages marked for your om (added 2026-12-25)
 
-**Mark for agent** puts a bar over the composer (`Composer.tsx:450-640`) that
+**Mark for agent** puts a bar over the composer (`Composer.tsx:466-656`) that
 reads "✦ 2 marked". Press it to list the marked messages, jump to one or remove
 it. Type an instruction, name a doc if the answer should go into one, and press
 **Send to ✦**; or clear the set.
@@ -608,7 +608,7 @@ previews; removing one leaves "✦ 1 marked"; Send handed over
 - **Every verb is a fixture no-op except the clipboard.** The shell fixture
   stubs `toggleBookmark`, `togglePin`, `markUnreadFrom`, `removeUnfurls`,
   `askAgentAboutMessage`, `summarizeThreadWithAgent` and `captureFromSeq`
-  as `noop` or `asyncNoop` (`shell-fixture.tsx:4205-4302`), and `openForward` never sets
+  as `noop` or `asyncNoop` (`shell-fixture.tsx:4219-4316`), and `openForward` never sets
   `forwardSource`. Prove the offer here; the effects need the daemon-pair lane.
   The copy verbs write to the clipboard, which this lane did not read back.
 - A data attribute set by `eval` can vanish when React re-renders the row.

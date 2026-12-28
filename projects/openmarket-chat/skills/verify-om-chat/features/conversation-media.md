@@ -11,12 +11,12 @@ photos and videos as a grid, documents as a list (`7e3f0cde`, #chat 3391).
   (both read live 2026-12-16, both hosts). It reads
   **Media and files**, or **Topic media and files** while a topic is open
   (`packages/chat-ui/src/components/ConversationMediaEntry.tsx:44-52`,
-  `ChatPane.tsx:1386`). The topics list header carries the same row
-  (`TopicListView.tsx:523`). The menu now has 14 items in `#ops`.
+  `ChatPane.tsx:1390`). The topics list header carries the same row
+  (`TopicListView.tsx:624`). The menu now has 14 items in `#ops`.
 - **The door in a DM or group DM** is a header icon button named **Media and
   files** (`[data-conversation-media]`, `aria-haspopup="dialog"`), after
   **Nudge** and before the search buttons (`ConversationMediaEntry.tsx:65-75`,
-  `ChatPane.tsx:1495`).
+  `ChatPane.tsx:1499`).
 - **On a phone** the row sits in the header's ⋯ sheet, and the dialog takes over
   the screen (`mobilePresentation="takeover"`,
   `ConversationMediaDialog.tsx:125`) with a three-column grid.
@@ -84,7 +84,7 @@ picture to see it large and step through the others with the arrows.
 ## Driving it with control-om-chat
 
 The root shell fixture seeds 31 messages with one image each, and a document on
-every fourth (`tools/visual/shell-fixture.tsx:5219`, `:5295`). The seed needs
+every fourth (`tools/visual/shell-fixture.tsx:5233`, `:5333`). The seed needs
 no query parameter and answers the same for every conversation. Since
 `bc2ffd55` it logs each page it serves on `window.__fixtureAttachmentPages`,
 and `?mediaDelay=<ms>` makes each answer wait, so a proof can count the reads
@@ -149,7 +149,7 @@ agent-browser eval '(()=>{window.__om.search.attachmentsPage=async()=>({media:[]
 ### On `/chat/`
 
 The cloud fixture's search seam has no `attachmentsPage`
-(`apps/cloud/tools/visual/shell-fixture.tsx:1666`, `:2535-2556`). The menu row
+(`apps/cloud/tools/visual/shell-fixture.tsx:1669`, `:2540-2561`). The menu row
 is there, and choosing it opens nothing: the dialog throws
 "session.search.attachmentsPage is not a function" and its lazy-surface gate
 swallows the error. Only the lane log and the browser console show it. Assign
@@ -168,7 +168,7 @@ stub, by mounting the gallery (below).
 
 The page function returns `newest` and `oldest` (added 2026-11-21): the reopen
 merge reads them, as the root seed's pages now carry them
-(`tools/visual/shell-fixture.tsx:5341-5342`). With them, a reopen on `/chat/`
+(`tools/visual/shell-fixture.tsx:5379-5380`). With them, a reopen on `/chat/`
 kept 31 tiles on the first frame, and a counter in the page function read
 `[0,1,0]`.
 

@@ -72,7 +72,7 @@ main. Driven on main at `47cb13bf` (2026-10-30).
   `AgentCenterPane.tsx:353`). The fixture has no `proposals/review` route, so
   on the bare fixture the click does nothing visible; the recipe below stubs it.
 - **Agent page.** `#/agents/a/<id>` on `/rooms`, `/chat/agents/a/<id>` on cloud.
-  Old `#/agents/badge/<id>` addresses rewrite there (`src/lib/routing.ts:309-312`).
+  Old `#/agents/badge/<id>` addresses rewrite there (`src/lib/routing.ts:310-313`).
   Top bar: **Back to agents**, h1 `<name>`, a `switch` **Run <name>** and a
   **More actions for <name>** menu (**Review replies first**, **Check
   routing**, **Review what it learned**). Its `tablist` holds **Overview,
@@ -193,7 +193,7 @@ apps live in server settings →" (`/chat/` adds the desk's agents; both hosts,
   **"Agents, needs your om running"**. An armed count does not mask away: the
   desktop label states both, **"Agents, N armed, your om is not running"**,
   and only a connected, armed om reads the bare **"Agents, N armed"**
-  (`Shell.tsx:3145-3160`; mobile segments `Shell.tsx:3688-3733`). So an
+  (`Shell.tsx:3178-3193`; mobile segments `Shell.tsx:3719-3764`). So an
   `--exact` match on the bare name misses several different ways, and matching
   the mobile string on desktop misses too. Away is a whole-app state, a
   different thing from the daemon not running.
@@ -201,19 +201,19 @@ apps live in server settings →" (`/chat/` adds the desk's agents; both hosts,
   On desktop there is a **third** state neither of those covers:
   `#829` made the rail label its destinations during a reconnect, so both
   doors carry a `railUnsettled` spelling — **"Your om, reconnecting"**
-  (`Shell.tsx:3865`) and, crossing armed × away × reconnecting,
+  (`Shell.tsx:3897`) and, crossing armed × away × reconnecting,
   **"Agents, N armed, reconnecting"** / **"Agents, reconnecting"**
-  (`Shell.tsx:3151`, `:3156`). Two states is the old shape; matching on it
+  (`Shell.tsx:3184`, `:3189`). Two states is the old shape; matching on it
   during a flaky connect misses silently.
 
   **Away has a remote-control spelling too.** When the session is away and a
   remote device answers over the relay, the doors read
   **"Your om, connected remotely"** and **"Agents, connected remotely"**, or
   **"…, remote control off"** when a device is reachable but none is selected
-  (`Shell.tsx:1585`; accessible names at `:3158`, `:3700`, `:3725`,
-  `:3827`). The tooltips spell it with a colon instead, "Agents: connected
-  remotely" (`:3109`, `:3809`), so match the name, not the tooltip. The shell fixture cannot show it: its session stub
-  answers `remoteControl: () => null` (`shell-fixture.tsx:4978`). The pane
+  (`Shell.tsx:1615`; accessible names at `:3191`, `:3731`, `:3756`,
+  `:3859`). The tooltips spell it with a colon instead, "Agents: connected
+  remotely" (`:3142`, `:3841`), so match the name, not the tooltip. The shell fixture cannot show it: its session stub
+  answers `remoteControl: () => null` (`shell-fixture.tsx:4992`). The pane
   those labels point at is driven standalone; see **Remote control** below.
 
   `#846` made rail zone 1 customizable, which raises an obvious question about
@@ -243,8 +243,8 @@ apps live in server settings →" (`/chat/` adds the desk's agents; both hosts,
   persists device-locally while the server keeps the flattened order. Markers
   are `data-rail-group-id`, `data-rail-group-collapsed` (present only while
   collapsed) and `.rail-group-open` on the expanded container
-  (`Shell.tsx:4110-4163` for spaces; the zone-1 feature folders use the same
-  markers at `Shell.tsx:3930-3968`).
+  (`Shell.tsx:4142-4195` for spaces; the zone-1 feature folders use the same
+  markers at `Shell.tsx:3962-4000`).
 
   **It takes two steps to reach, and neither is a query parameter.** The
   fixture seeds one space, so there is nothing to group, and the layout is
@@ -263,7 +263,7 @@ apps live in server settings →" (`/chat/` adds the desk's agents; both hosts,
   ```
 
   The key is `om.chat.railLayout.device.<userId>` and the fixture's Kyle is
-  **`u1`** (`shell-fixture.tsx:1049` maps the `kyle` handle to `u1`; every
+  **`u1`** (`shell-fixture.tsx:1057` maps the `kyle` handle to `u1`; every
   other handle becomes `u-<handle>`). Write it under the wrong id and nothing
   happens, silently. Proven end to end on lane 18118: after the reload one
   `[data-rail-group-id="g1"]` renders collapsed and labelled *"Work"*, and
@@ -276,7 +276,7 @@ apps live in server settings →" (`/chat/` adds the desk's agents; both hosts,
 - Your om: the running conversation, and its *not-running* empty state.
 - The running om's **three** sub-surfaces, held in one local `surface` state:
   **conversation** (the chat), **compose** (the new-session landing), and
-  **watches** (`ChatPane.tsx:560`). Settings used to be the fourth and is not
+  **watches** (`ChatPane.tsx:562`). Settings used to be the fourth and is not
   any more: `c40dbc5d` moved it to the global Settings dialog, and
   `38d0c72d`'s F18 then **removed the OM settings and Persona rows from the om
   home rail entirely** as duplicates. `ChatPane` no longer calls
@@ -362,7 +362,7 @@ apps live in server settings →" (`/chat/` adds the desk's agents; both hosts,
 - **OM Settings, through Settings.** `c40dbc5d` added **OM Settings** and
   **Persona** rows to the Agents group of user settings; `#978` then **retired
   the Persona row** ("now that Agents is its home"), so only **OM Settings**
-  remains (`UserSettings.tsx:295-299`), supplied by `Shell.tsx:4620`. That is
+  remains (`UserSettings.tsx:295-299`), supplied by `Shell.tsx:4654`. That is
   why the shell's settings nav is **nineteen** entries while the settings
   fixture shows eighteen — the settings fixture does not pass `omPage`. Open
   it through the shell instead:
@@ -377,7 +377,7 @@ apps live in server settings →" (`/chat/` adds the desk's agents; both hosts,
   watch RPC), the shared tool-activity presentation, and a composer with an
   **"Add context"** button that opens `OmComposerContextPopover` for picking
   a doc, channel or topic reference. That button renders only on a private om
-  composer with no lane toggle and no target (`Composer.tsx:6279-6280`),
+  composer with no lane toggle and no target (`Composer.tsx:6484-6485`),
   so the shell fixture's not-running om never shows it.
 
   Relay-history tool rows now prefer non-empty `personText` (the result phrased
@@ -386,8 +386,8 @@ apps live in server settings →" (`/chat/` adds the desk's agents; both hosts,
   the shared presentation (`tool-result-text.ts:4`, `remote-control.ts:1961,
   1914`). That seed does not provide a `personText` comparison.
 - **Agent access consent card** (`AgentConsentCard.tsx:594-840`, one per
-  pending request at `Shell.tsx:4399`). The shell polls the daemon's pending
-  asks (`useAgentGrants`, `Shell.tsx:1588`). The card reads "Agent asks for
+  pending request at `Shell.tsx:4433`). The shell polls the daemon's pending
+  asks (`useAgentGrants`, `Shell.tsx:1618`). The card reads "Agent asks for
   access" when a post capability or a whole room is asked, otherwise "Agent
   asks to read" (`AgentConsentCard.tsx:608`). It shows the badge and session,
   the quoted reason, and one checkbox row per resource. Since `d7dab2cd` a
@@ -401,11 +401,11 @@ apps live in server settings →" (`/chat/` adds the desk's agents; both hosts,
   (`:822-833`). A posting ask (one `deputy` entry for `posting`) draws
   instead "Let <badge> post on its own?", a `POSTS` row "as itself, anywhere
   you can post", **Keep as is** and **Yes** (`:543`, `:582`). Resolving toasts
-  "Agent access approved" or "Agent access denied" (`Shell.tsx:4412-4414`).
+  "Agent access approved" or "Agent access denied" (`Shell.tsx:4446-4448`).
   `/rooms/` only: `apps/cloud/src/lib/om-daemon.ts:320-322` returns null for
   `fetchPendingGrantRequests`.
 - **Agent draft reason line** (`AgentDraftReason.tsx`, the dock's `reason`
-  slot at `Composer.tsx:5293-5294` and `:5377-5378`). When the badge's
+  slot at `Composer.tsx:5493-5494` and `:5577-5578`). When the badge's
   posting policy is not `allow`, or a post block covers the room, a line
   under the dock head reads "<badge> is set to draft", "<badge> is set to
   block posts" or "<badge> never posts in this channel"
@@ -425,14 +425,14 @@ apps live in server settings →" (`/chat/` adds the desk's agents; both hosts,
   `postExclude` list and toast "Never posts in <place>" / "Posts in <place>
   again" (`AgentExceptions.tsx:754`).
 - **Keep a channel or server out of Away coverage.** **More channel actions**
-  holds one Away entry (`ChannelHeaderMenus.tsx:382-393`): **Exclude from Away
+  holds one Away entry (`ChannelHeaderMenus.tsx:391-402`): **Exclude from Away
   coverage**, **Include in Away coverage** once excluded, or a disabled
   **Excluded from Away by server** with "Include the server from Voice & away"
   when the whole server is out. The **Where** directory of the Away panel has
   **Exclude server** / **Include server** on each server group
   (`AwayPanel.tsx:1520`); an excluded server's rooms are disabled with
   "Excluded with this server; include the server to restore it." (`:1556`).
-- **"Away coverage ended" toast** (`Shell.tsx:1389`, `useAwayRecapNotice` at
+- **"Away coverage ended" toast** (`Shell.tsx:1419`, `useAwayRecapNotice` at
   `lib/away-store.ts:545`). When an active session ends on its own (no stop
   from you), the next poll (every 5 s, `LIVE_POLL_MS`, `:18`) toasts "Away
   coverage ended. Your Activity recap is ready." and the Away indicator
@@ -533,7 +533,7 @@ Roster page; nothing under `components/` renders that string at `47cb13bf`.
 
 ### Invite an agent to a channel (added 2026-10-28)
 
-In a channel, open **More channel actions** (the header `…`). Its menu has 14 items on the default fixture: Join voice, Brief, Invite people, **Invite agent**, Your agents..., New topic..., Summon your om, Media and files, Channel settings, Mark as read, Notification settings, Mute channel, Convert to alerts..., Copy channel link (re-read 2026-11-20 at `7e3f0cde` on both hosts: **Hide to-dos** is gone off Projects, and **Media and files** is new). Since `0f3fd22c` **Convert to alerts...** is left out on a channel with a live alert feed, so such a channel has 13 (see [alerts.md](alerts.md)). **Invite agent** (`ChannelHeaderMenus.tsx:122`; absent in away mode) opens a dialog named **✦ Invite your agent to #ops**. With no badge wired, it reads "No agent badge is wired yet. Run the command below: it wires your Claude Code, asks for read access to this channel, and the consent card appears right here.", then shows `om claude "#ops"` with **Copy**, **Open Front Desk** and **How agents work**. No daemon is needed for this state.
+In a channel, open **More channel actions** (the header `…`). Its menu has 14 items on the default fixture: Join voice, Brief, Invite people, **Invite agent**, Your agents..., New topic..., Summon your om, Media and files, Channel settings, Mark as read, Notification settings, Mute channel, Convert to alerts..., Copy channel link (re-read 2026-11-20 at `7e3f0cde` on both hosts: **Hide to-dos** is gone off Projects, and **Media and files** is new). Since `0f3fd22c` **Convert to alerts...** is left out on a channel with a live alert feed, so such a channel has 13 (see [alerts.md](alerts.md)). **Invite agent** (`ChannelHeaderMenus.tsx:123`; absent in away mode) opens a dialog named **✦ Invite your agent to #ops**. With no badge wired, it reads "No agent badge is wired yet. Run the command below: it wires your Claude Code, asks for read access to this channel, and the consent card appears right here.", then shows `om claude "#ops"` with **Copy**, **Open Front Desk** and **How agents work**. No daemon is needed for this state.
 
 `find role menuitem click --name "Invite agent"` missed the item once while the menu was still opening. Take a snapshot and click the item by its ref instead. Driven on `/rooms/` and `/chat/` 2026-10-28 at `2dd7aad1` (frames 13, 42). The wired-badge state, the consent card and the **Channel agents** panel need a daemon with a wired badge.
 
@@ -543,7 +543,7 @@ The hosted `/chat/` Agents page reads and drives the owner's agents on their own
 
 - **What a user sees on `/chat/agents`.** The desk's agents in the Map and Grid; **Templates** and **New agent** enabled; `your om` reads idle when the desk answers. The brain chips wear the om mark (**OM daemon**) and the official Claude and OpenAI marks (**Claude Code**, **Codex**; faded when not set up).
 - **Desk offline.** "Your desk is offline. Your agents load when om at your desk is running." within about 5 s of the lane stopping; it recovers by itself about 10 s after the desk returns. Not opted in reads "Remote control is off at your desk. Turn it on with om agent remote enable."
-- **Fixture lane (no relay), driven 2026-11-04 on main at `ce14d4ba`.** `/chat/tools/visual/shell-fixture.html?view=agents&alerts=quiet` lands on `/chat/agents` with **Map**, **Grid**, **Templates** and **New agent**, and the page read "Your desk is offline. Your agents load when om at your desk is running." (`remote-unavailable.ts`, passed as the Agents notice at `AgentCenterSurface.tsx:374`). That was true until `3426f0db`: the cloud fixture now registers a scripted desk on this view (`apps/cloud/tools/visual/shell-fixture.tsx:128`, `agents-desk.ts`), so the offline notice no longer shows on this route. Driven 2026-11-22 at `4b6f42b4`: the page lists **your om** with **OM daemon, ready**, **Claude Code, ready** and **Codex, not set up**, and its foot reads "your desk · running". The sidebar's **Away coverage** still reads "Can't tell". The offline notice and the other desk states (off, outdated, busy, no answer) need a stopped lane, a registered operator or the rig.
+- **Fixture lane (no relay), driven 2026-11-04 on main at `ce14d4ba`.** `/chat/tools/visual/shell-fixture.html?view=agents&alerts=quiet` lands on `/chat/agents` with **Map**, **Grid**, **Templates** and **New agent**, and the page read "Your desk is offline. Your agents load when om at your desk is running." (`remote-unavailable.ts`, passed as the Agents notice at `AgentCenterSurface.tsx:374`). That was true until `3426f0db`: the cloud fixture now registers a scripted desk on this view (`apps/cloud/tools/visual/shell-fixture.tsx:131`, `agents-desk.ts`), so the offline notice no longer shows on this route. Driven 2026-11-22 at `4b6f42b4`: the page lists **your om** with **OM daemon, ready**, **Claude Code, ready** and **Codex, not set up**, and its foot reads "your desk · running". The sidebar's **Away coverage** still reads "Can't tell". The offline notice and the other desk states (off, outdated, busy, no answer) need a stopped lane, a registered operator or the rig.
 - **Driven 2026-11-03 on the branch rig** (a branch receipt; the rig pass was not repeated on main) (`/Users/dboon/Documents/dev-notes/om-agents-cloud-parity/rig/README.md`: relay 18120, store 18121, lane 18123, fake model 18124, cloud vite 4178 with `/chat/api` → store): **Run explain** paused and resumed explain on the desk; **Try it** returned the reply and three checks; **Check routing** ran `roster.instances.eval` ("Routes correctly 67%"); **Allow** granted explain into **ACP Rig / ops** ("explain can read and reply in ACP Rig / ops"); `@explain what is a funding rate` posted in `#general` from `/chat/` got explain's reply threaded under it within 3 s (run `door: mention`). `/rooms` Agents matched origin/main by pixel diff (60 px, status dots). Evidence: `http://127.0.0.1:8098/agents-cloud-parity/u7-r5/` (and `u7-r3`).
 - **Pending live (tests only):** work-run live polling (3 s, at most three runs), run Pause and Steer, vault and catalog writes, Needs-you decisions and **File as source** on `/chat/` (the rig had no work runs, vault, inbox items or room with history for them).
 
@@ -782,7 +782,7 @@ ask waiting…"), which opens Front Desk (`AgentConsentCard.tsx:846-889`; driven
 When your agent runs into one of its hourly limits, a card appears beside the
 consent cards: "Your agent hit its 20 posts/hour cap in #ops", then "claude-code
 waits until 04:56 AM. Raising takes effect now." (`AgentBudgetNotice.tsx`,
-mounted at `Shell.tsx:4438`). A reads limit names no channel.
+mounted at `Shell.tsx:4472`). A reads limit names no channel.
 
 - **Raise** doubles the limit, up to 1,000,000, toasts "Posts cap is now
   40/room/hour" (or "Reads cap is now N/hour") and closes the card. Past that
@@ -823,7 +823,7 @@ blocker, so the region does not show there.
 
 On `/chat/`, opening your om with no desk to reach shows "connected without your
 om" and **Your om lives at home**: what works in this browser, what waits for
-home, and how to get om (`ChatPane.tsx:659-692`, `AgentPane.tsx:379-405`). When
+home, and how to get om (`ChatPane.tsx:661-694`, `AgentPane.tsx:379-405`). When
 the desk answers that remote control is off, it adds "Remote control stays off
 until it is switched on…" and a disclosure "I run om — how do I switch it on?".
 Driven 2026-12-17 on `/chat/` with `mode = "away"` and a `remoteControl` stub
@@ -970,7 +970,7 @@ the channel's server id marks the channel as blocked through its parent
 (`agent-policy-places.ts:45`), and the dock shows the room-level
 `blocked-here` line: "claude-code never posts in this channel", no button
 (`AgentDraftReason.tsx:12-21`, `:26`). The dock passes the server id from
-`Composer.tsx:5294-5298`; in the shell fixture `#ops` sits in `s1`
+`Composer.tsx:5494-5498`; in the shell fixture `#ops` sits in `s1`
 (`spaceIdOfRoom("ops")` answers `"s1"`). Load
 `shell-fixture.html?view=room&alerts=quiet&mode=allow&postExclude=s1` with
 `init/open-badge.js`, seed the lane as above, and read
@@ -980,7 +980,7 @@ shows. Driven 2026-12-08 on `/rooms/` (18186) by the kept step runner, blocks
 `run-artifacts/vomc-tools/steps-n1208.txt`.
 
 **The push line for a pinned badge.** This is not a dock line. When a badge
-asks for access, `ChatSession.notifyAgentAsk` (`lib/session.ts:38176-38215`)
+asks for access, `ChatSession.notifyAgentAsk` (`lib/session.ts:38319-38358`)
 raises an OS notification built by `agentAskPushPayload`
 (`lib/agent-ask-push.ts:190-208`). The title is "claude-code asks for access".
 For a whole-room ask on `#ops` the body follows the pinned send mode
@@ -1017,7 +1017,7 @@ parts on any `/rooms/` fixture page:
 Driven 2026-12-08 on `/rooms/` by the kept step runner (blocks
 `n1208-ask-push-payload` and `n1208-ask-push-notify`). Every wording and all
 four suppressions matched, and the click asked for `agent-access`. Not driven:
-the knock reaching the method (`agentGrants.onKnock`, `Shell.tsx:1595-1600`, from an
+the knock reaching the method (`agentGrants.onKnock`, `Shell.tsx:1625-1630`, from an
 `agent_grant_requested` event on `/events/v1`), a real OS notification, and any
 of this against a real daemon.
 
@@ -1076,7 +1076,7 @@ agent-browser eval 'window.__awayEnd=true'
 ```
 
 The persona scene's toast writes `data-fixture-restore-toast`
-(`tools/visual/shell-fixture.tsx:5094`), so read it there. The step block is
+(`tools/visual/shell-fixture.tsx:5108`), so read it there. The step block is
 `n1129-away-ended-toast`. Driven 2026-11-29 on `/rooms/` (18186), frame
 `33-away-ended-rooms.png`. `/chat/` is not proved: it was not driven, and the
 cloud fixture has no away stub.
@@ -1365,7 +1365,7 @@ the refusals above are `/rooms/` only.
 - **No query parameter bypasses the running-om gate; a route stub does.** `?view=agent` renders the empty
   state — `h1` *"om isn't running"*, *"No recent daemon snapshot is available on
   this device"* on this lane. The gate is `presence.running === false`
-  (`ChatPane.tsx:600`), fed by `fetchOmHealth()` (`lib/om-health.ts`), which
+  (`ChatPane.tsx:602`), fed by `fetchOmHealth()` (`lib/om-health.ts`), which
   reads any 4xx except 429, or a non-JSON 200, as down. The fixture has two
   session modes: `omSessions=drafts` seeds Research A/B locally, and
   `omSessions=daemon` wires real session-list/history operations. Neither fakes
@@ -1375,14 +1375,14 @@ the refusals above are `/rooms/` only.
   `/healthz?lite=1` poll, which otherwise 404s and drops the gate about 30 s in.
   Proved on 2026-10-27 (maintenance re-drive). The single nightly session that
   passed without a stub was the `running === null` window, before the first
-  poll answer or while the tab is hidden (`ChatPane.tsx:281`). Do not plan a
+  poll answer or while the tab is hidden (`ChatPane.tsx:283`). Do not plan a
   proof on that window. The stub answers health only, so Watches still need
   daemon watch RPCs and QA watch data, and unread still needs daemon events.
 - **On `/rooms/`, persona is unreachable from a `view=agents` page load — by any control,
   not just the old query.** (On `/chat/` the same Voice click reaches the hosted
   page and reads the desk-offline copy; see
   [persona-setup-and-editing.md](persona-setup-and-editing.md).) The fixture decides whether to mock persona
-  **once, at page load** (`shell-fixture.tsx:199-211`): it mocks when the query
+  **once, at page load** (`shell-fixture.tsx:207-219`): it mocks when the query
   is `view=agent&panel=voice|away|activity` *or* the hash is already
   `#/agents/voice|away|activity`. Anything that only *arrives* at those hashes
   after load finds the real, un-mocked client and reads *"Your voice could not
@@ -1499,7 +1499,7 @@ Proven on both hosts at chat `14509e60` with lane daemon `4f4db0510`. Rig owner 
 
 Clicking an `@agent` tag (`.agent-mention[data-handle]`, `role="link"`, named
 "@debugger, agent") opens a compact card, not the full profile
-(`MessageRow.tsx:2520-2530`, `lib/agents/agent-tag-card.ts`). The card is a
+(`MessageRow.tsx:2589-2599`, `lib/agents/agent-tag-card.ts`). The card is a
 dialog named **Agent <name>** (`AgentTagPopover.tsx:31`). It shows the name
 and an **AGENT** chip over "<owner>'s agent", with the owner's face. The owner
 comes from the room's agent directory: the account an agent posts as
@@ -1509,8 +1509,8 @@ for example when two owners each run a `debugger`, the line reads just
 button named "<name>, <owner>'s agent. View full profile" (`:116`,
 `[data-profile-door]`) that opens the agent's profile panel.
 
-`/rooms/` seeds both cases (`tools/visual/shell-fixture.tsx:1555-1575`; card
-handlers `openProfileCard` and `openMentionCard` at `:4105-4120`). The `/chat/`
+`/rooms/` seeds both cases (`tools/visual/shell-fixture.tsx:1563-1583`; card
+handlers `openProfileCard` and `openMentionCard` at `:4119-4134`). The `/chat/`
 fixture has neither the seed nor the handlers, so the card is `/rooms/` only.
 
 ```bash

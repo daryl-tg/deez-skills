@@ -47,13 +47,13 @@ guide, emojis in [custom-emojis.md](custom-emojis.md) and tickets in
   - **Transfer...** needs a member picked, then a confirm.
   - **Archive server** needs its tick box and has **no** confirm after it.
   - **Delete server...** stays off until the server id is typed, then confirms.
-- **Access → Who can post** (`settings/ChannelSettings.tsx:755`, `:1106`): four
+- **Access → Who can post** (`settings/ChannelSettings.tsx:832`, `:1237`): four
   switches, Owner, Admins, Mods and Members, saved together. People outside the
   tiers get a read-only composer.
-- **Moderation, channel** (`ChannelSettings.tsx:1167-1285`): **Banned users**
+- **Moderation, channel** (`ChannelSettings.tsx:1298-1416`): **Banned users**
   with **Unban**. A viewer who may unban but not read the audit log gets **Lift
   a ban** instead, a box for an @handle or a user id.
-- **Danger, channel** (`ChannelSettings.tsx:1298`): **Transfer...** with an
+- **Danger, channel** (`ChannelSettings.tsx:1429`): **Transfer...** with an
   optional audited reason.
 - **Agent Settings → Devices** (`settings/AgentAccessPage.tsx:1300-1395`): each
   device badge has **Flush** and **Revoke device**; both ask first.
@@ -158,7 +158,7 @@ answer `/api/import/scan`, `/apply` and `/job` (`n1225-settings-import-vault` in
 
 ### Archived channels and docs (added 2026-12-25)
 
-The sidebar's **Archive** row (`Sidebar.tsx:5143`) opens a dialog
+The sidebar's **Archive** row, in the bottom rail beside **Quiet topics** (`Sidebar.tsx:5764-5781`), opens a dialog
 (`Modals.tsx:1819`) that lists archived channels and docs, each with
 **Unarchive** and **Delete...**, plus **Delete all**. Delete warns "There is no
 undo".
@@ -223,7 +223,7 @@ Driven 2026-12-27 on both hosts from `steps-n1227b.txt` and `-l`, on
 - **Importing after the folder changed** (`settings/ImportStepper.tsx:1859`, `:4006`,
   `n1227b-import-apply-refused`): "The plan no longer matches this source; rescan."
   with **Rescan now**, which scans again and clears the notice.
-- **Who can post** (`settings/ChannelSettings.tsx:388`, `:509`,
+- **Who can post** (`settings/ChannelSettings.tsx:465`, `:586`,
   `n1227b-posting-tier-save-failed`): a failed save reads "Saving posting tiers
   failed, check the message." With every tier off, "At least one tier must be able to
   post." and **Save Changes** is disabled.
@@ -232,7 +232,7 @@ Driven 2026-12-27 on both hosts from `steps-n1227b.txt` and `-l`, on
 
 `/rooms/`, recorded stubs, from `steps-n1227d.txt`.
 
-- **One item** (`lib/session.ts:27041-27085`, `n1227d-archive-refused`): "Unarchive
+- **One item** (`lib/session.ts:27155-27199`, `n1227d-archive-refused`): "Unarchive
   failed: …" for a channel and "Delete failed: …" for a doc. A refused doc **Restore**
   toasts the bare reason with no prefix. The row stays each time.
 - **Several docs** (`n1227d-archive-bulk-delete-all`): a refused bulk restore or delete
