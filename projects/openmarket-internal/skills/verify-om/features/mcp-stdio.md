@@ -1,5 +1,7 @@
 # The capability layer over MCP (stdio)
 
+*Re-driven in part 2026-12-29 (nightly), tree `ce58e6482` (origin/main, v0.515.0+internal), guest lane on 18120 through `bootstrap.internal.ts` (PR #24's wrapper, a decoy `HOME`). The full face over stdio: 506 tools, `schema_read`, `enum`, `chart_indicator_schema`, and `room_info` refused `not_badge_bound` with no agent badge. No drift. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261229/r1/` (`mcp/01-stdio.txt`).*
+
 *Re-driven in part 2026-12-28 (nightly), tree `afc721de1` (origin/main, v0.513.0+internal), guest lane on 18120 through `bootstrap.internal.ts` (PR #24's wrapper, a decoy `HOME`). `tools/list` counts 506 on the full face. New, live: `mcp-socket-refused`, `mcp-memory-versions`, and the replay form of `serve-until`. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261228/r1/` (`cli/10-mcp.txt` to `cli/13-mcp.txt`, `cli/21-mcp-socket.txt`).*
 
 *Re-driven in part 2026-12-23 (nightly), `serve-until` and `vendor-unreachable` only, tree `442ad7834` (origin/main, v0.512.0+internal), guest lane on 18120 through `bootstrap.internal.ts`. `tools/list` counts 506 on the full face. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261223/r1/` (`cli/80-*` to `cli/83-*`)*

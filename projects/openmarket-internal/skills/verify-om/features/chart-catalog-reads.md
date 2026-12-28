@@ -1,5 +1,7 @@
 # Chart catalog reads
 
+*Re-driven 2026-12-29 (nightly), tree `ce58e6482` (origin/main, v0.515.0+internal), guest lane on 18120 through `bootstrap.internal.ts` (PR #24's wrapper, a decoy `HOME`). New: `chart-script-defaults` (#3119), for `RSI`, `EMA`, `SMA`, `BB`, `MACD` and `VOLUME_BUBBLES`; `chart-push-data-off` is live for the first time. Also `schema rsi`, `nonsense`, `indicator list --query rsi`, `drawing schema TrendLine` and `no_active_workspace`. Not driven: anything that needs a chart. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261229/r1/` (`cli/01-*`, `cli/06-*`, `cli/08-*`).*
+
 *Re-driven in part 2026-12-28 (nightly), tree `afc721de1` (origin/main, v0.513.0+internal), guest lane on 18120 through `bootstrap.internal.ts` (PR #24's wrapper, a decoy `HOME`), no drift: `chart indicator schema rsi --keys period`, `indicator_unknown`, an unknown drawing tool, and `no_active_workspace` on a push. Added from source: a series push refused because the watch's data is off. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261228/r1/` (`cli/16-source.txt`).*
 
 *Re-driven 2026-12-22 (nightly), tree `84ba691c6` (origin/main, v0.512.0+internal), guest lane on 18120 through `bootstrap.internal.ts` (PR #24's wrapper, a decoy `HOME`). The catalogue recipe with no drift, and the first live refusals of `chart-push-market` (#3036). A stamped push was not driven: it needs a chart workspace. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261222/r1/` (`cli/50-*` to `cli/58-*`, `cli/c*`).*
@@ -95,7 +97,15 @@ chart verbs that change a workspace, which need a human's GUI chart tab.
   Items on another market no longer use up the pane's slots, and a relay that
   refuses the new fields gets the push without them (source,
   `runner/collab/pushed-market.ts`, `runner/collab/bridge.ts`).
-- `chart-push-data-off` (source 2026-12-28): `chart series push` from a watch whose data is off is refused `chart_data_off` (`actions/collab/series-push.ts:447`). `om watch data <watch> [on|off]` reads and switches it; on a guest home `on` answers `Chart: not added, no chart sign-in (om login)` (live).
+- `chart-push-data-off` (live 2026-12-29, exit 2): `chart series push` from a watch whose data is off is refused `chart_data_off` (`actions/collab/series-push.ts:447`). `om watch data <watch> [on|off]` reads and switches it; on a guest home `on` answers `Chart: not added, no chart sign-in (om login)` (live).
+- `chart-script-defaults` (#3119, live 2026-12-29): the schema of a chart script
+  states the default the chart draws. `RSI` period 14, `EMA` and `SMA` 9, `BB`
+  20 and 2, `MACD` 12, 26 and 9 (`RSI`, `EMA` and `SMA` all read 26 before).
+  - A palette has no default: `colors` reads `Up to 4 hex colors, like #2962FF.
+    Left out, the chart's theme picks them.` The number is the script's own.
+  - A colour given by name is refused with the forms it takes (tests only; it
+    needs a chart to add the script to).
+  - `VOLUME_BUBBLES` alone is read as the script of that name.
 
 ## How to get to it (user POV)
 
@@ -115,7 +125,7 @@ Preconditions: a lane the run started. No chart, workspace or account needed.
   `indicator_unknown`, and its message lists the accepted stock names.
 - **A chart script.** `chart indicator schema TECHNICAL_SCRIPT --sub-type RSI
   --format json` returns `target.kind` `script` with `subType` `RSI` and its
-  `fields` (`colors`, `width`, `period`, `smooth`, all `exact`). Without
+  `fields` (`colors`, `width`, `period` default 14, `smooth`, all `exact`). Without
   `--sub-type` it exits 2 with `invalid_arguments` (`indicatorType
   TECHNICAL_SCRIPT needs subType: …`); an unknown sub-type such as `NOPE` is
   `indicator_unknown`, naming the chart's scripts (`VOLUME_BUBBLES`, …,

@@ -1,5 +1,7 @@
 # A plan limit after signing in to another account
 
+*Re-driven in part 2026-12-29 (nightly), tree `ce58e6482` (origin/main, v0.515.0+internal), guest lane on 18120 through `bootstrap.internal.ts` (PR #24's wrapper, a decoy `HOME`). `usage plans`, `--clear anthropic` and `--clear nosuch` with no provider signed in. Added from source: the third `Hold:` form. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261229/r1/` (`cli/02-*`).*
+
 *Re-driven 2026-12-24 (nightly), tree `a7b07b678` (origin/main, v0.513.0+internal), guest lane on 18120 through `bootstrap.internal.ts` (PR #24's wrapper, a decoy `HOME`). `usage plans`, `--clear anthropic` and `--clear nosuch` only. No drift. Not re-driven: the sign-in clearing. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261224/r1/` (not published to 8098) (`cli/up*.txt`).*
 
 *Re-driven 2026-12-14 (nightly), tree `2586b9c4fb` (origin/main, v0.511.0+internal), guest lane on 18172 through `bootstrap.internal.ts`, no provider signed in. The new door only: `usage plans` (default `--format json`) answered `{"providers":[],"cleared":null,"clear_lifted":null}`, `--format text` `No model provider is signed in.`; `usage plans --clear anthropic` `Cleared: nothing stood for anthropic` (JSON `cleared: "anthropic"`, `clear_lifted: false`); `--clear nosuch` exit 2 `usage_plans_unknown_provider` `No model provider is called nosuch.` Not re-driven: the sign-in clearing (needs a seeded provider sign-in and the TUI). Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261214/r1/` (not published to 8098) (`cli/up-*`).*
@@ -17,7 +19,7 @@ A provider's plan record lives in `<home>/plan-usage.json`. A cap read off the u
 - Another provider's record is left alone.
 - The footer's `<plan> used up` rung and `at N%` rung redraw on the next compose after any rewrite of the record.
 - The sign-in check after a paste dials the new account instead of answering `plan limit used up` from the old cap.
-- `usage-plans` (live 2026-12-14): `om usage plans [--refresh] [--clear <provider>]` reads the same record without the TUI. Per provider it prints a `Hold:` row (`used up until …`, `out of credit until …` or `none`). `--clear <provider>` lifts that provider's cap and logs `provider_cap_cleared` with `reason: operator`; it prints `Cleared: <provider> cap`, or `Cleared: nothing stood for <provider>` when nothing stood. The default format is JSON (`providers`, `cleared`, `clear_lifted`); an unknown id exits 2 `usage_plans_unknown_provider`.
+- `usage-plans` (live 2026-12-14): `om usage plans [--refresh] [--clear <provider>]` reads the same record without the TUI. Per provider it prints a `Hold:` row: `used up until …`, `out of credit until …`, `background work waits until … (N% used)` when only background work is held back (source), or `none`. `--clear <provider>` lifts that provider's cap and logs `provider_cap_cleared` with `reason: operator`; it prints `Cleared: <provider> cap`, or `Cleared: nothing stood for <provider>` when nothing stood. The default format is JSON (`providers`, `cleared`, `clear_lifted`); an unknown id exits 2 `usage_plans_unknown_provider`.
 
 ## How to get to it (user POV)
 

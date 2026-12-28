@@ -1,5 +1,7 @@
 # A quiet feed is told once, and a rule reads a feed
 
+*Re-driven in part 2026-12-29 (nightly), tree `ce58e6482` (origin/main, v0.515.0+internal), guest lane on 18120 through `bootstrap.internal.ts` (PR #24's wrapper, a decoy `HOME`). Guest parts only: `config get feeds.quiet_notices`, and `/healthz` `feed-quiet` `inactive`, `not signed in`. One line reference moved. Not re-driven: every notice step. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261229/r1/` (`cli/03-*`, `http/healthz-loops.json`).*
+
 *Re-checked 2026-12-24 (nightly), tree `a7b07b678` (origin/main, v0.513.0+internal), guest lane on 18120 through `bootstrap.internal.ts` (PR #24's wrapper, a decoy `HOME`). Guest parts only: `config get feeds.quiet_notices` and `/healthz` `feed-quiet` `inactive`, `not signed in`. No drift. Not re-driven: every notice step. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261224/r1/` (not published to 8098) (`cli/fq.txt`, `cli/healthz.json`).*
 
 *Re-checked 2026-12-14 (nightly), tree `2586b9c4fb` (origin/main, v0.511.0+internal), guest lane on 18172 through `bootstrap.internal.ts`, not signed in. Guest-reachable parts only: `config get feeds.quiet_notices` `unset (default: on)` with its description; `/healthz` `loops[feed-quiet]` `verdict: inactive`, `reason: not signed in` (the loop's other inactive reasons are `no account username` and `feeds.quiet_notices is off`). No drift; one line reference moved. Not re-driven: every notice step (needs a signed-in lane and a relay). Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261214/r1/` (not published to 8098) (`cli/fq-*`, `http/healthz-held.json`).*
@@ -60,7 +62,7 @@ Every script is in the evidence root's `rig/` folder. The relay harness makes it
 
 ### Time
 
-The quiet loop has no interval switch. A pass runs at boot and every 300 s (`HOUSEKEEPING_INTERVAL_MS`, `packages/cli/src/runner/index.ts:648`). Plan the drive around real passes.
+The quiet loop has no interval switch. A pass runs at boot and every 300 s (`HOUSEKEEPING_INTERVAL_MS`, `packages/cli/src/runner/index.ts:674`). Plan the drive around real passes.
 
 - Push old stamps as rows: `bin/om feed append agent.<name> --rows '[[<old ts>,50]]' --columns mood --cadence 1m`. The real relay's own rule then moves the feed: lagging past 2 cadences, stale past 10, offline at 900 s of silence.
 - Never backdate a store.

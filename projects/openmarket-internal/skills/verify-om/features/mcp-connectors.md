@@ -1,5 +1,7 @@
 # MCP servers the owner connects
 
+*Re-driven in part 2026-12-29 (nightly), tree `ce58e6482` (origin/main, v0.515.0+internal), guest lane on 18120 through `bootstrap.internal.ts` (PR #24's wrapper, a decoy `HOME`). `connect list` with nothing connected. No drift. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261229/r1/` (`cli/04-*`).*
+
 *Re-checked 2026-12-26 (nightly), tree `f0a3a766d` (origin/main, v0.513.0+internal), guest lane on 18120 through `bootstrap.internal.ts` (PR #24's wrapper): `connect list` exits 0 with stdin closed and from a terminal. `connect add` is refused in an auto-approve harness, so no connector was added. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261226/r1/` (`cli/86-*`).*
 
 *Re-checked 2026-12-15 (nightly), tree `97744ed86` (origin/main, v0.511.0+internal), one bare lane on 18140 through `bootstrap.internal.ts` (PR #24's wrapper from a scratch copy, pinned Bun 1.4.3, dummy data key, dead service URLs), the stand-in model on 18143 for the daemon: `connect list` with stdin at `/dev/null` reads `No connections. Add one with om connect add <name> --url <address>` and exits 0. #2999 (an expired sign-in listed with no new client registered) is source and test only: it needs an OAuth fixture whose token endpoint refuses a refresh with `invalid_client`. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261215/r1/` (`cli/60-connect-list.txt`).*

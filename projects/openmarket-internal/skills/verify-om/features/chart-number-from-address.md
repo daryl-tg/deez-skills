@@ -1,5 +1,7 @@
 # Chart a number from an address you paste
 
+*Re-checked 2026-12-29 (nightly), tree `ce58e6482` (origin/main, v0.515.0+internal). `chart-data-off` live on a guest lane on 18120. One source reference moved. Nothing else driven: it needs the relay and collab rig and a real model. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261229/r1/` (`cli/08-*`).*
+
 *Re-checked 2026-12-26 (nightly), source only, tree `f0a3a766d` (origin/main, v0.513.0+internal): the source references refreshed, and `chart_data_off` added. Nothing driven: it needs the relay and collab rig and a real model.*
 
 *Re-checked 2026-12-17 (nightly), source only, tree `c6f2c084d` (origin/main, v0.511.0+internal). The key-in-address refusal is at `_number-scout.ts:766`, the chat's key hand-back at `cli-tui-core.ts:4918`, and `awaiting_history` at `series-push.ts:727`. The kept-key fix is in: a declined replace answers `kept: true` with the words and no `stored`. Nothing driven: it needs the relay and collab rig and a real model.*
@@ -14,7 +16,7 @@ A person pastes an address and asks om to chart a number from it. The composer r
 - `read-with-key`: with the key stored, the same ask answers `nasa is on file`, reruns with the key and reads the number (63115). The watch stores field `value` at `$.near_earth_object_count` on the address with no key in it.
 - `chart-next`: `next` is `chart_series_push {id: watch.<slug>.value, source: {kind: watch, key: value}}` when a chart is active. The target form is `feed:<scope>/watch.<slug>:value`.
 - `feed-and-record`: the relay gets `PUT …/watch.<slug> 201` and `POST …/rows 200`. Collab's store holds a `FEED` record with `address: @rig/watch.<slug>, column: value`.
-- `chart-data-off` (#3067, source only): charting a watch whose data switch is off answers `chart_data_off` `The data of '<watch>' is off, so its numbers are not charted.`, with the hint ``Turn it on with `om watch data <watch> on`, then chart it again.``
+- `chart-data-off` (#3067, live 2026-12-29): charting a watch whose data switch is off answers `chart_data_off` `The data of '<watch>' is off, so its numbers are not charted.`, with the hint ``Turn it on with `om watch data <watch> on`, then chart it again.``
 - `typed-key-address`: an address typed with `?api_key=<key>` and no key on file answers `<host>'s address carries api_key: save it as a site key instead` (`packages/cli/src/actions/watch/_number-scout.ts:765`). The plan's address and the handed-back request carry no key. `next` is `site_key_add`. No watch is stored.
 - `decline-replace`: declining `Replace it?` in chat goes on and is not reported as a cancel. The words `Kept <name> for <site>` print only from `om setup key` at a terminal.
 
@@ -65,7 +67,7 @@ Run `OM_PLAIN_CHAT=1 control-om om -- chat` in a tmux pane.
   - Repro: a lane with a model and site key `nasa` stored. `OM_PLAIN_CHAT=1 om chat`. Say `I want to replace my saved nasa key for api.nasa.gov with a new one. Open the box.` Answer `n` at `Replace it? [y/N]`.
   - Seen: om hands the model `{"done":true,"name":"nasa","site":"https://api.nasa.gov","stored":true,"kept":true}`. The model answered "I saved your new key as nasa". A fresh conversation answered "The key named nasa is saved". 2 of 2. The vault ciphertext was unchanged.
   - Expected: `Kept nasa for https://api.nasa.gov`, or words that mean it.
-  - Cause: `siteKeyHandoffResult` (`packages/cli/src/agent/channels/cli-tui-core.ts:4898-4930`) answers `done: true, stored: true` with a bare `kept: true`. The `site_key_add` description and output schema (`packages/cli/src/actions/system/site-key-add.ts:37-46`, `:102-112`) describe only the `done: false` handoff.
+  - Cause: `siteKeyHandoffResult` (`packages/cli/src/agent/channels/cli-tui-core.ts:4898-4930`) answers `done: true, stored: true` with a bare `kept: true`. The `site_key_add` description and output schema (`packages/cli/src/actions/system/site-key-add.ts:37-46`, `:119`, `:122`) describe only the `done: false` handoff.
   - Fixed: PR #2664, merged 2026-11-23 as `3fac49fe14` after an independent verifier pass (`~/Documents/dev-notes/om-2026-11-20-e2e-verify/verify-pr-2664/`). Open: the TUI tool line cuts the kept sentence at 72 characters (`RESULT_PREVIEW_MAX`), and a way change still answers `stored: true` with no word that the key is unchanged; no real-model turn covers the way change. A kept result answers `kept: true` and `Kept <name> for <site>. The key on file is unchanged; no new key was saved.`, with no `stored` flag; the TUI tool line prints the same. `Kept …` alone next to `stored: true` was misread 1 of 2 times. Final code on `claude-opus-5-5`: 2 of 2 replies said no new key was saved. Evidence `~/Documents/dev-notes/om-2026-11-20-e2e-verify/fix-site-key-kept-words/`.
   - The TUI shares the function (`cli-tui-core.ts:5000`). Not driven there.
   - Evidence `phaseB/c14-t4-screen.txt`, `c14-t4-tool-trail.txt`, `c14-t5-tool-trail.txt`, `c14-cli-kept.txt`.

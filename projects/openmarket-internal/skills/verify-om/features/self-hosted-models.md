@@ -1,5 +1,7 @@
 # Self-hosted model servers: Ollama, LM Studio, llama.cpp, vLLM and others
 
+*Re-checked 2026-12-29 (nightly), source only, tree `ce58e6482` (origin/main, v0.515.0+internal). Two moved line references, and the stored field's name is `chatCharsPerToken`. Nothing driven beyond a chat on a scripted server.*
+
 *Re-driven in part 2026-12-23 (nightly), `one-slot-gate` only, tree `442ad7834` (origin/main, v0.512.0+internal), guest lane on 18120 through `bootstrap.internal.ts`. The defect is still there, and wider than recorded: a `watch_compose` call that om refuses without asking the model hangs too. The stand-in recipe was wrong and is corrected. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261223/r1/` (`cli/t-*`, `cli/g-*`)*
 
 *Re-driven 2026-12-17 (nightly), `one-slot-gate` only, tree `c6f2c084d` (origin/main, v0.511.0+internal), lane on 18140 with a scripted llama.cpp stand-in on 18143 whose `/props` reports its slots. First live drive of the per-server gate, and it found a defect: with one slot, `watch_compose` in `om chat` waits until it is stopped (over 75 s in `chat --once`, 5 min 27 s in the terminal); with four slots the same turn raises its card. Not re-driven: everything else. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261217/r1/` (`cli/10-one-slot-compose.txt`).*
@@ -35,7 +37,7 @@ om connects to any OpenAI-compatible server a person runs. Setup lists the known
 - **The server's own count (#2640).** om measures its chat prompt on the server instead of estimating.
   - llama.cpp: `POST /apply-template` (2 messages, 18 tools), then `POST /tokenize` on the rendered prompt.
   - vLLM: one `POST /tokenize` in the chat form, with `messages` and `tools`.
-  - The rate is stored per model as `chat_chars_per_token` in the stored endpoint (3.88 on the fakes). About 3.9 gives 80k, so a 65,536 window reads `fits`.
+  - The rate is stored per model as `chatCharsPerToken` in the stored endpoint (3.88 on the fakes). About 3.9 gives 80k, so a 65,536 window reads `fits`.
   - A rate outside 1.5 to 8 is rejected: nothing is stored and the decision is back at 96k.
   - A redirect on the count route is refused. The redirect target sees no request.
   - A failed `/apply-template` falls back to the raw text times 1.05.
@@ -90,7 +92,7 @@ The 2026-11-20 pass used no real server. Its scripts are in the evidence root.
 - A fake's `/tokenize` sets the measured rate.
 - A judge fake must copy `item_id` and `echo` from the prompt into `{"items": […]}`.
 - `feed/add-item.sh` adds an item to the stand-in RSS feed, which one fake also serves.
-- `fakes/read-store.ts` prints the stored endpoints with their `chat_chars_per_token`.
+- `fakes/read-store.ts` prints the stored endpoints with their `chatCharsPerToken`.
 - Agent ports drive everything except the machine scan, through `model/probe {baseUrl}`, `model/connect` and `Another box`. The scan needs one fake on a default port such as 11434 (`fakes/fake-server-11434.ts`). Preflight it, hold it for a minute, and stop it.
 - `pty/*.exp` drive `om init` and the chat `/setup` review picker. `pty/nav.tcl` holds the shared `shown` and `highlight` steps.
 
@@ -141,7 +143,7 @@ Regenerate with `bun --preload ./scripts/test-plugins.ts packages/cli/scripts/ge
   - Repro: fresh home, any OpenAI-compatible server at a non-default address. `om init --accept-risk --no-launch`, pick `Another box (LAN or rented GPU)` (`Another server` before #2687), type the address, press Enter at `API key (Enter to skip)`. Script `pty/init-skip-key.exp` with `ADDR=<address>`.
   - Seen: `om: undefined is not an object (evaluating 'rawKey.trim')`, exit status 2. Nothing saved. No request reached the server. Reproduced by the verifier twice and by the lead.
   - Expected: setup goes on with no key and lists the models.
-  - Cause: `packages/cli/src/cmd/openai-compatible-prompt.ts:124` calls `rawKey.trim()`. `prompts.password` at line 166 returns `undefined` for an empty Enter on `@clack/prompts` 1.4.0. Before #2605 the line read `(rawKey ?? "").trim()`.
+  - Cause: `packages/cli/src/cmd/openai-compatible-prompt.ts` called `rawKey.trim()` (now `(rawKey ?? "").trim()`, line 123). `prompts.password` (line 165) returns `undefined` for an empty Enter on `@clack/prompts` 1.4.0. Before #2605 the line read `(rawKey ?? "").trim()`.
   - Fixed: PR #2663, merged 2026-11-23 as `bb71cdc078` after an independent verifier pass (`~/Documents/dev-notes/om-2026-11-20-e2e-verify/verify-pr-2663/`). The prompt seam types the answer as clack returns it and an empty answer reads the server with no key. Re-driven on the branch: one Enter at the key prompt reached `Found 1 model.` and the model picker. Evidence `~/Documents/dev-notes/om-2026-11-20-e2e-verify/fix-init-skip-key/`.
   - It is in #2605's own squash commit `1f6823782e`. A typed key works, and so does `model/connect`. A server detected on a default port passes an empty string and does not crash.
   - Evidence `pty/init-skip-key-crash-run1.txt`, `pty/init-skip-key-crash-run2.txt`, `out/02b-clack-empty-password.txt`, `lead/lead-redrive.md`.

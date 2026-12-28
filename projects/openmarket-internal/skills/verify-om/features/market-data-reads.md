@@ -1,5 +1,7 @@
 # Market data reads
 
+*Re-driven in part 2026-12-29 (nightly), tree `ce58e6482` (origin/main, v0.515.0+internal), guest lane on 18120 through `bootstrap.internal.ts` (PR #24's wrapper, a decoy `HOME`). `points` on `BINANCE_FUTURES`, the `CFD_OTC` refusal (`license_display_only`), `enum`, and `tenors`, which still answers 500 (known gap). One line reference moved. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261229/r1/` (`cli/02-*`, `cli/04-*`).*
+
 *Re-driven in part 2026-12-24 (nightly), tree `a7b07b678` (origin/main, v0.513.0+internal), guest lane on 18120 through `bootstrap.internal.ts` (PR #24's wrapper, a decoy `HOME`). `cfd-display-only` only (#3071), first drive, on the CLI and MCP stdio; and `markets` with `--raw-symbol`, which filters nothing (known gap). Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261224/r1/` (not published to 8098) (`cli/60-*` to `cli/65-*`, `cli/a1-*`, `cli/a4-*`, `cli/a5-*`).*
 
 *Re-driven in part 2026-12-23 (nightly), `live-subscribe` only (#3051), tree `442ad7834` (origin/main, v0.512.0+internal), guest lane on 18120 through `bootstrap.internal.ts`. The dial, the refusals and the argument checks are live; no price frame was received. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261223/r1/` (`cli/10-*`, `cli/64-*` to `cli/71-hosts.txt`)*
@@ -133,7 +135,7 @@ Preconditions:
 
   **Each element of `points` is `{"Point": {...}}` — a capital-P wrapper, not a
   flat candle.** The CLI passes the server's envelope through verbatim
-  (`packages/sdk/src/endpoints/points.ts:59-77`), so the fields live at
+  (`packages/sdk/src/endpoints/points.ts:83-85`), so the fields live at
   `.series[0].points[0].Point.open`, and `timestamp` is itself an object
   `{"s": <epoch seconds>, "ns"?: <n>}`, not a number. Assert
   `.Point.close` and `.Point.timestamp.s`; `.points[0].open` is `undefined` and
