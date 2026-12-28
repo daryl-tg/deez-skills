@@ -7,6 +7,11 @@ Indicator's launch. The owner reads no usage number: an Indicator carries only i
 week's rank board, the same answer every reader gets. Every call is a `/v1` JSON route under
 `authenticate`, so a seed token drives all of it.
 
+Re-driven 2026-12-29 on openmarket-registry `38ba492d` (two commits since `0547318a`; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI and could not connect; lane
+18124): the 2026-12-27 scope again, and proved for the first time, the description a public
+Indicator needs before `visibility` opens it, and the locks on a pointed-at listing, a listing on
+sale and a watch pack's latest version. It corrected who may publish to a platform scope.
 Re-driven 2026-12-27 on openmarket-registry `579e9af6` (the same tree as 2026-12-26; fresh detached
 worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; lane 18170): proved for the
 first time, the `via` of a terms acceptance. The 2026-12-26 lanes passed again, in memory and on a
@@ -126,13 +131,20 @@ page](./watch-pack-and-trading-record.md) and [Community](./community.md).
   `{"yanked":true,"advisory","yanked_at","latest"}`; `…/unyank` answers `{"yanked":false}`. Another
   account answers 403 `forbidden` ("only @acme's owner or a registry admin can yank a version"). The
   advisory takes 300 characters; 301 answers 400 ("'advisory' is at most 300 characters"), and so
-  does a body that is not an object.
+  does a body that is not an object. A watch pack's latest version cannot be yanked: 409
+  `watch_pack_latest_locked`.
 - `visibility`: `PATCH /v1/packages/:scope/:name` with `{"visibility":"unlisted"|"public"|…}`
   answers `{"package","visibility"}`. A feed made public meets the relay's checks first
-  ([Feeds](./feeds.md) `feed-show-gate`).
+  ([Feeds](./feeds.md) `feed-show-gate`). An Indicator made public must have a one-line description,
+  its listing's or its version's: otherwise 422 `description_required`, which names `PATCH
+  …/listing` as the fix, and on a platform scope the words are judged too ([Publish a
+  package](./publish-a-package.md) `official-indicator`). Private is refused 409 `sale_live` while
+  the package is on sale and 409 `package_pointed_at` while a folder points at it ([Folder
+  listings](./folder-listings.md)).
 - `delete`: `DELETE /v1/packages/:scope/:name` answers `{"deleted":true,"name","versions"}`; the
   package then reads 410 `package_deleted`, and a new publish under the name answers 410 too.
-  Another account answers 403 `owner_only` ("only @acme's owner can delete a package").
+  Another account answers 403 `owner_only` ("only @acme's owner can delete a package"). A listing a
+  folder points at answers 409 `package_pointed_at`.
 - Listing edits and grants: [Private packages and sharing](./private-packages-and-sharing.md).
 - `listing-title`: a title set with `PATCH …/listing` and `display_name` wins over the manifest's on
   every surface. It cannot be cleared that way: `""` and `null` answer 422 `invalid_listing`.
@@ -220,9 +232,10 @@ Preconditions:
 - A deleted name is a tombstone for the lane's life; the lane's memory is the only way to reset it.
 - `/v1/publish/validate` reports `"backend":"mongo"` even on a memory lane; it names the publish
   path, not the store.
-- From source, not driven: an ordinary publish to a platform scope answers `scope_reserved`, and
-  the mirror door is not served under `NODE_ENV=production`. On a lane, the mirror door is the way
-  to own a platform scope for `launch-date`.
+- From source, an ordinary publish to a platform scope nobody holds answers `scope_reserved`, and
+  the mirror door is not served under `NODE_ENV=production`. Once the mirror door has claimed
+  `@om-core` for an account, that account's own bearer publishes there too (live 2026-12-29). On a
+  lane, the mirror door is the way to own a platform scope for `launch-date`.
 - A lane with the public face on and no `OM_REGISTRY_RANK_KEY` stops at boot ("OM_REGISTRY_RANK_KEY
   is required while the public face is on; refusing to boot"), and `$CR up` prints "registry exited
   before it answered /v1/health".

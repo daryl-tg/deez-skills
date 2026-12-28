@@ -9,6 +9,11 @@ reports a feed's held checks, refusals, appeals and plan ends through the feed e
 hands a usage count to a service: the catalog's `downloads` is a place, and a receipt carries no
 install count.
 
+Re-driven 2026-12-29 on openmarket-registry `38ba492d` (two commits since `0547318a`; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI and could not connect; lane
+18124): the 2026-12-28 scope again, and proved for the first time, three refusals: a sale of a
+private package, a chain named by the off-chain commerce key, and a paint verdict on a yanked
+version.
 Re-driven 2026-12-28 on openmarket-registry `0547318a` (three commits since `579e9af6`; fresh
 detached worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; lane 18112 for the
 catalog; lanes 18098 and 18136 for the read backends): proved for the first time, the catalog's fall
@@ -182,7 +187,8 @@ agent pin was not driven on its own.
   Indicators and feeds, and refuses any other package 409 `not_indicator` ("… is neither an
   Indicator nor a feed"), an unknown one 404 `unknown_package`, a seller who does not own it 403
   `not_owner`, one priced in its manifest 409 `priced_by_manifest`, an Indicator that is not hosted
-  409 `not_hosted`, a bad package name 422, and an on-chain commerce key 403.
+  409 `not_hosted`, a bad package name 422, and an on-chain commerce key 403. A private package is
+  refused 409 `package_private` ("make it public or unlisted first, then set its listing live").
 - `scope-rename`: `POST /v1/commerce/scope-rename` with a commerce key and
   `{"seller_account_id","to","listing_ids":[…],"dry_run"?}` moves a seller's only scope, its sold
   Indicators included, to the seller's new username and answers
@@ -209,7 +215,7 @@ agent pin was not driven on its own.
   answers 422, a version that is not published 404 `version_not_found`, and another service's key
   403 `service_scope`. The ledger's stats write is [Managed strategies](./managed-strategies.md)
   `managed-stats`, and the mirror door's platform row [Catalog and search](./catalog-search.md)
-  `search-api`.
+  `search-api`. A verdict on a yanked version answers 409 `version_yanked`.
 - `rosters`: each door admits the key names in its own env, a comma list that replaces the default:
   `OM_REGISTRY_FEED_EVENT_SERVICE_NAMES` (`tharamine`), `OM_REGISTRY_CATALOG_SERVICE_NAMES`
   (`orange,tharamine`), `OM_REGISTRY_LEDGER_SERVICE_NAMES` (`om-ledger`, the stats door),
@@ -231,7 +237,8 @@ agent pin was not driven on its own.
 - `grant-chains`: a commerce key that is not `orange` writes grants for an on-chain sale and must
   name its chain: no chain answers 400 `chain_required`, and one outside
   `OM_REGISTRY_COMMERCE_GRANT_CHAINS` 403 `chain_not_accepted`; with `solana:mainnet` listed that
-  chain is taken. An entry that is not shaped `solana:<cluster>` stops the boot.
+  chain is taken. An entry that is not shaped `solana:<cluster>` stops the boot. The `orange` key is
+  off chain and must name none: a chain answers `chain_not_allowed`.
 
 - `pinned-agent-grant`: `POST /v1/commerce/package-grants/activate` with the commerce key and
   `{"package":"@acme/combo-paid","account_id":"acct-other","source":"purchase","expires_at":null,"txn_ref":"ord_n1","idempotency_key":"evt_n1"}`

@@ -7,6 +7,10 @@ orders by use and no row carries a usage number: every list is the hand-set Offi
 staff-written rank board of names, then a weekly shuffle keyed by `OM_REGISTRY_RANK_KEY`; New is
 first publish with at most two rows of one publisher per block of 30.
 
+Re-driven 2026-12-29 on openmarket-registry `38ba492d` (two commits since `0547318a`; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI and could not connect; lane
+18124 with an internal person, the `paint-verdict` key and SSO): the 2026-12-28 scope again, and
+proved for the first time, `store-typed`.
 Re-driven 2026-12-28 on openmarket-registry `0547318a` (three commits since `579e9af6`; fresh
 detached worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; lane 18170 with an
 internal person's web token, lanes 18144 and 18146 on one Mongo database): proved for the first
@@ -155,6 +159,12 @@ see [Community](./community.md).
   24 hex characters", "cursor is not one this route gave". `GET
   /v1/store/front?official=<version>&community=<version>` with the versions a client already holds
   answers each unchanged half as `{"version"}` alone.
+- `store-typed`: `GET /v1/store/list?q=<words>` finds an Indicator by its shown title as well as its
+  address and description, also when the address does not spell the title. Rows whose title is
+  exactly the typed words come first (case and repeated spaces ignored), then the other title and
+  address matches, then the rest. Since `56d7d088` staff and the paint checker get the same title
+  matches as a visitor. No answer says why a row ranks where it does, and a private row never shows
+  (`storeList` in `src/server/routes/packages.ts`).
 - `metadata-batch-limits`: `POST /v1/packages/metadata` takes 1 to 100 targets: 101 answers 400
   `too_many_targets` ("at most 100 targets per request"), and none answers 400.
 - `rank-board`: `PUT /v1/admin/rank-board` (an admin on `OM_REGISTRY_ADMIN_ACCOUNTS`) with exactly
@@ -280,6 +290,12 @@ Preconditions:
   not complete", [Sign-in](./sign-in-and-account.md)) at 1280, 390 and 320 px wide; read each
   `.card .actions .btn`'s `getBoundingClientRect()` and `scrollWidth` against `clientWidth`: one
   line each, the same height, no overflow, and stacked at 320.
+- **Typed list.** Publish three Indicators as `other-token` and set their listing titles:
+  `@maker/kitbag` "Trend Signals Toolkit", `@maker/toolkit-pro` "Trend Signals Toolkit Pro" and
+  `@maker/trend-signals-toolkit` "Another name". `curl -sS
+  "$O/v1/store/list?q=trend%20signals%20toolkit"` leads with `@maker/kitbag` and names all three,
+  and so do the words in capitals with two spaces between them and the same call with a staff
+  bearer.
 
 ## Gotchas
 

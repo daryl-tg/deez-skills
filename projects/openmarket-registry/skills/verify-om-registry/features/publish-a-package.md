@@ -4,6 +4,11 @@ A publisher sends a package to the registry with `POST /v1/publish`: a manifest 
 `om-package.json` matches it, under a bearer the registry's verifier accepts. The answer names the
 package's page, and the version is then readable through the API and downloadable as a tarball.
 
+Re-driven 2026-12-29 on openmarket-registry `38ba492d` (two commits since `0547318a`; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI and could not connect; lanes
+18124 and 18098 beside the 2026-12-28 lanes): proved for the first time, `listed-description`,
+`official-indicator`, `builtin-indicator` and `price-and-sale`, and the browser-first half of
+`execution-fixed` again.
 Re-driven 2026-12-28 on openmarket-registry `0547318a` (three commits since `579e9af6`; fresh
 detached worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; lane 18112 beside the
 2026-12-27 lanes; `@openmarket/sdk` 0.515.0 and `@openmarket/contracts` 5.99.0 taken from their
@@ -131,12 +136,32 @@ scope is in [Scope review](./scope-review.md).
   aws_access_key_id") and never the key.
 - `listed-publish`: a wrun-indicator (with `REGISTRY_WRUN_KINDS=on`) publishes and lists; an
   agent-plugin publishes on any lane but stays internal-only while the community is off.
+- `listed-description`: a public Indicator needs a one-line description. None, a blank one or two
+  lines answers 422 `description_required`, on the publish and on validate; `issues` says which ("a
+  public Indicator needs a one-line description", "must be one line"). An unlisted or private one
+  needs none until it is made public ([Owner lifecycle](./owner-lifecycle.md) `visibility`). A
+  description set on the listing stands in for the manifest's, so a later version may have none.
+- `official-indicator`: on a platform scope (`om-core` or `openmarket`) a public Indicator's
+  description may not say where it came from: "kScript", "script id" or a 24-character hex id
+  answers 422 `description_required`, and `issues` reads "an official Indicator's description says
+  what it does, never where it came from". Other words that contain them pass ("manuscript idea", 23
+  hex characters), and any other scope may use them. Once the listing carries a clean description, a
+  version that still has the old words publishes, and every read serves the listing's words. An
+  official Indicator must also ship its source: no source block, a compiled one or a hosted one
+  answers 422 `official_source_required`. The mirror door is exempt from the rule on the words
+  (`listedDescriptionIssues` in `src/wrun/listing-facts.ts`).
+- `builtin-indicator`: `"execution":"builtin"` with a `builtin_type` lists a control every chart
+  already has. Only a platform scope may use it (`builtin_platform_only`), its tarball holds
+  `om-package.json` alone (`builtin_archive_members`), a later version keeps the type (409
+  `builtin_type_immutable`), a missing or malformed type is 422 `invalid_manifest`, and its tarball
+  address answers 404 `builtin_no_tarball` ("… add it from the Indicators panel instead").
 - `live-share-publish`: a watch pack whose manifest carries a `share` tuple publishes only with a
   third form field, `proof`, signed by a device the account enrolled. No `proof` answers 422
   `proof_required`; a signer the account has not enrolled answers 403 `device_not_enrolled` ("… om
   init enrolls the publishing device"); a priced share on a public door answers 422
   `invalid_manifest`. The recipe, with its relay stub, is in [Watch pack
-  page](./watch-pack-and-trading-record.md) ("Share a watch live").
+  page](./watch-pack-and-trading-record.md) ("Share a watch live"). Every other proof, topic and
+  member refusal is in [Folder listings](./folder-listings.md).
 - `wrun-gate`: a sheet with `abi_version: "wrun-7"` and a `strategy` section that sets the SDK's
   opt-in keys publishes. A bad opt-in answers 422 `invalid_wrun_metadata`, for example
   `wrun/metadata.json: strategy.max_drawdown_percent: max_drawdown_percent must be a number literal >= 0 and <= 100`,
@@ -215,6 +240,9 @@ scope is in [Scope review](./scope-review.md).
   `{"model":"subscription","monthly_usd":9}`) publishes a priced watch pack with 200 on a lane with
   no commerce env; what its page then shows is in
   [Watch pack page](./watch-pack-and-trading-record.md) `priced-no-recipe`.
+- `price-and-sale`: while a hosted Indicator is on sale in the marketplace, a version with its own
+  `pricing` answers 409 `priced_elsewhere`, and a version published private 409 `sale_live` ("pause
+  its listing in OpenMarket Charts first … (unlisted keeps it on sale)").
 - `feed-publish`: a `live-series` manifest publishes once the relay names the publisher as the
   feed's owner ([Feeds](./feeds.md)).
 - `current-username`: a web session or web token carries the username it was minted with. When
@@ -357,6 +385,12 @@ Preconditions:
   bytes): without `terms_version` it answers 403 and the payload `terms_required: …`; with the
   checkbox's value and `@eve/…` 403 `scope_not_username: …`; with `@eve-2/…` 200
   `{"ok":true,…,"url":"/@eve-2/web-bands"}`, and that page then answers 200.
+- **Descriptions.** With `REGISTRY_WRUN_KINDS=on`, validate `@acme/wordless` with no description, a
+  blank one and one of two lines (422 each), then publish it unlisted (200). For the official rule
+  add `mirror:svc-mirror` to `OM_REGISTRY_SERVICE_KEYS`, claim `@om-core` for the seed account
+  through the mirror door ([Service doors](./service-doors.md)), then publish there with the
+  account's own bearer: "Ported from kScript" is refused, a plain sentence is not. Repair a refused
+  listing with `PATCH …/listing` and publish the old words again (200).
 
 ## Gotchas
 
@@ -406,3 +440,5 @@ Preconditions:
   naming refusal.
 - `credentials_detected` reads the README as well as the manifest: a fixture README with AWS's
   published example key (`AKIAIOSFODNN7EXAMPLE`) is refused.
+- `description_required` for an official Indicator's internal words still opens "… needs a one-line
+  description"; read `issues` for the real reason.

@@ -14,6 +14,10 @@ On a registry with a feeds relay, the package queue also lists the feeds the rel
 the new sold feeds waiting for a look before sale. Staff can then freeze a feed, stop a listing's
 sales, hold a seller's payouts and mark a verified provider.
 
+Re-driven 2026-12-29 on openmarket-registry `38ba492d` (two commits since `0547318a`; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI and could not connect; lanes
+18098 and 18124): the 2026-12-28 scope again, and proved for the first time, the refusals of the
+action form and the official listings audit.
 Re-driven 2026-12-28 on openmarket-registry `0547318a` (three commits since `579e9af6`; fresh
 detached worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; the 2026-12-27 lanes):
 the same scope again, and proved for the first time, a rank board too old to count.
@@ -187,7 +191,11 @@ review](./scope-review.md).
 - `decision-limits`: a note over 2,000 characters or a sentence for installers over 300 answers a
   400 page "Action refused" and changes nothing. The JSON list takes only `status=new` or `closed`;
   `GET /v1/admin/reports?status=x` answers 400. On an account's page, freezing one that is already
-  banned answers 409 ("this account is banned; unban it instead").
+  banned answers 409 ("this account is banned; unban it instead"). The moderation key's `PATCH` says
+  the same as 400s: `note_too_long`, `reason_too_long`, and `bad_request` for another body. The
+  page's form (`POST /admin/moderate`) answers a page for each mistake: 400 "Unknown action" (a
+  review verb too, with scope review off), 400 "Missing target", 400 "Note required", 400 "Sentence
+  required", and 403 "Form not verified" for a wrong `csrf`.
 - `queue-order`: rows sort rights owner cases first, by answer date (the chip "rights owner · answer
   by <date>"), then by reporters in the last 7 days ("1 · 1 reporter in 7 d"), then by the oldest
   open report (`compareQueueRows` in `src/server/routes/admin-pages.ts`). A report never suspends
@@ -230,6 +238,14 @@ review](./scope-review.md).
   so; `--apply` without it exits 2. While `REGISTRY_KSCRIPT_WRITE_FENCE=on`, `--apply` is refused
   with exit 1. `scripts/rename-stale-scopes.ts` stops unless `OM_REGISTRY_MONGO_URL`,
   `OM_REGISTRY_PEOPLE_URL` and `OM_VIEWER_KEY` are set.
+- `official-audit`: `bun scripts/import-native-listings.ts --audit [--registry <origin>] [--apply]`
+  reads the public official Indicators over HTTP, never the database. The dry run prints a `cover`
+  line for each with no cover of its own, a `words` line for each description to fix, with the new
+  text where the script holds one, and "5 official Indicators: 2 with a description to fix, 5
+  without their own cover, 0 fixed, 0 failed (dry run: nothing written)". `--apply` needs the
+  owner's bearer in `OM_REGISTRY_TOKEN` (exit 2 without it) and sets each description it has words
+  for through `PATCH …/listing`. It exits 1 while anything is left to fix, a missing cover included.
+  `--audit` with `--input` prints the usage and exits 2.
 - `feed-takedown`: suspending a feed's package also tells the relay `"state":"suspended"`, asks
   orange to stop and refund a sold one (`listings/<listing>/suspension`, `"refundUnused":true`) and
   mails the creator, each its own history row: "orange: suspended, 1 subscription canceled, 2
@@ -419,6 +435,11 @@ Preconditions:
   `demand.ts` and `census-kinds.ts`. For the backfill, unset `first_published_at` on one package
   row, run `backfill-first-published.ts`, the same with `--apply`, and once more. Second view: the
   package's summary carries `first_published`.
+- **Official audit.** On a lane whose `@om-core` holds a few Indicators published through the mirror
+  door, one with "kScript" in its description under a name in the script's `LISTING_WORDS`, run the
+  script with `--audit --registry $O`, then with `--apply` and `OM_REGISTRY_TOKEN=dev-token`. Second
+  view: the package's summary serves the new description. Never point it at a shared registry with
+  `--apply`.
 
 ## Gotchas
 
@@ -438,3 +459,6 @@ Preconditions:
   the process (`MemoryRankBoardStore`), so a restart starts with no board. A board stored more
   than 21 days ago is ignored (live 2026-12-28 on a Mongo lane; `BOARD_MAX_AGE_MS` in
   `src/server/rank-order.ts`).
+- A banned or frozen publisher reads the moderator's note, not the installers' sentence: "publishing
+  is banned for this account: <note>". The product's docs say so, so write the note for the
+  publisher to read.

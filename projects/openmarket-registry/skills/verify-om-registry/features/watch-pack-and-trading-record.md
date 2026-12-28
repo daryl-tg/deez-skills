@@ -14,6 +14,11 @@ its recipe only when the creator ships it. With `OM_REGISTRY_WATCH_PAGE_V2` on (
 every watch pack's page leads with a cover head and two buttons, drops its tabs and action card, and
 folds the developer's facts into Details.
 
+Re-driven 2026-12-29 on openmarket-registry `38ba492d` (two commits since `0547318a`; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI and could not connect; lanes
+18130 and 18124): the 2026-12-28 scope again, and proved for the first time, two refusals of
+`wanted-list`. Folders and the rules a pack is published under have their own guide, [Folder
+listings](./folder-listings.md).
 Re-driven 2026-12-28 on openmarket-registry `0547318a` (three commits since `579e9af6`; fresh
 detached worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; the 2026-12-27 lanes,
 18142 with the relay stub): proved for the first time, the seventeenth record's refusal and a row on
@@ -429,7 +434,8 @@ current kind yet." was not reachable (see Gotchas).
   @acme/haze; one frees when the creator covers it"), and a withdrawal frees one too: after a
   `DELETE` the eleventh answers 201 (live 2026-12-19). It may also send only five at once and then
   one a minute: the next answers 429 `wanted_rate_limited` with `retry-after: 60`, so reaching ten
-  takes about five minutes.
+  takes about five minutes. A label with no letter or digit answers 400 `blank_input_invalid`, and
+  any package that is not a watch pack 400 `not_a_watch_pack` (live 2026-12-29).
 - `priced-results-only`: a priced pack's record keeps the headline, the Performance panel, the
   curve and a "Trades N" tab, and drops the Positions, Signals and Fills tabs, every "Thesis", the
   delay note and the address row. In place of the open positions it reads "Open positions are shown

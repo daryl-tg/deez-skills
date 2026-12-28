@@ -9,6 +9,10 @@ link does not let them back in. The owner also edits the listing's name and desc
 the owner included, learns how many people saw the Indicator: the seen mark is kept for shipped apps
 and counts nothing, and the reach reads are gone.
 
+Re-driven 2026-12-29 on openmarket-registry `38ba492d` (two commits since `0547318a`; fresh detached
+worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI and could not connect; lane
+18124): the 2026-12-27 scope again, and proved for the first time, the words `listing-edit` refuses
+and `already_has_access`.
 Re-driven 2026-12-27 on openmarket-registry `579e9af6` (the same tree as 2026-12-26; fresh detached
 worktree, Bun 1.3.14; HTTP only, because Aside reported a newer CLI; lane 18164, booted with one
 grant long expired): proved for the first time, `access-sweep` removing a row and `member-renew`.
@@ -211,11 +215,13 @@ another account, no bearer and a missing row. Limitations: groups, personal link
   `GET …/access/keys` lists it without the secret. The key reads `…/access` of its own package,
   and any other route answers 403 `insufficient_scope`. After `DELETE …/access/keys/:id` (204) the
   key answers 401 `unauthorized`.
-- `invite-ask`: `GET …/invite-link` mints `{"code","mode":"ask","max":null,"until":null,"joined":0}`.
-  `GET …/invite-card?code=` as another account answers the card with `"has_access":false,"request_state":"none"`;
-  a wrong code answers 404. `POST …/access-requests` with `{"code"}` answers `{"state":"pending"}`;
-  the owner sees it in `GET …/access-requests` and `GET /v1/me/access-requests`, and
-  `POST …/access-requests/:id/approve` answers `{"grant":…}`.
+- `invite-ask`: `GET …/invite-link` mints
+  `{"code","mode":"ask","max":null,"until":null,"joined":0}`. `GET …/invite-card?code=` as another
+  account answers the card with `"has_access":false,"request_state":"none"`; a wrong code answers
+  404. `POST …/access-requests` with `{"code"}` answers `{"state":"pending"}`; the owner sees it in
+  `GET …/access-requests` and `GET /v1/me/access-requests`, and `POST …/access-requests/:id/approve`
+  answers `{"grant":…}`. Someone who already has access, the owner included, is told so: 409
+  `already_has_access` on `POST …/access-requests`.
 - `ask-ignored`: `POST …/access-requests/:id/ignore` by the owner answers `{"state":"ignored"}` and
   the ask leaves their list. The asker is not told: asking again answers `{"state":"pending"}` and
   does not bring it back. A second decision answers 409 `request_not_pending` ("this ask was already
@@ -231,7 +237,10 @@ another account, no bearer and a missing row. Limitations: groups, personal link
 - `listing-edit`: `PATCH …/listing` with `{"display_name","description"}` answers
   `{"package","listing":{…},"resolved":{…}}`; the summary, the page and search then carry the new
   text. Another account answers 403 `forbidden`; `keywords` on an Indicator answers 422
-  `invalid_listing` ("only valid on kind 'agent-plugin'").
+  `invalid_listing` ("only valid on kind 'agent-plugin'"). A blank description answers 422
+  `invalid_listing` ("description: must not be blank"), and so do "kScript", "script id" or a
+  24-character hex id on a platform scope's Indicator ([Publish a package](./publish-a-package.md)
+  `official-indicator`).
 - `share-notify`: `OM_REGISTRY_SHARE_NOTIFY` (`on`, `off` or unset; default off) sends the owner's
   inbox notices for a share and an access request through tharamine's notify doors
   (`src/server/sharing-kit.ts`). Off, every share or request counts
