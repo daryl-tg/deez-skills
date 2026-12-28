@@ -8,13 +8,13 @@ steps plus the `login-wall` pair; 26 before `8393f7bc43` removed `pulse-page` wi
 counts in the runs below include it) and a signed-in phase (72 `si-*` steps plus `si-oauth-<provider>`; `ad67d47c62`,
 on 2026-11-02's tree, retired `si-panel-trades-liquidations` and renamed the `panel-tape` inventory row "Tape /
 Footprint panel", since one tape now serves every market, and left the guest steps alone) that signs in as the
-operator's real account on the deployed chart. Last driven 2026-12-28 on product tree `237cbe6499` (`origin/main`, 8 commits after `9ba696da18`; `desktop/` unchanged there and, but for its README, at that night's tip `51adabb614`), guest
-steps named, on the same lane and lock as the three nights before: 14 green, 6 blocked at sign-in and 5 findings, shell and
+operator's real account on the deployed chart. Last driven 2026-12-29 on product tree `237cbe6499` (`desktop/` is the same there and, but for its README, at that night's tip `93419404a9`), guest
+steps named, on the same lane and lock as the four nights before: 14 green, 6 blocked at sign-in and 5 findings, shell and
 Chromium alike. Four findings are the same as on 2026-12-25 below: `ind-search`, `sym-switch`, `hl-enable` and `cex-connect`. The
-fifth, `ind-dialog`, was 0.52 percent apart, over the 0.5 line, and moves across it from night to night (0.55 on 2026-12-25, 0.01 on
-2026-12-27): both hosts show the same words and pictures, and only the smoothing of the scaled preview pictures differs, so read it as no difference once you
-have opened the pair. The first group's first shell launch, in a fresh clone of `desktop/`, timed out on `desktop: loaded` for the second night running
-(load 12 to 17) and ran on the second try. On 2026-12-26 (`66d0505d53`: 14 green, 6 blocked, 5 findings) four packaged
+fifth, `ind-dialog`, was 0.64 percent apart, over the 0.5 line, and moves across it from night to night (0.55 on 2026-12-25, 0.01 on
+2026-12-27, 0.52 on 2026-12-28): both hosts show the same words and pictures, and only the smoothing of the scaled preview pictures differs, so read it as no
+difference once you have opened the pair. The first group's first shell launch, in a fresh clone of `desktop/`, timed out on `desktop: loaded` for the third
+night running (load 12 to 21) and ran on the second try, so plan for one repeat. On 2026-12-26 (`66d0505d53`: 14 green, 6 blocked, 5 findings) four packaged
 groups at once (load 21 to 24 on 10 cores) turned `boot-candles`, `sym-scope` and `tb-layout-peek` red, and all three were green
 at a load of about 10, so run two groups at a time and repeat a red step before reading it.
 Before that, driven 2026-12-25 on product tree `27d9246f9e` (`origin/main`, 67 commits after `f8c62fa04d`; `desktop/` unchanged), guest
@@ -149,7 +149,7 @@ Preconditions:
   as part of the open-dialog cascade. In the shell on
   production as a guest the button count was 0 and the search gave only a symbols row and three guides. The two steps
   were not finished alone in a fresh boot (the run was cut at 115 s). Product-lane gap: the steps belong in the signed-in phase.
-- **`sym-switch` clicks a row that no longer exists** (live every night from 2026-12-25, `27d9246f9e`, to 2026-12-28, `237cbe6499`, both hosts). It waits 15 s for
+- **`sym-switch` clicks a row that no longer exists** (live every night from 2026-12-25, `27d9246f9e`, to 2026-12-29, `237cbe6499`, both hosts). It waits 15 s for
   `[data-testid^=asset-row-Ethereum]` (`parity.mjs:708`), and the search now names its rows `asset-row-grp_<hash>-btn`,
   and `asset-row-kind:group:Ethereum|1:perpetual-btn` for the market-kind rows under All. The frames show Ethereum's row
   first in both hosts. That is a lane gap in the product repo.

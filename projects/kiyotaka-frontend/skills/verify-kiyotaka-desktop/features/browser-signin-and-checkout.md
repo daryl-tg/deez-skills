@@ -272,30 +272,34 @@ shell half of sign-in and checkout (the button, the waiting screen, the exchange
   read "Payment cancelled". Live again 2026-12-23 on `be62323078`, the packaged dev build on the production chart:
   `cancelled` and `portal` each logged `desktop: checkout <kind>` and left the window on `/chart/`, and `kind=bogus` and
   `bag=bad%20id` each logged `desktop: dropped openmarket://checkout`; the paid kinds were not driven, so no made-up
-  session id was sent to production. The same four links gave the same four answers 2026-12-24 on `f8c62fa04d`, 2026-12-25 on `27d9246f9e`, 2026-12-26 on `66d0505d53`, 2026-12-27 on `9ba696da18` and 2026-12-28 on `237cbe6499`. A cold start's held landing, a real Stripe session and the page's own poll are still
+  session id was sent to production. The same four links gave the same four answers 2026-12-24 on `f8c62fa04d`, 2026-12-25 on `27d9246f9e`, 2026-12-26 on `66d0505d53`, 2026-12-27 on `9ba696da18`, 2026-12-28 and 2026-12-29 on `237cbe6499`. A cold start's held landing, a real Stripe session and the page's own poll are still
   undriven.
-- `discord-connect-shell` Connect Discord in the shell (`754f2671d2`, on production as `b3e1fb131a` since 2026-12-24): Settings, the share dialog's Post to Discord row and the ask-to-join card all run `startDiscordLink`
+- `discord-connect-shell` Connect Discord in the shell (`754f2671d2`, on production as `b3e1fb131a` since 2026-12-24): Settings, the share dialog's Post to Discord row, the ask-to-join card and the alert window's Connect (`connectDiscordInNewTab`, `d2f0f11d71`, which opens no app tab in the shell) all run `startDiscordLink`
   (`src/utility/discord/discord-link-start.util.ts`). In the shell it opens `/chart/desktop/sign/discord` in the system
   browser and toasts "Connect Discord in your browser, then come back here."; it starts no link in the window, because
   Discord can finish one only in the browser that started it. For 30 minutes each return to the window reads the
   account once, until the link shows and the toast "Discord connected" says so. A deployed chart older than that commit
   sends the page itself to Discord, which the shell hands to the browser, so a link started there cannot finish. The
-  shell's half, that the address leaves the window, is live 2026-12-24 on `f8c62fa04d`, 2026-12-25 on `27d9246f9e`, 2026-12-26 on `66d0505d53`, 2026-12-27 on `9ba696da18` and 2026-12-28 on `237cbe6499` (see
+  shell's half, that the address leaves the window, is live 2026-12-24 on `f8c62fa04d`, 2026-12-25 on `27d9246f9e`, 2026-12-26 on `66d0505d53`, 2026-12-27 on `9ba696da18`, 2026-12-28 and 2026-12-29 on `237cbe6499` (see
   [links](./links-menu-and-channel.md) `links-window-open`). The press, the toast and the re-read are live verification
   pending: they need a signed-in account.
 - `discord-connect-page` `/desktop/sign/discord` redirects to `/connect/discord?from=desktop`
   (`src/pages/connect/discord.page.vue`, route `ConnectDiscord`). Signed out it goes to
-  `/auth?redirect=/connect/discord?from=desktop`. Signed in it reads "Connect Discord", "Signed in as <username>"
-  (`connect-discord-account`), what the bot can and can never do, "Only continue if you just pressed Connect in the
-  OpenMarket app, and this is the account you use there. ..." and "Continue to Discord". Its card's testid names the
+  `/auth?redirect=/connect/discord?from=desktop`. Redrawn by `d2f0f11d71` (on production as `d109ed16ec` since 2026-12-28) on the
+  card Connect Telegram shares (`src/components/connect/ConnectShell.vue`). Signed in it reads "Connect Discord", shows the two
+  accounts (`connect-discord-account`) and what the bot can and can never do. Opened from the app it adds "Check that this is the
+  account you use in the OpenMarket app." (`connect-discord-warning`), and the button is "Continue to Discord"
+  (`connect-discord-continue`). Its card's testid names the
   state: `connect-discord-confirm`, `-leaving`, `-linked`, `-already`, `-cancelled`, `-taken`, `-otherBrowser`,
   `-wrongHost`, `-failed` or `-accountUnread`. With `from=desktop` the linked and already-linked cards say "You can close this
-  tab and go back to the OpenMarket app." (`connect-discord-next`). A stopped link never says that: its card reads "Not
-  connected", the reason and "Try again" (`connect-discord-retry`), for the desktop app too. A failure
-  (`?error=discord_link_failed&reason=cancelled`) shows signed in or not, so a guest can read that state. The deployed
-  page drew it 2026-12-25 on `27d9246f9e`: "Not connected", "Nothing changed. You can close this tab.", "Try again". It was opened
-  inside the shell window (`/chart/connect/discord` stays there), not in a browser. The page in a browser and every
-  signed-in state are live verification pending.
+  tab and go back to the OpenMarket app." (`connect-discord-next`) and have no button. A stopped link reads "Not connected yet",
+  "Nothing changed. You can close this tab." (`connect-discord-reason`) and "Connect Discord" (`connect-discord-retry`; that
+  button says "Pick another Discord" on `-taken` and "Try again" on the other failures). A failure
+  (`?error=discord_link_failed&reason=cancelled`) shows signed in or not, so a guest can read that state, and the page drops the
+  outcome from its address but keeps `from=desktop` for the tab. The deployed page drew it 2026-12-29 on `237cbe6499` (scratch drive on production `d30066e74a`) with those words, and
+  2026-12-25 on `27d9246f9e` in its older form. Both times it was opened inside the shell window
+  (`/chart/connect/discord` stays there), not in a browser. The page in a browser and every signed-in state are live
+  verification pending.
 - `download-door` super search's `super-search-result-featureCommands:desktop-app-btn` "Download the OpenMarket desktop
   app" in a browser. The profile-menu row is signed-in only (a guest's profile button opens sign-in). Hidden in the shell, live on
   2026-11-09 (`27fb2d4621`, scratch Playwright drive of the unpackaged shell on the dev lane): super search for "desktop app" read "No results found" with no `desktop-app` row, and the
