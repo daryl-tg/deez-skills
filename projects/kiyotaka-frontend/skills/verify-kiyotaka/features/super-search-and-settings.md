@@ -7,6 +7,12 @@ keyboard shortcuts, performance, language and release notes, and a guest can
 open all four.
 Every guest-walled control raises the same sign-in dialog, and this entry is
 where that shared wall is described.
+Source re-read 2026-12-29 on `origin/main` `93419404a9` (51 commits past
+`51adabb614`), not driven (Aside reported a newer CLI again): Agents is now
+`Connect your AI` and `Your AI` (`connect-ai-window`); the newest release is
+`4.70.0` with a window of its own (`release-ai-window`); a clan has a trade
+history (`ss-clan-trade-history`); `Post to Discord` is behind `integrations`
+(`share-discord`). The clan and Board settings were traced for the first time.
 Source re-read 2026-12-28 on `origin/main` `51adabb614` (81 commits past
 `9ba696da18`), not driven (Aside reported a newer CLI again): Telegram can be
 connected and posted to (`connect-telegram`, `share-telegram`, dark behind
@@ -440,14 +446,16 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
   notice a slow device gets when the preset turns itself on.
 - `set-notes` the Release notes page lists versions, and the selected
   release's `Watch` button (`release-notes-watch-btn`) opens its launch
-  window. There is no Spotlight badge any more, and only 4.69.0, 4.68.0,
-  4.67.0, 4.66.0 and 4.57.0 have a window, each shown to its own audience
-  (`72e93371a2`); notes older than 90 days leave, so the list ends at 4.38.0
-  or a little after (`26687592ba`; source, 2026-12-27). On a computer the selected
+  window. There is no Spotlight badge any more, and only 4.70.0, 4.69.0,
+  4.68.0, 4.67.0, 4.66.0 and 4.57.0 have a window, each shown to its own
+  audience
+  (`72e93371a2`); notes older than 90 days leave, so the list ends at 4.39.0
+  or a little after (`26687592ba`; source, 2026-12-29). On a computer the
+  selected
   release's pane starts with the row's title (`2987c6990e`). Since
-  `9c8bdac054` the catalog's latest is `4.69.0` (`This week in
-  OpenMarket`, 2026-12-24, no audience), so the page should lead with
-  `4.69.0 Latest` (source, 2026-12-25 on `27d9246f9e`).
+  `d4b53d05ee` the catalog's latest is `4.70.0` (`This week in OpenMarket`,
+  2026-12-28, no audience), so the page should lead with `4.70.0 Latest`
+  (source, 2026-12-29 on `93419404a9`).
 - `set-whats-new` the What's new window (`eeb8dd81d9`): a 940 px desktop
   window (`release-notes-sheet`) with a list of the release's changes
   (`release-notes-changes`, rows `release-notes-row` with `role=tab` and
@@ -462,8 +470,9 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
   window. `?whatsnew=<slug|latest>` is read after chart ready for any
   visitor, a guest included, and then dropped from the address. **It does
   not reach this window on the current catalog:** the latest release,
-  `4.69.0`, is told only by its spotlight, so `latest` and an unknown slug
-  open the weekly roundup (`set-weekly-roundup`), and a clip slug of an
+  `4.70.0`, is told only by its spotlight, so `latest` and an unknown slug
+  open that window (`release-ai-window`; source, 2026-12-29), and a clip slug
+  of an
   older release opens Settings > Release notes at that change
   (`resolveWhatsNewTarget`, `openAt`; source, 2026-12-25). The boot
   auto-open never fires for a guest, and a phone gets
@@ -794,8 +803,9 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
   do this. Source only (2026-12-24, `src/utility/auth/guest-return.util.ts`).
   Signed-out recipe: open `/chart/user/nope`, wait for candles, expect the
   card, press `Escape`, and read `location.search`.
-- `share-discord` (`754f2671d2`, dark behind `post-to-discord`; absent and
-  guest read off) on a saved chart you own, `Post to Discord` posts it to a
+- `share-discord` (`754f2671d2`, dark behind `integrations` since
+  `d2f0f11d71`; absent and guest read off) on a saved chart you own, `Post to
+  Discord` posts it to a
   Discord channel. Its doors: the share dialog's row
   (`post-to-discord-row`), the screenshot dialog
   (`screenshot-post-discord-btn`), the layout settings menu
@@ -807,9 +817,10 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
 - `connect-discord` (`754f2671d2`, no flag on the page) `/connect/discord`
   is where the Discord bot's Connect button lands. Signed out it goes to
   the sign-in and back. Signed in it names the account
-  (`connect-discord-account`), warns `Only continue if you just pressed
-  Connect in Discord yourself.` (`connect-discord-warning`) and offers
-  Continue (`connect-discord-continue`) and Cancel; a linked account sees
+  (`connect-discord-account`), offers `Continue to Discord`
+  (`connect-discord-continue`) under a small line, `Did someone send you this
+  link? Close this page.` (`connect-discord-warning`), and closes with an X
+  (`connect-discord-cancel`; new card in `d2f0f11d71`); a linked account sees
   its names, and a failure says why (`connect-discord-reason`,
   `connect-discord-retry`). `/desktop/sign/discord` redirects to it. Source
   only (2026-12-24, `src/pages/connect/discord.page.vue`). Signed-out
@@ -817,9 +828,12 @@ Layouts window's template catalogue, `5db5e38f15`) raises the wall with
 - `connect-telegram` (`3ee7d834e0`) `/connect/telegram` links the OpenMarket
   bot on Telegram to the account. Signed out it goes to the sign-in and back.
   Signed in with `telegram-bot` off it says `Telegram isn't available right
-  now. Try again later.` With the flag on it names the account, lists what
-  the bot can and can never do, and offers `Open Telegram`
-  (`connect-telegram-open`) and Cancel (`connect-telegram-cancel`); the page's
+  now. Try again later.` With the flag on it names the account and offers
+  `Open Telegram` (`connect-telegram-open`); an X closes it
+  (`connect-telegram-cancel`; new card in `d2f0f11d71`). While it waits it
+  says to press Start and then Connect, with `connect-telegram-open-again` and
+  `connect-telegram-copy`; a link that ran out offers
+  `connect-telegram-new-link`; the page's
   state is in its wrapper, `connect-telegram-<state>`. Source only (2026-12-28, `51adabb614`),
   `src/pages/connect/telegram.page.vue`. Signed-out recipe: open
   `/chart/connect/telegram` and expect the sign-in page. Signed in, stop
@@ -1002,16 +1016,20 @@ The editor row is covered in [script editor](./script-editor-and-kscript.md)
   highlights (`Screen your watchlist`, `Jump to a date range`, `Add to
   ChatGPT`, handles `[data-item="watch|dates|chat"]`), `Not now` and `View
   all 20 updates` (`[data-item="all"]`), which opens a reader with topic
-  links and small examples; `feature-spotlight-close-btn` closes it. An
-  account older than a week that has not seen it gets a notice card over the
-  first chart (`release-notice-card`, `20 updates this week`, `Explore
+  links and small examples; `feature-spotlight-close-btn` closes it. Since
+  4.70.0 this window opens only from `release-notes-watch-btn` on the 4.69.0
+  row; the boot and `?whatsnew=latest` belong to `release-ai-window`. While it
+  was the newest, an account older than a week that had not seen it got a
+  notice card over the first chart (`release-notice-card`, `20 updates this
+  week`, `Explore
   what’s new`); `release-notice-card-open` and `release-notice-card-close`
-  both mark it seen. A guest never gets the card. The roundup also takes the
+  both mark it seen. A guest never gets the card. The newest release takes the
   boot from the older launch windows; only the notice to members moved to
   Max (`4.57.0`, held until the end of February 2027) still comes first. Source only (2026-12-25,
   `27d9246f9e`), `src/components/releaseNotes/WeeklyRoundup.vue`. Signed-out
-  recipe: open `/chart/?whatsnew=latest`, expect `weekly-roundup` and no
-  `release-notes-sheet`, press `[data-item="all"]`, then close it.
+  recipe (changed 2026-12-29): in Settings > Release notes pick 4.69.0, press
+  `release-notes-watch-btn`, expect `weekly-roundup`, press
+  `[data-item="all"]`, then close it.
 - `ss-new-doors` Super Search lists `New dashboard`
   (`featureCommands:new-dashboard`; since `8dcdffd9e9` only with the
   `wrun-dashboards` flag, which a dev lane turns on by itself; a guest gets
@@ -1175,6 +1193,160 @@ The editor row is covered in [script editor](./script-editor-and-kscript.md)
   keeps the chart background picked in it after Reset. Source only (2026-12-28, `51adabb614`),
   `src/constants/chart.theme.ts`. Needs a signed-in session: pick a
   background, `Save as theme…`, Reset, pick the theme again.
+- `connect-ai-window` (`d4b53d05ee`, `5b87f8ca73`) `Connect your AI` replaces
+  Agents. Doors: the bottom bar button (`footer-agents-btn`), Super Search
+  (`agents:connect-agent-dialog`), `?connect=agent`, and Settings >
+  Connections (`connections-agents-connect-btn`). The window
+  (`connect-agent-dialog`, its step in `data-state`) asks which AI
+  (`connect-agent-pick-claude`, `-chatgpt`, `-codex`, `-cursor`, `-other`),
+  then shows the steps with one button (`connect-agent-copy-btn`) and waits.
+  For ChatGPT and the Claude app that button also opens their site. Other adds
+  `Set up manually` (`connect-agent-manual-link`). The console page and its
+  Super Search row read `Your AI`; the old words `agent` and `MCP` still find
+  both. Source only (2026-12-29, `93419404a9`),
+  `src/components/dialogs/ConnectAgentDialog.vue`. Needs a signed-in session
+  on a computer with `agents-surface`. Stop before the copy button on ChatGPT
+  and the Claude app.
+- `connect-ai-connected` (`d4b53d05ee`) once an AI is connected the window
+  stays open with its name, what it may do and things to ask it; two or more
+  show as a list (`connect-agent-agent`). It ends in `connect-agent-open-btn`
+  or `connect-agent-done-btn`, with `connect-agent-another-btn` below. The
+  bottom bar button then shows the AI's name, or `{count} connected`. Source
+  only (2026-12-29, `93419404a9`),
+  `src/components/dialogs/connect-ai/ConnectedView.vue`,
+  `src/components/footer/FooterAgents.vue`. Needs a connected agent.
+- `release-ai-window` (`d4b53d05ee`, release 4.70.0) the newest launch window
+  (`ai-release`, `Describe it. Your AI writes it.`): a demo that plays, four
+  examples (`release-example-vwap`, `-gaps`, `-dip`, `-cross`),
+  `release-replay` once it ends, and a list of the other updates
+  (`[data-item="all"]`). On a computer the foot takes an idea (`release-idea`)
+  and `release-connect` opens the connect window with it; a guest gets the
+  sign-in card. `feature-spotlight-close-btn` closes it. An account that has
+  not seen it gets a small card first (`release-notice-card`, `Watch it run`).
+  Source only (2026-12-29, `93419404a9`),
+  `src/components/releaseNotes/AiRelease.vue`. Signed-out recipe: open
+  `/chart/?whatsnew=latest`, expect `ai-release`, press an example, then close
+  it.
+- `share-post-picture` (`d2f0f11d71`) opening Post to Discord or Telegram
+  first shows the picture that will be posted (`post-to-discord-picture`,
+  `post-to-telegram-picture`). A market that may not be pictured says it posts
+  as a link. A temporary chart cannot be posted. Source only (2026-12-29,
+  `93419404a9`), `src/components/dialogs/share/PostToChat.vue`. Same lane as
+  `share-discord`; stop before Post.
+- `ss-ask-starters` (`7a97137f54`, `487e4ccf21`) the starter `Add two RSIs, 14
+  and 30` adds both, and a long request in Russian or Hindi gets an answer
+  where it failed. Source only (2026-12-29, `93419404a9`),
+  `src/ask/starters.ts`, `src/ask/pick/input.ts`. Signed in.
+- `set-account-device-copies` (`3ba10957d5`) on one browser each account, and
+  the signed-out visitor, keeps its own recent markets, Super Search history,
+  Screener views and alert preferences, and signing out puts the pinned top
+  bar panels back to the defaults. An unsent Reach out draft from before this
+  change is dropped. Source only (2026-12-29, `93419404a9`),
+  `src/utility/auth/account-copy-keys.leaf.ts`. Needs two accounts; signed
+  out, the keys in local storage end in `:guest`.
+- `set-ages-language` (`d5d7413613`) words such as `today` and `3d ago` follow
+  the app language. Source only (2026-12-29, `93419404a9`),
+  `src/utility/i18n/age-format.util.ts`.
+- `ss-clan-trade-history` (`6cd18b752d`) a clan's Trades page has Open and
+  History (`clan-trades-page-views`; address `?tab=trades&trades=history`).
+  History (`clan-trade-history`) has a tile for each member
+  (`clan-history-everyone`, `clan-history-member-<userId>`), a record band
+  (`clan-history-record`) and the closed trades by day (`clan-history-list`).
+  A press on a row opens that market's chart, `Show earlier`
+  (`clan-history-earlier`) goes further back, and the end says when the
+  history starts. On the chart, picking one person in the Clan trades panel
+  draws their past trades on this market: a dashed line, a dot at the entry,
+  the face at the exit. The sharing sheet says closed trades stay in the
+  clan's history (`clan-trade-sheet-kept`). Source only (2026-12-29,
+  `93419404a9`),
+  `src/components/academy/social/clans/board/trades/history/SocialClanTradeHistory.vue`,
+  `src/composables/academy/social/trades/useClanTradeChartLayer.ts`. Needs the
+  Board and a clan whose members share trades; do not press Stop.
+- `ss-layout-try` (`4c62a2ac63`) `Open` on a layout shared in a clan, on a
+  profile or in the follow tray opens it as a try and saves nothing until Keep
+  (`social-cards-try-bar`, `social-cards-try-bar-keep`). Away from the chart
+  it opens in a new tab. Source only (2026-12-29, `93419404a9`),
+  `src/composables/academy/social/cards/social-made-card.ts`. Needs the Board.
+  The button's spoken name still says `Open {name} beside your layout`.
+- `ss-post-menu` (`3e8c2f0dfe`) a post's `...` menu puts an icon before each
+  line, and the staff lines sit under a plain head (`social-mod-head`) with no
+  grey bar. Source only (2026-12-29, `93419404a9`),
+  `src/components/academy/social/mod/SocialModTools.vue`. The staff lines need
+  a moderator.
+- `ss-chat-steady` (`647f87a027`, `b2ad9617b7`) in the Board's chats a new
+  message does not move the lines you are reading, a missed stretch fills in
+  by itself, and a clan chat opens on the newest lines
+  (`social-clans-chat-skeleton` until then). A line that did not save says so.
+  Source only (2026-12-29, `93419404a9`),
+  `src/composables/academy/social/messages/useReaderAtEnd.ts`,
+  `src/store/social/clan-chat.ts`. Another person's change in a busy clan can
+  take about 10 seconds to show (`3edde111c0`), so wait before you call it
+  missing.
+- `ss-home-kept` (`ae6c8ee7ab`) Home opens on up to ten posts kept from the
+  last visit while the fresh ones load, and an account that had Home last time
+  does not wait for its flag. Source only (2026-12-29, `93419404a9`),
+  `src/store/social/feed-kept.ts`,
+  `src/composables/academy/useOmSocialFlag.ts`. Needs the Board: visit Home,
+  slow the network, reload.
+- `ss-clan-settings` (older screens, traced 2026-12-29) Edit clan
+  (`social-clans-head-settings`) shows only to the owner and to people with
+  the edit right. A window of 1100 px or more opens a page
+  (`social-clan-settings`, sections `social-clans-set-nav-<section>`); a
+  narrower one or a phone opens a sheet (`social-clans-settings-dialog`).
+  Profile holds the picture, banner, colour, motto and, for the owner, name
+  and tag; Clan page holds the pitch (40 to 280 characters), up to three picks
+  and three sessions, and one link; Joining (`social-clans-set-join-open`,
+  `-approve`, `-invite`) and seats are the owner's; Lobby holds the welcome
+  line, and Board the pinned note and sections. Deleting asks for the clan's
+  name on the page and only once more in the sheet. Source only (2026-12-29,
+  `93419404a9`), `src/pages/academy/social/SocialClanSettingsPage.vue`,
+  `src/components/academy/social/clans/manage/SocialClanSettingsSheet.vue`.
+  Use a test clan; never confirm Delete.
+- `ss-clan-roles-members` (older screens, traced 2026-12-29) the owner makes
+  roles (`social-clans-roles-list`, `social-clans-roles-add`) with a name,
+  colour, icon and the rights Accept members, Moderate and Edit the clan. The
+  member list (`social-clans-members`) shows requests to people who can accept
+  them, and pressing a member opens `social-room-person-menu` with Roles,
+  Remove from clan and Hand over the clan as the viewer's rights allow. A
+  moderator removes one member every 20 minutes. Removed people can be let
+  back in with one press. Source only (2026-12-29, `93419404a9`),
+  `src/components/academy/social/clans/manage/SocialClanMembers.vue`,
+  `src/components/academy/social/clans/manage/roles/`. Use a test clan.
+- `ss-clan-start-invite-leave` (older screens, traced 2026-12-29) `Start a
+  clan` (`social-clans-start-dialog`) asks for a name, a tag, a pitch and who
+  can join; an account that owns a clan is told so instead, since one is the
+  limit. Any member can invite (`social-clans-invite-dialog`) with a link of
+  their own, and `New link` ends the old one. A clan that approves members
+  takes a request with an optional note (`social-clans-join-note`). Leaving
+  (`social-clans-leave-sheet`) makes an owner choose the next owner first.
+  Your profile's clan stack (`social-wall-clan-stack`) opens the order of your
+  clans, which picks the tag by your name. Source only (2026-12-29,
+  `93419404a9`),
+  `src/components/academy/social/clans/start/SocialClanStartSheet.vue`,
+  `src/components/academy/social/clans/page/SocialClanLeaveSheet.vue`. Never
+  create or leave a clan on production.
+- `ss-board-settings-controls` (older screens, traced 2026-12-29) the Board's
+  settings (`social-settings-dialog`, or `/home/settings/<page>`): Privacy
+  sets who can reply, mention and see follows, saves your posts as a file and
+  deletes them all after your handle is typed; Feed picks the tab Home opens
+  on, reposts and Reset; Blocked lists blocked and muted people and muted
+  words; Messages sets who can write to you, the spam filter and read receipts
+  (off at first). Source only (2026-12-29, `93419404a9`),
+  `src/components/academy/social/settings/`. Needs the Board; never confirm
+  the delete.
+- `ss-unmapped-rows` (found 2026-12-29 by reading the providers) Super Search
+  rows no recipe covers yet. For anyone, a guest included: `Symbol last price
+  label`, `Session bands` (below 1d), `Weak magnet`, `Strong magnet`, `Show
+  all drawings`, `Open the docs`, `Open the Indicator Hub`, `Keep time range
+  on interval change`, `12-hour clock`, `Tape (Time & Sales)`, `Pace gauge`;
+  on a computer also `Import watchlist` and the `Orderbook DOM (Ladder)`
+  columns. Signed in: `Browse live streams`, `Your purchases`, `Sell an
+  Indicator`, `Daily agent limit`, `Futures size presets`, `Show alert lines`.
+  A press on a futures row (Flatten, Reverse, Breakeven, Cancel all) sends a
+  real order: never press those. Source only (2026-12-29, `93419404a9`),
+  `src/composables/superSearch/providers/`. Rows read
+  `super-search-result-<provider>:<id>-btn`; some may still raise a wall when
+  pressed.
 
 ## How to get to it (user POV)
 

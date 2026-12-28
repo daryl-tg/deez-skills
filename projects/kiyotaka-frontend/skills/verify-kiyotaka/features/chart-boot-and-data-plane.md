@@ -3,6 +3,12 @@
 Opening `/chart/` mounts the chart engine, starts the Web Worker that owns every
 websocket, and draws candles for the last-used symbol. Every other proof in this
 map depends on this one working, so verify it first and never assume it.
+Source re-read 2026-12-29 on `origin/main` `93419404a9` (51 commits past
+`51adabb614`), not driven (Aside reported a newer CLI again): a Time Price
+Opportunity chart opens on its sessions (`boot-tpo-opening`); the
+newest-candle button stays in reach (`boot-latest-button-reach`); the page
+shown when a load gets no answer tries again by itself
+(`boot-load-error-page`); the engine pin is `1329.256`.
 Source re-read 2026-12-28 on `origin/main` `51adabb614` (81 commits past
 `9ba696da18`), not driven (Aside reported a newer CLI again): every
 desktop browser on the public site can open a day-old release
@@ -945,6 +951,34 @@ s). NOT driven: the process-suspend lane and a real machine sleep.
   referrals load after the candles, and a press on `notification-bell` before
   then asks at once. Source only (2026-12-28, `51adabb614`). Needs a signed-in session: reload, press the bell
   straight away, expect rows in `notification-popover`.
+- `boot-tpo-opening` (`db82fb2e7c`, `fd9656986d`) with Time Price Opportunity
+  on the chart, a change of interval or market fits the price scale to the
+  sessions, not to the hidden candles, and the sessions in view load with no
+  drag. Dragging back stops at the oldest session held, and each release loads
+  older ones. Source only (2026-12-29, `93419404a9`),
+  `src/utility/chart/tpo-chart-history.util.ts`; the drag stop is from the
+  product doc `docs/features/chart/tpo-chart.md`. Needs a signed-in session.
+- `boot-latest-button-reach` (`6cca641010`) with the chart moved back in time,
+  `chart-nav-scroll-latest` stays shown while the pointer comes up to it from
+  the time axis, also after a side panel opens or changes size. Source only
+  (2026-12-29, `93419404a9`), `src/components/chart/ChartNavOverlay.vue`.
+  Signed-out recipe: drag the chart back, open a panel, move the pointer from
+  the time axis to the button, and press it.
+- `boot-load-error-page` (`3ba10957d5`) when a page load gets no answer, `We
+  couldn't load this page` now asks again by itself at about 15, 30 and 60
+  seconds and reloads once the server answers; `Try again` still works. Source
+  only (2026-12-29, `93419404a9`),
+  `build/vite-plugins/sw-navigation-error.ts`. Needs a built site with its
+  service worker and a network cut.
+- `boot-cme-unanswered-interval` (`75bd32b387`) a signed-in account that has
+  not answered the CME terms sees the daily snapshot and can still pick
+  another interval. A guest stays on daily. Source only (2026-12-29,
+  `93419404a9`), `src/utility/chart/indicator.util.ts`.
+- `boot-broker-daily-after-holiday` (`13d012b466`) with a Rithmic or
+  NinjaTrader session, daily and longer futures candles stay live on the
+  Monday after a Friday holiday. Source only (2026-12-29, `93419404a9`),
+  `src/session-feed/session-fill-window.ts`. It shows only around such a
+  holiday.
 
 ## How to get to it (user POV)
 
@@ -987,7 +1021,8 @@ Preconditions:
 - **Confirm the live edge.** Run
   `./control-kiyotaka browser eval "(()=>document.body.innerText.slice(0,300).replace(/\s+/g,' '))()"`.
   It carries the symbol, price, `24H VOLUME`, `OPEN INTEREST`, and
-  `FUNDING / COUNTDOWN`. Since `e52405104f` a
+  `FUNDING / COUNTDOWN` (`FUNDING RATE` with no clock where the venue has no
+  known interval, since `c45917baa3`). Since `e52405104f` a
   number on its way is a soft bar first (`tb-ms-wait-price`; see
   `boot-stat-wait`), so wait about 10 s before you read a slot. A `—` that
   stays in those slots means the **`/v3` gateway lane** did not
@@ -997,7 +1032,8 @@ Preconditions:
   The OI and funding slots exist only on a derivative venue: since
   `3db024ab19` and `cdfa9c212d` one rule (`src/utility/exchange/derivative-venue.leaf.ts`)
   asks open interest, funding and liquidations only where the venue carries
-  them (Polymarket and the governed CME venues carry open interest alone), so a
+  them (Polymarket and the governed CME venues carry open interest alone;
+  BitMEX and Kraken futures carry none since `c45917baa3`), so a
   spot chart such as COINBASE BTC-USD shows `24H VOLUME` and no OI or funding
   by design.
 - **Proof.** Dismiss the guest modal and capture in the same step — it re-raises:

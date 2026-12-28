@@ -9,6 +9,9 @@ since `4f7be7723c` (2026-11-01) **a kScript document opens nowhere**: every
 door refuses it with a warning toast (asked for 3 s, shown about 5 s since
 `eac2e5f2fb`, see Gotchas), the read-only viewer and its frozen bar are
 deleted too (source, read on `a4488341f6`). Source re-read
+2026-12-29 on `93419404a9`, not driven: the New indicator screen offers to
+connect an AI (`ks-connect-ai-row`), and the Strategy Tester's trades read as
+dates (`ks-tester-trade-dates`). Source re-read
 2026-12-28 on `51adabb614`, not driven: an AI agent can write and backtest a strategy
 (`ks-agent-draft`). Source re-read 2026-12-27 on
 `9ba696da18`, not driven: an unpublished script shows in the alert menus with
@@ -283,6 +286,28 @@ silent no-op without first identifying the current tab and source-delivery state
   for a cheap script. Source only (2026-12-26, `66d0505d53`),
   `src/utility/scriptEditor/wrun-cost-tips.util.ts`. Needs an authoring
   session and, for example, a script with 150 drawings.
+- `ks-connect-ai-row` (`d4b53d05ee`) the New indicator screen has a second
+  row, `wrun-launch-box-connect-ai` (`Claude, Codex or Cursor writes on this
+  chart. Free.`), which opens the connect window (`connect-ai-window` in the
+  Super Search guide). With an AI connected it says so by name. Source only
+  (2026-12-29, `93419404a9`), `src/components/wrun/launch/ConnectAiRow.vue`.
+  Needs a signed-in session on a computer.
+- `ks-tester-trade-dates` (`7a983ec2cf`) the Strategy Tester's Trades tab
+  shows every entry and exit as a date, the ones on warm-up bars too, where it
+  could read `Bar N`. A trade with no time reads `no date`. Source only
+  (2026-12-29, `93419404a9`),
+  `src/components/strategy-tester/parts/StrategyTradesTab.vue` (rows
+  `strategy-trade-row-<id>`). Needs a signed-in session and a strategy.
+- `ks-agent-waits-for-chart` (`7a983ec2cf`, `05087530dd`) an agent that
+  changes the market or interval and then tests or reads the chart gets an
+  answer for the new chart, or is told that the chart is still changing.
+  Source only (2026-12-29, `93419404a9`), `src/agent-bridge/chart-settled.ts`.
+  Needs a connected agent.
+- `ks-tab-switch-selection` (`e44a85e631`) text selected in one script is not
+  carried to the next: select all, press another `kscript-tab-<id>`, press
+  Backspace, and the second script keeps its text. Source only (2026-12-29,
+  `93419404a9`), `src/utility/scriptEditor/replaced-selection.extension.ts`.
+  Needs two scripts; use throwaway ones.
 
 ## How to get to it (user POV)
 

@@ -4,6 +4,13 @@ The ticker bar is the chart's primary control strip: the symbol picker, a varian
 chip, quick-interval buttons, the interval chevron, the chart-type picker, and the
 layout picker. Changing any of them re-drives the whole data plane, so each proof
 must show the chart actually reloaded — not just that a menu opened.
+Source re-read 2026-12-29 on `origin/main` `93419404a9` (51 commits past
+`51adabb614`), not driven (Aside reported a newer CLI again): Volume Footprint
+now draws on tick charts and on some range charts
+(`sym-footprint-built-bars`); a market link with `fresh=1` opens a temporary
+chart (`sym-bot-link`); open interest, funding and the funding clock follow
+each venue (`tb-oi-funding-by-venue`, `tb-funding-countdown`); published
+yields draw only the days they were published (`sym-bond-published-days`).
 Source re-read 2026-12-28 on `origin/main` `51adabb614` (81 commits past
 `9ba696da18`), not driven (Aside reported a newer CLI again): a guest and a
 new account start with the `5m`, `15m` and `1h` buttons, so `1m` has no
@@ -64,7 +71,9 @@ LIGHTER.F perp row: bond search stays dark until the flags fetch answers,
 and with the backend down it never does (see `sym-bonds`). Source, not
 driven: Favourites and Recents keep one row per market, so
 `BINANCE_FUTURES|BTCUSDT` and `BINANCE.F|BTCUSDT` are one (`c8acb10384`,
-`recentTokens`); a typed full pair opens that venue in Super Search, and
+`recentTokens`; since `3ba10957d5` the key ends in the owner,
+`recentTokens:guest` signed out); a typed full pair opens that venue in Super
+Search, and
 a crypto row's subtitle reads `SYMBOL · Venue`. Before that, last DRIVEN
 on 2026-12-05 against product tree `5e29a3a700` (`origin/main`,
 48 commits past `395a5ed78f`), lane `18124`, a no-session lane through
@@ -549,7 +558,8 @@ the memecoin rows (signed-in only) and the third interval menu in
   lowers once its fast history is in. A chart type on built bars: a tick
   chart takes Heikin Ashi and keeps it entering or leaving (`0869bef008`),
   and since `98573ceb6a` Volume candles too; a range chart refuses both
-  and lands on candles, and Footprint and TPO stay greyed on both
+  and lands on candles, and TPO stays greyed on both (Volume Footprint runs
+  since `644b804a54`, see `sym-footprint-built-bars`)
   (`builtBarsWearPlotType`, `src/utility/chart/range-chart-gates.util.ts`).
   Indicators on a range chart (`241de83955`, `597a708095`): besides the
   10 built-ins cleared before (SMA, EMA, WMA, HMA, VWMA, Bollinger Bands,
@@ -571,8 +581,9 @@ the memecoin rows (signed-in only) and the third interval menu in
   …`, remain for the other refusals (source, 2026-12-25)
   (`packages/wrun-chart-host/src/utility/wrun/wrun-range-sheet-rule.util.ts`);
   a strategy, another series, Ichimoku, Pivot Points, Zig Zag, Bar
-  Statistics, heatmaps, footprint, TPO, hosted runs and indicator alerts
-  stay refused. The Fixed Range Volume Profile tool draws on a range
+  Statistics, heatmaps, the Aggregated footprint, TPO, hosted runs and
+  indicator alerts stay refused. The Fixed Range Volume Profile tool draws on
+  a range
   chart and, since `98573ceb6a`, on a tick chart. Since `2fccc35cf0` the Visible
   Range Volume Profile runs on a range chart at its plain visible-range
   scope: its window is the bars in view, from the source candle of the
@@ -581,7 +592,7 @@ the memecoin rows (signed-in only) and the third interval menu in
   `builtBarsProfileWindowLevel` 2, which the engine reports since
   `1329.185` (pinned now: `1329.208`) (`src/utility/chart/built-bars-profile-engine.util.ts`,
   `src/indicators/controls/visible-range-volume-profile/range-chart-window.ts`).
-  The session profiles, the Aggregated twin, footprint, heatmaps and TPO
+  The session profiles, the Aggregated profile and footprint, heatmaps and TPO
   stay refused on both. **Built-ins on a tick chart** (`98573ceb6a`,
   `5e161cc8cd`; `TRADE_COUNT_ROW_RULES`,
   `src/utility/chart/range-chart-gates.util.ts`): VWAP on every anchor but
@@ -715,8 +726,10 @@ the memecoin rows (signed-in only) and the third interval menu in
   `{"range-charts":true,"tick-charts":true}`: the dial showed the `R`
   and `T` rows, `100R` drew 3,025 bars and `1000T` drew 1,901. A reload
   came back on `1h`: a no-session lane keeps no interval.
-  Since `9844abefc1` a range or tick chart with a saved footprint opens at
-  its own candle width after a reload, and since `c787c867cb` a range size
+  Since `9844abefc1` a range or tick chart with a saved footprint opened at
+  its own candle width after a reload (since `644b804a54` only where the
+  footprint cannot run; where it runs the footprint keeps its own room), and
+  since `c787c867cb` a range size
   picked on a tick chart (`100T`, then `100R`) loads its older history.
   Source only (2026-12-24).
 - `tb-type-symbol` a bare `T` over the chart opens the symbol dialog with
@@ -1130,6 +1143,78 @@ the memecoin rows (signed-in only) and the third interval menu in
   browser in five has it. Source only (2026-12-28, `51adabb614`), `src/utility/chart/press-first.util.ts`. Pin
   the side (README, Baseline preconditions) and read the interval in a later
   call, never in the same `eval` as the press.
+- `sym-footprint-built-bars` (`644b804a54`, `032d8ccdc8`) on a range or tick
+  chart, `tb-chart-type-trigger-btn` then `tb-chart-type-option-footprint-btn`
+  (`Volume Footprint`) draws one footprint column per bar. Tick charts take it
+  on every market they run on, except `1T`. Range charts take it on crypto,
+  and on CME futures where the plan includes one-second data. Elsewhere it
+  stays greyed with `Off on a range chart. Pick a time interval to use this
+  chart type.` Range columns are approximate. Source only (2026-12-29,
+  `93419404a9`), `src/utility/chart/range-chart-gates.util.ts`. Needs a
+  signed-in session (a guest's pick stops at the wall) and `range-charts` or
+  `tick-charts`.
+- `sym-bot-link` (`b597a87261`) `/chart/?symbol=BINANCE:BTCUSDT&fresh=1`
+  (optional `&interval=1w`) works like `/chart/new?symbol=`: signed in, the
+  market opens on a temporary chart and no saved layout changes. A guest lands
+  on their own chart with that market. A layout named in the path wins over
+  `fresh`. Source only (2026-12-29, `93419404a9`),
+  `src/router/guards/chart-symbol-link.guard.ts`. Signed-out recipe: open the
+  address, wait for candles, and expect that symbol and no `fresh` left in
+  `location.search`.
+- `sym-temp-layout-cap` (`fb3ae4d100`) at the limit of temporary layouts (50,
+  from the product doc), a market link reuses the newest temporary layout this
+  device holds. It never takes the one on screen, an agent's, or a saved one.
+  With none to reuse, the chart stays as it is and a toast says `No new chart:
+  you're at the limit of {limit} temporary layouts.` Source only (2026-12-29,
+  `93419404a9`), `src/utility/workspace/temporary-layout-limit.util.ts`. Needs a
+  signed-in session at the limit.
+- `sym-us-ticker-link` (`aa96b9d5c5`) a US stock named by its ticker alone
+  opens its chart: `/chart/?symbol=POLYGON:AAPL` lands on `AAPL/USD`. The same
+  holds for table rows, cards and dashboards. Source only (2026-12-29,
+  `93419404a9`), `src/utility/chart/chart-symbol-launch.util.ts`. Signed out
+  is enough.
+- `tb-oi-funding-by-venue` (`c45917baa3`) the bar shows `Open Interest` and
+  funding only where the venue has them. Deribit, Lighter and Variational
+  perpetuals show both, CME futures show open interest alone, and spot, BitMEX
+  and Kraken futures show neither. Source only (2026-12-29, `93419404a9`),
+  `packages/wrun-chart-host/src/utility/exchange/derivative-venue.leaf.ts`,
+  `src/components/TickerBar/TBMarketStats.vue`. Signed out: chart one market
+  per venue at a wide window and read the strip.
+- `tb-funding-countdown` (`c45917baa3`, `bb721571b1`) the funding clock counts
+  to that market's own next payment. Hyperliquid and Lighter count to the next
+  hour, Bitfinex derivatives to 00, 08 or 16 UTC, and Binance, Bybit, OKX
+  swaps and Gate to the interval of the market itself. A venue with no known
+  interval (Deribit) reads `Funding Rate` with no clock. A rate on a clock
+  other than 8 hours ends in `/8h`. Source only (2026-12-29, `93419404a9`),
+  `src/utility/markets/funding-countdown.util.ts`,
+  `src/utility/markets/funding-interval.read.ts`. Signed out: compare a
+  Hyperliquid and a Binance perpetual.
+- `tb-phone-spot-perp` (`c45917baa3`) at a phone width the header
+  (`mobile-chart-header__instrument`) says `PERP` or `SPOT` by what the market
+  is, so BitMEX, Deribit and Variational perpetuals read `PERP`. Stocks,
+  indices, yields, currencies, futures, options and prediction markets carry
+  no word. Source only (2026-12-29, `93419404a9`),
+  `src/utility/exchange/instrument-badge.util.ts`.
+- `tb-hover-uncovered` (`d5d7413613`) when a menu closes over a control that
+  opens on hover, that control stays shut until the pointer moves. Source only
+  (2026-12-29, `93419404a9`), `src/utility/dom/pointer-arrival.util.ts`. Needs
+  a real pointer, not a synthetic click.
+- `sym-bond-published-days` (`e657ee9b05`, `7e5ba883d2`) a published
+  government yield draws a bar only for days it was published, from 1d up.
+  Weekends, holidays and long pauses take no space, and scrolling left goes on
+  past a pause. Arrow keys and replay step from bar to bar. Source only
+  (2026-12-29, `93419404a9`), `src/utility/chart/bond-yield-candles.util.ts`.
+  Behind `bonds-otc`.
+- `sym-bond-first-shown-day` (`93419404a9`) some yields begin on a set day and
+  hide the stray older prints: `ECONOMICS` `AT_ATOEBFA_30Y` begins on
+  2007-01-10. Scrolling left stops there, and a go-to date before it lands on
+  the first bar. Source only (2026-12-29, `93419404a9`),
+  `src/utility/chart/bond-yield-candles.util.ts`. Behind `bonds-otc`.
+- `sym-side-volume-pickers` (`c45917baa3`) the market pickers of Cumulative
+  Volume Delta, Volume Delta and Buy/Sell Volume Ratio leave out markets with
+  no trades by side: crypto indices, indices, yields and Variational, as they
+  already did forex and CFDs. Source only (2026-12-29, `93419404a9`),
+  `src/utility/symbol-selection/trade-based-picker.util.ts`.
 
 ## How to get to it (user POV)
 

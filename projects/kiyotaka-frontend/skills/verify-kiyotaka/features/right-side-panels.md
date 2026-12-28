@@ -5,6 +5,12 @@ panels to the right of the chart: Orderbook, the Tape with its docked
 Liquidations, Alerts, Objects, the ETF screener, the heatmap switch and Options,
 among others. Some open for a guest and some stop at the sign-in wall, and a
 panel can open with no data when the backend has none. Created 2026-10-27.
+Source re-read 2026-12-29 on `origin/main` `93419404a9` (51 commits past
+`51adabb614`), not driven (Aside reported a newer CLI again): the first use of
+an untouched ticket starts Paper (`rp-paper-start-on-use`); the futures exit
+guard has new words (`rp-exit-guard-words`); alerts can go to Discord and
+Telegram (`rp-alert-chat-apps`); cTrader keeps a grey row among the brokers
+until 2027-01-05 (`rp-ctrader-ended`).
 Source re-read 2026-12-28 on `origin/main` `51adabb614` (81 commits past
 `9ba696da18`), not driven (Aside reported a newer CLI again): the close
 sheet puts a complaint under its own field (`rp-close-notes`); Paper says why
@@ -428,7 +434,8 @@ panels, which a guest is not offered.
   settings sheet adds `Ring for` (Once, 10 s, 30 s, 1 min, Until stopped),
   `Get louder` (off while Ring for is Once), `Hover pop-up`, `Add-alert
   button` and line `Thickness` (1 to 3 px), all kept on this device
-  (`localStorage['alert-preferences:v1']`); its sound field opens the
+  (`localStorage['alert-preferences:v1:<account id>']`, one per
+  account since `3ba10957d5`); its sound field opens the
   shared sound picker. The chart menu's `Alert lines`
   submenu is gone since `ea00ce5ff0`. A fired alert's
   toast keeps ringing with a Stop button
@@ -569,7 +576,8 @@ panels, which a guest is not offered.
   Super Search and expect `Screener: Memecoins`. The stored type, the pin and the Panels row
   keep their names (`EtfScreener`, `tb-panels-row-etfScreener`), but the
   title reads `Screener` and the panel opens on the last view
-  (`localStorage['kiyo.screener.view.v1']`), so `etf-screener-panel` shows
+  (`localStorage['kiyo.screener.view.v1:guest']`, or the account id
+  signed in, since `3ba10957d5`), so `etf-screener-panel` shows
   only on the ETFs market. Other markets use `screener-panel`,
   `screener-body`, `screener-filters-btn`, `screener-columns-btn`,
   `screener-interval-btn`, `screener-tab-<id>-btn`,
@@ -1437,13 +1445,20 @@ panels, which a guest is not offered.
   order value and never send.
 
 - `rp-ctrader-ended` (`cb8ef91419`, `b4429d0d51`) cTrader is gone from the
-  app: no connect, ticket, dock, chart lines or broker candles. A browser
-  that had linked it gets one card (`ctrader-end-notice`, `cTrader trading
+  app: no connect, ticket, dock, chart lines or broker candles. A browser that
+  had linked it, or an account on the server's list (`c204454979`), gets one
+  card (`ctrader-end-notice`, `cTrader trading
   has ended`) with `ctrader-end-notice-open` (`What happened`), which opens
   `ctrader-end-dialog` (a statement in English in every language, closed by
   `ctrader-end-dialog-done`, `Got it`). Any close clears what cTrader left on
-  the device, so the card never returns. Source only (2026-12-27, `9ba696da18`),
-  `src/components/ctrader/CTraderEndNotice.vue`. Signed-out recipe: set
+  the device and is remembered for that account there. Until 2027-01-05 the
+  Brokers list keeps a grey row (`trading-hub-ctrader-ended`) with `What
+  happened` (`trading-hub-ctrader-what-happened`), also found by typing
+  `ctrader` in `trading-hub-search`. A saved chart on a cTrader broker says
+  `cTrader trading has ended` with the same button
+  (`chart-ctrader-what-happened`). Source only (2026-12-29, `93419404a9`),
+  `src/components/ctrader/CTraderEndNotice.vue`,
+  `src/components/ctrader/CTraderEndedRow.vue`. Signed-out recipe: set
   `localStorage['kiyo.ctrader.session']` to `1`, reload, expect the card,
   press `What happened`, then `Got it`; expect the key gone and no card after
   a reload.
@@ -1499,6 +1514,54 @@ panels, which a guest is not offered.
   confirmed change goes out even if another chart is pressed next, and a
   Paper stop can be moved while its market is shut. Read from the commit
   messages and docs (2026-12-28). Needs a signed-in session: use Paper only.
+- `rp-paper-start-on-use` (`c9d303e1a4`) with no Paper position or order on
+  the market, an untouched ticket reads `Type an amount to start {venue}.` in
+  `hl-ticket-hold`. Any press or typing in the ticket, the draw pen
+  (`hl-ticket-draw`) or a drawing sent to the ticket starts Paper; opening the
+  ticket alone does not. Source only (2026-12-29, `93419404a9`),
+  `src/components/hyperliquid/trade/HLTradeTicketPanel.vue`. Needs a signed-in
+  session with Paper on.
+- `rp-ticket-error-clears` (`b2ad9617b7`) the ticket's refusal
+  (`hl-ticket-error`) goes once the side, price, size kind, market or account
+  behind it changes. Source only (2026-12-29, `93419404a9`),
+  `src/components/hyperliquid/trade/HLTradeTicketPanel.vue`. Signed in, Paper
+  only.
+- `rp-exit-guard-words` (`a26f556e66`) when a futures position changes, the
+  guard lowers only the exits of the trade that closed, never enlarges one,
+  and says what is missing: `{symbol}: your position has no stop`, `{symbol}:
+  your stop may have been cancelled`, or that the exits cover part of the
+  position, with `Place a stop for the rest.` Source only (2026-12-29,
+  `93419404a9`), `src/futures/exit-guard-words.ts`. Needs a Rithmic or
+  NinjaTrader account. Never force it on a live account.
+- `rp-alert-chat-apps` (`d2f0f11d71`) an alert can also go to Discord or
+  Telegram: chips in the quick box (`alert-dialog-notify-discord-btn`,
+  `alert-dialog-notify-telegram-btn`) and rows in the full form
+  (`alert-create-notify-discord-row`, `alert-create-notify-telegram-row`) with
+  Connect. Only a plain price alert on some crypto venues qualifies; otherwise
+  the row reads `Crypto price alerts only`. Source only (2026-12-29,
+  `93419404a9`), `src/composables/alerts/useAlertChatApps.ts`. Signed in;
+  Discord needs `integrations`, Telegram needs `telegram-bot`.
+- `rp-alert-chart-clock` (`b2ad9617b7`) dates and times in alert cards,
+  History (`alert-history-row`) and the create form follow the chart's time
+  zone and its 12 or 24 hour clock. Source only (2026-12-29, `93419404a9`),
+  `src/utility/alert/alert-time.util.ts`. Signed in: change the chart's time
+  zone and read a row.
+- `rp-outcome-names` (`c45917baa3`) an alert or a data source on a Hyperliquid
+  outcome market shows the outcome's name, not a number such as `#36000`.
+  Source only (2026-12-29, `93419404a9`),
+  `src/utility/alert/prediction-alert.util.ts`,
+  `src/utility/objects/chart-sources.util.ts`.
+- `rp-tape-needs-book` (`c45917baa3`) Tape mode is offered only where the
+  venue has an order book, so not on Bitget. Source only (2026-12-29,
+  `93419404a9`), `src/utility/chart/tape-mode.util.ts`. Signed in.
+- `rp-volume-stats-return` (`3ba10957d5`) in Volume Stats, going to another
+  market and back shows the earlier rows at once while the new read runs.
+  Source only (2026-12-29, `93419404a9`), `src/store/volumeStats.ts`.
+- `rp-phone-positions-no-x` (`b2ad9617b7`) on a phone the Positions part of
+  the pull-up sheet (`mobile-chart-pullup-positions-pane`) has no X of its
+  own; the sheet's handle closes it. Source only (2026-12-29, `93419404a9`),
+  `src/components/mobile/MobileChartPullUpSheet.vue`. Needs a connected
+  futures account.
 
 ## How to get to it (user POV)
 
@@ -1668,9 +1731,9 @@ an open panel.
   `Set Alert` still put a raw `Unauthenticated` in
   `alert-dialog-status-error` and raised no wall (product gap).
   **An alert needs at least one delivery option (source, `bfd23576e4`;
-  live verification pending, signed-in only).** With Toast, Email and
-  Webhook all off the create button stays disabled and says `Turn on Toast,
-  Email or Webhook to get this alert.` (`dialogs.alertCreate.blocked.noChannel`);
+  live verification pending, signed-in only).** With every way off the create
+  button stays disabled and says `Turn on at least one way to get this alert.`
+  (its words since `d2f0f11d71`) (`dialogs.alertCreate.blocked.noChannel`);
   `Add a webhook URL, or turn Webhook off.` still wins when Webhook is on
   with no URL. Saved defaults with no email and no webhook force Toast on,
   the one-click drawing alert reads the same defaults, and an Academy card

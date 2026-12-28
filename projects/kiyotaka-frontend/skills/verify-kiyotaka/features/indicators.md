@@ -5,6 +5,12 @@ an engine-drawn legend carrying a settings button, a visibility toggle, a close
 button, and a loading spinner. Overlays are either native (heatmap, volume, open
 interest) or script-backed (TypeScript Indicators; kScript rows are retired and
 leave the chart at restore).
+Source re-read 2026-12-29 on `origin/main` `93419404a9` (51 commits past
+`51adabb614`), not driven (Aside reported a newer CLI again): an author's
+large number counts everyone who has ever used the Indicator
+(`ind-author-stats`); theme colours are no longer saved as picks
+(`ind-theme-default-colours`); footprint settings differ on range and tick
+charts (`ind-footprint-built-bars`).
 Source re-read 2026-12-28 on `origin/main` `51adabb614` (81 commits past
 `9ba696da18`), not driven (Aside reported a newer CLI again): an author's
 Stats and Feedback pages are rebuilt (`ind-author-stats`); lower panes keep
@@ -550,7 +556,8 @@ indicators were not driven.
   and raised `VRVP moved to the right` with `Undo`; the `Undo` button put
   it back to `{side: chart}`.
 - `ind-shift-all` with Shift held, a row's Add pill reads `Add to all` only
-  where the add lands on every chart of the layout: a native official row or
+  where the add lands on every chart of a layout with two or more charts (one
+  chart always reads `Add` since `d5d7413613`): a native official row or
   a built-in routed to its proven twin (RSI, the moving averages, Volume),
   which mount on every chart as one undo step. Registry packages, community
   scripts, feeds and setup doors keep `Add` (`34904b4ba8`). Every Add lane,
@@ -560,8 +567,10 @@ indicators were not driven.
   instead of `Add another` wherever the pill reads `Add to all`, on an open
   menu too; a package keeps `Add another` (source). The app reads Shift
   from `keydown` and `keyup` on `window`, so `eval "window.dispatchEvent(new
-  KeyboardEvent('keydown',{key:'Shift',shiftKey:true}))"` holds it for a
-  drive (send the matching `keyup` after). On 2026-11-28 on `511ce25e50`
+  KeyboardEvent('keydown',{key:'Shift',shiftKey:true}))"` holds it for a drive
+  (send the matching `keyup` after). Since `d5d7413613` the next pointer move
+  or press without Shift clears that hold (source, 2026-12-29), so read the
+  pill before the pointer moves. On 2026-11-28 on `511ce25e50`
   that held Shift left every `rsi` row's pill at `Add` on a one-chart guest
   layout, and the menu needs an added row, which a guest cannot make from
   the dialog: live verification pending.
@@ -707,9 +716,13 @@ indicators were not driven.
   (`indicator-stats-<slug>`) opens private numbers and readers' feedback in
   two tabs (`indicator-author-tab-<stats|feedback>`, title
   `indicator-author-title`). Rebuilt in `5a2a6c613b`: Stats
-  (`indicator-author-report`) leads with a large count of people
-  (`indicator-author-count`), then a daily line (`indicator-author-plot`) and
-  `Latest feedback` (`indicator-author-latest`). The `...` menu
+  (`indicator-author-report`) leads with everyone who has ever used it
+  (`indicator-author-count`, `people have used it`; before `dfc4b727f2` it was
+  the last seven days) and `+n today` (`indicator-author-fresh`), then that
+  running total as a line (`indicator-author-plot`; hover a day to read it),
+  three figures (`last 7 days`, `favorites`, `came back`; a dash means not
+  recorded) and `Latest feedback` (`indicator-author-latest`). With nobody yet
+  it offers Copy link (`indicator-author-copy`). The `...` menu
   (`indicator-author-more`) holds `View in library` and `Weekly update`.
   Feedback is a list (`indicator-feedback-inbox`) filtered by
   `indicator-feedback-filter-<option>`, and a row opens its conversation
@@ -777,6 +790,34 @@ indicators were not driven.
 - `ind-alert-now` (`f62b1ac493`) with the chart moved back in time, the alert
   suggestions no longer show an old value as `now <value>`. Source only (2026-12-28, `51adabb614`),
   `src/utility/alert/sentence/chart-lines.ts`. Needs a signed-in session.
+- `ind-footprint-built-bars` (`a63cfa4202`, `644b804a54`) in the footprint
+  settings on a range or tick chart, `Auto` row size shows no tick count and
+  the Session hours row is hidden. Cluster search is off there:
+  `footprint-open-cluster-search` is disabled and `chart-ctx-cluster-search`
+  is greyed, with the reason in the title. Source only (2026-12-29,
+  `93419404a9`),
+  `src/indicators/controls/volume-footprint/VolumeFootprintSettings.vue`.
+  Needs a signed-in session. `Split rows by` still shows, though the engine
+  side turns it off on these charts: check whether it does anything.
+- `ind-theme-default-colours` (`6cca641010`) VWAP's rising and falling colours
+  and the footprint's unfinished auction marker follow the theme after a
+  switch and a reload. A colour you picked stays. Source only (2026-12-29,
+  `93419404a9`), `src/composables/chart/useChartTheme.ts`. Add VWAP, switch
+  between Dark and Light, reload, and compare.
+- `ind-pane-dblclick-hidden-drawing` (`861b32398b`) a double-click on an empty
+  spot of a lower pane expands the pane, and no longer opens the settings of a
+  drawing that is out of view. Read from the product doc
+  `docs/features/ui/pane-expand.md` (2026-12-29); the fix is in the engine.
+  Signed-out recipe: draw on the chart, scroll the drawing away, double-click
+  the lower pane.
+- `ind-liq-venues` (`c45917baa3`) the `Liquidation markers` switch shows only
+  on venues that report liquidations: not on spot, BitMEX, Kraken futures or
+  Variational. Source only (2026-12-29, `93419404a9`),
+  `src/utility/chart/liquidation-markers-settings.util.ts`.
+- `ind-tabs-still` (`d5d7413613`) the tabs of the Indicators dialog appear
+  together, so none arrives late and moves the others. Source only
+  (2026-12-29, `93419404a9`),
+  `src/composables/chart/useIndicatorCatalogV2.ts`.
 
 ## How to get to it (user POV)
 
