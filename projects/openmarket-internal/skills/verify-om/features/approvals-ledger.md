@@ -1,5 +1,7 @@
 # The approval ledger from the CLI
 
+*Re-driven in part 2026-12-30 (nightly), tree `6d2c4fe4d` (origin/main, v0.519.0+internal), guest lane on 18120 through `bootstrap.internal.ts` (PR #24's wrapper, a decoy `HOME`), three made-up `mcp` cards seeded in the lane's store. `om approvals list` and `om deny` only: the first proof that each id is denied on its own (#2884). Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261230/r1/` (`cli/12-deny.txt`).*
+
 *Re-driven 2026-12-27 (nightly), tree `5a3056f21` (origin/main, v0.513.0+internal), guest lane on 18120 through `bootstrap.internal.ts` (PR #24's wrapper, a decoy `HOME`), a scripted model calling `order_place`. The empty reads and the seven kinds, the order card in `om chat`, `approvals show`, the auto-approve refusal and `om deny`. **First live proof of `fan-out` between two `om chat` windows:** both showed the card, and one `om deny` settled both. An MCP chain request could not be raised: from an auto-approve client `watch_arm` answers `mcp_cannot_arm_chain`. Not driven: a yes, a messenger DM, `chain-request`. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261227/r1/` (`cli/21`, `cli/27`, `cli/28`, `cli/34`, `cli/35`, `tui/19`, `tui/20`).*
 
 *Re-driven 2026-12-19 (nightly), tree `ae426e9ff` (origin/main, v0.511.0+internal; #3027 `f31fd81b3`), one bare lane on 18140 through `bootstrap.internal.ts` (dummy data key, dead service URLs), the stand-in model on 18143 calling `order_place` over `POST /chat/turn`. First live proof of `order-account`: unpaired, the card read `ACCOUNT  Hyperliquid · not paired`; with a seeded testnet pairing, `ACCOUNT  Hyperliquid testnet · main · 0x12…cdef`; after the account moved under the open card, a typed yes over `POST /chat/approve` failed the row with `order_account_changed` and no execution receipt. The model's `order_place` schema had no `approved_account`. `approvals list` listed a parked order card and `om deny` answered it. Not driven: `order_twap`, `order_place_polymarket`, a real pairing, a yes that places an order. Evidence: `http://127.0.0.1:8098/verify-om-nightly-20261219/r1/` (`http/04-order-unpaired.txt`, `http/05-order-paired.txt`, `http/06-order-account-changed.txt`, `cli/01-approvals-panel-card.txt`).*
@@ -47,9 +49,10 @@ card, and a chain request only at an interactive terminal.
 - `answer`: `om approve <id>` and `om deny <id>` resolve a ledger row by its
   `apr_…` id. An unknown id is refused with exit 2. Since #2404 `om deny`
   takes several ids (`deny <approvalIds...>`) and answers each in order, one
-  line or JSON document per id, stopping at the first refusal (live
-  2026-12-01: `deny apr_nope1 apr_nope2` exits 2 with only `apr_nope1 is not
-  an approval id`, hint ``Run `om approvals list` to see pending ids.``).
+  line or JSON document per id. Since #2884 a refused id no longer stops the
+  rest (live 2026-12-30): a list holding one answered id (`Approval apr_… already
+  resolved by cli.`), one unknown id (`apr_doesnotexist is not an approval id`)
+  and two pending ones denied both pending ones and exited 2.
   `om approve` still takes one.
 - `scope-ask` (live 2026-12-02): an engine agent's start files one ask per package and optional scope before it runs (see [agents-cli-and-tui.md](agents-cli-and-tui.md) `package-scopes`). `approvals list` prints `scope_ask_<id>  scope  -  vom-engine asks for watches:write` and `1 pending: 1 scope`; JSON `{kind:"scope", id, summary, createdAt, expiresAt:null, package, scope}`. `om deny <id>` prints `denied <id>`; a second answer is exit 2 `<id> is not a pending scope ask.` The next start files a fresh ask. `om approve <id>` grants the scope (`approved <id>: granted <scope> to <pkg> <ver>`, source) and is atomic: a lost race is `scope_ask_not_pending` (source).
 - `draft-stager` (#2404, source only): `approvals list` prints a draft row as

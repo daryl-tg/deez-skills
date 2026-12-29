@@ -1,5 +1,7 @@
 # Market data reads
 
+*Re-driven in part 2026-12-30 (nightly), tree `6d2c4fe4d` (origin/main, v0.519.0+internal), guest lane on 18120 through `bootstrap.internal.ts` (PR #24's wrapper, a decoy `HOME`). Driven: `points` at 30 minutes (#3138, first proof); the retired `POLYGON_INDICES` refusal, words unchanged. Not driven: the metric verbs at 30 minutes, an account's data. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261230/r1/` (`cli/09i.txt`, `cli/18b-polygon.txt`).*
+
 *Re-driven in part 2026-12-29 (nightly), tree `ce58e6482` (origin/main, v0.515.0+internal), guest lane on 18120 through `bootstrap.internal.ts` (PR #24's wrapper, a decoy `HOME`). `points` on `BINANCE_FUTURES`, the `CFD_OTC` refusal (`license_display_only`), `enum`, and `tenors`, which still answers 500 (known gap). One line reference moved. Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261229/r1/` (`cli/02-*`, `cli/04-*`).*
 
 *Re-driven in part 2026-12-24 (nightly), tree `a7b07b678` (origin/main, v0.513.0+internal), guest lane on 18120 through `bootstrap.internal.ts` (PR #24's wrapper, a decoy `HOME`). `cfd-display-only` only (#3071), first drive, on the CLI and MCP stdio; and `markets` with `--raw-symbol`, which filters nothing (known gap). Evidence: `~/dev-notes-artifacts/maintain-verification-skill/run-artifacts/verify-om-nightly-20261224/r1/` (not published to 8098) (`cli/60-*` to `cli/65-*`, `cli/a1-*`, `cli/a4-*`, `cli/a5-*`).*
@@ -76,6 +78,8 @@ lane's machine-minted key is enough for them.
 - `data-enum` lists the API's enum domains and their live values.
 - `data-inventory` lists coins, exchanges, markets, symbols and tenors.
 - `data-points` fetches a historical series for one type/exchange/symbol.
+  Since #3138 `--interval THIRTY_MINUTES` answers 30-minute candles, built from
+  15-minute ones (live 2026-12-30); the metric verbs do the same (source).
 - `data-metric` lists and computes scalar metrics and per-bar metric history;
   `metric screen` evaluates a metric across a symbol set.
 - `data-resolve` turns a phrase into order-ready venue/symbol fields;
